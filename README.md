@@ -19,6 +19,7 @@ A configurable face recognition system designed to manage physical access to gym
 - Automatic gate control
 - Administration dashboard
 - Access logs and statistics
+- Email and WhatsApp notifications
 
 ## Project Status
 Requirements and design phase.
