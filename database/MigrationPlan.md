@@ -2,6 +2,8 @@
 
 The [23-table schema](../docs/DatabaseSchema.md) and [decision register](../docs/DECISIONS.md) govern implementation. The numbered files under [migrations](migrations/) reserve an order for implementation. They contain comments only and must be excluded from any migration runner until implemented and reviewed.
 
+The [role/bootstrap procedure](README.md#bootstrap-procedure-for-a-future-authorized-run) precedes numbered migrations. The [privilege matrix](PrivilegeMatrix.md) keeps service schema and object access closed until reviewed routines and forced RLS policies are installed. The verified target baseline is `vector` 1.0.0 installed and `btree_gist` 1.7 available but not enabled.
+
 | File | Planned scope and dependency |
 |---|---|
 | `0001_extensions.sql` | Verify approved versions and arrange installation of `vector` and `btree_gist` with the authorized provisioning identity. Persistent vector search stays deferred. |

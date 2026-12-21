@@ -19,6 +19,7 @@
 - [x] PostgreSQL 17.12 and pgvector successfully tested.
 - [x] Initial API endpoint successfully tested.
 - [x] Reserved six numbered, comment-only SQL migration files and documented the migration sequence, read-only setup checks and database test plan.
+- [x] Implemented the seven-role PostgreSQL bootstrap, privilege matrix and disposable-cluster test fixture. No bootstrap or fixture SQL was executed.
 
 The successful setup and endpoint tests are confirmed by the project manager. Full application, schema, security and integration tests remain pending.
 
@@ -42,7 +43,8 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 | Architecture | 23-table design conditionally approved, documented |
 | Existing diagrams | Six Draw.io sources and six PNGs aligned and verified against the schema and decision register. XML structure, table/column coverage and image dimensions checked; design-level review complete. |
 | Python environment | Python 3.11.9, FastAPI and Uvicorn successfully tested, per project manager |
-| PostgreSQL and extensions | Prior PostgreSQL 17.12 and pgvector tests confirmed by the project manager. Current checks found the 17.12 client, a running service accepting connections, and local extension files for vector and btree_gist. Authenticated catalog verification remains pending. |
+| PostgreSQL and extensions | Prior PostgreSQL 17.12 checks confirmed readiness. Recorded supplied verified catalog results for the target database: vector 1.0.0 installed and btree_gist 1.7 available but not enabled. |
+| Database role bootstrap | Scripts and [privilege matrix](database/PrivilegeMatrix.md) prepared. [Disposable-cluster role tests](tests/database/README.md#bootstrap-integration-test) await authorized execution. |
 | Schema and migrations | Comment-only scaffold prepared. Schema implementation, migration application and database tests remain pending. See [setup](database/README.md) and [migration plan](database/MigrationPlan.md). |
 | Backend | Initial API endpoint successfully tested; feature implementation and verification pending |
 | Frontend, hardware, integration tests | Implementation and verification pending |
@@ -58,3 +60,4 @@ Resolve remaining design questions and establish a reproducible development envi
 | 2026-12-21 | Finalized the conditionally approved database baseline and management documentation. Recorded the project manager's confirmation of successful environment and initial endpoint tests. |
 | 2026-12-21 | Aligned all six Draw.io/PNG diagram pairs with the approved database design and decisions. Verified physical ER coverage, conceptual classes and use cases, authorization and consent flows, and asynchronous notifications. Database implementation and runtime validation remain pending. |
 | 2026-12-21 | Added the numbered migration scaffold and database testing plan. Checked local PostgreSQL readiness and extension files. No migrations were applied. |
+| 2026-12-21 | Implemented PostgreSQL role bootstrap scripts, documented service privilege boundaries, and prepared disposable-cluster tests. Recorded the verified extension baseline. |

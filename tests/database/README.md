@@ -1,6 +1,20 @@
 # Database verification plan
 
-This directory is reserved for integration tests against a disposable PostgreSQL database. Add executable tests when the migrations are implemented. Use synthetic records and separate runtime and migration identities. Production databases and real credentials or biometric records are outside the test scope.
+Use a disposable PostgreSQL cluster and synthetic records. Production databases and real credentials or biometric records are outside the test scope.
+
+## Bootstrap integration test
+
+For a future authorized test run, prepare a dedicated database named `faceaccess_role_test` in a disposable cluster and select it in the test libpq service profile. Connect as the authorized test cluster superuser. Execute each command only after the previous one succeeds.
+
+```powershell
+psql -X -v faceaccess_database=faceaccess_role_test -f database/bootstrap/01_create_roles.sql
+psql -X -v faceaccess_database=faceaccess_role_test -f database/bootstrap/02_database_privileges.sql
+psql -X -f tests/database/role_bootstrap.sql
+```
+
+The test checks the seven role attributes, ownership and membership, database and schema ACLs, default privileges on new objects, and forced RLS using a synthetic fixture. Its fixtures and test-only grants are rolled back. The bootstrap itself persists in the disposable cluster. The cluster must be isolated since roles are cluster-wide. This test has been prepared and awaits an authorized execution. Feature-specific RLS and routine tests require the actual migrations.
+
+## Later migration tests
 
 | Area | Planned checks |
 |---|---|
