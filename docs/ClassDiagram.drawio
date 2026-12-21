@@ -1,375 +1,719 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <mxfile host="app.diagrams.net" type="device">
-  <diagram id="faceaccess" name="Page-1">
-    <mxGraphModel dx="2240" dy="1450" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2240" pageHeight="1450" math="0" shadow="0" background="#FFFFFF">
+  <diagram id="ClassDiagram" name="FaceAccess | Conceptual UML class diagram">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" background="#FFFFFF" pageWidth="2460" pageHeight="1800">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="new-1" value="FaceAccess | Class Diagram" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=26;fontColor=#17365A;fontStyle=1;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="35" y="20" width="1500" height="45" as="geometry" />
+        <mxCell id="v1" value="FaceAccess | Conceptual UML class diagram" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=35;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="25" width="2380" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="new-2" value="Domain model and notification service  •  Associations and multiplicities" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=14;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="35" y="70" width="1650" height="25" as="geometry" />
+        <mxCell id="v2" value="Domain responsibilities and associations • multiplicity at each end • conceptual classes and services" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="82" width="2380" height="45" as="geometry" />
         </mxCell>
-        <mxCell id="Role" value="Role" style="swimlane;html=1;startSize=32;horizontal=1;rounded=0;fillColor=#E5EFFB;swimlaneFillColor=#FFFFFF;strokeColor=#5D7188;fontColor=#17365A;fontSize=16;fontStyle=1;collapsible=0;" vertex="1" parent="1">
-          <mxGeometry x="40" y="130" width="320" height="132" as="geometry" />
-        </mxCell>
-        <mxCell id="Role-part0" value="- roleId : int&lt;br&gt;- name : String&lt;br&gt;- description : String" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="Role">
-          <mxGeometry x="1" y="33" width="318" height="68" as="geometry" />
-        </mxCell>
-        <mxCell id="Role-part1" value="+ updateDetails() : void" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="Role">
-          <mxGeometry x="1" y="103" width="318" height="28" as="geometry" />
-        </mxCell>
-        <mxCell id="Organization" value="Organization" style="swimlane;html=1;startSize=32;horizontal=1;rounded=0;fillColor=#E5EFFB;swimlaneFillColor=#FFFFFF;strokeColor=#5D7188;fontColor=#17365A;fontSize=16;fontStyle=1;collapsible=0;" vertex="1" parent="1">
-          <mxGeometry x="40" y="410" width="320" height="152" as="geometry" />
-        </mxCell>
-        <mxCell id="Organization-part0" value="- organizationId : int&lt;br&gt;- name : String&lt;br&gt;- address : String" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="Organization">
-          <mxGeometry x="1" y="33" width="318" height="68" as="geometry" />
-        </mxCell>
-        <mxCell id="Organization-part1" value="+ updateDetails() : void&lt;br&gt;+ getUsers() : List&amp;lt;User&amp;gt;" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="Organization">
-          <mxGeometry x="1" y="103" width="318" height="48" as="geometry" />
-        </mxCell>
-        <mxCell id="Location" value="Location" style="swimlane;html=1;startSize=32;horizontal=1;rounded=0;fillColor=#E5EFFB;swimlaneFillColor=#FFFFFF;strokeColor=#5D7188;fontColor=#17365A;fontSize=16;fontStyle=1;collapsible=0;" vertex="1" parent="1">
-          <mxGeometry x="40" y="650" width="320" height="192" as="geometry" />
-        </mxCell>
-        <mxCell id="Location-part0" value="- locationId : int&lt;br&gt;- name : String&lt;br&gt;- address : String&lt;br&gt;- isActive : boolean" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="Location">
-          <mxGeometry x="1" y="33" width="318" height="88" as="geometry" />
-        </mxCell>
-        <mxCell id="Location-part1" value="+ updateDetails() : void&lt;br&gt;+ activate() : void&lt;br&gt;+ deactivate() : void" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="Location">
-          <mxGeometry x="1" y="123" width="318" height="68" as="geometry" />
-        </mxCell>
-        <mxCell id="Zone" value="Zone" style="swimlane;html=1;startSize=32;horizontal=1;rounded=0;fillColor=#E5EFFB;swimlaneFillColor=#FFFFFF;strokeColor=#5D7188;fontColor=#17365A;fontSize=16;fontStyle=1;collapsible=0;" vertex="1" parent="1">
-          <mxGeometry x="40" y="925" width="320" height="192" as="geometry" />
-        </mxCell>
-        <mxCell id="Zone-part0" value="- zoneId : int&lt;br&gt;- name : String&lt;br&gt;- description : String&lt;br&gt;- isActive : boolean" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="Zone">
-          <mxGeometry x="1" y="33" width="318" height="88" as="geometry" />
-        </mxCell>
-        <mxCell id="Zone-part1" value="+ updateDetails() : void&lt;br&gt;+ activate() : void&lt;br&gt;+ deactivate() : void" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="Zone">
-          <mxGeometry x="1" y="123" width="318" height="68" as="geometry" />
-        </mxCell>
-        <mxCell id="User" value="User" style="swimlane;html=1;startSize=32;horizontal=1;rounded=0;fillColor=#E5EFFB;swimlaneFillColor=#FFFFFF;strokeColor=#5D7188;fontColor=#17365A;fontSize=16;fontStyle=1;collapsible=0;" vertex="1" parent="1">
-          <mxGeometry x="440" y="130" width="320" height="252" as="geometry" />
-        </mxCell>
-        <mxCell id="User-part0" value="- userId : int&lt;br&gt;- firstName : String&lt;br&gt;- lastName : String&lt;br&gt;- email : String&lt;br&gt;- phoneNumber : String&lt;br&gt;- isActive : boolean" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="User">
-          <mxGeometry x="1" y="33" width="318" height="128" as="geometry" />
-        </mxCell>
-        <mxCell id="User-part1" value="+ updateDetails() : void&lt;br&gt;+ activate() : void&lt;br&gt;+ deactivate() : void&lt;br&gt;+ requestAccess() : void" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="User">
-          <mxGeometry x="1" y="163" width="318" height="88" as="geometry" />
-        </mxCell>
-        <mxCell id="AccessPlan" value="AccessPlan" style="swimlane;html=1;startSize=32;horizontal=1;rounded=0;fillColor=#E5EFFB;swimlaneFillColor=#FFFFFF;strokeColor=#5D7188;fontColor=#17365A;fontSize=16;fontStyle=1;collapsible=0;" vertex="1" parent="1">
-          <mxGeometry x="440" y="485" width="320" height="232" as="geometry" />
-        </mxCell>
-        <mxCell id="AccessPlan-part0" value="- planId : int&lt;br&gt;- name : String&lt;br&gt;- description : String&lt;br&gt;- durationDays : int&lt;br&gt;- price : Decimal&lt;br&gt;- isActive : boolean" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="AccessPlan">
-          <mxGeometry x="1" y="33" width="318" height="128" as="geometry" />
-        </mxCell>
-        <mxCell id="AccessPlan-part1" value="+ updateDetails() : void&lt;br&gt;+ activate() : void&lt;br&gt;+ deactivate() : void" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="AccessPlan">
-          <mxGeometry x="1" y="163" width="318" height="68" as="geometry" />
-        </mxCell>
-        <mxCell id="AccessPoint" value="AccessPoint" style="swimlane;html=1;startSize=32;horizontal=1;rounded=0;fillColor=#E5EFFB;swimlaneFillColor=#FFFFFF;strokeColor=#5D7188;fontColor=#17365A;fontSize=16;fontStyle=1;collapsible=0;" vertex="1" parent="1">
-          <mxGeometry x="440" y="925" width="320" height="252" as="geometry" />
-        </mxCell>
-        <mxCell id="AccessPoint-part0" value="- accessPointId : int&lt;br&gt;- name : String&lt;br&gt;- type : String&lt;br&gt;- status : String&lt;br&gt;- isActive : boolean" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="AccessPoint">
-          <mxGeometry x="1" y="33" width="318" height="108" as="geometry" />
-        </mxCell>
-        <mxCell id="AccessPoint-part1" value="+ open() : void&lt;br&gt;+ close() : void&lt;br&gt;+ detectObstacle() : boolean&lt;br&gt;+ activate() : void&lt;br&gt;+ deactivate() : void" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="AccessPoint">
-          <mxGeometry x="1" y="143" width="318" height="108" as="geometry" />
-        </mxCell>
-        <mxCell id="FaceData" value="FaceData" style="swimlane;html=1;startSize=32;horizontal=1;rounded=0;fillColor=#E5EFFB;swimlaneFillColor=#FFFFFF;strokeColor=#5D7188;fontColor=#17365A;fontSize=16;fontStyle=1;collapsible=0;" vertex="1" parent="1">
-          <mxGeometry x="840" y="130" width="320" height="152" as="geometry" />
-        </mxCell>
-        <mxCell id="FaceData-part0" value="- faceDataId : int&lt;br&gt;- embedding : float[]&lt;br&gt;- registrationDate : DateTime&lt;br&gt;- lastUpdated : DateTime" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="FaceData">
-          <mxGeometry x="1" y="33" width="318" height="88" as="geometry" />
-        </mxCell>
-        <mxCell id="FaceData-part1" value="+ updateEmbedding() : void" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="FaceData">
-          <mxGeometry x="1" y="123" width="318" height="28" as="geometry" />
-        </mxCell>
-        <mxCell id="UserAccessPlan" value="UserAccessPlan" style="swimlane;html=1;startSize=32;horizontal=1;rounded=0;fillColor=#E5EFFB;swimlaneFillColor=#FFFFFF;strokeColor=#5D7188;fontColor=#17365A;fontSize=16;fontStyle=1;collapsible=0;" vertex="1" parent="1">
-          <mxGeometry x="840" y="485" width="320" height="232" as="geometry" />
-        </mxCell>
-        <mxCell id="UserAccessPlan-part0" value="- userAccessPlanId : int&lt;br&gt;- startDate : DateTime&lt;br&gt;- endDate : DateTime&lt;br&gt;- status : String" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="UserAccessPlan">
-          <mxGeometry x="1" y="33" width="318" height="88" as="geometry" />
-        </mxCell>
-        <mxCell id="UserAccessPlan-part1" value="+ renew(newEndDate : DateTime) : void&lt;br&gt;+ suspend() : void&lt;br&gt;+ activate() : void&lt;br&gt;+ revoke() : void&lt;br&gt;+ isValid() : boolean" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="UserAccessPlan">
-          <mxGeometry x="1" y="123" width="318" height="108" as="geometry" />
-        </mxCell>
-        <mxCell id="Permission" value="Permission" style="swimlane;html=1;startSize=32;horizontal=1;rounded=0;fillColor=#E5EFFB;swimlaneFillColor=#FFFFFF;strokeColor=#5D7188;fontColor=#17365A;fontSize=16;fontStyle=1;collapsible=0;" vertex="1" parent="1">
-          <mxGeometry x="840" y="825" width="320" height="272" as="geometry" />
-        </mxCell>
-        <mxCell id="Permission-part0" value="- permissionId : int&lt;br&gt;- startDate : DateTime&lt;br&gt;- endDate : DateTime&lt;br&gt;- startTime : Time&lt;br&gt;- endTime : Time&lt;br&gt;- isActive : boolean" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="Permission">
-          <mxGeometry x="1" y="33" width="318" height="128" as="geometry" />
-        </mxCell>
-        <mxCell id="Permission-part1" value="+ updateDetails() : void&lt;br&gt;+ grant() : void&lt;br&gt;+ suspend() : void&lt;br&gt;+ revoke() : void&lt;br&gt;+ isValid() : boolean" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="Permission">
-          <mxGeometry x="1" y="163" width="318" height="108" as="geometry" />
-        </mxCell>
-        <mxCell id="AccessLog" value="AccessLog" style="swimlane;html=1;startSize=32;horizontal=1;rounded=0;fillColor=#E5EFFB;swimlaneFillColor=#FFFFFF;strokeColor=#5D7188;fontColor=#17365A;fontSize=16;fontStyle=1;collapsible=0;" vertex="1" parent="1">
-          <mxGeometry x="1240" y="485" width="320" height="172" as="geometry" />
-        </mxCell>
-        <mxCell id="AccessLog-part0" value="- logId : int&lt;br&gt;- timestamp : DateTime&lt;br&gt;- result : String&lt;br&gt;- reason : String&lt;br&gt;- authenticationMethod : String" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="AccessLog">
-          <mxGeometry x="1" y="33" width="318" height="108" as="geometry" />
-        </mxCell>
-        <mxCell id="AccessLog-part1" value="+ getDetails() : String" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="AccessLog">
-          <mxGeometry x="1" y="143" width="318" height="28" as="geometry" />
-        </mxCell>
-        <mxCell id="NotificationPreference" value="NotificationPreference" style="swimlane;html=1;startSize=32;horizontal=1;rounded=0;fillColor=#E6F3EA;swimlaneFillColor=#FFFFFF;strokeColor=#5D7188;fontColor=#17365A;fontSize=16;fontStyle=1;collapsible=0;" vertex="1" parent="1">
-          <mxGeometry x="1740" y="145" width="445" height="232" as="geometry" />
-        </mxCell>
-        <mxCell id="NotificationPreference-part0" value="- preferenceId : int&lt;br&gt;- channel : String&lt;br&gt;- eventType : String&lt;br&gt;- isEnabled : boolean&lt;br&gt;- optInAt : DateTime&lt;br&gt;- optOutAt : DateTime" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="NotificationPreference">
-          <mxGeometry x="1" y="33" width="443" height="128" as="geometry" />
-        </mxCell>
-        <mxCell id="NotificationPreference-part1" value="+ enable() : void&lt;br&gt;+ disable() : void&lt;br&gt;+ canSend() : boolean" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="NotificationPreference">
-          <mxGeometry x="1" y="163" width="443" height="68" as="geometry" />
-        </mxCell>
-        <mxCell id="Notification" value="Notification" style="swimlane;html=1;startSize=32;horizontal=1;rounded=0;fillColor=#E6F3EA;swimlaneFillColor=#FFFFFF;strokeColor=#5D7188;fontColor=#17365A;fontSize=16;fontStyle=1;collapsible=0;" vertex="1" parent="1">
-          <mxGeometry x="1740" y="475" width="445" height="352" as="geometry" />
-        </mxCell>
-        <mxCell id="Notification-part0" value="- notificationId : int&lt;br&gt;- channel : String&lt;br&gt;- eventType : String&lt;br&gt;- templateKey : String&lt;br&gt;- status : String&lt;br&gt;- createdAt : DateTime&lt;br&gt;- sentAt : DateTime&lt;br&gt;- providerMessageId : String&lt;br&gt;- attemptCount : int&lt;br&gt;- nextAttemptAt : DateTime&lt;br&gt;- idempotencyKey : String&lt;br&gt;- lastErrorCode : String" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="Notification">
-          <mxGeometry x="1" y="33" width="443" height="248" as="geometry" />
-        </mxCell>
-        <mxCell id="Notification-part1" value="+ markSent() : void&lt;br&gt;+ updateStatus() : void&lt;br&gt;+ scheduleRetry() : void" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="Notification">
-          <mxGeometry x="1" y="283" width="443" height="68" as="geometry" />
-        </mxCell>
-        <mxCell id="NotificationService" value="NotificationService" style="swimlane;html=1;startSize=32;horizontal=1;rounded=0;fillColor=#E6F3EA;swimlaneFillColor=#FFFFFF;strokeColor=#5D7188;fontColor=#17365A;fontSize=16;fontStyle=1;collapsible=0;" vertex="1" parent="1">
-          <mxGeometry x="1740" y="950" width="445" height="172" as="geometry" />
-        </mxCell>
-        <mxCell id="NotificationService-part0" value="" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="NotificationService">
-          <mxGeometry x="1" y="33" width="443" height="28" as="geometry" />
-        </mxCell>
-        <mxCell id="NotificationService-part1" value="+ enqueue(user : User, eventType : String) : void&lt;br&gt;+ dispatchPending() : void&lt;br&gt;+ sendEmail(notification : Notification) : void&lt;br&gt;+ sendWhatsApp(notification : Notification) : void&lt;br&gt;+ handleDeliveryStatus() : void" style="text;html=1;align=left;verticalAlign=top;spacingTop=4;spacingLeft=7;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=13;fontColor=#263746;" vertex="1" parent="NotificationService">
-          <mxGeometry x="1" y="63" width="443" height="108" as="geometry" />
-        </mxCell>
-        <mxCell id="new-3" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=1;strokeColor=#5D7188;strokeWidth=1.25;startArrow=none;startFill=1;endArrow=none;endFill=1;dashed=0;exitX=1.00000;exitY=0.35606;exitPerimeter=0;entryX=0.00000;entryY=0.18651;entryPerimeter=0;" value="" source="Role" target="User">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="new-4" value="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="362" y="154" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-5" value="0..*" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="402" y="154" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-6" edge="1" parent="1" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;strokeColor=#5D7188;strokeWidth=1.25;startArrow=none;startFill=1;endArrow=none;endFill=1;dashed=0;exitX=1.00000;exitY=0.29605;exitPerimeter=0;entryX=0.00000;entryY=0.59524;entryPerimeter=0;" value="" source="Organization" target="User">
+        <mxCell id="e3" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#B9CDD9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="134" as="sourcePoint" />
+            <mxPoint x="2420" y="134" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="org" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="80" y="170" width="400" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="v4" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="80" y="170" width="400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v5" value="Organization" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="88" y="170" width="384" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v6" value="name, address, active" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="92" y="214" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1;strokeColor=#A2B8C9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="80" y="274" as="sourcePoint" />
+            <mxPoint x="480" y="274" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v8" value="manageLocations() / manageUsers()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="92" y="279" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="role" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="80" y="425" width="400" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="v9" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="80" y="425" width="400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v10" value="Role" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="88" y="425" width="384" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v11" value="name, capabilities, protected" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="92" y="469" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1;strokeColor=#A2B8C9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="80" y="529" as="sourcePoint" />
+            <mxPoint x="480" y="529" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v13" value="authorize() / delegate()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="92" y="534" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="user" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="80" y="680" width="400" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="v14" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="80" y="680" width="400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v15" value="User" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="88" y="680" width="384" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v16" value="profile, verified contacts, active" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="92" y="724" width="376" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="e17" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1;strokeColor=#A2B8C9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="80" y="794" as="sourcePoint" />
+            <mxPoint x="480" y="794" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v18" value="requestAccess() / withdrawConsent()&#xA;managePreferences()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="92" y="799" width="376" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="credential" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="80" y="955" width="400" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="v19" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="80" y="955" width="400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v20" value="UserCredential" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="88" y="955" width="384" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v21" value="type, lifecycle, lock state" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="92" y="999" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e22" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1;strokeColor=#A2B8C9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="80" y="1059" as="sourcePoint" />
+            <mxPoint x="480" y="1059" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v23" value="verifyPassword() / revoke()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="92" y="1064" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="session" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="80" y="1210" width="400" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="v24" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="80" y="1210" width="400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v25" value="AuthSession" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="88" y="1210" width="384" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v26" value="expiry, revocation, MFA state" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="92" y="1254" width="376" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="e27" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1;strokeColor=#A2B8C9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="80" y="1324" as="sourcePoint" />
+            <mxPoint x="480" y="1324" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v28" value="verify() / rotateRefreshToken()&#xA;revoke()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="92" y="1329" width="376" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="location" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="590" y="170" width="400" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="v29" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="590" y="170" width="400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v30" value="Location" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="598" y="170" width="384" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v31" value="name, address, time zone" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="602" y="214" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e32" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1;strokeColor=#A2B8C9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="590" y="274" as="sourcePoint" />
+            <mxPoint x="990" y="274" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v33" value="activate() / localTime()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="602" y="279" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="zone" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="590" y="425" width="400" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="v34" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="590" y="425" width="400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v35" value="Zone" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="598" y="425" width="384" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v36" value="name, description, active" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="602" y="469" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e37" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1;strokeColor=#A2B8C9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="590" y="529" as="sourcePoint" />
+            <mxPoint x="990" y="529" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v38" value="manageAccess()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="602" y="534" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="point" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="590" y="680" width="400" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="v39" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="590" y="680" width="400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v40" value="AccessPoint" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="598" y="680" width="384" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v41" value="type, reported status, active" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="602" y="724" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e42" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1;strokeColor=#A2B8C9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="590" y="784" as="sourcePoint" />
+            <mxPoint x="990" y="784" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v43" value="requestOpen() / requestClose()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="602" y="789" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="device" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="590" y="935" width="400" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="v44" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="590" y="935" width="400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v45" value="Device" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="598" y="935" width="384" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v46" value="identity, kind, status" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="602" y="979" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e47" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1;strokeColor=#A2B8C9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="590" y="1039" as="sourcePoint" />
+            <mxPoint x="990" y="1039" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v48" value="authenticate() / reportEvent()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="602" y="1044" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="consent" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="590" y="1190" width="400" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="v49" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="590" y="1190" width="400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v50" value="BiometricConsent" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="598" y="1190" width="384" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v51" value="purpose, policy, validity" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="602" y="1234" width="376" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="e52" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1;strokeColor=#A2B8C9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="590" y="1304" as="sourcePoint" />
+            <mxPoint x="990" y="1304" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v53" value="grant() / withdraw() / isCurrent()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="602" y="1309" width="376" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="face" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="590" y="1460" width="400" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="v54" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="590" y="1460" width="400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v55" value="FaceData" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="598" y="1460" width="384" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v56" value="encrypted template, model, revision" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="602" y="1504" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e57" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1;strokeColor=#A2B8C9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="590" y="1564" as="sourcePoint" />
+            <mxPoint x="990" y="1564" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v58" value="register() / replace() / erase()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="602" y="1569" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="plan" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="170" width="400" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="v59" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFF4DB;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="170" width="400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v60" value="AccessPlan" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1118" y="170" width="384" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v61" value="name, duration, price, active" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1122" y="214" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e62" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1;strokeColor=#A2B8C9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1110" y="274" as="sourcePoint" />
+            <mxPoint x="1510" y="274" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v63" value="edit() / retire()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1122" y="279" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="term" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="425" width="400" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="v64" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFF4DB;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="425" width="400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v65" value="UserAccessPlan" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1118" y="425" width="384" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v66" value="validity interval, status" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1122" y="469" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e67" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1;strokeColor=#A2B8C9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1110" y="529" as="sourcePoint" />
+            <mxPoint x="1510" y="529" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v68" value="renew() / suspend() / isValid()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1122" y="534" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="permission" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="680" width="400" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="v69" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFF4DB;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="680" width="400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v70" value="Permission" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1118" y="680" width="384" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v71" value="zone, absolute/local window, status" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1122" y="724" width="376" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="e72" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1;strokeColor=#A2B8C9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1110" y="794" as="sourcePoint" />
+            <mxPoint x="1510" y="794" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v73" value="grant() / suspend() / revoke()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1122" y="799" width="376" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="log" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="955" width="400" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="v74" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFF4DB;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="955" width="400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v75" value="AccessLog" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1118" y="955" width="384" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v76" value="decision, method, time, point" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1122" y="999" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e77" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1;strokeColor=#A2B8C9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1110" y="1059" as="sourcePoint" />
+            <mxPoint x="1510" y="1059" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v78" value="record() / summarize()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1122" y="1064" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="command" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="1210" width="400" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="v79" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFF4DB;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="1210" width="400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v80" value="GateCommand" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1118" y="1210" width="384" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v81" value="source, proof, deadline, outcome" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1122" y="1254" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e82" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1;strokeColor=#A2B8C9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1110" y="1314" as="sourcePoint" />
+            <mxPoint x="1510" y="1314" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v83" value="dispatch() / cancel()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1122" y="1319" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="event" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="1460" width="400" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="v84" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFF4DB;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="1460" width="400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v85" value="GateEvent" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1118" y="1460" width="384" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v86" value="type, severity, observed time" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1122" y="1504" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e87" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1;strokeColor=#A2B8C9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1110" y="1564" as="sourcePoint" />
+            <mxPoint x="1510" y="1564" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v88" value="record() / reconcile()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1122" y="1569" width="376" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="pref" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1640" y="170" width="720" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="v89" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1640" y="170" width="720" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v90" value="NotificationPreference" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1648" y="170" width="704" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v91" value="channel, event, consent revision" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1652" y="214" width="696" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e92" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1;strokeColor=#A2B8C9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1640" y="274" as="sourcePoint" />
+            <mxPoint x="2360" y="274" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v93" value="optIn() / withdraw() / canSend()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1652" y="279" width="696" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="notice" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1640" y="435" width="720" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="v94" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1640" y="435" width="720" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v95" value="Notification" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1648" y="435" width="704" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v96" value="recipient, event, state, attempt, lease" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1652" y="479" width="696" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="e97" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1;strokeColor=#A2B8C9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1640" y="553" as="sourcePoint" />
+            <mxPoint x="2360" y="553" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v98" value="enqueue() / claim() / retry() / cancel()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1652" y="558" width="696" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="delivery" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1640" y="730" width="720" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="v99" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1640" y="730" width="720" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v100" value="NotificationDeliveryEvent" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1648" y="730" width="704" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v101" value="provider route, normalized status" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1652" y="774" width="696" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e102" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1;strokeColor=#A2B8C9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1640" y="834" as="sourcePoint" />
+            <mxPoint x="2360" y="834" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v103" value="deduplicate() / applyStatus()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1652" y="839" width="696" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="service" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1640" y="995" width="720" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="v104" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1640" y="995" width="720" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v105" value="NotificationService «service»" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1648" y="995" width="704" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v106" value="Email and WhatsApp adapters" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1652" y="1039" width="696" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="e107" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1;strokeColor=#A2B8C9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1640" y="1109" as="sourcePoint" />
+            <mxPoint x="2360" y="1109" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v108" value="checkConsent() / dispatchPending()&#xA;verifyWebhook() / handleDeliveryStatus()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1652" y="1114" width="696" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="audit" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1640" y="1280" width="720" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="v109" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1640" y="1280" width="720" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v110" value="AuditLog" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1648" y="1280" width="704" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v111" value="actor, action, outcome, time" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1652" y="1324" width="696" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e112" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1;strokeColor=#A2B8C9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1640" y="1384" as="sourcePoint" />
+            <mxPoint x="2360" y="1384" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v113" value="append() / report() / redactByPolicy()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1652" y="1389" width="696" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e114" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1" source="org" target="role">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="280" y="340" as="sourcePoint" />
+            <mxPoint x="280" y="425" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v115" value="1" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="290" y="343" width="70" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="v116" value="0..*" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="290" y="394" width="70" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="e117" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1" source="role" target="user">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="280" y="595" as="sourcePoint" />
+            <mxPoint x="280" y="680" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v118" value="1" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="290" y="598" width="70" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="v119" value="0..*" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="290" y="649" width="70" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="e120" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1" source="user" target="credential">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="280" y="870" as="sourcePoint" />
+            <mxPoint x="280" y="955" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v121" value="1" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="290" y="873" width="70" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="v122" value="0..*" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="290" y="924" width="70" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="e123" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1" source="credential" target="session">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="280" y="1125" as="sourcePoint" />
+            <mxPoint x="280" y="1210" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v124" value="authenticates →" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="195" y="1151" width="170" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="e125" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1" source="location" target="zone">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="790" y="340" as="sourcePoint" />
+            <mxPoint x="790" y="425" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v126" value="1" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="800" y="343" width="70" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="v127" value="0..*" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="800" y="394" width="70" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="e128" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1" source="zone" target="point">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="790" y="595" as="sourcePoint" />
+            <mxPoint x="790" y="680" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v129" value="1" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="800" y="598" width="70" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="v130" value="0..*" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="800" y="649" width="70" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="e131" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1" source="point" target="device">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="790" y="850" as="sourcePoint" />
+            <mxPoint x="790" y="935" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v132" value="1" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="800" y="853" width="70" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="v133" value="0..*" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="800" y="904" width="70" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="e134" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1" source="consent" target="face">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="790" y="1380" as="sourcePoint" />
+            <mxPoint x="790" y="1460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v135" value="1" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="800" y="1383" width="70" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="v136" value="0..*" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="800" y="1429" width="70" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="e137" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1" source="plan" target="term">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1310" y="340" as="sourcePoint" />
+            <mxPoint x="1310" y="425" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v138" value="1" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1320" y="343" width="70" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="v139" value="0..*" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1320" y="394" width="70" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="e140" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1" source="term" target="permission">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1310" y="595" as="sourcePoint" />
+            <mxPoint x="1310" y="680" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v141" value="evaluates plan grant" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1210" y="619" width="200" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="e142" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1" source="log" target="command">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1310" y="1125" as="sourcePoint" />
+            <mxPoint x="1310" y="1210" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v143" value="0..1" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1320" y="1128" width="70" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="v144" value="0..*" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1320" y="1179" width="70" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="e145" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1" source="command" target="event">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1310" y="1380" as="sourcePoint" />
+            <mxPoint x="1310" y="1460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v146" value="0..1" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1320" y="1383" width="70" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="v147" value="0..*" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1320" y="1429" width="70" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="e148" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1" source="pref" target="notice">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2000" y="340" as="sourcePoint" />
+            <mxPoint x="2000" y="435" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v149" value="0..1" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="2010" y="343" width="70" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="v150" value="0..*" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="2010" y="404" width="70" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="e151" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1" source="notice" target="delivery">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2000" y="635" as="sourcePoint" />
+            <mxPoint x="2000" y="730" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v152" value="1" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="2010" y="638" width="70" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="v153" value="0..*" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="2010" y="699" width="70" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="e154" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1" source="delivery" target="service">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2000" y="900" as="sourcePoint" />
+            <mxPoint x="2000" y="995" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v155" value="reconciles" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1915" y="928" width="170" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="e156" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1" source="org" target="location">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="480" y="255" as="sourcePoint" />
+            <mxPoint x="590" y="255" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v157" value="1" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="485" y="222" width="45" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="v158" value="0..*" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="540" y="222" width="45" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="e159" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1" source="zone" target="permission">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="990" y="510" as="sourcePoint" />
+            <mxPoint x="1110" y="775" as="targetPoint" />
             <Array as="points">
-              <mxPoint x="395" y="455" />
-              <mxPoint x="395" y="280" />
+              <mxPoint x="1050" y="510" />
+              <mxPoint x="1050" y="775" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="new-7" value="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="362" y="432" width="36" height="18" as="geometry" />
+        <mxCell id="v160" value="1" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="475" width="40" height="28" as="geometry" />
         </mxCell>
-        <mxCell id="new-8" value="0..*" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="402" y="257" width="36" height="18" as="geometry" />
+        <mxCell id="v161" value="0..*" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1055" y="742" width="50" height="28" as="geometry" />
         </mxCell>
-        <mxCell id="new-9" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=1;strokeColor=#5D7188;strokeWidth=1.25;startArrow=none;startFill=1;endArrow=none;endFill=1;dashed=0;exitX=1.00000;exitY=0.65789;exitPerimeter=0;entryX=0.00000;entryY=0.10776;entryPerimeter=0;" value="" source="Organization" target="AccessPlan">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="new-10" value="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="362" y="487" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-11" value="0..*" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="402" y="487" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-12" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=1;strokeColor=#5D7188;strokeWidth=1.25;startArrow=diamond;startFill=1;endArrow=none;endFill=1;dashed=0;exitX=0.50000;exitY=1.00000;exitPerimeter=0;entryX=0.50000;entryY=0.00000;entryPerimeter=0;" value="" source="Organization" target="Location">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="new-13" value="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="201" y="566" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-14" value="0..*" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="201" y="628" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-15" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=1;strokeColor=#5D7188;strokeWidth=1.25;startArrow=diamond;startFill=1;endArrow=none;endFill=1;dashed=0;exitX=0.50000;exitY=1.00000;exitPerimeter=0;entryX=0.50000;entryY=0.00000;entryPerimeter=0;" value="" source="Location" target="Zone">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="new-16" value="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="201" y="846" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-17" value="0..*" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="201" y="903" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-18" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=1;strokeColor=#5D7188;strokeWidth=1.25;startArrow=diamond;startFill=0;endArrow=none;endFill=1;dashed=0;exitX=1.00000;exitY=0.28646;exitPerimeter=0;entryX=0.00000;entryY=0.21825;entryPerimeter=0;" value="" source="Zone" target="AccessPoint">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="new-19" value="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="362" y="957" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-20" value="0..*" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="402" y="957" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-21" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=1;strokeColor=#5D7188;strokeWidth=1.25;startArrow=diamond;startFill=1;endArrow=none;endFill=1;dashed=0;exitX=1.00000;exitY=0.18651;exitPerimeter=0;entryX=0.00000;entryY=0.30921;entryPerimeter=0;" value="" source="User" target="FaceData">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="new-22" value="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="762" y="154" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-23" value="0..*" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="802" y="154" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-24" edge="1" parent="1" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;strokeColor=#5D7188;strokeWidth=1.25;startArrow=none;startFill=1;endArrow=none;endFill=1;dashed=0;exitX=1.00000;exitY=0.77381;exitPerimeter=0;entryX=0.00000;entryY=0.19397;entryPerimeter=0;" value="" source="User" target="UserAccessPlan">
+        <mxCell id="e162" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1" source="user" target="consent">
           <mxGeometry relative="1" as="geometry">
+            <mxPoint x="480" y="775" as="sourcePoint" />
+            <mxPoint x="590" y="1285" as="targetPoint" />
             <Array as="points">
-              <mxPoint x="800" y="325" />
-              <mxPoint x="800" y="530" />
+              <mxPoint x="535" y="775" />
+              <mxPoint x="535" y="1285" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="new-25" value="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="762" y="302" width="36" height="18" as="geometry" />
+        <mxCell id="v163" value="0..1" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="485" y="742" width="45" height="28" as="geometry" />
         </mxCell>
-        <mxCell id="new-26" value="0..*" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="802" y="507" width="36" height="18" as="geometry" />
+        <mxCell id="v164" value="0..*" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="538" y="1252" width="48" height="28" as="geometry" />
         </mxCell>
-        <mxCell id="new-27" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=1;strokeColor=#5D7188;strokeWidth=1.25;startArrow=none;startFill=1;endArrow=none;endFill=1;dashed=0;exitX=1.00000;exitY=0.47414;exitPerimeter=0;entryX=0.00000;entryY=0.47414;entryPerimeter=0;" value="" source="AccessPlan" target="UserAccessPlan">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="v165" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="80" y="1440" width="400" height="190" as="geometry" />
         </mxCell>
-        <mxCell id="new-28" value="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="762" y="572" width="36" height="18" as="geometry" />
+        <mxCell id="v166" value="Token &amp; role responsibilities" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="96" y="1446" width="368" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="new-29" value="0..*" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="802" y="572" width="36" height="18" as="geometry" />
+        <mxCell id="v167" value="AuthSession owns 0..* refresh tokens.&#xA;Role owns 0..* capabilities.&#xA;User owns 0..* sessions." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="96" y="1482" width="368" height="142" as="geometry" />
         </mxCell>
-        <mxCell id="new-30" edge="1" parent="1" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;strokeColor=#5D7188;strokeWidth=1.25;startArrow=none;startFill=1;endArrow=none;endFill=1;dashed=0;exitX=0.50000;exitY=1.00000;exitPerimeter=0;entryX=0.50000;entryY=0.00000;entryPerimeter=0;" value="" source="AccessPlan" target="Permission">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="600" y="790" />
-              <mxPoint x="1000" y="790" />
-            </Array>
-          </mxGeometry>
+        <mxCell id="v168" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1640" y="1500" width="720" height="145" as="geometry" />
         </mxCell>
-        <mxCell id="new-31" value="0..1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="601" y="721" width="36" height="18" as="geometry" />
+        <mxCell id="v169" value="Cross-domain associations" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1656" y="1506" width="688" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="new-32" value="0..*" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="1001" y="803" width="36" height="18" as="geometry" />
+        <mxCell id="v170" value="Organization 1 → 0..* users, locations, plans. User 1 → 0..* terms, templates, preferences; consent has 0..1 historical user (1 when current). User / plan 0..1 XOR → permissions; Zone 1 → 0..* permissions. Logs: optional user, exactly one point. Notification: optional historical recipient/source; active recipient and one source." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1656" y="1542" width="688" height="97" as="geometry" />
         </mxCell>
-        <mxCell id="new-33" edge="1" parent="1" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;strokeColor=#5D7188;strokeWidth=1.25;startArrow=none;startFill=1;endArrow=none;endFill=1;dashed=0;exitX=0.84375;exitY=1.00000;exitPerimeter=0;entryX=1.00000;entryY=0.27574;entryPerimeter=0;" value="" source="User" target="Permission">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="710" y="435" />
-              <mxPoint x="1195" y="435" />
-              <mxPoint x="1195" y="900" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="new-34" value="0..1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="711" y="386" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-35" value="0..*" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="1162" y="877" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-36" edge="1" parent="1" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;strokeColor=#5D7188;strokeWidth=1.25;startArrow=none;startFill=1;endArrow=none;endFill=1;dashed=0;exitX=1.00000;exitY=0.54688;exitPerimeter=0;entryX=0.00000;entryY=0.38603;entryPerimeter=0;" value="" source="Zone" target="Permission">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="395" y="1030" />
-              <mxPoint x="395" y="810" />
-              <mxPoint x="815" y="810" />
-              <mxPoint x="815" y="930" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="new-37" value="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="362" y="1007" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-38" value="0..*" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="802" y="907" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-39" edge="1" parent="1" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;strokeColor=#5D7188;strokeWidth=1.25;startArrow=none;startFill=1;endArrow=none;endFill=1;dashed=0;exitX=0.50000;exitY=0.00000;exitPerimeter=0;entryX=0.50000;entryY=0.00000;entryPerimeter=0;" value="" source="User" target="AccessLog">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="600" y="102" />
-              <mxPoint x="1400" y="102" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="new-40" value="0..1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="601" y="108" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-41" value="0..*" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="1401" y="463" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-42" edge="1" parent="1" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;strokeColor=#5D7188;strokeWidth=1.25;startArrow=none;startFill=1;endArrow=none;endFill=1;dashed=0;exitX=0.50000;exitY=1.00000;exitPerimeter=0;entryX=0.50000;entryY=1.00000;entryPerimeter=0;" value="" source="AccessPoint" target="AccessLog">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="600" y="1310" />
-              <mxPoint x="1400" y="1310" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="new-43" value="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="601" y="1181" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-44" value="0..*" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="1401" y="661" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-45" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=1;strokeColor=#5D7188;strokeWidth=1.25;startArrow=none;startFill=1;endArrow=none;endFill=1;dashed=1;" value="">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="1000" y="790" as="sourcePoint" />
-            <mxPoint x="1195" y="790" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="new-46" value="{xor}" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="1070" y="763" width="60" height="22" as="geometry" />
-        </mxCell>
-        <mxCell id="new-47" edge="1" parent="1" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;strokeColor=#5D7188;strokeWidth=1.25;startArrow=none;startFill=1;endArrow=none;endFill=1;dashed=0;exitX=0.92188;exitY=0.00000;exitPerimeter=0;entryX=0.00000;entryY=0.19397;entryPerimeter=0;" value="" source="User" target="NotificationPreference">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="735" y="115" />
-              <mxPoint x="1695" y="115" />
-              <mxPoint x="1695" y="190" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="new-48" value="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="736" y="108" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-49" value="0..*" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="1702" y="167" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-50" edge="1" parent="1" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;strokeColor=#5D7188;strokeWidth=1.25;startArrow=none;startFill=1;endArrow=none;endFill=1;dashed=0;exitX=1.00000;exitY=0.05952;exitPerimeter=0;entryX=0.00000;entryY=0.17045;entryPerimeter=0;" value="" source="User" target="Notification">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="780" y="145" />
-              <mxPoint x="780" y="390" />
-              <mxPoint x="1660" y="390" />
-              <mxPoint x="1660" y="535" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="new-51" value="0..1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="762" y="122" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-52" value="0..*" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="1702" y="512" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-53" edge="1" parent="1" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;strokeColor=#5D7188;strokeWidth=1.25;startArrow=none;startFill=1;endArrow=none;endFill=1;dashed=0;exitX=0.00000;exitY=0.52632;exitPerimeter=0;entryX=0.00000;entryY=0.78125;entryPerimeter=0;" value="" source="Organization" target="Notification">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="15" y="490" />
-              <mxPoint x="15" y="1350" />
-              <mxPoint x="1690" y="1350" />
-              <mxPoint x="1690" y="750" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="new-54" value="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="2" y="467" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-55" value="0..*" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="1702" y="727" width="36" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="new-56" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=1;strokeColor=#5D7188;strokeWidth=1.25;startArrow=none;startFill=1;endArrow=block;endFill=1;dashed=1;exitX=0.47191;exitY=0.00000;exitPerimeter=0;entryX=0.47191;entryY=1.00000;entryPerimeter=0;" value="" source="NotificationService" target="Notification">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="new-57" edge="1" parent="1" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;strokeColor=#5D7188;strokeWidth=1.25;startArrow=none;startFill=1;endArrow=block;endFill=1;dashed=1;exitX=1.00000;exitY=0.34884;exitPerimeter=0;entryX=1.00000;entryY=0.32328;entryPerimeter=0;" value="" source="NotificationService" target="NotificationPreference">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="2210" y="1010" />
-              <mxPoint x="2210" y="220" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="new-58" value="Constraints: one Permission owner (User or AccessPlan); one preference per user/channel/event; notifications are asynchronous and tenant-scoped." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=14;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="40" y="1380" width="2150" height="35" as="geometry" />
+        <mxCell id="v171" value="Services coordinate enrollment, authorization and hardware dispatch under the shared tenant/user lock; credential recovery uses protected delegation. Conceptual classes omit physical keys and storage columns. See the ER diagram for all physical relationships." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=21;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="80" y="1670" width="2280" height="85" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

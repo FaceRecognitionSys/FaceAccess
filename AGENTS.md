@@ -11,7 +11,7 @@ Read these documents before making relevant changes:
 - [docs/DatabaseSchema.md](docs/DatabaseSchema.md) for the 23-table design and enforcement responsibilities.
 - [docs/TechStack.md](docs/TechStack.md) for technology choices.
 
-The diagrams predate the approved schema revision. When diagram alignment is in scope, reconcile them against the database schema and decision register. The project manager approves architectural changes. Follow the user's current task scope and explicit authorization.
+The diagrams are aligned with the approved 23-table schema revision. When diagram alignment is in scope, reconcile them against the database schema and decision register. The project manager approves architectural changes. Follow the user's current task scope and explicit authorization.
 
 ## Implementation principles
 

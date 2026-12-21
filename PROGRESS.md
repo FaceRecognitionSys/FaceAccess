@@ -9,6 +9,7 @@
 - [x] Functional and non-functional requirements documented.
 - [x] Technology stack selected for the modular FastAPI backend, React frontend and PostgreSQL database.
 - [x] Initial ER, class, system architecture, use case and access-flow diagrams present.
+- [x] All six diagram pairs aligned with DatabaseSchema.md and DECISIONS.md. Verified all 23 physical tables and 268 columns, tenant relationships and multiplicities, conceptual UML separation, authentication/recovery, access authorization and dispatch, biometric consent, and email/WhatsApp delivery flows. Draw.io source and matching PNGs reviewed at design level.
 - [x] Read-only database design review completed. Management conditionally approved retention of the 23-table architecture.
 - [x] Approved biometric storage, tenant isolation, authentication and access-control decisions recorded in [DECISIONS.md](docs/DECISIONS.md).
 - [x] Logical schema and enforcement responsibilities documented in [DatabaseSchema.md](docs/DatabaseSchema.md).
@@ -23,7 +24,6 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 ## Pending work
 
 - [ ] Resolve outstanding architectural and operational decisions in the decision register.
-- [ ] Align existing diagrams with the approved schema when authorized.
 - [ ] Record reproducible setup instructions and pin remaining dependency versions using the verified environment.
 - [ ] Implement and validate database migrations, tenant-aware foreign keys, RLS, roles, provisioning and deletion behavior against a disposable PostgreSQL instance.
 - [ ] Implement authentication, refresh rotation, administrative MFA and terminal password fallback.
@@ -39,7 +39,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 |---|---|
 | Requirements | Existing `docs/Requirements.md` retained |
 | Architecture | 23-table design conditionally approved, documented |
-| Existing diagrams | Present, pending alignment |
+| Existing diagrams | Six Draw.io sources and six PNGs aligned and verified against the schema and decision register. XML structure, table/column coverage and image dimensions checked; design-level review complete. |
 | Python environment | Python 3.11.9, FastAPI and Uvicorn successfully tested, per project manager |
 | PostgreSQL and pgvector | PostgreSQL 17.12 and pgvector successfully tested, per project manager |
 | Schema and migrations | Design specification only, runtime validation pending |
@@ -48,10 +48,11 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 ## Next milestone
 
-Resolve design questions, authorize diagram alignment and establish a reproducible development environment before implementing database migrations. Set a production acceptance checklist covering all FR and NFR requirements.
+Resolve remaining design questions and establish a reproducible development environment before implementing database migrations. Set a production acceptance checklist covering all FR and NFR requirements.
 
 ## Change log
 
 | Date | Update |
 |---|---|
-| 2026-12-21 | Finalized the conditionally approved database baseline and management documentation. Existing diagrams remain pending alignment. Recorded the project manager's confirmation of successful environment and initial endpoint tests. |
+| 2026-12-21 | Finalized the conditionally approved database baseline and management documentation. Recorded the project manager's confirmation of successful environment and initial endpoint tests. |
+| 2026-12-21 | Aligned all six Draw.io/PNG diagram pairs with the approved database design and decisions. Verified physical ER coverage, conceptual classes and use cases, authorization and consent flows, and asynchronous notifications. Database implementation and runtime validation remain pending. |

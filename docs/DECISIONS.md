@@ -2,7 +2,7 @@
 
 **Baseline:** 2026-12-21 | **Status:** Conditionally approved by the project manager
 
-The [requirements](Requirements.md) remain the scope authority. This register records the decisions provided in the conditional approval and design elaborations. [DatabaseSchema.md](DatabaseSchema.md) defines the complete baseline. Existing diagrams require a later alignment review.
+The [requirements](Requirements.md) remain the scope authority. This register records the decisions provided in the conditional approval and design elaborations. [DatabaseSchema.md](DatabaseSchema.md) defines the complete baseline. The six existing diagram pairs have been aligned with this baseline.
 
 ## Approved decisions
 
@@ -53,7 +53,7 @@ These choices make the approved architecture implementable and should be revisit
 | O12 | Cross-tenant identity or shared hardware and directional zones | Baseline supports one organization per user, one access point per device and one zone per access point. Evaluate future requirements for shared identity, controllers or separate source/destination zones. | Before scope expansion |
 | O13 | Time-zone and daylight-saving business policies | Confirm overnight and repeated/missing local-time behavior. Define how changes to location time zones affect future permissions and reporting. | Access management |
 | O14 | Authorization concurrency and command boundary | Validate shared tenant/user locking for face, password and manual commands, cache invalidation, credential/session revocation, pending cancellation, controller acknowledgment and short-lived commands under races. | Recognition/hardware integration |
-| O15 | Diagram alignment and schema implementation validation | Update diagrams when authorized, then verify migration DDL, foreign-key actions, negative RLS tests and concurrency on a disposable database before deployment. | Database implementation |
+| O15 | Schema implementation validation | Diagram alignment is complete. Verify migration DDL, foreign-key actions, negative RLS tests and concurrency on a disposable database before deployment. | Database implementation |
 
 ## References
 

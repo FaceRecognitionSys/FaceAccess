@@ -1,144 +1,353 @@
-<?xml version='1.0' encoding='utf-8'?>
-<mxfile host="app.diagrams.net" type="device" version="26.0.0">
-  <diagram id="faceaccess-architecture" name="System Architecture">
-    <mxGraphModel dx="1440" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="1000" math="0" shadow="0">
+<?xml version="1.0" encoding="utf-8"?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="SystemArchitectureDiagram" name="FaceAccess | System architecture">
+    <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" background="#FFFFFF" pageWidth="2480" pageHeight="1560">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" value="FaceAccess — System Architecture" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=32;fontColor=#24364b;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="40" y="23" width="1360" height="48" as="geometry" />
+        <mxCell id="v1" value="FaceAccess | System architecture" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=35;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="25" width="2400" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="subtitle" value="Logical architecture  /  Universal face recognition and access control" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=17;fontColor=#526579;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry x="40" y="74" width="1360" height="28" as="geometry" />
+        <mxCell id="v2" value="Modular FastAPI backend • tenant-scoped PostgreSQL • site hardware safety boundary • external notification providers" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="82" width="2400" height="45" as="geometry" />
         </mxCell>
-        <mxCell id="lhead" value="CLIENTS &amp; SITE DEVICES" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=15;fontColor=#526579;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="50" y="113" width="300" height="28" as="geometry" />
-        </mxCell>
-        <mxCell id="rhead" value="DATA &amp; EXTERNAL SERVICES" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=15;fontColor=#526579;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="1090" y="113" width="300" height="28" as="geometry" />
-        </mxCell>
-        <mxCell id="backend" value="" style="rounded=1;arcSize=3;html=1;fillColor=#f8fafc;strokeColor=#7794b7;strokeWidth=2;" vertex="1" parent="1">
-          <mxGeometry x="520" y="125" width="400" height="790" as="geometry" />
-        </mxCell>
-        <mxCell id="bhead" value="FaceAccess Backend" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=24;fontColor=#24364b;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="540" y="140" width="360" height="40" as="geometry" />
-        </mxCell>
-        <mxCell id="bsub" value="Logical modules (one deployable backend)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=14;fontColor=#526579;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry x="540" y="181" width="360" height="25" as="geometry" />
-        </mxCell>
-        <mxCell id="dashboard" value="&lt;b&gt;Admin / Operator Dashboard&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 14px; color: #40566d;&quot;&gt;Manage users, plans, permissions,&lt;br&gt;logs and manual gate requests&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f2f6fc;strokeColor=#7794b7;strokeWidth=1.5;fontFamily=Arial;fontSize=18;fontColor=#24364b;align=center;verticalAlign=middle;spacing=7;" vertex="1" parent="1">
-          <mxGeometry x="50" y="160" width="300" height="100" as="geometry" />
-        </mxCell>
-        <mxCell id="terminal" value="&lt;b&gt;Access Terminal&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 14px; color: #40566d;&quot;&gt;Capture request, alternative login,&lt;br&gt;show access result&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f2f6fc;strokeColor=#7794b7;strokeWidth=1.5;fontFamily=Arial;fontSize=18;fontColor=#24364b;align=center;verticalAlign=middle;spacing=7;" vertex="1" parent="1">
-          <mxGeometry x="50" y="340" width="300" height="100" as="geometry" />
-        </mxCell>
-        <mxCell id="camera" value="&lt;b&gt;Camera&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 14px; color: #40566d;&quot;&gt;Capture facial image&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f1f7f4;strokeColor=#79a292;strokeWidth=1.5;fontFamily=Arial;fontSize=18;fontColor=#24364b;align=center;verticalAlign=middle;spacing=7;" vertex="1" parent="1">
-          <mxGeometry x="50" y="505" width="300" height="90" as="geometry" />
-        </mxCell>
-        <mxCell id="controller" value="&lt;b&gt;Gate Controller&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 14px; color: #40566d;&quot;&gt;Execute authorized commands;&lt;br&gt;monitor obstacles and passage&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f1f7f4;strokeColor=#79a292;strokeWidth=1.5;fontFamily=Arial;fontSize=18;fontColor=#24364b;align=center;verticalAlign=middle;spacing=7;" vertex="1" parent="1">
-          <mxGeometry x="50" y="650" width="300" height="100" as="geometry" />
-        </mxCell>
-        <mxCell id="gate" value="&lt;b&gt;Door / Gate / Turnstile&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 14px; color: #40566d;&quot;&gt;Physical access mechanism&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f1f7f4;strokeColor=#79a292;strokeWidth=1.5;fontFamily=Arial;fontSize=18;fontColor=#24364b;align=center;verticalAlign=middle;spacing=7;" vertex="1" parent="1">
-          <mxGeometry x="50" y="810" width="300" height="85" as="geometry" />
-        </mxCell>
-        <mxCell id="api" value="&lt;b&gt;API &amp;amp; Authentication&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 14px; color: #40566d;&quot;&gt;Secure sessions, roles, tenant checks&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#a5b6c8;strokeWidth=1.5;fontFamily=Arial;fontSize=18;fontColor=#24364b;align=center;verticalAlign=middle;spacing=7;" vertex="1" parent="1">
-          <mxGeometry x="545" y="225" width="350" height="87" as="geometry" />
-        </mxCell>
-        <mxCell id="manage" value="&lt;b&gt;Management Module&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 14px; color: #40566d;&quot;&gt;Users, consent, plans, zones, devices&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#a5b6c8;strokeWidth=1.5;fontFamily=Arial;fontSize=18;fontColor=#24364b;align=center;verticalAlign=middle;spacing=7;" vertex="1" parent="1">
-          <mxGeometry x="545" y="332" width="350" height="87" as="geometry" />
-        </mxCell>
-        <mxCell id="face" value="&lt;b&gt;Face Recognition Module&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 14px; color: #40566d;&quot;&gt;Detection, liveness, embedding match&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#a5b6c8;strokeWidth=1.5;fontFamily=Arial;fontSize=18;fontColor=#24364b;align=center;verticalAlign=middle;spacing=7;" vertex="1" parent="1">
-          <mxGeometry x="545" y="439" width="350" height="87" as="geometry" />
-        </mxCell>
-        <mxCell id="access" value="&lt;b&gt;Access Control Module&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 14px; color: #40566d;&quot;&gt;Validate permissions; grant or deny&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#a5b6c8;strokeWidth=1.5;fontFamily=Arial;fontSize=18;fontColor=#24364b;align=center;verticalAlign=middle;spacing=7;" vertex="1" parent="1">
-          <mxGeometry x="545" y="546" width="350" height="87" as="geometry" />
-        </mxCell>
-        <mxCell id="audit" value="&lt;b&gt;Audit &amp;amp; Reporting Module&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 14px; color: #40566d;&quot;&gt;Record attempts, history, statistics&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#a5b6c8;strokeWidth=1.5;fontFamily=Arial;fontSize=18;fontColor=#24364b;align=center;verticalAlign=middle;spacing=7;" vertex="1" parent="1">
-          <mxGeometry x="545" y="653" width="350" height="87" as="geometry" />
-        </mxCell>
-        <mxCell id="notify" value="&lt;b&gt;Notification Module&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 14px; color: #40566d;&quot;&gt;Queue, consent, retries and delivery status&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#a5b6c8;strokeWidth=1.5;fontFamily=Arial;fontSize=18;fontColor=#24364b;align=center;verticalAlign=middle;spacing=7;" vertex="1" parent="1">
-          <mxGeometry x="545" y="760" width="350" height="87" as="geometry" />
-        </mxCell>
-        <mxCell id="db" value="&lt;b&gt;Database&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 14px; color: #40566d;&quot;&gt;Users, permissions, plans, audit logs,&lt;br&gt;consent, embeddings, notification jobs&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff8e9;strokeColor=#c4a16a;strokeWidth=1.5;fontFamily=Arial;fontSize=18;fontColor=#24364b;align=center;verticalAlign=middle;spacing=7;" vertex="1" parent="1">
-          <mxGeometry x="1090" y="225" width="300" height="130" as="geometry" />
-        </mxCell>
-        <mxCell id="safety" value="&lt;b&gt;Safety Boundary&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 14px; color: #40566d;&quot;&gt;Emergency egress independent of app;&lt;br&gt;entry denied if no valid authorization&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f7f7f8;strokeColor=#a3aab3;strokeWidth=1.5;fontFamily=Arial;fontSize=18;fontColor=#24364b;align=center;verticalAlign=middle;spacing=7;" vertex="1" parent="1">
-          <mxGeometry x="1090" y="805" width="300" height="110" as="geometry" />
-        </mxCell>
-        <mxCell id="e1" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;strokeColor=#526579;strokeWidth=1.7;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.10759493670886076;exitPerimeter=0;entryPerimeter=0;" edge="1" parent="1" source="dashboard" target="backend">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="el1" value="HTTPS / API&lt;br&gt;requests &amp; responses" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=13;fontColor=#40566d;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry x="352" y="169" width="166" height="39" as="geometry" />
-        </mxCell>
-        <mxCell id="e2" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;strokeColor=#526579;strokeWidth=1.7;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=1.0;exitY=0.45;entryX=0.0;entryY=0.3291139240506329;exitPerimeter=0;entryPerimeter=0;" edge="1" parent="1" source="terminal" target="backend">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="el2" value="Secure request&lt;br&gt;&amp; access decision" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=13;fontColor=#40566d;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry x="352" y="344" width="166" height="39" as="geometry" />
-        </mxCell>
-        <mxCell id="e3" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;strokeColor=#526579;strokeWidth=1.7;endArrow=block;endFill=1;startArrow=none;startFill=1;exitX=0.5;exitY=0.0;entryX=0.5;entryY=1.0;exitPerimeter=0;entryPerimeter=0;" edge="1" parent="1" source="camera" target="terminal">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="el3" value="Image / stream" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=13;fontColor=#40566d;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry x="207" y="452" width="139" height="40" as="geometry" />
-        </mxCell>
-        <mxCell id="e4" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;strokeColor=#526579;strokeWidth=1.7;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=1.0;exitY=0.85;entryX=1.0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;" edge="1" parent="1" source="terminal" target="controller">
+        <mxCell id="e3" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#B9CDD9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="134" as="sourcePoint" />
+            <mxPoint x="2440" y="134" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v4" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="155" width="520" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="v5" value="Administrator / operator dashboard" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="56" y="161" width="488" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="v6" value="React over HTTPS. Password + production MFA; roles, users, plans, permissions, logs, manual commands." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="56" y="197" width="488" height="97" as="geometry" />
+        </mxCell>
+        <mxCell id="v7" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="360" width="520" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="v8" value="Access terminal + camera" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="56" y="366" width="488" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="v9" value="Trusted device identity; face-image capture; secure password fallback; point-bound requests." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="56" y="402" width="488" height="107" as="geometry" />
+        </mxCell>
+        <mxCell id="v10" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFF4DB;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="660" width="520" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="v11" value="Gate controller (ESP32 proposed)" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="56" y="666" width="488" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="v12" value="Authenticate commands, enforce deadline, deduplicate IDs, report passage/obstacles/faults." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="56" y="702" width="488" height="102" as="geometry" />
+        </mxCell>
+        <mxCell id="v13" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFF4DB;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="920" width="520" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="v14" value="Door / gate / turnstile" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="56" y="926" width="488" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="v15" value="Independent emergency egress, obstacle protection and safe closure. Deny new entry on unverifiable authorization." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="56" y="962" width="488" height="102" as="geometry" />
+        </mxCell>
+        <mxCell id="v16" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="680" y="155" width="1040" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="v17" value="HTTPS API &amp; trusted tenant bootstrap" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="696" y="161" width="1008" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="v18" value="Verify JWT/session, device proof or provisioning/worker identity. Transaction-local tenant context; restricted lookup. Current capability and MFA checks." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="696" y="197" width="1008" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="v19" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="680" y="345" width="505" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="v20" value="Authentication &amp; management" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="696" y="351" width="473" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="v21" value="Argon2id / JWT / rotating refresh tokens; protected credential recovery and delegation; users, consent, facilities, devices, plans." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="696" y="387" width="473" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="v22" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1215" y="345" width="505" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="v23" value="Recognition" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1231" y="351" width="473" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="v24" value="YuNet + liveness method to be selected; SFace; decrypt current templates in Python tenant memory, no persisted plaintext vectors." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1231" y="387" width="473" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="v25" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="680" y="585" width="1040" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="v26" value="Access control &amp; command dispatcher" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="696" y="591" width="1008" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="v27" value="Default deny; additive direct or valid subscription grants; absolute dates and local hours. Manual authority/MFA. Tenant + user locking; fresh proof and policy checks at decision and bounded dispatch; cancel stale commands." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="696" y="627" width="1008" height="127" as="geometry" />
+        </mxCell>
+        <mxCell id="v28" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="680" y="845" width="505" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="v29" value="Audit &amp; reporting" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="696" y="851" width="473" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="v30" value="Access decisions, command outcomes, gate events, administrative audit. Search/statistics, controlled erasure and provisional retention." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="696" y="887" width="473" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="v31" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1215" y="845" width="505" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="v32" value="Notification module + worker" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1231" y="851" width="473" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="v33" value="Per-event/channel opt-in, verified contact, tenant configuration, role and source checks; durable queue, leases, retries, deduplication and cancellation." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1231" y="887" width="473" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="v34" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1830" y="155" width="610" height="245" as="geometry" />
+        </mxCell>
+        <mxCell id="v35" value="PostgreSQL 17.12" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1846" y="161" width="578" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="v36" value="23-table baseline: composite tenant FKs + forced RLS.&#xA;Argon2id hashes, revocable sessions, consent, permissions, command/event/audit, jobs.&#xA;Application-encrypted BYTEA; pgvector installed, persistent search deferred." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1846" y="197" width="578" height="197" as="geometry" />
+        </mxCell>
+        <mxCell id="v37" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFF4DB;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1830" y="470" width="610" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="v38" value="External key / secret manager" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1846" y="476" width="578" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="v39" value="Encryption and signing keys, device trust, provider credentials. Key deployment model pending." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1846" y="512" width="578" height="97" as="geometry" />
+        </mxCell>
+        <mxCell id="v40" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1830" y="775" width="610" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="v41" value="Email provider" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1846" y="781" width="578" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="v42" value="SMTP or transactional email API. Verified contact; delivery status where supported." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1846" y="817" width="578" height="97" as="geometry" />
+        </mxCell>
+        <mxCell id="v43" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1830" y="1045" width="610" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="v44" value="WhatsApp Business Cloud API" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1846" y="1051" width="578" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="v45" value="Official API, approved templates when required, signed callbacks; external provider failure isolated from access." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1846" y="1087" width="578" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="v46" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFF4DB;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="680" y="1180" width="1040" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="v47" value="Operational boundaries" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="696" y="1186" width="1008" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="v48" value="Dedicated provisioning, scheduler and webhook identity routes; restricted lookup before tenant context. Store minimal metadata; no biometrics in messages. Recovery, liveness, retention and hardware details remain pending. FR01–FR34 and NFR01–NFR12 remain acceptance scope." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="696" y="1222" width="1008" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="e49" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="560" y="228" as="sourcePoint" />
+            <mxPoint x="680" y="228" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v50" value="HTTPS" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="570" y="193" width="100" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="e51" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="560" y="435" as="sourcePoint" />
+            <mxPoint x="680" y="253" as="targetPoint" />
             <Array as="points">
-              <mxPoint x="408" y="425" />
-              <mxPoint x="408" y="700" />
+              <mxPoint x="620" y="435" />
+              <mxPoint x="620" y="253" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="el4" value="Authorized&lt;br&gt;command /&lt;br&gt;status" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=13;fontColor=#40566d;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry x="413" y="523" width="102" height="66" as="geometry" />
+        <mxCell id="v52" value="TLS" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="565" y="402" width="100" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="e5" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;strokeColor=#526579;strokeWidth=1.7;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;exitPerimeter=0;entryPerimeter=0;" edge="1" parent="1" source="controller" target="gate">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="el5" value="Actuation / sensors" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=13;fontColor=#40566d;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry x="207" y="765" width="140" height="35" as="geometry" />
-        </mxCell>
-        <mxCell id="e6" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;strokeColor=#526579;strokeWidth=1.7;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=1.0;exitY=0.2088607594936709;entryX=0.0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;" edge="1" parent="1" source="backend" target="db">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="el6" value="Secure queries&lt;br&gt;&amp; results" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=13;fontColor=#40566d;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry x="922" y="250" width="166" height="38" as="geometry" />
-        </mxCell>
-        <mxCell id="dnote" value="Data protection&lt;br&gt;Encrypted biometric data; password hashes;&lt;br&gt;organization isolation; retention controls." style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=14;fontColor=#40566d;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry x="1090" y="380" width="300" height="110" as="geometry" />
-        </mxCell>
-        <mxCell id="foot" value="Design assumption: central backend and local site terminal/controller; technology and deployment choices remain open." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=15;fontColor=#526579;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry x="40" y="942" width="1360" height="35" as="geometry" />
-        </mxCell>
-        <mxCell id="emailProvider" value="&lt;b&gt;Email Provider&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 14px; color: #40566d;&quot;&gt;SMTP / transactional email API&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff8e9;strokeColor=#c4a16a;strokeWidth=1.5;fontFamily=Arial;fontSize=18;fontColor=#24364b;align=center;verticalAlign=middle;spacing=7;" vertex="1" parent="1">
-          <mxGeometry x="1090" y="520" width="300" height="100" as="geometry" />
-        </mxCell>
-        <mxCell id="waProvider" value="&lt;b&gt;WhatsApp Business Cloud API&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 14px; color: #40566d;&quot;&gt;Meta | templates and status webhooks&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff8e9;strokeColor=#c4a16a;strokeWidth=1.5;fontFamily=Arial;fontSize=18;fontColor=#24364b;align=center;verticalAlign=middle;spacing=7;" vertex="1" parent="1">
-          <mxGeometry x="1090" y="655" width="300" height="100" as="geometry" />
-        </mxCell>
-        <mxCell id="new-1" edge="1" parent="1" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;strokeColor=#5D7188;strokeWidth=1.25;startArrow=block;startFill=1;endArrow=block;endFill=1;dashed=0;exitX=1.00000;exitY=0.28736;exitPerimeter=0;entryX=0.00000;entryY=0.50000;entryPerimeter=0;" value="" source="notify" target="emailProvider">
+        <mxCell id="e53" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
+            <mxPoint x="932" y="275" as="sourcePoint" />
+            <mxPoint x="932" y="345" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e54" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1467" y="275" as="sourcePoint" />
+            <mxPoint x="1467" y="345" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e55" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="932" y="515" as="sourcePoint" />
+            <mxPoint x="932" y="585" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e56" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1467" y="515" as="sourcePoint" />
+            <mxPoint x="1467" y="585" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e57" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#0D766E;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="680" y="672" as="sourcePoint" />
+            <mxPoint x="560" y="672" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v58" value="command" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="562" y="637" width="110" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="e59" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="560" y="785" as="sourcePoint" />
+            <mxPoint x="680" y="935" as="targetPoint" />
             <Array as="points">
-              <mxPoint x="965" y="785" />
-              <mxPoint x="965" y="570" />
+              <mxPoint x="625" y="785" />
+              <mxPoint x="625" y="935" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="new-2" edge="1" parent="1" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;strokeColor=#5D7188;strokeWidth=1.25;startArrow=block;startFill=1;endArrow=block;endFill=1;dashed=0;exitX=1.00000;exitY=0.74713;exitPerimeter=0;entryX=0.00000;entryY=0.50000;entryPerimeter=0;" value="" source="notify" target="waProvider">
+        <mxCell id="v60" value="events" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="566" y="817" width="100" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="e61" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#0D766E;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
+            <mxPoint x="300" y="810" as="sourcePoint" />
+            <mxPoint x="300" y="920" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v62" value="local safety" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="315" y="848" width="145" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="e63" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="932" y="760" as="sourcePoint" />
+            <mxPoint x="932" y="845" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v64" value="record" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="945" y="783" width="100" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="e65" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1467" y="760" as="sourcePoint" />
+            <mxPoint x="1467" y="845" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v66" value="enqueue" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1480" y="783" width="110" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="e67" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1720" y="215" as="sourcePoint" />
+            <mxPoint x="1830" y="215" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v68" value="RLS" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1725" y="178" width="100" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="e69" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1720" y="430" as="sourcePoint" />
+            <mxPoint x="1830" y="350" as="targetPoint" />
             <Array as="points">
-              <mxPoint x="1025" y="825" />
-              <mxPoint x="1025" y="705" />
+              <mxPoint x="1770" y="430" />
+              <mxPoint x="1770" y="350" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="new-3" value="Send / status" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="977" y="533" width="106" height="32" as="geometry" />
+        <mxCell id="v70" value="query" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1725" y="395" width="100" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="new-4" value="HTTPS" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=12;fontColor=#263746;fontStyle=0;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="1028" y="665" width="61" height="30" as="geometry" />
+        <mxCell id="e71" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1720" y="490" as="sourcePoint" />
+            <mxPoint x="1830" y="520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v72" value="keys" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1730" y="475" width="90" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="e73" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1720" y="645" as="sourcePoint" />
+            <mxPoint x="1830" y="380" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1780" y="645" />
+              <mxPoint x="1780" y="380" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e74" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1720" y="920" as="sourcePoint" />
+            <mxPoint x="1830" y="390" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1800" y="920" />
+              <mxPoint x="1800" y="390" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e75" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#0D766E;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1720" y="875" as="sourcePoint" />
+            <mxPoint x="1830" y="830" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1770" y="875" />
+              <mxPoint x="1770" y="830" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v76" value="send" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1725" y="840" width="100" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="e77" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1830" y="900" as="sourcePoint" />
+            <mxPoint x="1720" y="900" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v78" value="status" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1730" y="905" width="100" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="e79" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#0D766E;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1720" y="985" as="sourcePoint" />
+            <mxPoint x="1830" y="1100" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1775" y="985" />
+              <mxPoint x="1775" y="1100" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v80" value="send" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1720" y="1030" width="105" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="e81" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1830" y="1175" as="sourcePoint" />
+            <mxPoint x="1720" y="1010" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1750" y="1175" />
+              <mxPoint x="1750" y="1010" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v82" value="callback" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="1726" y="1135" width="100" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="v83" value="Legend: solid arrows = authenticated request, query, command or delivery. Dashed arrows = asynchronous queue, status or reconciliation. External provider calls run outside physical-entry decision transactions." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=21;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1390" width="2400" height="95" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
