@@ -12,8 +12,8 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 42** (migration 0008) |
 | Overall completion | **41 of 180 steps (22.78%)** |
-| Next step | **Step 43** (next sequential checkpoint) |
-| Next task | Implement and test restricted authentication credential verification and the protected administrator MFA enrollment/activation workflow, subject to pending O02, O10 and O11 decisions, as recorded in [PROGRESS.md](PROGRESS.md#next-milestone). |
+| Next step | **Step 43** (next sequential checkpoint, pending management approval) |
+| Next task | Management review of the proposed O02/O10/O11 administrator authentication and activation design. After approval, implement and test the reviewed restricted lookup, proof, TOTP and activation routines beginning with migration 0009. See [proposed design](docs/DECISIONS.md#proposed-administrator-authentication-and-activation-o02-o10-o11) and [PROGRESS.md](PROGRESS.md#next-milestone). |
 
 The original 180-step roadmap is referenced by the project manager but is absent from the current repository and available Git history. The exact original wording of Steps 42–43 and individual earlier statuses have yet to be recovered. The supplied prior total of 40 plus the tested Step 42 gives 41 completed steps. This phase summary and the verified checkpoint are the current repository record. The next task follows the existing authentication milestone and requires reconciliation with the original Step 43 definition when recovered. Preserve its numbering and evidenced statuses. Do not infer which earlier individual steps are outstanding from the aggregate count.
 
@@ -29,6 +29,19 @@ The original 180-step roadmap is referenced by the project manager but is absent
 | 6. Hardware and access history | Simulated gate first, then ESP32 prototype, safe local control, physical event recording and reporting | FR20–FR28 demonstrated, duplicate/stale command handling, offline denial and independent emergency egress validated | Planned |
 | 7. Notifications and dashboard | Email and official WhatsApp API, durable queue, opt-in history, signed webhooks, dashboard integration | FR31–FR32.6 demonstrated, tenant isolation, opt-out races, provider failures and retry tests pass | Planned |
 | 8. Integration and production readiness | End-to-end tests, security and privacy review, operational runbooks, retention approval, deployment and recovery validation | All FR/NFR acceptance criteria met, administrative MFA enforced, hardware safety signed off, backup/restore and deletion tested | Planned |
+
+## Step 43 design review and delivery sequence
+
+**Pending management approval.** The detailed [O02/O10/O11 proposal](docs/DECISIONS.md#proposed-administrator-authentication-and-activation-o02-o10-o11) records the recommended security design, proposed schema/privilege changes, remaining decisions and acceptance tests. The database enrollment milestone through 0008 is implemented and tested. The following items describe the next existing authentication milestone and downstream work without assigning additional numbered steps.
+
+| Sequence | Deliverable | Status / acceptance |
+|---|---|---|
+| Design review | Review current RLS, password enrollment, MFA fields and role boundaries; propose tenant-scoped credential lookup, independently authorized identity proof and MFA activation. | Design documented; pending approval of O02/O10/O11 and relevant infrastructure/schema choices. |
+| Restricted database foundation | After approval, prepare migration 0009 and privileged owner bootstrap for directory lookup, password proof, activation approval, bound TOTP enrollment/verification and atomic initial activation. | Pending. Verify exact privileges, 23 application tables, tenant boundary, replay, cancellation/counter races, rollback and reruns on disposable PostgreSQL. |
+| Application verification and activation | Implement trusted password and TOTP verification, independent platform approval/challenge, encryption/KMS, rate limits and pending flow state; connect to reviewed database routines. | Pending. Verify actual crypto/library behavior, service identities, invalid/expired/replayed proof, audit redaction and fail-closed activation. |
+| Administrative sessions and recovery | Later reviewed session/refresh, reauthentication, factor/password replacement, dual-control recovery and revocation flows. | Pending. Demonstrate production MFA across all privileged operations, protected delegation, token/counter replay and last-admin recovery. |
+
+Completion of this design review does not increment the numbered milestone count. Step 43 remains pending until its approved implementation and tests are complete; the original step wording is still unavailable. All existing FR/NFR and production release gates apply.
 
 ## Production release gates
 
@@ -46,3 +59,4 @@ The original 180-step roadmap is referenced by the project manager but is absent
 |---|---|---|
 | 2026-12-21 | Recorded project-manager-verified checkpoint following Step 41 and reconciled the database/security phase with tested migration 0007. | Existing phase numbering and 180-step denominator preserved. Overall completion 40/180; Step 42 next. No additional numbered completion inferred. |
 | 2026-12-21 | Completed and tested the requested Step 42 initial administrator password enrollment migration. | 41/180 completed; next sequential checkpoint Step 43. Original Step 43 wording remains unavailable. Phase numbering and denominator preserved. |
+| 2026-12-21 | Documented proposed O02/O10/O11 authentication and activation design for management review. | Step 43 implementation pending approval; no additional numbered completion. 41/180 and existing phase/step numbering preserved. |
