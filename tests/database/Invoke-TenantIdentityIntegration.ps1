@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$PostgresBin,
-    [ValidateSet(2, 3, 4, 5, 6)][int]$ThroughMigration = 2
+    [ValidateSet(2, 3, 4, 5, 6, 7)][int]$ThroughMigration = 2
 )
 
 $ErrorActionPreference = 'Stop'
@@ -67,6 +67,10 @@ try {
     foreach ($bootstrap in @('01_create_roles.sql', '02_database_privileges.sql', '03_provision_extensions.sql')) {
         Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database", '-f', "database/bootstrap/$bootstrap"))
     }
+    if ($ThroughMigration -eq 7) {
+        Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database",
+            '-f', 'database/bootstrap/04_provisioning_routine_owner.sql'))
+    }
 
     # Send the generated secret on stdin only, with no query or error echo.
     "CREATE ROLE $migrationLogin LOGIN PASSWORD '$migrationPassword'; GRANT faceaccess_migration TO $migrationLogin WITH INHERIT TRUE, SET TRUE, ADMIN FALSE;" |
@@ -82,7 +86,7 @@ try {
     $manifest = @(Get-Content -Raw database/migrations/manifest.json | ConvertFrom-Json)
     $expectedNames = @('0001_extensions.sql', '0002_tenant_identity_and_sessions.sql',
         '0003_facilities_and_entitlements.sql', '0004_biometrics_access_and_audit.sql', '0005_notifications.sql',
-        '0006_row_security_and_grants.sql')
+        '0006_row_security_and_grants.sql', '0007_organization_provisioning.sql')
     $lastIndex = $ThroughMigration - 1
     if ($manifest.Count -lt $ThroughMigration -or
         ($manifest[0..$lastIndex] -join '|') -cne ($expectedNames[0..$lastIndex] -join '|')) {
@@ -118,9 +122,11 @@ try {
         }
         $previousHistory = $rerunHistory
         Write-Host "Migrations through $('{0:D4}' -f $version) recorded exactly once with unchanged history on rerun."
-        Invoke-Pg psql ($adminConnection + @('-f', $fixtures[$version]))
+        if ($fixtures.ContainsKey($version)) {
+            Invoke-Pg psql ($adminConnection + @('-f', $fixtures[$version]))
+        }
     }
-    if ($ThroughMigration -eq 6) {
+    if ($ThroughMigration -ge 6) {
         foreach ($service in @('runtime', 'authentication', 'provisioning', 'notification', 'retention', 'probe')) {
             $login = "fa_rls_$service"
             $password = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
@@ -142,6 +148,14 @@ try {
         }
         Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/row_security_fixture.sql'))
         Invoke-Pg psql ($adminConnection + @('-U', 'fa_rls_probe', '-f', 'tests/database/row_security_probe.sql'))
+    }
+    if ($ThroughMigration -eq 7) {
+        Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/provisioning_fixture.sql'))
+        foreach ($service in @('runtime', 'authentication', 'notification', 'retention')) {
+            Invoke-Pg psql ($adminConnection + @('-U', "fa_rls_$service", '-f', 'tests/database/provisioning_unauthorized.sql'))
+        }
+        Invoke-Pg psql ($adminConnection + @('-U', 'fa_rls_provisioning', '-f', 'tests/database/provisioning_authorized.sql'))
+        Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/provisioning_assertions.sql'))
     }
 }
 finally {

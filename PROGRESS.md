@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-21
 
-**Current phase:** Database design and initial development setup | **Implementation status:** Initial API tested; database implementation pending | **Production readiness:** Pending implementation and validation.
+**Current phase:** Database implementation and security foundation | **Implementation status:** Initial API tested; all 23 tables and organization provisioning tested on disposable PostgreSQL | **Production readiness:** Pending implementation and validation.
 
 ## Completed design work
 
@@ -27,6 +27,7 @@
 - [x] Implemented and enabled `0004_biometrics_access_and_audit.sql`. The isolated PostgreSQL 17.12 suite verified all 20 implemented application tables, ciphertext storage constraints, consent and command proof relationships, immutable identities, historical deletion and private service ACLs.
 - [x] Implemented and enabled `0005_notifications.sql`. The isolated PostgreSQL 17.12 suite verified all 23 application tables, notification consent snapshots, tenant and event-source constraints, delivery and retry metadata, deduplication and historical deletion.
 - [x] Implemented and enabled `0006_row_security_and_grants.sql`. Verified forced RLS on all 23 tables, transaction-bound tenant checks, and closed service ACLs using actual non-superuser logins on isolated PostgreSQL 17.12.
+- [x] Implemented and enabled `0007_organization_provisioning.sql` and its dedicated non-login routine-owner bootstrap. The isolated PostgreSQL 17.12 suite verified atomic onboarding, default role seeding, inactive administrator registration, audit correlation, duplicate rejection, unauthorized caller denial, rollback and tenant isolation.
 
 The successful setup and endpoint tests are confirmed by the project manager. Full application, schema, security and integration tests remain pending.
 
@@ -52,13 +53,13 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 | Python environment | Python 3.11.9, FastAPI and Uvicorn successfully tested, per project manager |
 | PostgreSQL and extensions | Prior PostgreSQL 17.12 checks confirmed readiness. Recorded supplied verified catalog results for the target database: vector 1.0.0 installed and btree_gist 1.7 available but not enabled. |
 | Database role bootstrap | Both scripts and the [role integration test](tests/database/README.md#verified-run) passed on a disposable PostgreSQL 17.12 cluster. No SQL fixes were needed. The existing FaceAccess database was outside the test connection path. |
-| Schema and migrations | `0001` through `0006` are enabled. The [migration 0006 suite](tests/database/README.md#migration-0006-integration-test) verified forced RLS on all 23 application tables, denied cross-tenant access, fresh context on connection reuse and unchanged history on reruns. Service access stays closed pending reviewed routine migrations. |
+| Schema and migrations | `0001` through `0007` are enabled. The [migration 0007 suite](tests/database/README.md#migration-0007-integration-test) verified all 23 application tables, forced RLS, unchanged history on reruns and secure transactional onboarding. Only the provision organization routine is exposed to a service role. |
 | Backend | Initial API endpoint successfully tested; feature implementation and verification pending |
 | Frontend, hardware, integration tests | Implementation and verification pending |
 
 ## Next milestone
 
-Implement and test business-specific routines and narrowly scoped grants in later migrations. Continue the production acceptance checklist covering all FR and NFR requirements.
+Implement and test authentication and secure initial-administrator credential enrollment with narrowly scoped grants in later migrations. Continue the remaining business routines and production acceptance checklist covering all FR and NFR requirements.
 
 ## Change log
 
@@ -75,3 +76,4 @@ Implement and test business-specific routines and narrowly scoped grants in late
 | 2026-12-21 | Implemented and tested migration 0004 on a disposable PostgreSQL 17.12 cluster. Verified all 20 application tables, biometric and historical integrity, restricted service access and unchanged history on rerun. Stopped and removed the temporary cluster. |
 | 2026-12-21 | Implemented and tested migration 0005 on a disposable PostgreSQL 17.12 cluster. Verified all 23 application tables, notification constraints, restricted access and unchanged history on rerun. Stopped and removed the temporary cluster. |
 | 2026-12-21 | Implemented and tested migration 0006 on isolated PostgreSQL 17.12. Verified forced RLS, service role restrictions, fail-closed reads and writes, and connection reuse with authenticated non-superuser identities. Stopped and removed the temporary cluster. |
+| 2026-12-21 | Implemented and tested migration 0007 on isolated PostgreSQL 17.12. Verified the dedicated provisioning owner, restricted caller grants, successful onboarding, duplicate and unauthorized request denial, full rollback on audit failure and tenant isolation. Stopped and removed the temporary cluster. Credential enrollment and platform MFA remain pending. |

@@ -105,3 +105,22 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 **Passed on isolated PostgreSQL 17.12 on 2026-12-21.** The full suite verified unchanged history on reruns and [forced RLS and ACLs on all 23 application tables](row_security_catalog.sql). Five authenticated non-superuser service logins [tested role and object restrictions](row_security_service.sql), including denied role switches, DDL, sequence access, helper execution and table access even with tenant settings supplied.
 
 A separate authenticated non-superuser exercised the migrated tenant predicates using narrow [fixture-only grants](row_security_fixture.sql) and permissive policies on `location` in the temporary cluster. The [probe](row_security_probe.sql) verified accepted same-tenant reads and writes, rejected cross-tenant inserts, and confirmed that cross-tenant updates reached zero rows. It also verified denial for missing, malformed and overflowing context, stale session settings after connection reuse, both commit and rollback cleanup, and refusal to disable RLS. Audit rows remained inaccessible with a fixture SELECT grant and no permissive policy. The test cluster and generated credentials were removed. Future routines need separate authorization tests.
+
+## Migration 0007 integration test
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 7
+```
+
+**Passed on isolated PostgreSQL 17.12 on 2026-12-21.** The complete suite applied all seven migrations and reran each prefix, preserving migration history. The extra privileged bootstrap created the dedicated routine owner. The [provisioning fixture](provisioning_fixture.sql) verified routine ownership, PUBLIC denial, limited caller and definer privileges and installed a test-only failure trigger on the final audit insert.
+
+| Scenario | Observed result |
+|---|---|
+| Successful onboarding | An authenticated provisioning login created exactly one organization, four protected roles, 14 capability bindings, one inactive initial administrator and one correlated success audit. No credential, session or refresh token was created. |
+| Duplicate and invalid inputs | A duplicate normalized slug failed its unique constraint and an invalid slug was rejected. |
+| Unauthorized callers | Runtime, authentication, notification and retention logins could not execute the routine. The provisioning login could neither assume its definer nor read application tables or execute the context initializer. |
+| Atomic rollback | A synthetic failure on the final audit insert rejected the call. No extra organization, roles, grants, administrator or audit row persisted. |
+| Tenant isolation | A request carrying an existing tenant context was rejected. Both existing synthetic tenants remained intact; the 0006 non-superuser RLS probes also passed. |
+| Cleanup | The isolated server stopped and its temporary data and credentials were removed. The existing PostgreSQL service remained running. |
+
+The tests exercise the database routine and role boundary. Platform MFA, secure credential enrollment, onboarding recovery and complete application delegation policies require later implementation and verification.

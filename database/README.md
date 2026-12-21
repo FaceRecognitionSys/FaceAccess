@@ -1,6 +1,6 @@
 # FaceAccess database setup
 
-The repository contains a [versioned migration runner](Invoke-Migrations.ps1), a [migration plan](MigrationPlan.md), [role bootstrap scripts](bootstrap/) and a [database test plan](../tests/database/README.md). The [privilege matrix](PrivilegeMatrix.md) documents the closed service ACLs and the bounds for future routine grants.
+The repository contains a [versioned migration runner](Invoke-Migrations.ps1), a [migration plan](MigrationPlan.md), [role bootstrap scripts](bootstrap/) and a [database test plan](../tests/database/README.md). The [privilege matrix](PrivilegeMatrix.md) documents the restricted service ACLs and reviewed routine grants.
 
 ## Read-only verification
 
@@ -42,7 +42,13 @@ Run the first script once per cluster. Role name collisions abort its transactio
    psql -X -v faceaccess_database=faceaccess_example -f database/bootstrap/03_provision_extensions.sql
    ```
 
-2. Switch to the distinct **migration login** connection profile. That login needs CONNECT through `faceaccess_migration` and a SET path through it to `faceaccess_owner`, per the [privilege matrix](PrivilegeMatrix.md). Run with PowerShell 7 and PostgreSQL 17+ client tools. If `psql` is off PATH, pass its executable path with `-Psql`.
+2. Before applying `0007`, run the dedicated routine-owner bootstrap once per cluster as the bootstrap superuser, after the database privilege bootstrap. Role collisions abort the transaction. For an upgrade, verify the role and membership in the privilege matrix before retrying a deployment.
+
+   ```powershell
+   psql -X -v faceaccess_database=faceaccess_example -f database/bootstrap/04_provisioning_routine_owner.sql
+   ```
+
+3. Switch to the distinct **migration login** connection profile. That login needs CONNECT through `faceaccess_migration` and a SET path through it to `faceaccess_owner`, per the [privilege matrix](PrivilegeMatrix.md). Run with PowerShell 7 and PostgreSQL 17+ client tools. If `psql` is off PATH, pass its executable path with `-Psql`.
 
    ```powershell
    pwsh -NoProfile -File database/Invoke-Migrations.ps1 -Database faceaccess_example
@@ -61,3 +67,20 @@ Only files listed in [manifest.json](migrations/manifest.json) execute. The runn
 `0005` completes the 23 application tables with channel preferences, delivery jobs and provider receipts. Each channel has its own consent per event. Jobs retain the enqueue-time revision, and the worker must recheck current consent and contact eligibility before sending. The schema enforces tenant and source relationships, timestamps, delivery and retry metadata, and deduplication. Active jobs must be cancelled before their recipients or sources are purged. Provider integration and service grants remain pending. [Isolated test results](../tests/database/README.md#migration-0005-integration-test)
 
 `0006` enables and forces RLS on all 23 tables. Its restrictive tenant policy filters rows for reads and checks writes. The private context initializer binds a validated tenant ID to the current primary-database transaction. The policy rejects missing, malformed, out-of-range and stale context. Only separately reviewed later migrations can introduce operation-specific permissive policies and expose business routines. [Non-superuser isolation tests](../tests/database/README.md#migration-0006-integration-test)
+
+## Organization provisioning (0007)
+
+Only the provisioning service login may execute the reviewed onboarding routine. Use a parameterized call in a fresh, dedicated transaction after authenticating and authorizing the platform operator (including production administrative MFA) and assigning a request UUID.
+
+```sql
+SELECT organization_id, administrator_user_id
+FROM faceaccess_api.provision_organization(
+    $1::text, $2::text, $3::text, $4::text, $5::text, $6::text, $7::uuid
+);
+```
+
+Bind organization name, slug, address, administrator first name, last name, username and request UUID in that order. The routine trims input, lowercases the slug and username, requires nonempty bounded identity fields and validates a slug composed of ASCII letters/digits with optional separating hyphens. A duplicate normalized slug fails with a unique-constraint violation. The caller must reconcile a lost commit response through an authorized platform workflow before retrying. On any failure, the entire onboarding write is rolled back; identity sequences may have gaps.
+
+The routine creates one organization, four protected system roles and their initial grants. Administrator receives all 13 approved capability codes. Receptionist/Operator initially receives only `view_access_logs`; Authorized User and Visitor receive no administrative capabilities. Further operator delegation remains subject to O11. The administrator identity starts inactive, with no credential, session or refresh token. The authentication service must perform independently authorized credential/MFA enrollment and activation in later migrations. A successful onboarding audit records the request UUID and database login. The provisioning service must correlate that request with the verified platform operator and record failures in its protected operational audit path.
+
+The routine preallocates the organization ID before initializing tenant context, so every insert is covered by the restrictive RLS boundary. The provisioning role can execute only this named API operation. Other business routines and production onboarding procedures remain pending. See the [privilege matrix](PrivilegeMatrix.md#effective-provisioning-privileges-after-0007) and [isolated integration results](../tests/database/README.md#migration-0007-integration-test).

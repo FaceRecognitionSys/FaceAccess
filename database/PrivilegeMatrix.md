@@ -1,6 +1,6 @@
 # FaceAccess database privilege matrix
 
-This matrix implements the bootstrap boundary from [DatabaseSchema.md §3](../docs/DatabaseSchema.md#3-tenant-aware-keys-and-row-level-security). The [bootstrap scripts](bootstrap/) establish roles and a locked-down database namespace. Migrations through `0006` create the application tables and establish forced RLS while preserving that restricted service ACL.
+This matrix implements the bootstrap boundary from [DatabaseSchema.md §3](../docs/DatabaseSchema.md#3-tenant-aware-keys-and-row-level-security). The [bootstrap scripts](bootstrap/) establish roles and a locked-down database namespace. Migrations through `0006` create the application tables and establish forced RLS while preserving that restricted service ACL. Migration `0007` grants the provisioning service a single onboarding routine.
 
 ## Effective privileges after bootstrap
 
@@ -16,6 +16,30 @@ This matrix implements the bootstrap boundary from [DatabaseSchema.md §3](../do
 | PUBLIC | No CONNECT, CREATE or TEMPORARY on the dedicated database | No privileges on the three named schemas. No default EXECUTE on owner-created routines or USAGE on owner-created types. | None |
 
 All seven roles are non-login, non-superuser, non-replication and have neither CREATEDB, CREATEROLE nor BYPASSRLS. The database itself has a separate administrative owner. The five service roles never own objects, assume ownership or migration, inherit peer roles, administer membership, or receive grant options. They have no direct table, column or sequence grants, including TRUNCATE and REFERENCES. Migration identities are trusted DDL identities because the object owner can change its own RLS policies. [PostgreSQL role membership](https://www.postgresql.org/docs/17/sql-grant.html) · [PostgreSQL row security](https://www.postgresql.org/docs/17/ddl-rowsecurity.html)
+
+## Effective provisioning privileges after 0007
+
+The privileged `04_provisioning_routine_owner.sql` bootstrap creates `faceaccess_provisioning_owner`, a non-login, non-inheriting role without superuser, CREATEDB, CREATEROLE, replication or BYPASSRLS. The trusted DDL owner has SET-only membership in this role to transfer routine ownership. Service identities have no such membership.
+
+| Principal | Granted privileges |
+|---|---|
+| `faceaccess_provisioning` | CONNECT, USAGE on `faceaccess_api`, EXECUTE on `faceaccess_api.provision_organization(text,text,text,text,text,text,uuid)`. |
+| `faceaccess_provisioning_owner` | USAGE on `faceaccess`, EXECUTE on the two private tenant-context helpers and USAGE on the organization, role and user ID sequences. Owns only the provisioning routine. |
+| Runtime, authentication, notification and retention services | CONNECT only. |
+
+The routine owner receives these column-level INSERT grants with a matching INSERT policy on each table. All five policies require the newly allocated transaction tenant, and all 23 restrictive tenant predicates remain in effect.
+
+| Table | Writable columns |
+|---|---|
+| `organization` | organization_id, name, slug, address, updated_at |
+| `role` | organization_id, role_id, name, is_system_role |
+| `role_capability` | organization_id, role_id, capability_code |
+| `app_user` | organization_id, user_id, role_id, first_name, last_name, username, is_active, updated_at |
+| `audit_log` | organization_id, actor_type, action, target_type, target_id, outcome, request_id, metadata |
+
+The owner has no SELECT, UPDATE or DELETE grant, table ownership or schema CREATE privilege. The caller has no direct table, helper or sequence access. The routine allocates a new organization ID from the identity sequence, initializes the private context to that ID, and inserts the tenant and its bootstrap records in one transaction. This requires a fresh transaction and preserves the restrictive tenant policy from the first insert. The new tenant is invisible to concurrent authorization transactions until commit.
+
+Platform operator authentication, production MFA, delegated authority, request correlation and credential enrollment are application responsibilities. The routine records a successful SYSTEM audit event with the database login and request ID. The provisioning service must independently authorize the initiating operator and retain corresponding request evidence. The initial administrator is inactive until the separate authentication enrollment flow verifies and activates the identity.
 
 ## RLS baseline and future routine allowlist
 
