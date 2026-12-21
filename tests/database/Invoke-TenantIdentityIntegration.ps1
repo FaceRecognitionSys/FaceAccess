@@ -1,0 +1,134 @@
+#Requires -Version 7.2
+[CmdletBinding()]
+param([Parameter(Mandatory)][string]$PostgresBin)
+
+$ErrorActionPreference = 'Stop'
+$PostgresBin = (Resolve-Path -LiteralPath $PostgresBin).Path
+$database = 'faceaccess_role_test'
+$repository = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+$tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\')
+$cluster = Join-Path $tempRoot ('faceaccess-pg-test-' + [guid]::NewGuid().ToString('N'))
+$data = Join-Path $cluster 'data'
+$log = Join-Path $cluster 'postgres.log'
+$passwordFile = Join-Path $cluster 'init.password'
+$passFile = Join-Path $cluster 'pgpass.conf'
+$admin = 'fa_test_' + [guid]::NewGuid().ToString('N').Substring(0, 12)
+$migrationLogin = 'fa_migration_test'
+$psql = Join-Path $PostgresBin 'psql.exe'
+$startAttempted = $false
+$shutdownVerified = $false
+
+function Invoke-Pg([string]$Name, [string[]]$PgArguments) {
+    & (Join-Path $PostgresBin "$Name.exe") @PgArguments
+    if ($LASTEXITCODE -ne 0) { throw "$Name exited with code $LASTEXITCODE." }
+}
+
+$savedEnvironment = @(Get-ChildItem Env: | Where-Object Name -match '^PG')
+Push-Location $repository
+try {
+    $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)
+    $listener.Start()
+    try { $port = $listener.LocalEndpoint.Port } finally { $listener.Stop() }
+    if ($port -le 1024 -or $port -eq 5432) { throw 'Unexpected loopback port.' }
+
+    foreach ($entry in $savedEnvironment) { Remove-Item -LiteralPath ('Env:' + $entry.Name) }
+    New-Item -ItemType Directory -Path $cluster | Out-Null
+    $adminPassword = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+    $migrationPassword = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+    [IO.File]::WriteAllLines($passwordFile, [string[]]@($adminPassword), [Text.Encoding]::ASCII)
+    [IO.File]::WriteAllLines($passFile, [string[]]@(
+        ('127.0.0.1:{0}:*:{1}:{2}' -f $port, $admin, $adminPassword),
+        ('127.0.0.1:{0}:{1}:{2}:{3}' -f $port, $database, $migrationLogin, $migrationPassword)
+    ), [Text.Encoding]::ASCII)
+    Remove-Variable adminPassword
+    $env:PGPASSFILE = $passFile
+    $env:PGCONNECT_TIMEOUT = '5'
+
+    Invoke-Pg initdb @('-D', $data, '--username', $admin, '--auth=scram-sha-256',
+        '--pwfile', $passwordFile, '--encoding=UTF8', '--no-locale')
+    Remove-Item -LiteralPath $passwordFile
+    $startAttempted = $true
+    Invoke-Pg pg_ctl @('-D', $data, '-l', $log, '-o', "-h 127.0.0.1 -p $port",
+        '-w', '-t', '30', 'start')
+
+    $connection = @('-h', '127.0.0.1', '-p', "$port", '-U', $admin, '-w')
+    $identity = Invoke-Pg psql ($connection + @('-X', '-A', '-t', '-d', 'postgres', '-c',
+        "SELECT current_setting('data_directory') || '|' || inet_server_port() || '|' || current_setting('server_version')"))
+    $identityParts = "$identity".Split('|')
+    if ($identityParts.Count -ne 3 -or [IO.Path]::GetFullPath($identityParts[0]) -ne $data -or [int]$identityParts[1] -ne $port) {
+        throw 'Connection does not identify the temporary cluster. Refusing database writes.'
+    }
+    Write-Host "Verified isolated PostgreSQL $($identityParts[2]) on loopback port $port."
+    Invoke-Pg createdb ($connection + @('--maintenance-db=postgres', $database))
+    $adminConnection = $connection + @('-X', '-v', 'ON_ERROR_STOP=1', '-d', $database)
+    foreach ($bootstrap in @('01_create_roles.sql', '02_database_privileges.sql', '03_provision_extensions.sql')) {
+        Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database", '-f', "database/bootstrap/$bootstrap"))
+    }
+
+    # Send the generated secret on stdin only, with no query or error echo.
+    "CREATE ROLE $migrationLogin LOGIN PASSWORD '$migrationPassword'; GRANT faceaccess_migration TO $migrationLogin WITH INHERIT TRUE, SET TRUE, ADMIN FALSE;" |
+        & $psql @adminConnection -q -f - 2>$null
+    $provisionExit = $LASTEXITCODE
+    Remove-Variable migrationPassword
+    if ($provisionExit -ne 0) { throw 'Temporary migration login setup failed.' }
+    $env:PGHOST = '127.0.0.1'
+    $env:PGPORT = "$port"
+    $env:PGUSER = $migrationLogin
+
+    # Test this version prefix even after later migrations enter the main manifest.
+    $manifest = @(Get-Content -Raw database/migrations/manifest.json | ConvertFrom-Json)
+    if ($manifest.Count -lt 2 -or ($manifest[0..1] -join '|') -cne
+        '0001_extensions.sql|0002_tenant_identity_and_sessions.sql') {
+        throw 'Migrations 0001 and 0002 must be enabled in order.'
+    }
+    $runner = Join-Path $cluster 'Invoke-Migrations.ps1'
+    $migrations = Join-Path $cluster 'migrations'
+    Copy-Item -LiteralPath database/Invoke-Migrations.ps1 -Destination $runner
+    New-Item -ItemType Directory -Path $migrations | Out-Null
+    foreach ($name in $manifest[0..1]) {
+        Copy-Item -LiteralPath (Join-Path database/migrations $name) -Destination $migrations
+    }
+    ConvertTo-Json -InputObject $manifest[0..1] |
+        Set-Content -LiteralPath (Join-Path $migrations 'manifest.json') -Encoding utf8
+    $historyQuery = 'SELECT row_to_json(h) FROM faceaccess.schema_migrations h ORDER BY version'
+    & $runner -Database $database -Psql $psql
+    $firstHistory = Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $historyQuery))
+    & $runner -Database $database -Psql $psql
+    $rerunHistory = Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $historyQuery))
+    if (@($firstHistory).Count -ne 2 -or ($firstHistory -join '|') -cne ($rerunHistory -join '|')) {
+        throw 'Migration rerun changed history, or a migration was missing or unexpectedly enabled.'
+    }
+    Write-Host 'Migrations 0001 and 0002 recorded exactly once with unchanged checksums and timestamps on rerun.'
+    Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/tenant_identity_and_sessions.sql'))
+}
+finally {
+    try {
+        if ($startAttempted) {
+            if (Test-Path -LiteralPath (Join-Path $data 'postmaster.pid')) {
+                Invoke-Pg pg_ctl @('-D', $data, '-m', 'fast', '-w', '-t', '30', 'stop')
+            }
+            & (Join-Path $PostgresBin 'pg_ctl.exe') -D $data status
+            if ($LASTEXITCODE -ne 3) { throw 'Temporary PostgreSQL shutdown could not be verified.' }
+            $shutdownVerified = $true
+        }
+    }
+    finally {
+        Get-ChildItem Env: | Where-Object Name -match '^PG' | ForEach-Object {
+            Remove-Item -LiteralPath ('Env:' + $_.Name)
+        }
+        foreach ($entry in $savedEnvironment) { Set-Item -LiteralPath ('Env:' + $entry.Name) -Value $entry.Value }
+        Pop-Location
+        foreach ($path in @($passwordFile, $passFile)) {
+            if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path }
+        }
+        if ((-not $startAttempted -or $shutdownVerified) -and (Test-Path -LiteralPath $cluster)) {
+            $resolvedCluster = (Resolve-Path -LiteralPath $cluster).Path
+            if ([IO.Path]::GetDirectoryName($resolvedCluster) -ne $tempRoot -or
+                [IO.Path]::GetFileName($resolvedCluster) -notmatch '^faceaccess-pg-test-[0-9a-f]{32}$') {
+                throw 'Temporary cleanup target did not match the disposable cluster path.'
+            }
+            Remove-Item -LiteralPath $resolvedCluster -Recurse -Force
+            Write-Host 'Disposable PostgreSQL cluster directory and credentials removed.'
+        }
+    }
+}

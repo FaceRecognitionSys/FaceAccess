@@ -44,6 +44,18 @@ The 2026-12-21 run used a fresh PostgreSQL 17.12 cluster on loopback port 58719,
 
 The additional migration fixtures were tested from a scratch copy and are outside the repository manifest. Tests against all 23 application tables await their migrations.
 
+## Migration 0002 integration test
+
+From the repository root on Windows, run with PowerShell 7.2+ and PostgreSQL 17+ binaries with the pinned extensions available.
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin'
+```
+
+The harness starts a disposable cluster on an unused loopback port with generated SCRAM credentials. It verifies the server's data directory and port before writes. It runs the bootstrap and privileged extension provisioning, then invokes the runner twice as a migration login using the manifest prefix through `0002`. This prefix keeps the test usable when later migrations are enabled. The fixture in [tenant_identity_and_sessions.sql](tenant_identity_and_sessions.sql) runs transactionally. The harness stops the temporary server and removes its data and credentials.
+
+**Verified on PostgreSQL 17.12 on 2026-12-21.** The seven table contracts, primary keys, tenant query indexes and restricted service privileges passed. The fixture rejected cross-tenant references through roles, capabilities, credentials, sessions and refresh tokens. It also checked credential shapes, partial uniqueness, token digest length and global uniqueness, session time bounds, immutable ownership, and deletion cascades. A rerun preserved the two history records, including checksums and application timestamps. Authentication behavior, credential verification and production RLS policies remain separate implementation work.
+
 ## Later migration tests
 
 | Area | Planned checks |

@@ -1,3 +1,4 @@
 [
-  "0001_extensions.sql"
+  "0001_extensions.sql",
+  "0002_tenant_identity_and_sessions.sql"
 ]
