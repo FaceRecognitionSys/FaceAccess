@@ -1,0 +1,614 @@
+# FaceAccess — Database Schema
+
+**Version:** 1.0 design baseline, 2026-12-21
+
+**Status:** Conditionally approved architecture. Logical specification for 23 tables. Implementation and PostgreSQL validation are pending. The [requirements](Requirements.md), [decisions](DECISIONS.md) and [technology stack](TechStack.md) govern this design. Existing diagrams require alignment in a later authorized task.
+
+## 1. Conventions and enforcement
+
+- All columns are `NOT NULL` unless suffixed with `?` (nullable). `T` means `TIMESTAMPTZ` (absolute instant). `ID` means `BIGINT GENERATED ALWAYS AS IDENTITY`. `B` means `BIGINT`. `V(n)` means `VARCHAR(n)`. `now` means database default `CURRENT_TIMESTAMP`. These abbreviations are used only in the column specifications.
+- `PK` is the primary key, `UQ` is uniqueness. Every tenant-owned table has `organization_id B` referencing `organization(organization_id)` with `ON DELETE RESTRICT`. Its primary key is `(organization_id, <identifier>)`, except `role_capability` as specified. The organization table is also subject to RLS.
+- Every FK to another tenant-owned table includes the leading `organization_id`. All FK rows below list the remaining local and target columns. Unless specifically marked, deletion is `RESTRICT`. `NULL(column...)` denotes `ON DELETE SET NULL` on only the listed nullable reference columns; the tenant key and unrelated fields remain intact. `CASCADE` denotes dependent deletion. All referenced columns beyond a PK have explicit UQ constraints. Nullable composite references use `MATCH SIMPLE`. Ownership and identifiers are immutable, and FK updates use `NO ACTION`.
+- **DB** denotes constraints enforced by PostgreSQL through types, nullability, keys, checks, indexes, RLS or grants. **APP** denotes logic enforced by trusted application services, with transactions/locks as required. Cross-row or time-dependent checks must not be modeled as ordinary `CHECK` constraints reading other rows or the current clock.
+- Every status, type, channel and event code with an enumerated list uses a DB `CHECK` unless explicitly marked APP. Use normalized nonempty identifiers and nonnegative counters. All absolute intervals use the half-open convention `[start, end)` and `end > start` when both are present. Null end means indefinite. `updated_at` is maintained by the application.
+- Use PostgreSQL with column-list `SET NULL` support and `btree_gist` for subscription exclusion constraints. Retain pgvector in the target installation. Store encrypted templates as `BYTEA`; no persistent vector columns or similarity indexes. Select exact supported engine/extension versions before implementation (O03).
+
+## 2. Table specifications
+
+### 1. `organization`
+
+| Column | Type | Constraint/default |
+|---|---|---|
+| organization_id | ID | PK |
+| name | V(100) | |
+| slug | V(100) | UQ |
+| address | V(255) | |
+| is_active | BOOLEAN | TRUE |
+| created_at | T | now |
+| updated_at | T | |
+| deleted_at | T? | |
+
+**DB:** Slug nonempty and normalized lowercase. Deleted organizations must be inactive. **APP:** Normalize and validate slug, prohibit new entry and delivery for inactive organizations, provision through the restricted onboarding path.
+
+### 2. `role`
+
+| Column | Type | Constraint/default |
+|---|---|---|
+| organization_id | B | PK, FK |
+| role_id | ID | PK |
+| name | V(50) | |
+| description | V(255)? | |
+| is_system_role | BOOLEAN | FALSE |
+| created_at | T | now |
+
+**DB:** UQ `(organization_id, name)`. **APP:** Seed Administrator, Receptionist/Operator, Authorized User and Visitor. Protect system roles and enforce delegation rules for all role and capability changes (section 4). Role removal requires reassignment of users first.
+
+### 3. `role_capability`
+
+| Column | Type | Constraint/default |
+|---|---|---|
+| organization_id | B | PK, FK |
+| role_id | B | PK, FK → role.role_id CASCADE |
+| capability_code | V(80) | PK |
+
+**DB:** PK `(organization_id, role_id, capability_code)`. **APP:** Capability codes come from a versioned application allowlist. Initial codes: `manage_users`, `manage_roles`, `manage_locations`, `manage_devices`, `manage_access_plans`, `manage_subscriptions`, `manage_access_permissions`, `view_access_logs`, `view_audit_logs`, `manual_gate_control`, `manage_biometrics`, `view_notification_history`, `receive_security_alerts`. Only authorized delegation paths may mutate capability assignments. Platform provisioning authority is external to tenant roles.
+
+### 4. `app_user` (User)
+
+| Column | Type | Constraint/default |
+|---|---|---|
+| organization_id | B | PK, FK |
+| user_id | ID | PK |
+| role_id | B | FK → role.role_id |
+| first_name | V(100) | |
+| last_name | V(100) | |
+| username | V(100) | |
+| email_encrypted | BYTEA? | |
+| email_verified_at | T? | |
+| phone_encrypted | BYTEA? | |
+| phone_verified_at | T? | |
+| is_active | BOOLEAN | TRUE |
+| created_at | T | now |
+| updated_at | T | |
+| deleted_at | T? | |
+
+**DB:** UQ `(organization_id, username)` on normalized usernames. A contact verification timestamp requires its ciphertext. Deleted users must be inactive. **APP:** One user belongs to one tenant and role. Search by authorized access to name, username or ID. Encrypt contact values using self-describing authenticated ciphertext envelopes, validate normalized email/E.164 phone before encryption, reset verification and invalidate affected notification opt-ins on change. Protect searchable fields with encrypted storage and restricted queries. Serialize security-sensitive user operations using the user row.
+
+### 5. `location`
+
+| Column | Type | Constraint/default |
+|---|---|---|
+| organization_id | B | PK, FK |
+| location_id | ID | PK |
+| name | V(100) | |
+| address | V(255) | |
+| time_zone | TEXT | |
+| is_active | BOOLEAN | TRUE |
+| created_at | T | now |
+| updated_at | T | |
+
+**DB:** UQ `(organization_id, name)`. **APP:** Validate IANA time zone (e.g. `Asia/Beirut`). Inactive locations deny entry. Time-zone changes are audited and evaluated for existing schedules.
+
+### 6. `zone`
+
+| Column | Type | Constraint/default |
+|---|---|---|
+| organization_id | B | PK, FK |
+| zone_id | ID | PK |
+| location_id | B | FK → location.location_id |
+| name | V(100) | |
+| description | V(255)? | |
+| is_active | BOOLEAN | TRUE |
+| created_at | T | now |
+| updated_at | T | |
+
+**DB:** UQ `(organization_id, location_id, name)`. **APP:** Inactive zones or ancestor locations deny entry. Retire and recreate entities for changes to their historical location hierarchy rather than silently moving recorded access locations.
+
+### 7. `access_point`
+
+| Column | Type | Constraint/default |
+|---|---|---|
+| organization_id | B | PK, FK |
+| access_point_id | ID | PK |
+| zone_id | B | FK → zone.zone_id |
+| name | V(100) | |
+| type | V(30) | |
+| status | V(30) | `UNKNOWN` |
+| is_active | BOOLEAN | TRUE |
+| created_at | T | now |
+| updated_at | T | |
+
+**DB:** UQ `(organization_id, zone_id, name)`. Types `DOOR`, `GATE`, `TURNSTILE`. Statuses `UNKNOWN`, `OPEN`, `CLOSED`, `OPENING`, `CLOSING`, `FAULT`. **APP:** Status reflects the latest trusted hardware report. An inactive point denies entry. Preserve historical hierarchy on reassignment through retirement/recreation. Local safety remains independent of stored status.
+
+### 8. `device`
+
+| Column | Type | Constraint/default |
+|---|---|---|
+| organization_id | B | PK, FK |
+| device_id | ID | PK |
+| access_point_id | B | FK → access_point.access_point_id |
+| name | V(100) | |
+| device_type | V(30) | |
+| serial_number | V(100)? | |
+| firmware_version | V(50)? | |
+| certificate_fingerprint | BYTEA? | |
+| status | V(20) | `UNKNOWN` |
+| is_active | BOOLEAN | TRUE |
+| last_seen_at | T? | |
+| registered_at | T | now |
+| revoked_at | T? | |
+
+**DB:** UQ `(organization_id, serial_number)` for nonnull values, global UQ on nonnull `certificate_fingerprint`, UQ `(organization_id, device_id, access_point_id)`. Fingerprint is 32 bytes for SHA-256. Types `TERMINAL`, `CAMERA`, `GATE_CONTROLLER`, `OBSTACLE_SENSOR`, `PASSAGE_SENSOR`. Statuses `UNKNOWN`, `ONLINE`, `OFFLINE`, `FAULT`. Revoked device must be inactive and revocation follows registration. **APP:** Verify proof of possession of registered device credentials (a fingerprint alone is insufficient), deny revoked/inactive devices, authorize only assigned point and device function. Private keys stay outside PostgreSQL. Passive devices may report via an authenticated endpoint. Reassign using retirement/new registration to keep historical compound FKs valid.
+
+### 9. `user_credential`
+
+Passkey fields from the earlier proposal are deferred. Password support is approved. TOTP and recovery-code fields reserve a compatible design for the pending MFA decision O02, without introducing a table.
+
+| Column | Type | Constraint/default |
+|---|---|---|
+| organization_id | B | PK, FK |
+| credential_id | ID | PK |
+| user_id | B | FK → app_user.user_id CASCADE |
+| credential_type | V(20) | |
+| secret_hash | TEXT? | |
+| mfa_secret_encrypted | BYTEA? | |
+| mfa_key_ref | TEXT? | |
+| mfa_last_counter | B? | |
+| mfa_enrolled_at | T? | |
+| failed_attempts | INTEGER | 0 |
+| locked_until | T? | |
+| created_at | T | now |
+| last_used_at | T? | |
+| expires_at | T? | |
+| revoked_at | T? | |
+
+**DB:** Types `PASSWORD`, `TOTP`, `RECOVERY_CODE`. Password and recovery-code rows require `secret_hash` and null MFA fields. TOTP rows require ciphertext/key reference and null `secret_hash`; enrollment and last accepted counter may be null before verified enrollment. Partial UQ `(organization_id, user_id, credential_type)` for unrevoked PASSWORD and TOTP rows, allowing multiple one-time recovery codes. Counters nonnegative, expiry after creation, revocation/enrollment/use at or after creation. **APP:** Argon2id password hashes with unique salts, parameter tuning and rehashing. Enforce approved credential-type policies, atomic rate limiting and credential revocation. If TOTP is approved, encrypt seeds externally keyed, verify enrollment and atomically reject reused counters. Generate high-entropy recovery codes, store only verifiers, consume once by revocation and audit recovery/reset. Password and MFA transitions require current authentication or a separately verified recovery flow. Production MFA must be implemented and enforced before privileged sessions become available.
+
+### 10. `auth_session`
+
+| Column | Type | Constraint/default |
+|---|---|---|
+| organization_id | B | PK, FK |
+| session_id | ID | PK |
+| user_id | B | FK → app_user.user_id CASCADE |
+| created_at | T | now |
+| expires_at | T | |
+| last_seen_at | T | |
+| idle_expires_at | T | |
+| authentication_method | V(30) | |
+| mfa_verified_at | T? | |
+| revoked_at | T? | |
+| revocation_reason | V(100)? | |
+| ip_address | INET? | |
+| user_agent | TEXT? | |
+
+**DB:** Method `PASSWORD`. `expires_at > created_at`, `created_at <= last_seen_at <= idle_expires_at <= expires_at`, MFA verification and revocation timestamps at or after creation. Revocation reason requires revocation. **APP:** Validate JWT signature, issuer, audience, expiration and session binding, and current user, organization, roles and session status on every privileged request. Set MFA verification only by successful server-side challenge. Enforce approved MFA freshness/step-up, session idle/absolute limits and appropriate browser token handling. A terminal fallback uses a point-bound entry request rather than a reusable dashboard session.
+
+### 11. `auth_refresh_token`
+
+| Column | Type | Constraint/default |
+|---|---|---|
+| organization_id | B | PK, FK |
+| refresh_token_id | ID | PK |
+| session_id | B | FK → auth_session.session_id CASCADE |
+| token_hash | BYTEA | global UQ, 32 bytes |
+| issued_at | T | now |
+| expires_at | T | |
+| consumed_at | T? | |
+| revoked_at | T? | |
+
+**DB:** Expiry follows issue. Consumption/revocation at or after issuance. Partial UQ `(organization_id, session_id)` where `consumed_at IS NULL AND revoked_at IS NULL`. **APP:** Use high-entropy random opaque refresh tokens, SHA-256 verifier, expiry no later than parent session, and atomic rotation under session/token locks. A consumed-token replay revokes the whole session and active tokens; expired unconsumed tokens are closed before replacement. Retain spent hashes while the session remains valid to detect reuse. Raw tokens never persist in the database or logs.
+
+### 12. `biometric_consent`
+
+| Column | Type | Constraint/default |
+|---|---|---|
+| organization_id | B | PK, FK |
+| consent_id | ID | PK |
+| user_id | B? | FK → app_user.user_id NULL(user_id) |
+| policy_version | V(50) | |
+| policy_document_hash | BYTEA | 32 bytes (SHA-256) |
+| purpose | V(100) | |
+| collection_method | V(50) | |
+| granted_at | T | now |
+| expires_at | T? | |
+| withdrawn_at | T? | |
+| withdrawal_reason | V(100)? | |
+| recorded_by | B? | FK → app_user.user_id NULL(recorded_by) |
+
+**DB:** UQ `(organization_id, consent_id, user_id)`. Partial UQ `(organization_id, user_id, purpose)` for nonnull users where `withdrawn_at IS NULL`. Expiry after grant, withdrawal at or after grant, withdrawal reason requires withdrawal. Null user requires closed (`withdrawn_at IS NOT NULL`) consent. **APP:** Validate explicit consent, policy version, purpose, collection evidence and currentness. Close an old open record before renewal, including expired records, with an appropriate closure reason. Consent history may be retained according to policy, with identifying fields redacted when required. Synchronize consent mutations and recognition as in section 6.
+
+### 13. `face_data`
+
+| Column | Type | Constraint/default |
+|---|---|---|
+| organization_id | B | PK, FK |
+| face_data_id | ID | PK |
+| user_id | B | FK → app_user.user_id CASCADE |
+| consent_id | B | FK → biometric_consent (see below) |
+| embedding_encrypted | BYTEA | nonempty |
+| encryption_key_ref | TEXT | |
+| encryption_version | SMALLINT | > 0 |
+| model_name | V(100) | |
+| model_version | V(100) | |
+| embedding_dimension | INTEGER | > 0 |
+| template_revision | B | 1, > 0 |
+| quality_score | REAL? | |
+| registered_at | T | now |
+| updated_at | T | |
+| is_active | BOOLEAN | TRUE |
+
+**DB:** FK `(organization_id, consent_id, user_id)` → `biometric_consent(organization_id, consent_id, user_id)` RESTRICT. Update timestamp at or after registration. **APP:** Verify active consent of the same user and purpose, model/dimension and quality range, finite normalized embeddings, correct key and authenticated ciphertext. Encrypt using a vetted AEAD implementation (recommended AES-256-GCM), external key references, unique nonces for each encryption key, authenticated tenant/user/template/model identity and a versioned format. Increment template_revision for any matching-relevant template change under the shared user lock. Delete superseded or withdrawn templates. Multiple templates per user permitted. Python matches only current, authorized templates within the authenticated tenant. No persistent raw images, plaintext embeddings or vector columns.
+
+### 14. `access_plan`
+
+| Column | Type | Constraint/default |
+|---|---|---|
+| organization_id | B | PK, FK |
+| plan_id | ID | PK |
+| name | V(100) | |
+| description | V(255)? | |
+| duration_days | INTEGER? | > 0 if present |
+| price | NUMERIC(10,2)? | >= 0 if present |
+| currency_code | CHAR(3)? | |
+| is_active | BOOLEAN | TRUE |
+| created_at | T | now |
+| updated_at | T | |
+| deleted_at | T? | |
+
+**DB:** UQ `(organization_id, name)`. Price and currency both present or both null. Deleted plans must be inactive. **APP:** Validate currency and duration policy. Null duration permits indefinite plan assignments. Retire plans with dependent history. Payment processing remains outside current requirements.
+
+### 15. `user_access_plan`
+
+| Column | Type | Constraint/default |
+|---|---|---|
+| organization_id | B | PK, FK |
+| user_access_plan_id | ID | PK |
+| user_id | B | FK → app_user.user_id CASCADE |
+| plan_id | B | FK → access_plan.plan_id |
+| start_at | T | |
+| end_at | T? | |
+| status | V(20) | `ACTIVE` |
+| assigned_by | B? | FK → app_user.user_id NULL(assigned_by) |
+| assigned_at | T | now |
+| updated_at | T | |
+
+**DB:** Statuses `ACTIVE`, `SUSPENDED`, `REVOKED`. `end_at IS NULL OR end_at > start_at`. Exclusion constraint using `btree_gist`: organization, user, plan equal and `tstzrange(start_at,end_at,'[)')` overlapping, restricted to non-revoked rows, is prohibited. Null end is an unbounded range. **APP:** Validate finite-duration assignment and plan/tenant/user eligibility. Renewal appends a new nonoverlapping term, shortening/revoking a prior indefinite term transactionally where authorized. Scheduled/expired states derived by time. Current plan permissions apply to active assignments (subject to O07).
+
+### 16. `permission`
+
+| Column | Type | Constraint/default |
+|---|---|---|
+| organization_id | B | PK, FK |
+| permission_id | ID | PK |
+| user_id | B? | FK → app_user.user_id CASCADE |
+| plan_id | B? | FK → access_plan.plan_id |
+| zone_id | B | FK → zone.zone_id |
+| start_at | T? | |
+| end_at | T? | |
+| start_time | TIME WITHOUT TIME ZONE? | |
+| end_time | TIME WITHOUT TIME ZONE? | |
+| status | V(20) | `ACTIVE` |
+| granted_by | B? | FK → app_user.user_id NULL(granted_by) |
+| created_at | T | now |
+| updated_at | T | |
+
+**DB:** Statuses `ACTIVE`, `SUSPENDED`, `REVOKED`. XOR: `(user_id IS NOT NULL) <> (plan_id IS NOT NULL)`. If both absolute bounds present, end follows start. Both daily times null or both present and unequal; reject `24:00` in favor of midnight `00:00`. **APP:** Interpret daily hours in location time zone, support overnight intervals, and require current subscription for plan-derived grants. Check effective privileges when granting, changing or revoking permissions. Audit all changes. Expiry is derived at authorization time.
+
+### 17. `access_log`
+
+| Column | Type | Constraint/default |
+|---|---|---|
+| organization_id | B | PK, FK |
+| access_log_id | ID | PK |
+| user_id | B? | FK → app_user.user_id NULL(user_id) |
+| access_point_id | B | FK → access_point.access_point_id |
+| device_id | B? | FK → device (see below) |
+| request_id | UUID | |
+| occurred_at | T | |
+| recorded_at | T | now |
+| location_time_zone | TEXT | |
+| result | V(20) | |
+| reason_code | V(80)? | |
+| authentication_method | V(30) | |
+| liveness_result | V(20) | |
+| user_anonymized_at | T? | |
+
+**DB:** UQ `(organization_id, request_id)` and `(organization_id, access_log_id, access_point_id)`. FK `(organization_id, device_id, access_point_id)` → `device(organization_id, device_id, access_point_id)` RESTRICT. Results `GRANTED`, `DENIED`. Methods `FACE`, `PASSWORD`, `MANUAL`, `NONE`. Liveness `PASSED`, `FAILED`, `INCONCLUSIVE`, `NOT_APPLICABLE`. Denied requires reason; granted FACE requires PASSED; non-FACE requires NOT_APPLICABLE. Anonymized user reference must be null. **APP:** Record unknown attempts with null user and appropriate denial; validate trusted location and request timestamps, reason-code allowlist, and eligible identity/permission when granting. Location time zone is snapshotted; hierarchy retained for reporting. Keep decision and actuation outcomes separate. Allow controlled user-reference redaction only through deletion workflow.
+
+### 18. `gate_command`
+
+| Column | Type | Constraint/default |
+|---|---|---|
+| organization_id | B | PK, FK |
+| gate_command_id | ID | PK |
+| access_point_id | B | FK → access_point.access_point_id |
+| device_id | B | FK → device (see below) |
+| access_log_id | B? | FK → access_log (see below) |
+| face_data_id | B? | FK → face_data.face_data_id NULL(face_data_id) |
+| biometric_consent_id | B? | FK → biometric_consent.consent_id NULL(biometric_consent_id) |
+| face_template_revision | B? | > 0 when present |
+| requested_by | B? | FK → app_user.user_id NULL(requested_by) |
+| command_id | UUID | |
+| command_type | V(20) | |
+| source | V(20) | |
+| reason_code | V(80)? | |
+| status | V(20) | `PENDING` |
+| requested_at | T | now |
+| expires_at | T | |
+| acknowledged_at | T? | |
+| completed_at | T? | |
+
+**DB:** UQ `(organization_id, command_id)` and `(organization_id, gate_command_id, access_point_id)`. FK `(organization_id, device_id, access_point_id)` → device matching tuple RESTRICT. FK `(organization_id, access_log_id, access_point_id)` → access_log matching tuple NULL(access_log_id). Types `OPEN`, `CLOSE`, `STOP`; sources `AUTOMATIC`, `MANUAL`; statuses `PENDING`, `ACKNOWLEDGED`, `COMPLETED`, `FAILED`, `CANCELLED`, `EXPIRED`. Expiry after request; acknowledge/completion at or after request, completion at or after acknowledgment when both supplied. **APP:** Validate target controller, operator capability and mandatory reason for manual commands, and granted access-log reference for automatic entry opening. On creation require identifiable manual actor. A pending face-based entry command must store the exact matched template ID, consent ID and template revision; verify that all belong to the access-log subject and match on dispatch. Other commands have null face fields. Clear these references/revision when the command becomes terminal or consent/templates are removed. These references contain no biometric vector. Revalidate current authorization at dispatch, never execute expired commands, use authenticated point-bound command ID and deadline, track transitions and cancel pending commands on revoked access (section 6). Terminal history may retain commands whose identified actors or access-log references were later erased.
+
+### 19. `gate_event`
+
+| Column | Type | Constraint/default |
+|---|---|---|
+| organization_id | B | PK, FK |
+| gate_event_id | ID | PK |
+| access_point_id | B | FK → access_point.access_point_id |
+| device_id | B? | FK → device (see below) |
+| gate_command_id | B? | FK → gate_command (see below) |
+| event_id | UUID | |
+| event_type | V(40) | |
+| severity | V(20) | |
+| occurred_at | T | |
+| recorded_at | T | now |
+| error_code | V(80)? | |
+
+**DB:** UQ `(organization_id, event_id)`. FK `(organization_id, device_id, access_point_id)` → device matching tuple RESTRICT. FK `(organization_id, gate_command_id, access_point_id)` → gate_command matching tuple NULL(gate_command_id). Events `GATE_OPENED`, `GATE_CLOSED`, `OBSTACLE_DETECTED`, `PASSAGE_DETECTED`, `GATE_FAULT`, `DEVICE_OFFLINE`, `DEVICE_ONLINE`, `EMERGENCY_EGRESS`. Severity `INFO`, `WARNING`, `CRITICAL`. **APP:** Accept events from verified devices or authorized backend monitors, deduplicate and validate event ordering/current state. Physical obstacle protection and emergency egress are independent of event persistence.
+
+### 20. `audit_log`
+
+| Column | Type | Constraint/default |
+|---|---|---|
+| organization_id | B | PK, FK |
+| audit_log_id | ID | PK |
+| actor_user_id | B? | FK → app_user.user_id NULL(actor_user_id) |
+| actor_type | V(20) | |
+| action | V(80) | |
+| target_type | V(80) | |
+| target_id | B? | historical reference, no FK |
+| outcome | V(20) | |
+| occurred_at | T | now |
+| request_id | UUID? | |
+| ip_address | INET? | |
+| metadata | JSONB | empty object |
+
+**DB:** Actor types `USER`, `SYSTEM`, `DEVICE`; outcomes `SUCCESS`, `DENIED`, `FAILURE`; metadata must be JSON object. Runtime grants restrict audit writes to append-only; read access restricted separately. **APP:** Record role/permission changes, enrollment/withdrawal, credential/session changes, failures, device/provisioning events, manual gate actions, notification consent, sensitive reads, deletion and retention. Validate target tenant, action and metadata allowlists. Historical target identifiers deliberately have no FK; redact identifiers/metadata as required. Privileged lifecycle service can redact/purge under approved policy, auditing the operation. No credentials, raw biometrics, contact values or unrestricted record snapshots.
+
+### 21. `notification_preference`
+
+| Column | Type | Constraint/default |
+|---|---|---|
+| organization_id | B | PK, FK |
+| preference_id | ID | PK |
+| user_id | B | FK → app_user.user_id CASCADE |
+| channel | V(20) | |
+| event_type | V(40) | |
+| is_enabled | BOOLEAN | FALSE |
+| opt_in_at | T? | |
+| opt_out_at | T? | |
+| consent_revision | B | 0 |
+| policy_version | V(50)? | |
+| updated_at | T | |
+
+**DB:** UQ `(organization_id, user_id, channel, event_type)`. Channels `EMAIL`, `WHATSAPP`. Events `SUBSCRIPTION_EXPIRING`, `SUBSCRIPTION_EXPIRED`, `SUBSCRIPTION_RENEWED`, `ACCESS_GRANTED`, `ACCESS_DENIED`, `SUSPICIOUS_ACCESS`, `SPOOFING_DETECTED`, `GATE_FAULT`. Nonnegative revision. Enabled requires opt-in, policy version and no subsequent opt-out (`opt_out_at IS NULL OR opt_in_at > opt_out_at`). **APP:** Explicit opt-in per event/channel, increment consent revision transactionally, audit opt-in/withdrawal history, verify contact and reset preference on contact change. Opt-out cancels queued jobs; re-opt-in does not re-enable old jobs. Administrative security alerts require current `receive_security_alerts` capability.
+
+### 22. `notification`
+
+| Column | Type | Constraint/default |
+|---|---|---|
+| organization_id | B | PK, FK |
+| notification_id | ID | PK |
+| user_id | B? | FK → app_user.user_id NULL(user_id) |
+| user_access_plan_id | B? | FK → user_access_plan.user_access_plan_id NULL(user_access_plan_id) |
+| access_log_id | B? | FK → access_log.access_log_id NULL(access_log_id) |
+| gate_event_id | B? | FK → gate_event.gate_event_id NULL(gate_event_id) |
+| channel | V(20) | |
+| event_type | V(40) | |
+| template_key | V(100)? | |
+| consent_revision | B | |
+| event_at | T | |
+| status | V(20) | `PENDING` |
+| created_at | T | now |
+| sent_at | T? | |
+| delivered_at | T? | |
+| cancelled_at | T? | |
+| provider_route | V(100)? | |
+| provider_message_id | V(255)? | |
+| attempt_count | INTEGER | 0 |
+| next_attempt_at | T? | |
+| claimed_until | T? | |
+| claim_id | UUID? | |
+| idempotency_key | V(255) | |
+| last_error_code | V(80)? | |
+
+**DB:** UQ `(organization_id, idempotency_key)`. Global UQ `(channel, provider_route, provider_message_id)` when routing and message ID are present; provider message ID requires route. UQ `(organization_id, notification_id, channel, provider_route)`. FK `(organization_id, user_id, channel, event_type)` → notification_preference matching UQ, RESTRICT. Channel/event codes as preference. Statuses `PENDING`, `PROCESSING`, `RETRY`, `SENT`, `DELIVERED`, `FAILED`, `CANCELLED`. At most one source nonnull. Active jobs (`PENDING`, `PROCESSING`, `RETRY`) require nonnull recipient and exactly one source of the appropriate event category. Nonnegative attempts/revision. Processing requires both claim fields; other statuses have neither. Pending/retry jobs require a due time. Sent and delivered states require `sent_at`; delivered requires `delivered_at >= sent_at`; cancelled requires `cancelled_at`. Timestamps follow creation. **APP:** Create with correct source and recipient (same user for personal notifications; authorized opted-in recipients for security alerts). Define stable occurrence-based idempotency key. Validate current preference revision, verified destination, organization/channel routing, recipient privilege and relevance immediately before every send. Use bounded lease claims and fencing by claim ID, retry/backoff, provider idempotency, and cancel queued jobs during opt-out/source deletion. Delivery may already be in flight at withdrawal; record its outcome without resending. Provisioned provider secrets, destinations and message bodies are external/transient; no biometric content.
+
+### 23. `notification_delivery_event`
+
+| Column | Type | Constraint/default |
+|---|---|---|
+| organization_id | B | PK, FK |
+| delivery_event_id | ID | PK |
+| notification_id | B | FK → notification (see below) |
+| channel | V(20) | |
+| provider_route | V(100) | |
+| provider_event_key | V(255) | |
+| delivery_status | V(30) | |
+| occurred_at | T? | |
+| received_at | T | now |
+| error_code | V(80)? | |
+
+**DB:** UQ `(organization_id, channel, provider_route, provider_event_key)`. FK `(organization_id, notification_id, channel, provider_route)` → notification matching UQ CASCADE. Channels as preference; normalized delivery codes `ACCEPTED`, `SENT`, `DELIVERED`, `READ`, `FAILED`, `BOUNCED`, `OTHER`. **APP:** Verify webhook signature and route before tenant resolution, match provider message ID to known job, deduplicate callbacks, map provider status without invalid regressions, retain only minimal normalized metadata. Never trust tenant identity supplied in callback payloads. Unknown/unmatched events follow controlled retry/reconciliation without guessing tenant.
+
+## 3. Tenant-aware keys and row-level security
+
+**DB:** Apply RLS with both `ENABLE` and `FORCE` on all 23 tables, including `organization`. Normal service policies compare the row `organization_id` to the transaction-local validated tenant setting, for both visibility (`USING`) and permitted writes (`WITH CHECK`). An absent, invalid or empty setting must fail closed. Explicit operation/role policies and table/column grants restrict credentials, biometrics, audit, role mutation and worker operations. Index tenant-leading FK columns. Use separate non-login ownership/migration roles. Routine runtime roles must be non-owners without superuser, `BYPASSRLS`, schema modification or broad maintenance privileges. Prevent ordinary callers from changing tenant ownership or protected identifiers.
+
+**APP:** A tenant selection, URL slug, username, header, JWT claim, or request body is an input/hint until authenticated or validated by a dedicated trusted lookup. The backend controls the DB connection and parameterized queries. Custom PostgreSQL settings are mutable by a DB principal that can execute arbitrary SQL; RLS with a GUC is defense in depth against missing tenant filters, and depends on protecting credentials and preventing SQL injection. Never expose unrestricted SQL or the runtime DB connection to clients.
+
+### 3.1 Tenant-context initialization
+
+Every normal tenant-scoped operation begins a transaction, establishes context once through the trusted backend, uses the same connection and commits/rolls back. Use parameterized `set_config('app.organization_id', validated_id, true)` or equivalent transaction-local setting. Context disappears at transaction end; pool checkout/return must ensure no session-level tenant residue. A missing context must deny access. Do not switch tenants mid-transaction.
+
+| Entry path | Trusted tenant resolution and authorization |
+|---|---|
+| Initial dashboard login | Resolve normalized organization slug using a narrow directory lookup. Slug selects a candidate tenant only. A restricted authentication service sets that candidate context for credential lookup, verifies password, current user/tenant and required MFA, and then issues session/JWT bound to the verified tenant/user. Generic responses and rate limits prevent account/tenant enumeration. The unauthenticated path cannot invoke general tenant APIs. |
+| JWT API request | Validate signature, issuer, audience and token expiry before considering tenant/session claims. Set candidate context only in the restricted session-verification transaction, then validate session ownership/user, expiry/revocation, account and organization status. Establish context for authorized work; check current capabilities within the same transaction for privileged mutations. Reject mismatches or missing sessions. |
+| Refresh request | Use a narrow lookup of the globally unique high-entropy token verifier (or trusted session locator) to resolve the candidate tenant. Set context, lock and validate session and token, consume/rotate atomically. Never accept a caller-provided tenant as sole proof. |
+| Device/terminal | Verify TLS/device proof of possession against a narrow registered fingerprint/identity lookup. Set tenant from trusted registration, then recheck device/tenant status, point binding and function, including revocation. Terminal requests inherit this tenant; input username cannot change it. |
+| Provisioning | Authenticate an externally managed platform operator/service with restricted onboarding authority, production MFA and audit. A dedicated provisioning function/role has narrowly scoped RLS policies for organization insertion and bootstrap only. Create organization and seed roles/initial administrator in a controlled transaction using the resulting tenant context. No general cross-tenant access for tenant administrators. |
+| Notification/retention workers | Authenticate a dedicated service identity. A restricted scheduler returns only eligible tenant identifiers or opaque job locators from trusted configuration/DB selection. Each job uses its own transaction with that tenant context, validates job ownership and allowed action, and never reuses caller-supplied tenant values. Retention uses a separately authorized role. |
+| Provider webhook | Verify signature with trusted provider configuration, resolve provider account/route and message identifier through a narrow lookup returning the owning tenant/job; set tenant context and revalidate the mapping and state before processing. |
+
+Bootstrap lookups run through narrowly granted, parameterized functions or service roles with explicit policies that allow only required lookup columns and operations independent of normal tenant context. For privileged security-definer functions, use fixed safe search paths, qualified names, restricted `EXECUTE` (revoke PUBLIC), non-login owners, explicit minimal RLS policies for the function role and audited access. No general-purpose cross-tenant query, no general RLS bypass. Authentication lookups return only minimal identity/credential verification material to the trusted auth service; directory lookups return no user data. Provisioning, scheduling and webhook lookup have separate permissions. Test each path against malicious identifiers, stale mappings, denied permissions and connection reuse.
+
+## 4. Authentication and administrative authorization
+
+- **APP:** Argon2id parameter baseline: memory 19 MiB, iterations 2, parallelism 1; benchmark production and increase where practical. Keep unique salts in encoded hashes, optional pepper externally, and secrets outside logs. Apply bounded rate limiting across tenant, account, device/network and unknown account attempts, with generic errors and protections against denial-of-service lockout abuse.
+- **APP:** JWTs are short-lived and signed with externally managed keys. Verify current server-side session each protected request and revoke sessions on logout, password reset, deactivation or privilege escalation-sensitive changes. Refresh tokens are random with sufficient entropy, stored as hashes; rotate atomically and reject replay. Browser flow uses appropriate secure HttpOnly cookies, CSRF defenses and TLS. Token handling must respect session expiration and revocation.
+- **APP:** Terminal fallback uses authenticated point-bound device, protected TLS connection, secure masked password input, no caching/logging or saved passwords, bounded attempts and constant-shape error responses. Verify user/tenant and password; no dashboard token is issued from the terminal. Bind successful verification to a single short-lived entry request and run the same physical-access authorization, including rechecks before command dispatch. Password fallback operates without consent and after withdrawal.
+- **APP:** Passkeys are postponed. Production administrative MFA is mandatory for privileged operations, including administrator/operator roles with privileged capabilities and platform provisioning. Sessions without a verified, sufficiently recent second factor cannot perform those operations. TOTP/recovery schema is provisional under O02. MFA enrollment/reset requires secure verification and auditing. Test recovery and session invalidation before release.
+- **DB:** Tenant keys, role capability PK, restricted table/column grants and forced RLS enforce ownership and limit direct mutation surfaces. Administrative tables are writable only through the authorized service routines. No ordinary tenant actor can gain database-level privileges or change role/tenant context.
+- **APP:** Require current authenticated role, verified production MFA and `manage_roles`/appropriate operation capability. Role creation/edit, capability addition/removal, user role assignment (including user creation, import, bulk update and invitation) and protected status changes use a single authorization path. Actor must be explicitly authorized to delegate each capability and target role; delegation set must be a subset of their current effective and delegable authority. A user cannot elevate their own role, grant authority beyond their scope, modify a role that confers more authority than they may manage, change protected roles/flags, alter platform permissions, or appoint peers/superiors except through an explicitly authorized platform process. Protect the last usable tenant administrator and prevent unauthorized removal/demotion. Apply equivalent checks to service endpoints and background operations. Serialize role/capability and user assignment validation/mutation using tenant administrative lock and current DB state; revoke affected sessions and audit before commit. Ordinary role edits never accept privilege claims from request payloads or stale JWT roles. See O11 for the detailed delegation hierarchy and bootstrap/recovery policy.
+
+## 5. Access and hardware semantics
+
+- **DB:** The XOR constraint, composite FKs, known status codes, date and paired time bounds, subscription exclusion constraint, and command/event point bindings establish structural consistency.
+- **APP:** Verify active organization, user, trusted device, point, zone and location. For direct grants require active permission; for plan grants require active plan and active current subscription. At least one valid grant for the target zone allows entry. A global user suspension, invalid identity or inability to verify authorization denies new entry. Revoking one grant leaves other valid grants effective. Administrative capability alone does not grant physical entry.
+- **APP:** Use one authoritative current time, compare absolute instants using inclusive start/exclusive end, and convert to the location IANA zone for local daily windows. Null time pair means all day, start before end means same-day, start after end means overnight (`local >= start OR local < end`). Time-zone/DST policy needs approval; baseline matches actual local wall-clock times, both repeated occurrences apply and skipped local times never occur. Preserve location time zone in access logs and historical location hierarchy. Expiry is calculated on request; background jobs may update reporting/notifications but cannot determine eligibility alone.
+- **APP:** Manual command requires current authorized operator, production MFA, target point, explicit reason and audit. Persist access decision and command with unique request/command IDs, revalidate before dispatch, authenticate transport, enforce deadlines and prevent replay at the controller. A lost acknowledgment is reconciled by ID/status, not by blindly repeating motion. Physical controller performs obstacle detection, safe closure and independent emergency exit. Deny entry if authorization cannot be verified, including outages; local emergency egress remains available. Offline logging uses minimal authenticated event buffering where feasible, with eventual deduplication.
+
+## 6. Biometric encryption and consent concurrency
+
+**DB:** `BYTEA` ciphertext, tenant/user/consent triple FK, one open consent per purpose, positive model dimensions and RLS. These structural constraints prevent an inconsistent owner relationship. Current consent and authorization are transactional APP constraints.
+
+**APP:** YuNet detects faces; SFace generates versioned embeddings. Validate liveness, select only the authenticated tenant's active and currently consented templates, decrypt in restricted process memory using external keys, and compare using the approved Python similarity metric. Apply calibrated thresholds and ambiguity checks. No persistent decrypted cache, raw face images or vector indexes. Any in-memory cache is tenant-keyed, bounded in lifetime, and subject to invalidation and final database verification. Keep pgvector installed as a reserved capability; benchmark representative tenant sizes before considering persistent vector matching.
+
+### 6.1 Shared serialization protocol
+
+All enrollment, replacement, template deletion, consent grant/withdrawal, user deactivation/deletion and final face-based authorization paths must acquire the same per-user `app_user` row lock (`SELECT ... FOR UPDATE` under tenant RLS) before mutating or authorizing. Define consistent lock ordering across services (tenant administrative/authorization locks when needed, user rows in increasing ID order, consent/template, command/preference rows). Use short transactions and retry deadlocks/serialization failures within bounded limits, failing closed on authorization failures.
+
+1. Recognition may perform image capture and candidate computation outside the user lock. Its result is a provisional candidate containing tenant, user, template and consent identifiers plus observed template revision. No gate command is issued from that result alone.
+2. In a fresh transaction lock the candidate user, then re-read current active user/organization, template identity and unchanged version, valid non-withdrawn non-expired consent, liveness result and all access predicates. Recompute or deny if template/version changes. Evaluate at a fresh authoritative time, not stale transaction-start time after a long lock wait. Serialize relevant permission, subscription, plan and point state changes with final decisions or use equivalent verified transactional revalidation. Persist grant and pending entry command atomically. A stale template/cache result cannot authorize entry.
+3. Withdrawal acquires the same lock, closes consent, disables/deletes affected templates, cancels pending face-based entry commands for the affected user (linked through `access_log`), records audit evidence and commits atomically. All subsequent recognition checks must see closed consent or missing templates. Password-based grants remain available if independently valid. Invalidation after commit removes all tenant/user references from recognition worker caches; use durable reconciliation/re-read on reconnect so cache-message loss cannot restore authorization. The service promptly clears decrypted material and schedules required ciphertext/key cleanup under policy.
+4. Before sending a pending face-based entry command, dispatcher acquires the same user lock, revalidates current consent/template and effective authorization, checks command state and deadline. Re-read the original template/consent identity and revision stored with the command, require all three to match the subject and current template, and cancel if that context is missing or changed. Hold the serialization boundary through the bounded command handoff. If withdrawal committed first, cancel/deny. If handoff completed first, withdrawal prevents future grants/dispatch, cancels pending commands and requests cancellation of any still-cancellable controller work. Commands already accepted by hardware may have begun safe physical movement; enforce short validity, idempotent controller IDs and safe cancellation rather than attempting unsafe reversal. Audit uncertain handoff outcomes and reconcile before any retry.
+
+This protocol defines the order of concurrent withdrawal and authorization at the committed lock-protected decision and dispatch boundaries. The physical actuation boundary cannot be atomically rolled back by PostgreSQL. Validate cancellation, controller deadline and safe egress behavior with hardware tests (O14). Database-driven revalidation remains authoritative even while an application cache still contains an older candidate. Transaction/lock failure denies new entry.
+
+## 7. Notification processing
+
+- **DB:** Preference uniqueness and consent-state check, tenant/source/recipient FKs, active-job requirements, lease and timestamp checks, idempotency and provider receipt uniqueness. Restrict database roles for queue and delivery history.
+- **APP:** Create one job per recipient/channel/event occurrence, use durable leases and bounded retry/backoff. Validate recipient ownership (including subscription recipient), current alert capability, tenant channel settings, verified destination, consent revision and event relevance. For opt-out, contact changes and send handoff, serialize on the same recipient/preference lock, re-read consent right before the bounded provider call, cancel queued or retry jobs during withdrawal and prevent stale workers from sending. An already submitted provider request cannot always be recalled. Idempotency keys and provider reconciliation limit duplicate sends after ambiguous timeouts; lease fencing prevents stale result writes. Provider failures stay outside entry authorization. Resolve destinations at send time. Official WhatsApp Cloud API/approved templates and email SMTP/API remain selected. Verify webhook signature using trusted route configuration, then apply idempotent state transitions; no raw webhook bodies or biometric data in delivery history.
+
+## 8. Deletion, historical records and retention
+
+The FK actions in the table specification were checked against dependent relationships at design level. Actual DDL creation, constraint testing and PostgreSQL deletion behavior remain pending integration verification. The retention service uses restricted permissions; historical logs are append-only for ordinary runtime operations.
+
+### 8.1 User deletion workflow
+
+In a tenant-scoped transaction lock the user, deactivate, revoke sessions/tokens/credentials and direct grants/subscriptions, close consent, delete templates, cancel pending entry commands and notification jobs, and audit. Eradicate contact/identity material per policy, immediately invalidate caches and enforce subsequent authorization denial. Retain history only where permitted. If hard-erasing the user, follow the ordered cleanup below.
+
+| Dependency | Action and history outcome |
+|---|---|
+| Credentials; sessions → refresh tokens | Cascade on hard delete. Revoke first; remove all authentication secrets and token verifiers. |
+| Direct permissions and user subscription terms | Cascade on hard delete. Revoke/close first; preserve permitted non-identifying audit history. Assignment/grant actor references in other retained rows become null. |
+| Facial templates and biometric consent | Cancel pending face commands before deleting templates, and clear their face references/revision. Template deletion nulls command face_data_id. Delete templates first to remove the triple FK dependency. Close consent before nulling retained consent.user_id; anonymize recorded_by where required. Consent with active identifying subject cannot be retained as anonymous. |
+| Access log | Preserve result/time/point, set user_id null and set `user_anonymized_at` during controlled cleanup (unknown-person logs never get a false erasure marker). |
+| Gate command | Cancel pending user-related opens before redaction. Set requested_by null for erased operators; keep command outcome and point. Access_log relationship may be removed when history expires. |
+| Notification preference and notification | Cancel active jobs for this recipient, and detach user_id from historical/finalized jobs before deleting preference or user. Composite recipient/preference FK is RESTRICT; null user bypasses the optional FK under MATCH SIMPLE and DB active-job check prevents orphan sends. Set-null action on subscription/access/gate-event sources requires cancelling active dependent jobs before source purge. Preferences cascade after detaching. Delivery events remain with retained parent job. |
+| Audit log | Null actor references, redact target IDs and action-specific metadata/IP where required, retain permitted outcome/timestamp. Audit controlled erasure. |
+
+Actively audit user deletion and distinguish removal of identifying data from logical deactivation. Soft deletion alone does not satisfy a requested erasure. Face withdrawal does not delete the whole user or invalidate independent password authentication.
+
+### 8.2 Other deletion paths and purge ordering
+
+| Parent/source | Behavior |
+|---|---|
+| Role | RESTRICT if referenced by users; role_capability CASCADE only after reassignment. |
+| Consent/template | RESTRICT consent deletion while any face_data references it; cancel affected pending commands and delete templates first, retain or erase closed consent according to policy. If either is erased, its gate command reference is set null. There is no cascade into gate history. |
+| Plan | RESTRICT while terms/permissions reference it. Retire using status and retain history; remove dependent permissions and terms in authorized purge. |
+| Location/zone/access point/device | RESTRICT where hierarchy, permissions, device bindings or historical events reference them. Retire and keep stable IDs/hierarchy for history. Purge descendants/history before physical deletion. |
+| Term/access log/gate event | Cancel active notification jobs using source, then null only that source link on completed/cancelled rows. Cancel pending gate commands before purging referenced access log; earlier decisions survive as permitted history. |
+| Gate command | Cancel/reconcile pending work first; gate event command reference becomes null, preserving event and point. |
+| Notification | Cascade delivery events when parent is purged; no raw provider payloads. |
+| Organization | RESTRICT. Deactivate first, stop entry, revoke credentials/devices, close consent and purge through ordered tenant-scoped maintenance. Purge delivery events/jobs, preferences, facial data/consent, credentials/sessions/tokens, permissions/terms, gate events/commands/access logs, audit history, devices/points/zones/locations/plans/users/roles in dependency order before organization deletion. Any still-retainable history requires keeping an inactive tenant identity until policy permits purge. A restricted platform maintenance audit receipt records completion outside the purged tenant, using minimal metadata and the approved platform retention policy. |
+
+For composite set-null actions, clear only nullable local referencing fields, preserving `organization_id` and any point or channel still required. Deletion paths affecting history require dedicated lifecycle privileges and tests, including users with mixed roles (actor and subject), active jobs, source purge, shared plans, revoked consent and cross-tenant references.
+
+### 8.3 Provisional retention schedule
+
+| Category | Proposed policy for approval |
+|---|---|
+| Authentication images/probe embeddings | Transient processing; remove promptly after use |
+| Registered face templates | Retain only while necessary and authorized; withdraw from use immediately and promptly erase ciphertext/keys as policy requires |
+| Expired/revoked sessions | 30 days |
+| Consumed refresh-token hashes | At least through session validity, then limited security retention |
+| Access history | 12 months |
+| Administrative audit logs | 24 months |
+| Gate/device events and commands | 90 days, subject to parent/source retention dependencies |
+| Notification jobs and delivery events | 90 days after terminal state; delivery event lifetime bounded by parent |
+| Biometric consent evidence | Policy-defined |
+| Encrypted backups | Proposed maximum 30 days |
+
+These periods are provisional and subject to privacy/operational approval (O06). Automate audited retention and failure reconciliation. Backup restoration must reapply deletion, revocation and consent-withdrawal records before serving live traffic. Approve a secure lifecycle ledger/backup erasure approach in deployment design. Select per-template or equivalent key hierarchy for selective cryptographic erasure; deleting data encrypted with a shared surviving key cannot guarantee selective backup erasure.
+
+## 9. Index and enforcement plan
+
+Primary/unique/exclusion constraints supply their own indexes. Add tenant-leading indexes for composite FK references and query paths, avoiding redundant indexes. Proposed key query indexes (organization ID first):
+
+| Table | Index columns after `organization_id` |
+|---|---|
+| app_user | last_name, first_name; role_id |
+| location, zone, access_point, device | is_active; location_id; zone_id; access_point_id (respectively) |
+| user_credential, auth_session, auth_refresh_token | user_id; user_id, expires_at; session_id (respectively) |
+| biometric_consent, face_data | user_id, withdrawn_at; user_id, is_active; consent_id, user_id |
+| user_access_plan | user_id, status, start_at, end_at; status, end_at; plan_id |
+| permission | user_id, zone_id; plan_id, zone_id; zone_id |
+| access_log | occurred_at DESC; user_id, occurred_at DESC; access_point_id, occurred_at DESC; device_id, access_point_id |
+| gate_command, gate_event | access_point_id, requested_at/occurred_at; access_log_id or gate_command_id, access_point_id; device_id, access_point_id |
+| audit_log | occurred_at DESC; actor_user_id |
+| notification | status, next_attempt_at (partial pending/retry); user_id, created_at; user_id, channel, event_type; individual source IDs |
+| notification_delivery_event | notification_id, channel, provider_route |
+
+Index other actor FKs as appropriate for erasure. Benchmark with real query shapes and tenant distributions; large-table partitioning is a later design decision and must preserve uniqueness/FKs.
+
+| Rule | DB enforcement | APP enforcement |
+|---|---|---|
+| Tenant isolation | Composite FKs, RLS, grants | Trusted initialization, verified user/device, capability authorization |
+| Administrative escalation | Tenant keys, protected mutation grants | Delegation rules, MFA, concurrent capability recheck, audit, session revocation |
+| Credential/session integrity | Unique and shape/date constraints | Argon2id, JWT verification, MFA, rate limits, refresh rotation and replay handling |
+| Biometric consent | FK to same subject, unique open consent | Current consent, lock protocol, encrypted matching and withdrawal/dispatch cancellation |
+| Permission and subscription | XOR, interval/time checks, exclusion constraint | Valid entitlement, active hierarchy, local schedules, expiry and grant precedence |
+| Hardware | Tenant/point FKs, unique command IDs and state codes | Secure device identity, deadline/replay handling, safe local actuation and egress |
+| Notifications | Preference UQ/checks, tenant/source FKs, idempotency and lease shapes | Current consent/recipient/provider validation, retries, callback signatures, in-flight reconciliation |
+| Deletion and retention | FK actions, restricted writes, nullable history refs | Ordered cascade/redaction, task scheduling, erasure/cache/backup coordination |
+
+## 10. Requirements traceability and acceptance
+
+| Requirements | Database and service responsibilities |
+|---|---|
+| FR01–FR04 | app_user, role, face_data, biometric_consent, user and biometric management |
+| FR05–FR07 | organization, location, zone, access_point, device |
+| FR08–FR14 | access_plan, user_access_plan, permission, entitlement service |
+| FR15–FR19 | face_data, biometric_consent, YuNet, SFace, liveness and access authorization |
+| FR20–FR24 | device, access_point, gate_command, gate_event, local safety controls |
+| FR25–FR28 | access_log, reporting/statistics and authorized search |
+| FR29–FR31 | user_credential, auth_session, auth_refresh_token, role, role_capability, audit_log, dashboard APIs |
+| FR32.1–FR32.6 | notification_preference, notification, notification_delivery_event, audit_log and asynchronous adapters |
+| FR33–FR34 | Password-based terminal authorization, user_credential, biometric_consent, face_data, audit_log |
+| NFR01–NFR02 | Benchmark latency (two seconds target) and recognition/liveness accuracy on representative deployments |
+| NFR03–NFR04, NFR10 | Encryption, hashing, key/privacy controls, tenant FKs/RLS and verified authorization |
+| NFR05–NFR09, NFR11 | Reliable modular services, scalable queries, usable fallback/dashboard, hardware compatibility, safe local egress |
+| NFR12 | Queue isolation, verified webhooks, HTTPS, external provider credentials |
+
+Before implementation is accepted, validate on a disposable supported PostgreSQL instance: all 23 tables and constraints; SQL attempts to cross tenants, including missing context and reused pooled connections; pre-auth bootstrap paths; role self-promotion and indirect escalation; password fallback and mandatory production MFA; concurrent refresh rotation and replay; consent enrollment/withdrawal vs recognition and command dispatch; overlapping terms and DST boundaries; user/tenant deletion with active notifications and retained history; deduplicated events and provider callbacks; failure/outage recovery and hardware safety. No runtime validation is claimed by this design document.
+
+## References
+
+- [PostgreSQL constraints and FK actions](https://www.postgresql.org/docs/17/ddl-constraints.html), [row security](https://www.postgresql.org/docs/17/ddl-rowsecurity.html), [explicit locking](https://www.postgresql.org/docs/17/explicit-locking.html), [date/time types](https://www.postgresql.org/docs/17/datatype-datetime.html), [configuration settings](https://www.postgresql.org/docs/17/functions-admin.html#FUNCTIONS-ADMIN-SET).
+- [OWASP password storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), [session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html), [MFA](https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html), [cryptographic storage](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html).
+- [pgvector](https://github.com/pgvector/pgvector) and [OpenCV YuNet/SFace](https://docs.opencv.org/4.x/d0/dd4/tutorial_dnn_face.html).

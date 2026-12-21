@@ -9,8 +9,11 @@
 | Database | PostgreSQL |
 | Face Detection | OpenCV, YuNet |
 | Face Recognition | SFace |
-| Facial Embedding Storage | pgvector |
-| Authentication | JWT, Argon2 |
+| Facial Embedding Storage | Application-encrypted PostgreSQL `BYTEA` (authenticated encryption) |
+| Facial Similarity Search | Tenant-scoped Python matching with SFace embeddings |
+| Vector Extension | pgvector retained in the target PostgreSQL installation (installation verification pending); persistent vector search deferred |
+| Authentication | JWT, Argon2id, revocable server sessions, hashed rotating refresh tokens; password-based terminal fallback |
+| Administrative MFA | Required before production deployment; method and recovery process pending |
 | Camera | Webcam |
 | Gate Controller | ESP32 (C/C++ with Arduino framework, proposed) |
 | Notifications | Email (SMTP or transactional API), Meta WhatsApp Business Cloud API |
@@ -28,10 +31,10 @@ FaceAccess uses a modular monolithic architecture with a centralized backend, RE
 - **FastAPI:** Backend development and REST API endpoints.
 - **React, HTML, CSS and JavaScript:** Interactive web interfaces.
 - **PostgreSQL:** Relational storage for users, organizations, access plans, permissions and access logs.
-- **pgvector:** Storage and similarity search of facial embeddings.
+- **Encrypted `BYTEA`:** Persist only application-encrypted facial templates; use external key management and decrypt authorized templates for tenant-scoped Python similarity matching. pgvector remains a selected extension, with persistent vector columns and similarity indexes deferred.
 - **OpenCV and YuNet:** Image processing and face detection.
 - **SFace:** Pretrained facial recognition and embedding generation.
-- **JWT and Argon2:** Token-based authentication and password hashing, respectively.
+- **JWT and Argon2id:** Short-lived signed access tokens and adaptive password hashing, backed by revocable sessions and refresh-token rotation. Secure, rate-limited terminal password authentication provides a non-biometric alternative. Administrative MFA is required for production; passkeys are postponed.
 - **ESP32:** Physical gate control and sensor integration.
 - **Git and GitHub:** Source control, collaboration and project documentation.
 - **Postman:** REST API testing.
@@ -55,4 +58,4 @@ FaceAccess uses a modular monolithic architecture with a centralized backend, RE
 
 ## Pending Decisions
 
-The anti-spoofing solution, email provider, WhatsApp business account/number and approved templates, exact hardware configuration and dependency versions remain to be selected. WhatsApp provider charges may apply. The proposed ESP32 programming framework may be revised during hardware prototyping.
+The anti-spoofing solution, administrative MFA method and recovery process, email provider, WhatsApp business account/number and approved templates, exact hardware configuration and dependency versions remain to be selected. WhatsApp provider charges may apply. The proposed ESP32 programming framework may be revised during hardware prototyping. See [DECISIONS.md](DECISIONS.md) and [DatabaseSchema.md](DatabaseSchema.md) for the approved database baseline, outstanding decisions and security enforcement responsibilities.
