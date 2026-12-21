@@ -1,0 +1,3 @@
+-- Reserved for organization, role, role_capability, app_user,
+-- user_credential, auth_session and auth_refresh_token.
+-- Comment-only scaffold. Do not apply or record as executed.

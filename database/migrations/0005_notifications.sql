@@ -1,0 +1,3 @@
+-- Reserved for notification_preference, notification and
+-- notification_delivery_event.
+-- Comment-only scaffold. Do not apply or record as executed.

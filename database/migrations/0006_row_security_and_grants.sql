@@ -1,0 +1,3 @@
+-- Reserved for RLS policies, role grants and restricted bootstrap paths.
+-- Activate application access only after the security migration is verified.
+-- Comment-only scaffold. Do not apply or record as executed.

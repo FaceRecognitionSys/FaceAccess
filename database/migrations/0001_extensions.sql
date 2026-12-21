@@ -1,0 +1,2 @@
+-- Reserved for PostgreSQL extension setup (vector and btree_gist).
+-- Comment-only scaffold. Do not apply or record as executed.

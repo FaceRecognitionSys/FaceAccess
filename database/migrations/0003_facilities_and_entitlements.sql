@@ -1,0 +1,3 @@
+-- Reserved for location, zone, access_point, device, access_plan,
+-- user_access_plan and permission.
+-- Comment-only scaffold. Do not apply or record as executed.

@@ -1,0 +1,3 @@
+-- Reserved for biometric_consent, face_data, access_log,
+-- gate_command, gate_event and audit_log.
+-- Comment-only scaffold. Do not apply or record as executed.
