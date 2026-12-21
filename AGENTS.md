@@ -4,12 +4,20 @@
 
 FaceAccess is a multi-tenant physical access-control system using FastAPI, Python, React, PostgreSQL, YuNet, SFace and local gate hardware. Preserve all FR01–FR34 (including notification subrequirements) and NFR01–NFR12 in [docs/Requirements.md](docs/Requirements.md).
 
-Read these documents before making relevant changes:
+## GitHub is the single source of truth
 
-- [ROADMAP.md](ROADMAP.md) and [PROGRESS.md](PROGRESS.md) for project phase and status.
-- [docs/DECISIONS.md](docs/DECISIONS.md) for approved decisions and outstanding questions.
-- [docs/DatabaseSchema.md](docs/DatabaseSchema.md) for the 23-table design and enforcement responsibilities.
-- [docs/TechStack.md](docs/TechStack.md) for technology choices.
+Every AI agent must use the FaceAccess GitHub repository, particularly the latest `development` branch, as the authoritative record of project decisions, requirements, plans, implementation, test evidence and progress. All project context necessary for continuity must be recoverable from the committed repository. Never rely on private AI conversation history, session memory or unpublished handover notes for project continuity. Record newly confirmed instructions, decisions and outcomes in the appropriate repository documents, preserving their approval status.
+
+### Before starting any task
+
+1. Read [AGENTS.md](AGENTS.md), [ROADMAP.md](ROADMAP.md), [PROGRESS.md](PROGRESS.md) and [docs/DECISIONS.md](docs/DECISIONS.md) in full. Identify the current checkpoint, exact next task, outstanding decisions and applicable instructions.
+2. Check the working tree and branch, fetch the latest `development` reference from GitHub, and review recent commits (for example, `git status --short --branch`, `git fetch origin development` and `git log -5 origin/development --oneline`). Compare the local revision with the remote and account for any divergence or local changes before editing. Preserve other contributors' work. If GitHub is unavailable, record that limitation and the last verified revision.
+3. Read the affected requirements and technical documentation before making relevant changes:
+
+   - [docs/Requirements.md](docs/Requirements.md) for functional and non-functional requirements.
+   - [docs/DatabaseSchema.md](docs/DatabaseSchema.md) for the 23-table design and enforcement responsibilities.
+   - [docs/TechStack.md](docs/TechStack.md) for technology choices.
+   - Any other affected technical specifications, diagrams, migration plans, privilege matrices, setup guides and tests.
 
 The diagrams are aligned with the approved 23-table schema revision. When diagram alignment is in scope, reconcile them against the database schema and decision register. The project manager approves architectural changes. Follow the user's current task scope and explicit authorization.
 
@@ -30,4 +38,11 @@ The diagrams are aligned with the approved 23-table schema revision. When diagra
 
 - Verify changes through their ordinary entry points. Pay particular attention to tenant isolation, race conditions, privilege escalation, time boundaries, authorization failures, retries and safe hardware behavior.
 - When changing design or implementation status, update the relevant design or progress documentation with verified outcomes and outstanding work. Mark untested behavior as pending verification.
+- Document every change to code, architecture, plans, requirements and the roadmap in its corresponding documentation and in the `PROGRESS.md` change log. Record architectural decisions and their approval or unresolved status in `docs/DECISIONS.md`. Requirements and architectural revisions follow project-manager approval.
+- Preserve the original 180-step roadmap numbering and existing step identities. Document revisions explicitly with the affected step numbers, reason, approval status and effect on the plan. Preserve prior evidence and milestone history. Where original step definitions or statuses are missing, record the verified checkpoint and the missing information without inventing steps, completions or numbering.
+- Update `PROGRESS.md` for every completed task with the completed numbered steps, current overall completion count and denominator, test commands or evidence and observed results, unresolved issues, and the exact next numbered task and its scope. Count only confirmed completions. Record the reason and approval for any change to the denominator. For documentation-only work, record the checks performed and distinguish previously verified test evidence from new results.
+- Update all affected technical documentation in the same change set, including specifications, diagrams, migration instructions, privilege matrices and test plans as applicable. Keep the roadmap, requirements, decision register and progress record consistent.
+- Track implementation, verification and approval separately. **Implemented** means the relevant work exists in the repository. **Tested** means the stated checks were executed with recorded results. **Approved** means the project manager authorized the decision or deliverable. **Postponed** means work was explicitly deferred, with its reason or revisit condition. **Pending** means work, testing or approval is outstanding. Record partial results and provisional decisions explicitly.
+- Before committing, review the intended diff for correctness, test evidence, documentation consistency and sensitive data. Never commit secrets, credentials, signing or encryption keys, authentication material or real biometric data. Use synthetic fixtures and redacted evidence.
+- Commit and push completed, tested changes together with their corresponding documentation to `development` by default, subject to any explicit task restrictions. Verify the remote branch contains the commit and report its ID. Do not merge into `main` without explicit authorization.
 - Commits, pushes, external publication and database changes follow the authorization for the current task.

@@ -4,7 +4,19 @@
 
 **Current phase:** Database implementation and security foundation | **Implementation status:** Initial API tested; all 23 tables and organization provisioning tested on disposable PostgreSQL | **Production readiness:** Pending implementation and validation.
 
-## Completed design work
+## Verified roadmap checkpoint
+
+| Item | Status |
+|---|---|
+| Latest completed step | **Step 41** (checkpoint after secure organization provisioning) |
+| Overall progress | **40/180 steps completed (22.22%); 140 remaining** |
+| Next step | **Step 42** |
+| Verification baseline | Development commit `9bb62cb` (Implement secure organization provisioning), verified against GitHub |
+| Test evidence | [Migration 0007 integration results](tests/database/README.md#migration-0007-integration-test), PostgreSQL 17.12 disposable cluster, including earlier migration reruns |
+
+The step number and completion total are the project-manager-verified checkpoint. The original 180-step list is still unavailable in the repository and its available history. The existing evidence below and [ROADMAP.md](ROADMAP.md#verified-numbered-checkpoint) preserve confirmed work. The exact earlier step statuses and original Step 42 wording remain to be recovered. This documentation reconciliation does not add a completed numbered step.
+
+## Completed design and implementation work
 
 - [x] Functional and non-functional requirements documented.
 - [x] Technology stack selected for the modular FastAPI backend, React frontend and PostgreSQL database.
@@ -29,7 +41,17 @@
 - [x] Implemented and enabled `0006_row_security_and_grants.sql`. Verified forced RLS on all 23 tables, transaction-bound tenant checks, and closed service ACLs using actual non-superuser logins on isolated PostgreSQL 17.12.
 - [x] Implemented and enabled `0007_organization_provisioning.sql` and its dedicated non-login routine-owner bootstrap. The isolated PostgreSQL 17.12 suite verified atomic onboarding, default role seeding, inactive administrator registration, audit correlation, duplicate rejection, unauthorized caller denial, rollback and tenant isolation.
 
-The successful setup and endpoint tests are confirmed by the project manager. Full application, schema, security and integration tests remain pending.
+The successful setup and endpoint tests are confirmed by the project manager. Full application, security, concurrency and production integration validation remain pending. The individual database migration results are recorded below.
+
+## Approval and verification distinctions
+
+| Status | Current record |
+|---|---|
+| Implemented | Migrations 0001–0007, all 23 application tables, forced RLS and the restricted organization provisioning routine. |
+| Tested | Initial environment and API as confirmed by the project manager; migration and database privilege integration suites on disposable PostgreSQL 17.12, including atomic onboarding and rollback. |
+| Approved | Conditionally approved 23-table architecture and decisions D01–D14 in [DECISIONS.md](docs/DECISIONS.md). |
+| Postponed | Passkeys and persistent pgvector similarity searching, per the approved decision register. |
+| Pending | Authentication and initial-administrator credential enrollment/activation, remaining service routines, production MFA, final delegation/recovery procedures, provider and hardware integration, retention approval and production validation. Open decisions O01–O15 remain tracked in [DECISIONS.md](docs/DECISIONS.md#open-decisions). |
 
 ## Pending work
 
@@ -59,7 +81,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 ## Next milestone
 
-Implement and test authentication and secure initial-administrator credential enrollment with narrowly scoped grants in later migrations. Continue the remaining business routines and production acceptance checklist covering all FR and NFR requirements.
+**Step 42 — Implement and test authentication and secure initial-administrator credential enrollment with narrowly scoped database routines and grants.** Continue from migration 0007 and the pending authentication milestone documented in the repository. Review open decisions O02, O10 and O11, including secure enrollment/activation and protected account recovery, before implementation. Verify tenant isolation, unauthorized caller denial, credential integrity and the enrollment boundary on a disposable PostgreSQL cluster. The original numbered step title is unavailable; this is the existing documented next task aligned with the verified Step 42 checkpoint.
 
 ## Change log
 
@@ -77,3 +99,4 @@ Implement and test authentication and secure initial-administrator credential en
 | 2026-12-21 | Implemented and tested migration 0005 on a disposable PostgreSQL 17.12 cluster. Verified all 23 application tables, notification constraints, restricted access and unchanged history on rerun. Stopped and removed the temporary cluster. |
 | 2026-12-21 | Implemented and tested migration 0006 on isolated PostgreSQL 17.12. Verified forced RLS, service role restrictions, fail-closed reads and writes, and connection reuse with authenticated non-superuser identities. Stopped and removed the temporary cluster. |
 | 2026-12-21 | Implemented and tested migration 0007 on isolated PostgreSQL 17.12. Verified the dedicated provisioning owner, restricted caller grants, successful onboarding, duplicate and unauthorized request denial, full rollback on audit failure and tenant isolation. Stopped and removed the temporary cluster. Credential enrollment and platform MFA remain pending. |
+| 2026-12-21 | Established GitHub as the project continuity source in AGENTS.md and reconciled ROADMAP.md and PROGRESS.md with the verified checkpoint (Step 41 complete, 40/180, Step 42 next). Verified the GitHub development tip, existing migration evidence, documentation scope, local file links, checkpoint consistency and diff formatting. Staged-content review detected no hardcoded credentials. Documentation-only update; no additional numbered step, application change, database change or new runtime test. |
