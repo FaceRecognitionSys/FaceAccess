@@ -124,3 +124,24 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 | Cleanup | The isolated server stopped and its temporary data and credentials were removed. The existing PostgreSQL service remained running. |
 
 The tests exercise the database routine and role boundary. Platform MFA, secure credential enrollment, onboarding recovery and complete application delegation policies require later implementation and verification.
+
+## Migration 0008 integration test
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 8
+```
+
+**Passed on isolated PostgreSQL 17.12 on 2026-12-21.** The full suite ran the earlier prefix tests before applying 0008, preserving all eight version/checksum/timestamp history records on rerun. This includes a genuine 0007 provisioning receipt created before the upgrade. The new bootstrap creates the two separate routine owners before migration application.
+
+| Scenario | Observed result |
+|---|---|
+| Catalog/ACLs | Exactly 23 application tables retained forced RLS. Separate non-login definers owned the approval and enrollment routines with column-level privileges. PUBLIC execution, direct service table access, definer role assumption, account activation and unauthorized routine invocation were denied. |
+| Provenance and tenant isolation | The provisioning service generated five new, explicitly bound provisioning receipts. One pre-upgrade 0007 identity also enrolled successfully. Cross-tenant user IDs, unrelated original provisioning requests, wrong approval UUIDs and requests with preexisting tenant context were rejected. Both original RLS fixture tenants were preserved. |
+| Approval and replay | Missing, superseded, expired and duplicate approval IDs were rejected. A reused approval UUID across tenants failed its unique constraint. Prior successful enrollment could neither be repeated nor reapproved. A user with an existing revoked credential was denied. |
+| Hash storage | Synthetic canonical Argon2id v19 PHC-shaped values were accepted. NULL, plaintext, incorrect variant, weak or excessive parameters, trailing whitespace and noncanonical base64 were rejected. Exactly three new active PASSWORD credential rows persisted with the expected synthetic values. |
+| Concurrent requests | Two authenticated connections used the same valid approval. The harness observed the first transaction holding the tenant lock while the second waited on an advisory lock. After commit, the second request was rejected and exactly one credential and success audit persisted for that subject. |
+| Atomicity | A test-only trigger failed the final success-audit insert after the credential write. Retry succeeded, proving no credential or consumed approval survived the failure. An explicit outer rollback followed by retry also succeeded. A stale REPEATABLE READ transaction was rejected. |
+| Audit integrity and MFA boundary | An authenticated probe with test-only generic audit INSERT privileges could not forge reserved onboarding actions. All six provisioned identities remained inactive, with no MFA factors, recovery codes, sessions or refresh tokens and unchanged role/capability counts. Audit receipts contained only the prescribed correlation metadata. |
+| Cleanup | The server stopped and the disposable data directory and generated login credentials were removed. The existing FaceAccess database was outside the connection path. |
+
+The [catalog fixture](enrollment_fixture.sql), [approval tests](enrollment_authorize.sql), [authentication tests](enrollment_authentication.sql), concurrent [first](enrollment_race_first.sql) and [second](enrollment_race_second.sql) clients and [final assertions](enrollment_assertions.sql) are reusable on the disposable cluster. The PHC values are synthetic format fixtures. Password-library hashing/verification, external identity-challenge consumption, production operator/MFA proof, activation and recovery still require application implementation and tests.

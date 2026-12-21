@@ -1,6 +1,6 @@
 # FaceAccess database migration plan
 
-The [23-table schema](../docs/DatabaseSchema.md) and [decision register](../docs/DECISIONS.md) govern implementation. Only reviewed files listed in [manifest.json](migrations/manifest.json) are eligible. The manifest currently enables versions 0001 through 0007.
+The [23-table schema](../docs/DatabaseSchema.md) and [decision register](../docs/DECISIONS.md) govern implementation. Only reviewed files listed in [manifest.json](migrations/manifest.json) are eligible. The manifest currently enables versions 0001 through 0008.
 
 The [role/bootstrap procedure](README.md#bootstrap-procedure-for-a-future-authorized-run) precedes numbered migrations. The [privilege matrix](PrivilegeMatrix.md) keeps service schema and object access closed until reviewed routines and forced RLS policies are installed. The verified target baseline is `vector` 1.0.0 installed and `btree_gist` 1.7 available but not enabled.
 
@@ -13,8 +13,9 @@ The [role/bootstrap procedure](README.md#bootstrap-procedure-for-a-future-author
 | `0005_notifications.sql` | Ready and tested on PostgreSQL 17.12. Creates preferences, notification jobs and delivery events with tenant keys, source mappings, consent snapshots, timestamp and lease checks, deduplication and historical FK actions. Service access remains closed. |
 | `0006_row_security_and_grants.sql` | Ready and tested on PostgreSQL 17.12. Force RLS and install a restrictive tenant policy on all 23 application tables. Validate transaction-bound tenant context. Keep service grants closed. |
 | `0007_organization_provisioning.sql` | Ready and tested on PostgreSQL 17.12. Requires privileged bootstrap `04_provisioning_routine_owner.sql`. Expose the single provisioning routine, allocate a fresh tenant context, seed four protected roles and initial capabilities, register an inactive administrator and append a success audit event atomically. |
+| `0008_initial_administrator_enrollment.sql` | Ready and tested on PostgreSQL 17.12. Requires privileged bootstrap `05_initial_admin_enrollment_owners.sql`. Bind onboarding receipts to the original administrator, authorize enrollment through the provisioning service, and permit the authentication service to store exactly one validated Argon2id password and append the success audit atomically. Protect reserved onboarding evidence and serialize enrollment on the tenant authorization lock. |
 
-Implement authentication and credential enrollment and the remaining business-specific routines in later reviewed migrations. A routine rollout must test its privilege grants and any pre-context exception to the restrictive baseline with actual non-superuser identities.
+Implement credential verification, administrative MFA enrollment and activation, session/refresh lifecycle and the remaining business-specific routines in later reviewed migrations. A routine rollout must test its privilege grants and any pre-context exception to the restrictive baseline with actual non-superuser identities.
 
 ## Implementation and review
 

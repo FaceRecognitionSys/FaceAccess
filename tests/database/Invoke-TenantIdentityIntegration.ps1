@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$PostgresBin,
-    [ValidateSet(2, 3, 4, 5, 6, 7)][int]$ThroughMigration = 2
+    [ValidateSet(2, 3, 4, 5, 6, 7, 8)][int]$ThroughMigration = 2
 )
 
 $ErrorActionPreference = 'Stop'
@@ -24,6 +24,65 @@ $shutdownVerified = $false
 function Invoke-Pg([string]$Name, [string[]]$PgArguments) {
     & (Join-Path $PostgresBin "$Name.exe") @PgArguments
     if ($LASTEXITCODE -ne 0) { throw "$Name exited with code $LASTEXITCODE." }
+}
+
+function Start-EnrollmentRaceClient([string]$Fixture, [string]$ApplicationName, [string[]]$Connection, [string]$Ids) {
+    $startInfo = [Diagnostics.ProcessStartInfo]::new($psql)
+    $startInfo.UseShellExecute = $false
+    $startInfo.CreateNoWindow = $true
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+    $startInfo.Environment['PGAPPNAME'] = $ApplicationName
+    foreach ($argument in ($Connection + @('-U', 'fa_rls_authentication', '-v', "enrollment_ids=$Ids", '-f', $Fixture))) {
+        $startInfo.ArgumentList.Add($argument)
+    }
+    $process = [Diagnostics.Process]::new()
+    $process.StartInfo = $startInfo
+    if (-not $process.Start()) { throw 'Could not start enrollment race client.' }
+    [pscustomobject]@{
+        Process = $process
+        Output = $process.StandardOutput.ReadToEndAsync()
+        Errors = $process.StandardError.ReadToEndAsync()
+    }
+}
+
+function Wait-EnrollmentActivity([string[]]$Connection, [string]$ApplicationName, [string]$WaitEvent) {
+    $timer = [Diagnostics.Stopwatch]::StartNew()
+    do {
+        $observed = Invoke-Pg psql ($Connection + @('-A', '-t', '-c',
+            "SELECT EXISTS (SELECT FROM pg_stat_activity WHERE application_name = '$ApplicationName' AND wait_event = '$WaitEvent')"))
+        if ("$observed" -eq 't') { return }
+        Start-Sleep -Milliseconds 100
+    } while ($timer.Elapsed.TotalSeconds -lt 8)
+    throw "Enrollment race did not observe $ApplicationName waiting on $WaitEvent."
+}
+
+function Invoke-EnrollmentRace([string[]]$Connection, [string]$Ids) {
+    $clients = @()
+    try {
+        $clients += Start-EnrollmentRaceClient 'tests/database/enrollment_race_first.sql' 'fa_enroll_first' $Connection $Ids
+        Wait-EnrollmentActivity $Connection 'fa_enroll_first' 'PgSleep'
+        $clients += Start-EnrollmentRaceClient 'tests/database/enrollment_race_second.sql' 'fa_enroll_second' $Connection $Ids
+        Wait-EnrollmentActivity $Connection 'fa_enroll_second' 'advisory'
+        foreach ($client in $clients) {
+            if (-not $client.Process.WaitForExit(15000)) { throw 'Enrollment race client timed out.' }
+            $client.Process.WaitForExit()
+            Write-Host $client.Output.GetAwaiter().GetResult()
+            if ($client.Process.ExitCode -ne 0) {
+                throw "Enrollment race client failed: $($client.Errors.GetAwaiter().GetResult())"
+            }
+        }
+        Write-Host 'Observed the second authentication connection waiting on the tenant transaction lock.'
+    }
+    finally {
+        foreach ($client in $clients) {
+            if (-not $client.Process.HasExited) {
+                $client.Process.Kill()
+                $client.Process.WaitForExit()
+            }
+            $client.Process.Dispose()
+        }
+    }
 }
 
 $savedEnvironment = @(Get-ChildItem Env: | Where-Object Name -match '^PG')
@@ -67,9 +126,13 @@ try {
     foreach ($bootstrap in @('01_create_roles.sql', '02_database_privileges.sql', '03_provision_extensions.sql')) {
         Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database", '-f', "database/bootstrap/$bootstrap"))
     }
-    if ($ThroughMigration -eq 7) {
+    if ($ThroughMigration -ge 7) {
         Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database",
             '-f', 'database/bootstrap/04_provisioning_routine_owner.sql'))
+    }
+    if ($ThroughMigration -ge 8) {
+        Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database",
+            '-f', 'database/bootstrap/05_initial_admin_enrollment_owners.sql'))
     }
 
     # Send the generated secret on stdin only, with no query or error echo.
@@ -86,7 +149,8 @@ try {
     $manifest = @(Get-Content -Raw database/migrations/manifest.json | ConvertFrom-Json)
     $expectedNames = @('0001_extensions.sql', '0002_tenant_identity_and_sessions.sql',
         '0003_facilities_and_entitlements.sql', '0004_biometrics_access_and_audit.sql', '0005_notifications.sql',
-        '0006_row_security_and_grants.sql', '0007_organization_provisioning.sql')
+        '0006_row_security_and_grants.sql', '0007_organization_provisioning.sql',
+        '0008_initial_administrator_enrollment.sql')
     $lastIndex = $ThroughMigration - 1
     if ($manifest.Count -lt $ThroughMigration -or
         ($manifest[0..$lastIndex] -join '|') -cne ($expectedNames[0..$lastIndex] -join '|')) {
@@ -125,37 +189,55 @@ try {
         if ($fixtures.ContainsKey($version)) {
             Invoke-Pg psql ($adminConnection + @('-f', $fixtures[$version]))
         }
-    }
-    if ($ThroughMigration -ge 6) {
-        foreach ($service in @('runtime', 'authentication', 'provisioning', 'notification', 'retention', 'probe')) {
-            $login = "fa_rls_$service"
-            $password = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
-            [IO.File]::AppendAllLines($passFile, [string[]]@(
-                ('127.0.0.1:{0}:{1}:{2}:{3}' -f $port, $database, $login, $password)
-            ), [Text.Encoding]::ASCII)
-            "CREATE ROLE $login LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '$password';" |
-                & $psql @adminConnection -q -f - 2>$null
-            $loginExit = $LASTEXITCODE
-            Remove-Variable password
-            if ($loginExit -ne 0) { throw 'Temporary security test login setup failed.' }
+        if ($version -eq 6) {
+            foreach ($service in @('runtime', 'authentication', 'provisioning', 'notification', 'retention', 'probe')) {
+                $login = "fa_rls_$service"
+                $password = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+                [IO.File]::AppendAllLines($passFile, [string[]]@(
+                    ('127.0.0.1:{0}:{1}:{2}:{3}' -f $port, $database, $login, $password)
+                ), [Text.Encoding]::ASCII)
+                "CREATE ROLE $login LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '$password';" |
+                    & $psql @adminConnection -q -f - 2>$null
+                $loginExit = $LASTEXITCODE
+                Remove-Variable password
+                if ($loginExit -ne 0) { throw 'Temporary security test login setup failed.' }
 
-            if ($service -ne 'probe') {
-                Invoke-Pg psql ($adminConnection + @('-c',
-                    "GRANT faceaccess_$service TO $login WITH INHERIT TRUE, SET FALSE, ADMIN FALSE"))
-                Invoke-Pg psql ($adminConnection + @('-U', $login, '-v', "service_role=faceaccess_$service",
-                    '-f', 'tests/database/row_security_service.sql'))
+                if ($service -ne 'probe') {
+                    Invoke-Pg psql ($adminConnection + @('-c',
+                        "GRANT faceaccess_$service TO $login WITH INHERIT TRUE, SET FALSE, ADMIN FALSE"))
+                    Invoke-Pg psql ($adminConnection + @('-U', $login, '-v', "service_role=faceaccess_$service",
+                        '-f', 'tests/database/row_security_service.sql'))
+                }
             }
+            Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/row_security_fixture.sql'))
+            Invoke-Pg psql ($adminConnection + @('-U', 'fa_rls_probe', '-f', 'tests/database/row_security_probe.sql'))
         }
-        Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/row_security_fixture.sql'))
-        Invoke-Pg psql ($adminConnection + @('-U', 'fa_rls_probe', '-f', 'tests/database/row_security_probe.sql'))
-    }
-    if ($ThroughMigration -eq 7) {
-        Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/provisioning_fixture.sql'))
-        foreach ($service in @('runtime', 'authentication', 'notification', 'retention')) {
-            Invoke-Pg psql ($adminConnection + @('-U', "fa_rls_$service", '-f', 'tests/database/provisioning_unauthorized.sql'))
+        if ($version -eq 7) {
+            Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/provisioning_fixture.sql'))
+            foreach ($service in @('runtime', 'authentication', 'notification', 'retention')) {
+                Invoke-Pg psql ($adminConnection + @('-U', "fa_rls_$service", '-f', 'tests/database/provisioning_unauthorized.sql'))
+            }
+            Invoke-Pg psql ($adminConnection + @('-U', 'fa_rls_provisioning', '-f', 'tests/database/provisioning_authorized.sql'))
+            Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/provisioning_assertions.sql'))
         }
-        Invoke-Pg psql ($adminConnection + @('-U', 'fa_rls_provisioning', '-f', 'tests/database/provisioning_authorized.sql'))
-        Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/provisioning_assertions.sql'))
+        if ($version -eq 8) {
+            Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/enrollment_fixture.sql'))
+            Invoke-Pg psql ($adminConnection + @('-U', 'fa_rls_probe', '-f', 'tests/database/enrollment_audit_probe.sql'))
+            Invoke-Pg psql ($adminConnection + @('-U', 'fa_rls_provisioning', '-f', 'tests/database/enrollment_seed.sql'))
+            $enrollmentIds = Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c',
+                "SELECT jsonb_object_agg(o.slug, jsonb_build_object('org',o.organization_id,'user',u.user_id)) FROM faceaccess.organization o JOIN faceaccess.app_user u USING (organization_id)"))
+            if (($enrollmentIds | ConvertFrom-Json -AsHashtable).Count -ne 6) { throw 'Unexpected enrollment fixture identities.' }
+            $enrollmentConnection = $adminConnection + @('-v', "enrollment_ids=$enrollmentIds")
+            Invoke-Pg psql ($enrollmentConnection + @('-U', 'fa_rls_provisioning', '-f', 'tests/database/enrollment_authorize.sql'))
+            Invoke-Pg psql ($enrollmentConnection + @('-f', 'tests/database/enrollment_negative_fixtures.sql'))
+            foreach ($service in @('runtime', 'authentication', 'provisioning', 'notification', 'retention')) {
+                Invoke-Pg psql ($enrollmentConnection + @('-U', "fa_rls_$service", '-f', 'tests/database/enrollment_unauthorized.sql'))
+            }
+            Invoke-Pg psql ($enrollmentConnection + @('-U', 'fa_rls_authentication', '-f', 'tests/database/enrollment_authentication.sql'))
+            Invoke-Pg psql ($enrollmentConnection + @('-U', 'fa_rls_provisioning', '-f', 'tests/database/enrollment_reapproval.sql'))
+            Invoke-EnrollmentRace $adminConnection $enrollmentIds
+            Invoke-Pg psql ($enrollmentConnection + @('-f', 'tests/database/enrollment_assertions.sql'))
+        }
     }
 }
 finally {

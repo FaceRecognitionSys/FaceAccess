@@ -48,7 +48,13 @@ Run the first script once per cluster. Role name collisions abort its transactio
    psql -X -v faceaccess_database=faceaccess_example -f database/bootstrap/04_provisioning_routine_owner.sql
    ```
 
-3. Switch to the distinct **migration login** connection profile. That login needs CONNECT through `faceaccess_migration` and a SET path through it to `faceaccess_owner`, per the [privilege matrix](PrivilegeMatrix.md). Run with PowerShell 7 and PostgreSQL 17+ client tools. If `psql` is off PATH, pass its executable path with `-Psql`.
+3. Before applying `0008`, run the separate enrollment routine-owner bootstrap once per cluster as the bootstrap superuser. The trusted DDL owner receives SET-only membership in the new owners, and role collisions abort the transaction.
+
+   ```powershell
+   psql -X -v faceaccess_database=faceaccess_example -f database/bootstrap/05_initial_admin_enrollment_owners.sql
+   ```
+
+4. Switch to the distinct **migration login** connection profile. That login needs CONNECT through `faceaccess_migration` and a SET path through it to `faceaccess_owner`, per the [privilege matrix](PrivilegeMatrix.md). Run with PowerShell 7 and PostgreSQL 17+ client tools. If `psql` is off PATH, pass its executable path with `-Psql`.
 
    ```powershell
    pwsh -NoProfile -File database/Invoke-Migrations.ps1 -Database faceaccess_example
@@ -83,4 +89,34 @@ Bind organization name, slug, address, administrator first name, last name, user
 
 The routine creates one organization, four protected system roles and their initial grants. Administrator receives all 13 approved capability codes. Receptionist/Operator initially receives only `view_access_logs`; Authorized User and Visitor receive no administrative capabilities. Further operator delegation remains subject to O11. The administrator identity starts inactive, with no credential, session or refresh token. The authentication service must perform independently authorized credential/MFA enrollment and activation in later migrations. A successful onboarding audit records the request UUID and database login. The provisioning service must correlate that request with the verified platform operator and record failures in its protected operational audit path.
 
-The routine preallocates the organization ID before initializing tenant context, so every insert is covered by the restrictive RLS boundary. The provisioning role can execute only this named API operation. Other business routines and production onboarding procedures remain pending. See the [privilege matrix](PrivilegeMatrix.md#effective-provisioning-privileges-after-0007) and [isolated integration results](../tests/database/README.md#migration-0007-integration-test).
+The routine preallocates the organization ID before initializing tenant context, so every insert is covered by the restrictive RLS boundary. Migration 0008 adds the explicit initial administrator ID to future provisioning audit receipts and allows the provisioning service to authorize initial password enrollment. See the [privilege matrix](PrivilegeMatrix.md#effective-provisioning-privileges-after-0007) and [isolated integration results](../tests/database/README.md#migration-0007-integration-test).
+
+## Initial administrator password enrollment (0008)
+
+The database uses two separately restricted service identities and transactions:
+
+1. Following independent platform operator authentication, authorization and required production MFA, the provisioning service generates a fresh random approval UUID and authorizes the intended initial administrator. Bind the organization ID, initial administrator user ID, original provisioning request UUID and new approval UUID.
+
+   ```sql
+   SELECT faceaccess_api.authorize_initial_admin_enrollment(
+       $1::bigint, $2::bigint, $3::uuid, $4::uuid
+   );
+   ```
+
+2. After the approval commits, the authentication service independently verifies the intended administrator through the trusted identity-verification flow and binds the verified subject to the internal approval. Generate the password hash using an approved Argon2id library and a unique random salt. Bind the same four identifiers and the encoded password hash in a fresh READ COMMITTED transaction using the authentication login.
+
+   ```sql
+   SELECT faceaccess_api.enroll_initial_admin_password(
+       $1::bigint, $2::bigint, $3::uuid, $4::uuid, $5::text
+   );
+   ```
+
+Both routines enforce the original protected administrator identity, active organization, inactive and undeleted sole initial user, exact original provisioning receipt and fresh tenant context. New provisioning receipts explicitly identify the user. For a 0007 legacy receipt, the organization, protected role, sole user and original success audit must have the same transaction creation timestamp. Ambiguous or missing evidence fails closed. Creation timestamps are server-owned and must never be supplied or rewritten by ordinary application user-management routines.
+
+The most recent approval must match the original tenant, user and provisioning request and be less than ten minutes old when revalidated. Reissuing a fresh approval supersedes earlier approvals. Globally unique approval UUIDs and a single successful enrollment per organization prevent replay. Existing credentials of any type, including revoked rows, prevent initial password enrollment. The common transaction lock serializes simultaneous requests, and the password INSERT and success audit commit together. Failures roll back both, allowing a safe retry while authorization remains valid. Lost commit responses require reconciliation; never convert a duplicate into credential replacement.
+
+The accepted PHC envelope uses Argon2id version 19, a 16-byte salt and 32-byte digest with canonical unpadded base64. Initial implementation bounds are memory 19–256 MiB (19456–262144 KiB), iterations 2–10 and parallelism 1–8. These bounds are provisional under O10 and require production benchmarking. The database validates the envelope and costs. The trusted application must hash and verify passwords with its password hashing library, enforce password policy and ensure unique random salts. Use parameterized calls, suppress bind-parameter and credential logging, restrict database logs, and never publish hashes or raw authentication data. See [OWASP password storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
+
+The two audit events contain only tenant/subject, correlation UUIDs, timestamps and the trusted database login. The approval UUID is an internal correlation identifier; keep the application identity challenge separate, short-lived, single-use and bound to the same subject and purpose. The approved production platform operator proof, secure challenge transport/storage and verification, factor enrollment, activation, recovery, rate limits and session issuance are still required. The database enrollment routine leaves the administrator inactive and issues no session, MFA factor, recovery code or refresh token. Privileged access remains unavailable until the approved MFA and activation workflow is implemented and tested.
+
+See the [effective privileges](PrivilegeMatrix.md#effective-initial-administrator-enrollment-privileges-after-0008) and [isolated integration results](../tests/database/README.md#migration-0008-integration-test).
