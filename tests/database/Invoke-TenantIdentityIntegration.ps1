@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$PostgresBin,
-    [ValidateSet(2, 3, 4, 5)][int]$ThroughMigration = 2
+    [ValidateSet(2, 3, 4, 5, 6)][int]$ThroughMigration = 2
 )
 
 $ErrorActionPreference = 'Stop'
@@ -81,7 +81,8 @@ try {
     # Keep the suite pinned to the selected prefix as later migrations enter the manifest.
     $manifest = @(Get-Content -Raw database/migrations/manifest.json | ConvertFrom-Json)
     $expectedNames = @('0001_extensions.sql', '0002_tenant_identity_and_sessions.sql',
-        '0003_facilities_and_entitlements.sql', '0004_biometrics_access_and_audit.sql', '0005_notifications.sql')
+        '0003_facilities_and_entitlements.sql', '0004_biometrics_access_and_audit.sql', '0005_notifications.sql',
+        '0006_row_security_and_grants.sql')
     $lastIndex = $ThroughMigration - 1
     if ($manifest.Count -lt $ThroughMigration -or
         ($manifest[0..$lastIndex] -join '|') -cne ($expectedNames[0..$lastIndex] -join '|')) {
@@ -100,6 +101,7 @@ try {
         3 = 'tests/database/facilities_and_entitlements.sql'
         4 = 'tests/database/biometrics_access_and_audit.sql'
         5 = 'tests/database/notifications.sql'
+        6 = 'tests/database/row_security_catalog.sql'
     }
     $previousHistory = @()
     foreach ($version in 2..$ThroughMigration) {
@@ -117,6 +119,29 @@ try {
         $previousHistory = $rerunHistory
         Write-Host "Migrations through $('{0:D4}' -f $version) recorded exactly once with unchanged history on rerun."
         Invoke-Pg psql ($adminConnection + @('-f', $fixtures[$version]))
+    }
+    if ($ThroughMigration -eq 6) {
+        foreach ($service in @('runtime', 'authentication', 'provisioning', 'notification', 'retention', 'probe')) {
+            $login = "fa_rls_$service"
+            $password = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+            [IO.File]::AppendAllLines($passFile, [string[]]@(
+                ('127.0.0.1:{0}:{1}:{2}:{3}' -f $port, $database, $login, $password)
+            ), [Text.Encoding]::ASCII)
+            "CREATE ROLE $login LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '$password';" |
+                & $psql @adminConnection -q -f - 2>$null
+            $loginExit = $LASTEXITCODE
+            Remove-Variable password
+            if ($loginExit -ne 0) { throw 'Temporary security test login setup failed.' }
+
+            if ($service -ne 'probe') {
+                Invoke-Pg psql ($adminConnection + @('-c',
+                    "GRANT faceaccess_$service TO $login WITH INHERIT TRUE, SET FALSE, ADMIN FALSE"))
+                Invoke-Pg psql ($adminConnection + @('-U', $login, '-v', "service_role=faceaccess_$service",
+                    '-f', 'tests/database/row_security_service.sql'))
+            }
+        }
+        Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/row_security_fixture.sql'))
+        Invoke-Pg psql ($adminConnection + @('-U', 'fa_rls_probe', '-f', 'tests/database/row_security_probe.sql'))
     }
 }
 finally {

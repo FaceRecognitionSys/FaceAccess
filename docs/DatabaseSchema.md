@@ -470,7 +470,7 @@ Finalized jobs (`SENT`, `DELIVERED`, `FAILED`, `CANCELLED`) may have a null sour
 
 ### 3.1 Tenant-context initialization
 
-Every normal tenant-scoped operation begins a transaction, establishes context once through the trusted backend, uses the same connection and commits/rolls back. Use parameterized `set_config('app.organization_id', validated_id, true)` or equivalent transaction-local setting. Context disappears at transaction end; pool checkout/return must ensure no session-level tenant residue. A missing context must deny access. Do not switch tenants mid-transaction.
+Every normal tenant-scoped operation begins a transaction, establishes context once through the trusted backend, uses the same connection and commits/rolls back. After validating identity and tenant authority, a reviewed routine on the primary calls the private `faceaccess.set_tenant_context(validated_id)` helper. It uses transaction-local settings with a stamp bound to the transaction ID and tenant, and rejects switching tenants within the same transaction. The restrictive policy treats missing, invalid or stale context as NULL. Connection pools still reset session state on reuse. The helper validates an ID's shape and scope in the transaction. Identity verification and the authority to select the tenant remain the caller's responsibility.
 
 | Entry path | Trusted tenant resolution and authorization |
 |---|---|

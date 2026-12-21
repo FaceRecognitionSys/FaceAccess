@@ -3,5 +3,6 @@
   "0002_tenant_identity_and_sessions.sql",
   "0003_facilities_and_entitlements.sql",
   "0004_biometrics_access_and_audit.sql",
-  "0005_notifications.sql"
+  "0005_notifications.sql",
+  "0006_row_security_and_grants.sql"
 ]

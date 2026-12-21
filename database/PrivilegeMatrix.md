@@ -1,6 +1,6 @@
 # FaceAccess database privilege matrix
 
-This matrix implements the bootstrap boundary from [DatabaseSchema.md §3](../docs/DatabaseSchema.md#3-tenant-aware-keys-and-row-level-security). The two [bootstrap scripts](bootstrap/) establish roles and a locked-down database namespace. Business tables, RLS policies and callable routines will be delivered in the numbered migrations.
+This matrix implements the bootstrap boundary from [DatabaseSchema.md §3](../docs/DatabaseSchema.md#3-tenant-aware-keys-and-row-level-security). The [bootstrap scripts](bootstrap/) establish roles and a locked-down database namespace. Migrations through `0006` create the application tables and establish forced RLS while preserving that restricted service ACL.
 
 ## Effective privileges after bootstrap
 
@@ -17,9 +17,9 @@ This matrix implements the bootstrap boundary from [DatabaseSchema.md §3](../do
 
 All seven roles are non-login, non-superuser, non-replication and have neither CREATEDB, CREATEROLE nor BYPASSRLS. The database itself has a separate administrative owner. The five service roles never own objects, assume ownership or migration, inherit peer roles, administer membership, or receive grant options. They have no direct table, column or sequence grants, including TRUNCATE and REFERENCES. Migration identities are trusted DDL identities because the object owner can change its own RLS policies. [PostgreSQL role membership](https://www.postgresql.org/docs/17/sql-grant.html) · [PostgreSQL row security](https://www.postgresql.org/docs/17/ddl-rowsecurity.html)
 
-## Allowlist for the security migration
+## RLS baseline and future routine allowlist
 
-Migration `0006` adds USAGE on `faceaccess_api` and EXECUTE on individually reviewed routine signatures for their designated caller only, after forced RLS is in place. Routine names and signatures are deferred until implementation. The entries below specify the maximum allowed operations. Service identities retain zero direct access to application tables and sequences.
+Migration `0006` enables and forces RLS on all 23 application tables. Each has a restrictive tenant predicate for visibility and writes. There are no permissive policies or service schema, table, sequence or routine grants. Follow-on migrations define and test individual business routines, adding only the caller's schema USAGE and named EXECUTE plus the routine owner's narrowly scoped permissions and policies. The entries below specify the maximum allowed operations.
 
 | Caller | Allowed routine operations and underlying data | Explicit exclusions and controls |
 |---|---|---|
@@ -31,7 +31,8 @@ Migration `0006` adds USAGE on `faceaccess_api` and EXECUTE on individually revi
 
 ### Routine implementation constraints
 
-- Provision operation-specific non-login routine owners through authorized cluster administration before applying `0006`. Keep them separate from service callers and table ownership. Split bootstrap lookup, onboarding, scheduler/webhook, protected administration and tenant-scoped data paths by trust boundary. Grant each routine owner only necessary table operations, columns and sequences with matching narrowly scoped RLS policies. No owner membership or BYPASSRLS for these identities.
+- Provision operation-specific non-login routine owners through authorized cluster administration before their follow-on migrations. Keep them separate from service callers and table ownership. Split bootstrap lookup, onboarding, scheduler/webhook, protected administration and tenant-scoped data paths by trust boundary. Grant each routine owner only necessary table operations, columns and sequences with matching narrowly scoped permissive RLS policies. No owner membership or BYPASSRLS for these identities.
 - Use qualified object names and a fixed safe search path in security-definer routines. Revoke PUBLIC EXECUTE in the creating transaction for every routine, including ones created by a role other than `faceaccess_owner`. Grant named signatures explicitly. PostgreSQL applies default privileges of the creating role. [PostgreSQL default privileges](https://www.postgresql.org/docs/17/sql-alterdefaultprivileges.html)
-- Apply ENABLE and FORCE ROW LEVEL SECURITY to all tenant-owned tables including `organization`. Tenant policies must fail closed on absent or invalid context and restrict reads and writes. Initialize context transaction-locally only after the trusted identity or narrow bootstrap check from the schema. A custom session setting can be changed by an SQL principal. Never treat it alone as identity proof or expose unrestricted SQL access.
+- Use the private `faceaccess.set_tenant_context(bigint)` helper on the primary after a verified identity and tenant authorization check. It binds transaction-local context to the current transaction ID and rejects a tenant switch. `faceaccess.current_tenant_id()` returns NULL for missing, invalid, overflowing or stale context. Grant helper execution only to the required trusted routine owner. The transaction stamp protects against connection residue. Custom settings remain mutable by principals with arbitrary SQL access and do not establish identity.
+- A permissive policy alone cannot open a pre-context path through the restrictive predicate. Any bootstrap exception requires a separate reviewed migration that narrowly scopes the exception and tests it against the existing tenant boundary. [PostgreSQL row security](https://www.postgresql.org/docs/17/ddl-rowsecurity.html)
 - Keep caller identities separate in connection pools. Provision environment-specific principals outside this repository with only their assigned role. Service memberships inherit CONNECT and named routine privileges, with SET and ADMIN disabled. Deployers receive the migration role with INHERIT for CONNECT and explicit SET so the authorized deployment identity can assume the owner through the SET chain. Use short-lived deployment access and separate database connection controls for other databases on shared clusters.

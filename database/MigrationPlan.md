@@ -1,17 +1,19 @@
 # FaceAccess database migration plan
 
-The [23-table schema](../docs/DatabaseSchema.md) and [decision register](../docs/DECISIONS.md) govern implementation. Only reviewed files listed in [manifest.json](migrations/manifest.json) are eligible. Version 0006 remains an excluded placeholder.
+The [23-table schema](../docs/DatabaseSchema.md) and [decision register](../docs/DECISIONS.md) govern implementation. Only reviewed files listed in [manifest.json](migrations/manifest.json) are eligible. The manifest currently enables versions 0001 through 0006.
 
 The [role/bootstrap procedure](README.md#bootstrap-procedure-for-a-future-authorized-run) precedes numbered migrations. The [privilege matrix](PrivilegeMatrix.md) keeps service schema and object access closed until reviewed routines and forced RLS policies are installed. The verified target baseline is `vector` 1.0.0 installed and `btree_gist` 1.7 available but not enabled.
 
 | File | Planned scope and dependency |
 |---|---|
 | `0001_extensions.sql` | Ready. Verify `vector` 1.0.0 and `btree_gist` 1.7 in `public` after separate privileged provisioning. Persistent vector search stays deferred. |
-| `0002_tenant_identity_and_sessions.sql` | Ready and tested on PostgreSQL 17.12. Creates organization, roles, capabilities, users, credentials, sessions and refresh tokens. Service roles remain closed pending `0006`. |
+| `0002_tenant_identity_and_sessions.sql` | Ready and tested on PostgreSQL 17.12. Creates organization, roles, capabilities, users, credentials, sessions and refresh tokens. Service roles have no direct access. |
 | `0003_facilities_and_entitlements.sql` | Ready and tested on PostgreSQL 17.12. Creates location, zone, access point, device, plan, subscription and permission with tenant keys, permission XOR, date/time checks and the `btree_gist` overlap exclusion. Service access remains closed. |
 | `0004_biometrics_access_and_audit.sql` | Ready and tested on PostgreSQL 17.12. Creates consent, encrypted face data, access log, gate command, gate event and audit log with same-subject and same-point keys, tenant-scoped proof references and historical FK actions. Service access remains closed. |
 | `0005_notifications.sql` | Ready and tested on PostgreSQL 17.12. Creates preferences, notification jobs and delivery events with tenant keys, source mappings, consent snapshots, timestamp and lease checks, deduplication and historical FK actions. Service access remains closed. |
-| `0006_row_security_and_grants.sql` | Enable and force RLS on all 23 tables. Define least-privilege grants and restricted tenant bootstrap paths. Keep runtime roles blocked from the new schema until validated. |
+| `0006_row_security_and_grants.sql` | Force RLS and install a restrictive tenant policy on all 23 application tables. Validate transaction-bound tenant context. Keep service grants closed. |
+
+Implement business-specific routines and narrowly scoped bootstrap paths in later reviewed migrations. A routine rollout must test its privilege grants and any pre-context exception to the restrictive baseline with actual non-superuser identities.
 
 ## Implementation and review
 

@@ -95,3 +95,13 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 ```
 
 **Passed on isolated PostgreSQL 17.12 on 2026-12-21.** The suite verified exactly 23 application tables, unchanged version history on each rerun, and restricted runtime ACLs. The [notification fixture](notifications.sql) exercised both channels and disabled preferences, consent revision snapshots, cross-tenant foreign keys, event-source mismatches, lease and retry state, provider message and receipt deduplication, opt-out cancellation fixtures, retained history after source and recipient deletion, and receipt cascade on job purge. The cluster and temporary credentials were removed. Live provider calls, worker consent checks and production RLS policies were outside the database fixture.
+
+## Migration 0006 integration test
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 6
+```
+
+**Passed on isolated PostgreSQL 17.12 on 2026-12-21.** The full suite verified unchanged history on reruns and [forced RLS and ACLs on all 23 application tables](row_security_catalog.sql). Five authenticated non-superuser service logins [tested role and object restrictions](row_security_service.sql), including denied role switches, DDL, sequence access, helper execution and table access even with tenant settings supplied.
+
+A separate authenticated non-superuser exercised the migrated tenant predicates using narrow [fixture-only grants](row_security_fixture.sql) and permissive policies on `location` in the temporary cluster. The [probe](row_security_probe.sql) verified accepted same-tenant reads and writes, rejected cross-tenant inserts, and confirmed that cross-tenant updates reached zero rows. It also verified denial for missing, malformed and overflowing context, stale session settings after connection reuse, both commit and rollback cleanup, and refusal to disable RLS. Audit rows remained inaccessible with a fixture SELECT grant and no permissive policy. The test cluster and generated credentials were removed. Future routines need separate authorization tests.
