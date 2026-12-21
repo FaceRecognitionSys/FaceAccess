@@ -4,10 +4,12 @@
 
 The scope remains FR01–FR34 (including FR32.1–FR32.6) and NFR01–NFR12 in [Requirements.md](docs/Requirements.md). Dates and effort estimates remain to be agreed with the project manager. Each phase is complete when its acceptance criteria have been demonstrated.
 
+The original 180-step roadmap is referenced by the project manager but is not present in the current repository or its available Git history. This existing phase summary is retained until the original can be recovered, at which point its numbering and milestone statuses should be preserved. [PROGRESS.md](PROGRESS.md) records only confirmed completions.
+
 | Phase | Deliverables | Acceptance criteria | Status |
 |---|---|---|---|
 | 1. Requirements and architecture | Requirements, technology choices, initial diagrams, approved 23-table baseline | Decisions recorded, open issues tracked, requirements mapped | In progress, conditional approval |
-| 2. Design alignment and development setup | Align diagrams after authorization, verify Python environment, select dependency versions and PostgreSQL/pgvector deployment, establish configuration and test environment | Reproducible setup, no committed secrets, updated diagrams reviewed | Planned |
+| 2. Design alignment and development setup | Align diagrams after authorization, document tested Python 3.11.9, FastAPI, Uvicorn, PostgreSQL 17.12 and pgvector environment, establish reproducible configuration | Reproducible setup, no committed secrets, updated diagrams reviewed | In progress, initial environment and API tests confirmed |
 | 3. Database and security foundation | Implement approved schema and migrations, tenant-aware keys, RLS, constrained provisioning, authentication, sessions, roles, MFA and retention workflows | Cross-tenant isolation, escalation prevention, concurrent token rotation, deletion and restore tests pass | Planned |
 | 4. Management and access control | Users, organizations, locations, zones, devices, plans, subscriptions, permissions, dashboard APIs | FR01–FR14 and FR29–FR31 demonstrated, including expiry and time-zone boundaries | Planned |
 | 5. Biometrics and alternative access | YuNet, SFace, encrypted templates, consent lifecycle, tenant-scoped Python matching, secure terminal password flow, liveness | FR15–FR19, FR33–FR34 demonstrated, withdrawal race tests pass, NFR01 and NFR02 measured | Planned |

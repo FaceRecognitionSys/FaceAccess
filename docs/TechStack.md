@@ -11,7 +11,7 @@
 | Face Recognition | SFace |
 | Facial Embedding Storage | Application-encrypted PostgreSQL `BYTEA` (authenticated encryption) |
 | Facial Similarity Search | Tenant-scoped Python matching with SFace embeddings |
-| Vector Extension | pgvector retained in the target PostgreSQL installation (installation verification pending); persistent vector search deferred |
+| Vector Extension | pgvector successfully tested with PostgreSQL 17.12; persistent vector search deferred |
 | Authentication | JWT, Argon2id, revocable server sessions, hashed rotating refresh tokens; password-based terminal fallback |
 | Administrative MFA | Required before production deployment; method and recovery process pending |
 | Camera | Webcam |

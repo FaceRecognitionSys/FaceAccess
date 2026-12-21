@@ -41,7 +41,7 @@ These choices make the approved architecture implementable and should be revisit
 |---|---|---|---|
 | O01 | Liveness and anti-spoofing approach | Select and test a presentation-attack detection approach alongside YuNet/SFace. Define acceptable false acceptance and rejection rates. | Recognition integration |
 | O02 | Administrative MFA method, enrollment and recovery | Prefer authenticator-app TOTP as an initial non-passkey method, with protected secrets, replay prevention, secure recovery and audited reset. The schema reserves credential fields for this proposal. Approve before MFA implementation and require MFA in production. | Production (design before authentication implementation) |
-| O03 | Exact PostgreSQL, pgvector, Python and library versions | Choose compatible supported versions (including column-list `SET NULL` and `btree_gist`), verify and pin dependencies. | Development setup |
+| O03 | Production dependency and extension versions | Python 3.11.9, PostgreSQL 17.12, FastAPI, Uvicorn and pgvector were successfully tested. Pin remaining versions and verify production compatibility (including column-list `SET NULL` and `btree_gist`). | Development setup |
 | O04 | Model versions, embedding dimensions, thresholds and matching capacity | Validate versioned SFace/YuNet models, normalization, similarity metric, threshold, ambiguity handling and representative tenant workloads against the two-second target. | Recognition integration |
 | O05 | Key-management and deployment model | Select approved external key management, per-template or equivalent erasure strategy, TLS, rotation, access restrictions, and secure restore procedures. | Security foundation |
 | O06 | Retention, erasure and consent policy | Approve durations, legal/privacy basis, policy versions, withdrawal evidence, exceptions and backup handling. | Production |
@@ -52,7 +52,7 @@ These choices make the approved architecture implementable and should be revisit
 | O11 | Platform provisioning and delegated administration | Define platform operator identities, capability hierarchy, protected roles, tenant onboarding and emergency recovery procedures. | Security foundation |
 | O12 | Cross-tenant identity or shared hardware and directional zones | Baseline supports one organization per user, one access point per device and one zone per access point. Evaluate future requirements for shared identity, controllers or separate source/destination zones. | Before scope expansion |
 | O13 | Time-zone and daylight-saving business policies | Confirm overnight and repeated/missing local-time behavior. Define how changes to location time zones affect future permissions and reporting. | Access management |
-| O14 | Recognition authorization concurrency and command boundary | Validate the per-user locking protocol, cache expiry/invalidation, pending command cancellation, controller acknowledgment and short-lived command semantics under races. | Recognition/hardware integration |
+| O14 | Authorization concurrency and command boundary | Validate shared tenant/user locking for face, password and manual commands, cache invalidation, credential/session revocation, pending cancellation, controller acknowledgment and short-lived commands under races. | Recognition/hardware integration |
 | O15 | Diagram alignment and schema implementation validation | Update diagrams when authorized, then verify migration DDL, foreign-key actions, negative RLS tests and concurrency on a disposable database before deployment. | Database implementation |
 
 ## References

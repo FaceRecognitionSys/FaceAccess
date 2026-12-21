@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-21
 
-**Current phase:** Requirements and database design | **Implementation status:** Planned | **Production readiness:** Pending implementation and validation.
+**Current phase:** Database design and initial development setup | **Implementation status:** Initial API tested; database implementation pending | **Production readiness:** Pending implementation and validation.
 
 ## Completed design work
 
@@ -14,12 +14,17 @@
 - [x] Logical schema and enforcement responsibilities documented in [DatabaseSchema.md](docs/DatabaseSchema.md).
 - [x] Development milestones and project working guidance documented in [ROADMAP.md](ROADMAP.md) and [AGENTS.md](AGENTS.md).
 - [x] Initial backend files `backend/main.py` and `backend/requirements.txt` exist. Static inspection found a FastAPI constructor and one route decorator.
+- [x] Python 3.11.9, FastAPI and Uvicorn successfully tested.
+- [x] PostgreSQL 17.12 and pgvector successfully tested.
+- [x] Initial API endpoint successfully tested.
+
+The successful setup and endpoint tests are confirmed by the project manager. Full application, schema, security and integration tests remain pending.
 
 ## Pending work
 
 - [ ] Resolve outstanding architectural and operational decisions in the decision register.
 - [ ] Align existing diagrams with the approved schema when authorized.
-- [ ] Verify the Python virtual environment and installed dependencies, select supported versions and establish reproducible setup.
+- [ ] Record reproducible setup instructions and pin remaining dependency versions using the verified environment.
 - [ ] Implement and validate database migrations, tenant-aware foreign keys, RLS, roles, provisioning and deletion behavior against a disposable PostgreSQL instance.
 - [ ] Implement authentication, refresh rotation, administrative MFA and terminal password fallback.
 - [ ] Implement user, location, plan, subscription and permission management.
@@ -35,10 +40,10 @@
 | Requirements | Existing `docs/Requirements.md` retained |
 | Architecture | 23-table design conditionally approved, documented |
 | Existing diagrams | Present, pending alignment |
-| Python environment | `.venv/` present at the root during design finalization. Interpreter and dependency versions require verification. |
-| PostgreSQL and pgvector | Selected technologies, installation and extension compatibility require verification |
+| Python environment | Python 3.11.9, FastAPI and Uvicorn successfully tested, per project manager |
+| PostgreSQL and pgvector | PostgreSQL 17.12 and pgvector successfully tested, per project manager |
 | Schema and migrations | Design specification only, runtime validation pending |
-| Backend | Initial FastAPI entry point and dependency file present; runtime and feature verification pending |
+| Backend | Initial API endpoint successfully tested; feature implementation and verification pending |
 | Frontend, hardware, integration tests | Implementation and verification pending |
 
 ## Next milestone
@@ -49,4 +54,4 @@ Resolve design questions, authorize diagram alignment and establish a reproducib
 
 | Date | Update |
 |---|---|
-| 2026-12-21 | Finalized the conditionally approved database baseline and management documentation. Existing diagrams remain pending alignment. |
+| 2026-12-21 | Finalized the conditionally approved database baseline and management documentation. Existing diagrams remain pending alignment. Recorded the project manager's confirmation of successful environment and initial endpoint tests. |
