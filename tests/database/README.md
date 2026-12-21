@@ -66,6 +66,14 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 
 **Passed on an isolated PostgreSQL 17.12 cluster on 2026-12-21.** The harness applied and reran the prefix through `0002`, ran its identity fixture, applied `0003`, and reran the new prefix without changing any history row. The [facilities and entitlements fixture](facilities_and_entitlements.sql) verified the exact 14-table set, new columns and keys, tenant-leading indexes, service ACLs, cross-tenant foreign-key failures, immutable ownership, attribution cleanup and delete actions. It also exercised device and plan checks, the permission XOR, midnight and overnight windows, and subscription exclusion for active and suspended terms. Adjacent terms, revoked terms and overlapping terms under a distinct plan or user were accepted. Both fixtures rolled back. The temporary cluster and its credentials were removed.
 
+## Migration 0004 integration test
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 4
+```
+
+**Passed on isolated PostgreSQL 17.12 on 2026-12-21.** The harness applied and reran the prefixes through `0002`, `0003` and `0004`, verified each fixture, and preserved the version, checksum and timestamp of every history row. The [migration 0004 fixture](biometrics_access_and_audit.sql) checked the exact 20-table set, new primary keys and private ACLs, binary template shape, active-consent uniqueness, same-subject and same-point keys, cross-tenant proof rejection, and immutable identities. It confirmed that erasing proof, actor and subject rows detached only the nullable references, and that purging an access log or gate command preserved the dependent history. Test data was rolled back. The cluster was stopped and removed with its generated credentials. No running FaceAccess database was used.
+
 ## Later migration tests
 
 | Area | Planned checks |

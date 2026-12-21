@@ -1,5 +1,6 @@
 [
   "0001_extensions.sql",
   "0002_tenant_identity_and_sessions.sql",
-  "0003_facilities_and_entitlements.sql"
+  "0003_facilities_and_entitlements.sql",
+  "0004_biometrics_access_and_audit.sql"
 ]
