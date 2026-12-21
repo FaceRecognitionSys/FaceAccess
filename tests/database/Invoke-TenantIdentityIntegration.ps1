@@ -1,6 +1,9 @@
 #Requires -Version 7.2
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$PostgresBin)
+param(
+    [Parameter(Mandatory)][string]$PostgresBin,
+    [ValidateSet(2, 3)][int]$ThroughMigration = 2
+)
 
 $ErrorActionPreference = 'Stop'
 $PostgresBin = (Resolve-Path -LiteralPath $PostgresBin).Path
@@ -75,31 +78,44 @@ try {
     $env:PGPORT = "$port"
     $env:PGUSER = $migrationLogin
 
-    # Test this version prefix even after later migrations enter the main manifest.
+    # Keep the suite pinned to the selected prefix as later migrations enter the manifest.
     $manifest = @(Get-Content -Raw database/migrations/manifest.json | ConvertFrom-Json)
-    if ($manifest.Count -lt 2 -or ($manifest[0..1] -join '|') -cne
-        '0001_extensions.sql|0002_tenant_identity_and_sessions.sql') {
-        throw 'Migrations 0001 and 0002 must be enabled in order.'
+    $expectedNames = @('0001_extensions.sql', '0002_tenant_identity_and_sessions.sql',
+        '0003_facilities_and_entitlements.sql')
+    $lastIndex = $ThroughMigration - 1
+    if ($manifest.Count -lt $ThroughMigration -or
+        ($manifest[0..$lastIndex] -join '|') -cne ($expectedNames[0..$lastIndex] -join '|')) {
+        throw 'The requested migrations must be enabled in order.'
     }
     $runner = Join-Path $cluster 'Invoke-Migrations.ps1'
     $migrations = Join-Path $cluster 'migrations'
     Copy-Item -LiteralPath database/Invoke-Migrations.ps1 -Destination $runner
     New-Item -ItemType Directory -Path $migrations | Out-Null
-    foreach ($name in $manifest[0..1]) {
+    foreach ($name in $manifest[0..$lastIndex]) {
         Copy-Item -LiteralPath (Join-Path database/migrations $name) -Destination $migrations
     }
-    ConvertTo-Json -InputObject $manifest[0..1] |
-        Set-Content -LiteralPath (Join-Path $migrations 'manifest.json') -Encoding utf8
     $historyQuery = 'SELECT row_to_json(h) FROM faceaccess.schema_migrations h ORDER BY version'
-    & $runner -Database $database -Psql $psql
-    $firstHistory = Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $historyQuery))
-    & $runner -Database $database -Psql $psql
-    $rerunHistory = Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $historyQuery))
-    if (@($firstHistory).Count -ne 2 -or ($firstHistory -join '|') -cne ($rerunHistory -join '|')) {
-        throw 'Migration rerun changed history, or a migration was missing or unexpectedly enabled.'
+    $fixtures = @{
+        2 = 'tests/database/tenant_identity_and_sessions.sql'
+        3 = 'tests/database/facilities_and_entitlements.sql'
     }
-    Write-Host 'Migrations 0001 and 0002 recorded exactly once with unchanged checksums and timestamps on rerun.'
-    Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/tenant_identity_and_sessions.sql'))
+    $previousHistory = @()
+    foreach ($version in 2..$ThroughMigration) {
+        ConvertTo-Json -InputObject $manifest[0..($version - 1)] |
+            Set-Content -LiteralPath (Join-Path $migrations 'manifest.json') -Encoding utf8
+        & $runner -Database $database -Psql $psql
+        $firstHistory = @(Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $historyQuery)))
+        & $runner -Database $database -Psql $psql
+        $rerunHistory = @(Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $historyQuery)))
+        if ($firstHistory.Count -ne $version -or ($firstHistory -join '|') -cne ($rerunHistory -join '|') -or
+            ($previousHistory.Count -gt 0 -and
+                ($firstHistory[0..($previousHistory.Count - 1)] -join '|') -cne ($previousHistory -join '|'))) {
+            throw 'Migration application or rerun changed existing history or recorded an unexpected version.'
+        }
+        $previousHistory = $rerunHistory
+        Write-Host "Migrations through $('{0:D4}' -f $version) recorded exactly once with unchanged history on rerun."
+        Invoke-Pg psql ($adminConnection + @('-f', $fixtures[$version]))
+    }
 }
 finally {
     try {

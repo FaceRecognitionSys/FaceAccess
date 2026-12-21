@@ -56,6 +56,16 @@ The harness starts a disposable cluster on an unused loopback port with generate
 
 **Verified on PostgreSQL 17.12 on 2026-12-21.** The seven table contracts, primary keys, tenant query indexes and restricted service privileges passed. The fixture rejected cross-tenant references through roles, capabilities, credentials, sessions and refresh tokens. It also checked credential shapes, partial uniqueness, token digest length and global uniqueness, session time bounds, immutable ownership, and deletion cascades. A rerun preserved the two history records, including checksums and application timestamps. Authentication behavior, credential verification and production RLS policies remain separate implementation work.
 
+## Migration 0003 integration test
+
+To run both fixtures and verify all 14 application tables on Windows, use the same disposable-cluster harness with the next prefix:
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 3
+```
+
+**Passed on an isolated PostgreSQL 17.12 cluster on 2026-12-21.** The harness applied and reran the prefix through `0002`, ran its identity fixture, applied `0003`, and reran the new prefix without changing any history row. The [facilities and entitlements fixture](facilities_and_entitlements.sql) verified the exact 14-table set, new columns and keys, tenant-leading indexes, service ACLs, cross-tenant foreign-key failures, immutable ownership, attribution cleanup and delete actions. It also exercised device and plan checks, the permission XOR, midnight and overnight windows, and subscription exclusion for active and suspended terms. Adjacent terms, revoked terms and overlapping terms under a distinct plan or user were accepted. Both fixtures rolled back. The temporary cluster and its credentials were removed.
+
 ## Later migration tests
 
 | Area | Planned checks |

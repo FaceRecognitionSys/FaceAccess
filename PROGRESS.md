@@ -23,6 +23,7 @@
 - [x] Ran both bootstrap scripts and passed the role integration test on an isolated PostgreSQL 17.12 cluster. Verified role isolation, restricted privileges, forced RLS and cross-tenant write denial, then shut down and removed the temporary cluster.
 - [x] Implemented the versioned migration runner, owner-only history and separate extension provisioning. Completed `0001_extensions.sql` and verified first application, reruns, checksum drift, rollback and concurrent execution in an isolated PostgreSQL 17.12 cluster.
 - [x] Implemented and enabled `0002_tenant_identity_and_sessions.sql`. The seven tables and their tenant keys, constraints, indexes and private ACLs passed the reusable isolated integration suite.
+- [x] Implemented and enabled `0003_facilities_and_entitlements.sql`. The isolated PostgreSQL 17.12 suite verified all 14 implemented application tables, tenant keys, immutable ownership, subscription overlap protection, permission windows and private service ACLs.
 
 The successful setup and endpoint tests are confirmed by the project manager. Full application, schema, security and integration tests remain pending.
 
@@ -48,13 +49,13 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 | Python environment | Python 3.11.9, FastAPI and Uvicorn successfully tested, per project manager |
 | PostgreSQL and extensions | Prior PostgreSQL 17.12 checks confirmed readiness. Recorded supplied verified catalog results for the target database: vector 1.0.0 installed and btree_gist 1.7 available but not enabled. |
 | Database role bootstrap | Both scripts and the [role integration test](tests/database/README.md#verified-run) passed on a disposable PostgreSQL 17.12 cluster. No SQL fixes were needed. The existing FaceAccess database was outside the test connection path. |
-| Schema and migrations | `0001` and `0002` are enabled. The [migration 0002 suite](tests/database/README.md#migration-0002-integration-test) verified seven of 23 application tables and an unchanged rerun on PostgreSQL 17.12. Versions 0003–0006 remain excluded. Service access stays closed pending the security migration. |
+| Schema and migrations | `0001` through `0003` are enabled. The [migration 0003 suite](tests/database/README.md#migration-0003-integration-test) verified 14 of 23 application tables and unchanged history on reruns on PostgreSQL 17.12. Versions 0004–0006 remain excluded. Service access stays closed pending the security migration. |
 | Backend | Initial API endpoint successfully tested; feature implementation and verification pending |
 | Frontend, hardware, integration tests | Implementation and verification pending |
 
 ## Next milestone
 
-Implement the facilities and entitlements migration after resolving its remaining design questions. Continue the production acceptance checklist covering all FR and NFR requirements.
+Implement the biometrics, access history and audit migration after resolving its remaining design questions. Continue the production acceptance checklist covering all FR and NFR requirements.
 
 ## Change log
 
@@ -67,3 +68,4 @@ Implement the facilities and entitlements migration after resolving its remainin
 | 2026-12-21 | Passed bootstrap, privilege and RLS fixture tests on an isolated PostgreSQL 17.12 cluster. Verified fixture rollback and server shutdown, then removed the temporary data and credentials. |
 | 2026-12-21 | Completed and tested the migration runner and extension preflight. Verified separate provisioning, rollback, checksum enforcement and concurrent reruns. The temporary cluster was stopped and removed. |
 | 2026-12-21 | Implemented and tested migration 0002 on a disposable PostgreSQL 17.12 cluster. Verified tenant foreign keys, credential and session constraints, service restrictions and stable migration history on rerun. Stopped and removed the disposable cluster. |
+| 2026-12-21 | Implemented and tested migration 0003 on a disposable PostgreSQL 17.12 cluster. Verified all 14 application tables, entitlement constraints and unchanged history on rerun. Stopped and removed the temporary cluster. |
