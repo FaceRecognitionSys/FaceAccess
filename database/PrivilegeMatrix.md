@@ -71,7 +71,7 @@ The provisioning service must verify an independently authorized platform operat
 
 Migration `0006` enables and forces RLS on all 23 application tables. Each has a restrictive tenant predicate for visibility and writes. At that baseline there are no permissive policies or service schema, table, sequence or routine grants. Follow-on migrations define and test individual business routines, adding only the caller's schema USAGE and named EXECUTE plus the routine owner's narrowly scoped permissions and policies. The entries below specify the maximum allowed operations.
 
-The Step 43 [independent design review](../docs/Step43SecurityReview.md) recommends retaining the exact current RLS boundary for the activation-only increment, keeping platform approval, password and MFA proof authorities isolated, and grouping routine owners only by truly shared privilege sets. Proposed new grants and any operational flow infrastructure remain pending management approval. The effective matrix through 0008 is unchanged.
+Management approved the Step 43 activation-first architecture following the [independent design review](../docs/Step43SecurityReview.md). It retains the exact existing RLS policies, uses one private PostgreSQL flow relation, and isolates platform approval, password and MFA proof authorities. The exact proposed 0009 grants below are part of the [implementation specification](../docs/Step43ActivationSpecification.md) awaiting management sign-off. The effective matrix through 0008 is unchanged.
 
 | Caller | Allowed routine operations and underlying data | Explicit exclusions and controls |
 |---|---|---|
@@ -89,3 +89,93 @@ The Step 43 [independent design review](../docs/Step43SecurityReview.md) recomme
 - A permissive policy alone cannot open a pre-context path through the restrictive predicate. Any bootstrap exception requires a separate reviewed migration that narrowly scopes the exception and tests it against the existing tenant boundary. [PostgreSQL row security](https://www.postgresql.org/docs/17/ddl-rowsecurity.html)
 - All security-sensitive tenant writers and final authorization routines must share the one-bigint transaction advisory lock on the organization ID introduced in 0008 before any user, credential, consent or command row locks. Use READ COMMITTED and fresh reads after acquiring it. The migration runner and extension provisioning use a separate two-integer key space. Enrollment does not mutate the user row, so it needs no UPDATE grant or row lock. The tenant lock protects revalidation and the unique indexes guard the credential and completion records. [PostgreSQL advisory locks](https://www.postgresql.org/docs/17/explicit-locking.html#ADVISORY-LOCKS)
 - Keep caller identities separate in connection pools. Provision environment-specific principals outside this repository with only their assigned role. Service memberships inherit CONNECT and named routine privileges, with SET and ADMIN disabled. Deployers receive the migration role with INHERIT for CONNECT and explicit SET so the authorized deployment identity can assume the owner through the SET chain. Use short-lived deployment access and separate database connection controls for other databases on shared clusters.
+
+## 0009 activation privilege specification (pending implementation approval)
+
+**Architectural direction approved under D15.** These are the exact planned grants and boundaries for [Step 43](../docs/Step43ActivationSpecification.md). They have not been applied. Keep all existing service role grants, RLS policies and prior migration bodies intact in the repository. The one narrowly reviewed elevation in a new migration is column SELECT (credential_id) for the existing `faceaccess_enrollment_owner`, allowing RETURNING the ID of its own newly inserted 0008 password row under its existing tenant-scoped SELECT policy. The replacement 0008 API signature, caller, owner, all other grants and one-time checks remain unchanged.
+
+### New callers, ownership and connection boundaries
+
+All names below are proposed for the future privileged bootstrap. Service group roles and definer roles are NOLOGIN, NOINHERIT, NOSUPERUSER, NOCREATEDB, NOCREATEROLE, NOREPLICATION, NOBYPASSRLS. Environment-specific service logins receive exactly one assigned service group membership with INHERIT TRUE, SET FALSE, ADMIN FALSE; no peer membership. The three distinct workloads use independently protected connections and service credentials. Withhold shared-environment login membership until actual verifier/proof implementation, acceptance tests and deployment approval. Group roles receive CONNECT and USAGE on faceaccess_api, only the explicit named signatures listed in [section 5 of the specification](../docs/Step43ActivationSpecification.md#5-routine-interface-contract-proposed-migration-0009). No table, column, sequence, internal schema/helper or ownership grant to service callers.
+
+| Service caller | Permitted named routines in faceaccess_api | Non-login owner |
+|---|---|---|
+| `faceaccess_activation_approval` | issue_initial_admin_activation, redeem_initial_admin_activation, close_initial_admin_activation, get_initial_admin_activation_status, hold_initial_admin_activation, get_initial_admin_activation_hold_status | `faceaccess_activation_approval_owner` |
+| `faceaccess_admin_password_verifier` | claim_initial_admin_password | `faceaccess_activation_password_lookup_owner` |
+| Same password caller | record_initial_admin_password_verified, record_initial_admin_password_failure | `faceaccess_activation_password_result_owner` |
+| `faceaccess_admin_mfa_verifier` | claim_initial_admin_totp_setup, store_initial_admin_totp, claim_initial_admin_totp_verification, record_initial_admin_totp_failure, revoke_closed_pending_totp | `faceaccess_activation_totp_owner` |
+| Same MFA caller | confirm_totp_and_activate_initial_admin | `faceaccess_activation_finalize_owner` |
+| No service caller (private, EXECUTE granted only to the five outer owners named above) | faceaccess_auth_internal.resolve_initial_activation_subject, assert_initial_activation_subject, assert_original_inactive_subject | `faceaccess_activation_eligibility_owner` |
+| No service caller (private, EXECUTE only for activation approval owner) | faceaccess_auth_internal.read_initial_admin_hold | `faceaccess_activation_eligibility_owner` |
+
+The trusted DDL owner receives SET-only membership with INHERIT/ADMIN FALSE in the dedicated routine owners. The private schema faceaccess_auth_internal and its sole infrastructure table are owned by faceaccess_owner, with PUBLIC and service privileges revoked. Each of the five outer owners and eligibility owner has USAGE on faceaccess and faceaccess_auth_internal only, plus privileges listed below. Outer owners get EXECUTE on private current_tenant_id/set_tenant_context and the three eligibility helpers. Eligibility owner gets EXECUTE only on current_tenant_id. No durable CREATE rights; grant temporary schema CREATE only to transfer function ownership, revoke in migration transaction. Fix search_path to pg_catalog, pg_temp, qualify all names, set row_security on, revoke PUBLIC EXECUTE on every new routine and private guard function. No direct service SET ROLE, schema DDL, session/refresh/device/gate/recovery routine grant.
+
+### Eligibility owner application metadata SELECT
+
+This private SECURITY DEFINER avoids exposing password/TOTP verifier columns to routines that inspect other credential types and original provenance. It only runs in the already initialized context under the tenant lock and returns the resolved/validated IDs, input-profile and binding status specified in the contract. There are no INSERT, UPDATE, DELETE or secret-column grants.
+
+| Table | SELECT columns | Permissive SELECT scope, always AND the existing tenant boundary |
+|---|---|---|
+| organization | organization_id, is_active, deleted_at, created_at | Active undeleted tenant |
+| role | organization_id, role_id, name, is_system_role, created_at | Protected Administrator |
+| role_capability | organization_id, role_id, capability_code | Context tenant; exact protected role query in helper |
+| app_user | organization_id, user_id, role_id, is_active, deleted_at, created_at | Context tenant for sole-user/original-state checks |
+| user_credential | organization_id, credential_id, user_id, credential_type, created_at, expires_at, revoked_at, mfa_enrolled_at, mfa_last_counter, mfa_factor_id | Context tenant for current/existing/historical credential state and same-subject check, no verifier/key material |
+| auth_session | organization_id, user_id | Context tenant, EXISTS only to reject prior session history for exact original user |
+| audit_log | organization_id, audit_log_id, actor_user_id, actor_type, action, target_type, target_id, outcome, occurred_at, request_id, metadata | SYSTEM SUCCESS limited to organization_provisioned, initial_admin_enrollment_authorized, initial_admin_password_enrolled, initial_admin_activation_issued, initial_admin_activation_held, initial_admin_activated |
+
+No flow-table SELECT for this owner. Outer owners bind exact currently authorized flow to eligibility checks. Hold uses original inactive identity proof without requiring an unambiguous legacy password ID; hold never grants eligibility. Status/cancel/expiry/cleanup on an exact known flow may run when the original subject/organization is inactive or past expiry, allowing denial and cleanup only.
+
+### Flow-relation grants
+
+All five outer owners have SELECT on the following non-digest fields of faceaccess_auth_internal.initial_admin_activation_flow: organization_id, flow_id, user_id, role_id, provisioning_audit_id, password_enrollment_audit_id, password_credential_id, binding_mode, password_input_profile, legacy_provenance_ref, identity_evidence_ref, proofing_operator_ref, approving_operator_ref, state, version, factor_credential_id, created_at, expires_at, identity_verified_at, password_verified_at, password_valid_until, challenge_attempts, password_attempts, totp_attempts, claim_id, claim_kind, claim_expires_at, closed_at, close_reason. These fields support exact-flow proof checks, conservative per-subject accounting and reconciliation. Their permissive SELECT policy is scoped by the new identical restrictive tenant_boundary on the infrastructure table, with no cross-tenant exception. Exact ID/state/digest binding occurs in fixed routine predicates. No owner can return an arbitrary flow projection.
+
+| Owner | Additional SELECT | INSERT columns | UPDATE columns |
+|---|---|---|---|
+| activation_approval_owner | challenge_digest only | organization_id, flow_id, user_id, role_id, provisioning_audit_id, password_enrollment_audit_id, password_credential_id, binding_mode, password_input_profile, legacy_provenance_ref, identity_evidence_ref, proofing_operator_ref, approving_operator_ref, challenge_digest, created_at, expires_at (remaining initial fields use defaults/nulls) | state, version, challenge_digest, handle_digest, identity_verified_at, challenge_attempts, claim_id, claim_kind, claim_expires_at, closed_at, close_reason |
+| activation_password_lookup_owner | handle_digest only | None | version, password_attempts, claim_id, claim_kind, claim_expires_at |
+| activation_password_result_owner | handle_digest only | None | state, version, handle_digest, password_verified_at, password_valid_until, claim_id, claim_kind, claim_expires_at, closed_at, close_reason |
+| activation_totp_owner | handle_digest only | None | state, version, totp_attempts, claim_id, claim_kind, claim_expires_at, factor_credential_id, handle_digest, closed_at, close_reason |
+| activation_finalize_owner | handle_digest only | None | state, version, handle_digest, claim_id, claim_kind, claim_expires_at, closed_at, close_reason |
+
+Owner abbreviations in this table have the faceaccess_ prefix in the caller/owner table. No DELETE, TRUNCATE, REFERENCES, TRIGGER or MAINTAIN grants. For INSERT platform-only permissive WITH CHECK exact CHALLENGE_PENDING initial shape and context. For UPDATE, add the following owner-specific USING (old state) and WITH CHECK (new state), with exact identity, version, deadline, proof, claim and column transitions enforced by the locked routines and old/new trigger in the [schema contract](../docs/Step43ActivationSpecification.md#2-private-activation-flow-relation).
+
+| Flow owner | USING | WITH CHECK |
+|---|---|---|
+| Approval | Any nonterminal state | CHALLENGE_PENDING, PASSWORD_PENDING, CANCELLED or EXPIRED; routine/trigger allow only exact redemption or terminalization |
+| Password lookup (claim) | PASSWORD_PENDING | PASSWORD_PENDING |
+| Password result | PASSWORD_PENDING | PASSWORD_PENDING, PASSWORD_VERIFIED or CANCELLED |
+| TOTP | PASSWORD_VERIFIED or TOTP_PENDING | PASSWORD_VERIFIED, TOTP_PENDING or CANCELLED |
+| Finalizer | TOTP_PENDING | ACTIVATED |
+
+Terminal flow UPDATE denied by policies and transition guard. UPDATE scope is always narrowed further by existing-style restrictive context policy and routine exact predicates; policy alone cannot compare OLD and NEW. No cross-tenant or pre-context policy.
+
+### Outer owner application-table privileges
+
+The approval owner has no application-table reads or non-audit application-table writes. It uses the private eligibility helper for metadata. Credential rows accessed by other outer owners use a permissive SELECT policy by role and credential_type, always constrained by the existing tenant predicate. The routines check exact bound subject, credential ID, role, active flow, deadlines and claim. The eligibility helper supplies checks on other credential types without exposing their verifiers. All roles not listed retain existing privileges.
+
+| Owner | Table | Exact grants |
+|---|---|---|
+| Password lookup | user_credential (PASSWORD only) | SELECT organization_id, user_id, credential_id, credential_type, secret_hash, expires_at, revoked_at, failed_attempts, locked_until, created_at |
+| Password result | user_credential (PASSWORD only) | SELECT organization_id, user_id, credential_id, credential_type, expires_at, revoked_at, failed_attempts, locked_until, created_at, last_used_at; UPDATE failed_attempts, locked_until, last_used_at |
+| TOTP | user_credential (TOTP only) | SELECT organization_id, user_id, credential_id, credential_type, mfa_factor_id, mfa_secret_encrypted, mfa_key_ref, mfa_last_counter, mfa_enrolled_at, failed_attempts, locked_until, created_at, last_used_at, expires_at, revoked_at; INSERT organization_id, user_id, credential_type, mfa_factor_id, mfa_secret_encrypted, mfa_key_ref, created_at, expires_at; UPDATE failed_attempts, locked_until, revoked_at |
+| Finalizer | user_credential (TOTP only) | SELECT organization_id, user_id, credential_id, credential_type, mfa_factor_id, mfa_secret_encrypted, mfa_key_ref, mfa_last_counter, mfa_enrolled_at, failed_attempts, locked_until, created_at, last_used_at, expires_at, revoked_at; UPDATE mfa_last_counter, mfa_enrolled_at, expires_at, last_used_at, failed_attempts, locked_until |
+| Finalizer | app_user | SELECT organization_id, user_id, role_id, is_active, deleted_at, updated_at; UPDATE is_active, updated_at |
+
+Password-result UPDATE policy USING PASSWORD unrevoked, WITH CHECK PASSWORD unrevoked; routine rechecks time and lock state. TOTP INSERT policy requires TOTP, unrevoked unverified pending shape, required UUID/expiry and no hash. TOTP-owner UPDATE policy USING TOTP unrevoked pending (enrollment and counter NULL), WITH CHECK TOTP pending (allows revoked_at transition), with exact bound pending flow or terminal cleanup. Finalizer TOTP UPDATE USING unrevoked pending, WITH CHECK unrevoked enrolled and accepted counter non-null, expiry NULL. Finalizer app_user SELECT undeleted; UPDATE USING inactive undeleted, WITH CHECK active undeleted; exact original user/role and affected row counts under tenant/user/flow/credential locks in routine. Use INVOKER old/new guards for credential and flow immutability/monotonic state, not broader read/update permissions. No password hash mutation, verified-factor revoke/seed rotation, role/contact mutation or session/refresh write rights. Identity INSERT/RETURNING obtains only returned credential_id with column SELECT and matching policies; no additional explicit sequence privilege is needed for GENERATED ALWAYS AS IDENTITY defaults (verify in tests).
+
+### Reserved activation audit writes
+
+All five outer owners may INSERT only organization_id, actor_type, action, target_type, target_id, outcome, occurred_at, request_id and metadata on audit_log. Null actor_user_id and ip_address use defaults. No direct UPDATE, DELETE or general SELECT. Eligibility owner has the read scope above. Add matching permissive and additive restrictive policies for these exact action sets, with required actor/target/outcome/correlation shape and typed metadata in [specification section 6](../docs/Step43ActivationSpecification.md#6-audit-and-reserved-action-contracts).
+
+| Action | Allowed INSERT owner(s) |
+|---|---|
+| initial_admin_activation_issued, initial_admin_activation_identity_verified, initial_admin_activation_held | Approval only |
+| initial_admin_activation_claimed | Password lookup (PASSWORD claim) or TOTP (TOTP_SETUP/TOTP_VERIFY claim) |
+| initial_admin_activation_password_verified | Password result only |
+| initial_admin_activation_totp_started, initial_admin_activation_factor_revoked | TOTP only |
+| initial_admin_activation_failed | Approval for CHALLENGE/platform denial, password lookup/result for PASSWORD, TOTP for TOTP_SETUP/TOTP_VERIFY, finalizer for FINALIZE; routine validates phase, reason and exact bound subject |
+| initial_admin_activation_closed | Approval, password result or TOTP owner, each for its authorized terminal operation |
+| initial_admin_activated | Finalizer only |
+
+Existing 0008 reserved evidence policies remain as-is. New policies protect the new actions from generic audit INSERT and from UPDATE/DELETE by all non-superuser roles (including later retention until reviewed evidence lifecycle). No task here changes a previously applied policy or table grant. Static scope does not prove actual end-user crypto results: deploy role memberships only after the [planned acceptance tests](../tests/database/README.md#planned-migration-0009-activation-acceptance) and separate trusted service isolation checks pass.

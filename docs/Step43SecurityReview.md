@@ -8,6 +8,8 @@
 
 This review evaluates the [proposed O02/O10/O11 administrator authentication and activation design](DECISIONS.md#proposed-administrator-authentication-and-activation-o02-o10-o11) against the approved [23-table database schema](DatabaseSchema.md), [privilege matrix](../database/PrivilegeMatrix.md), [requirements](Requirements.md), [technology stack](TechStack.md), and actual migrations 0002 and 0006–0008. It distinguishes the verified database baseline, design corrections and simplifications submitted for management review. D01–D14 remain unchanged. The review does not approve a change, implement migration 0009, or establish production readiness.
 
+**Subsequent management decision:** D15 approves the activation-first direction, preservation of existing RLS, one private PostgreSQL infrastructure relation, Argon2id, encrypted TOTP and independent proof authorities. The [submitted implementation specification](Step43ActivationSpecification.md#8-high-severity-review-closure-in-the-design) maps every high finding to a concrete design resolution. Alternative directions below are retained as the independent review record. The detailed specification requires management approval, and runtime verification remains pending.
+
 ## Review findings
 
 ### High — tenant scoping and unnecessary directory exception
