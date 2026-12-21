@@ -85,3 +85,13 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 | Notifications | Verify source mapping, timestamps, idempotency, opt-out, lease fencing and deduplicated receipts. |
 
 See the [migration plan](../../database/MigrationPlan.md) and [schema acceptance criteria](../../docs/DatabaseSchema.md).
+
+## Migration 0005 integration test
+
+Run the complete schema suite against a new loopback-only cluster on Windows:
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 5
+```
+
+**Passed on isolated PostgreSQL 17.12 on 2026-12-21.** The suite verified exactly 23 application tables, unchanged version history on each rerun, and restricted runtime ACLs. The [notification fixture](notifications.sql) exercised both channels and disabled preferences, consent revision snapshots, cross-tenant foreign keys, event-source mismatches, lease and retry state, provider message and receipt deduplication, opt-out cancellation fixtures, retained history after source and recipient deletion, and receipt cascade on job purge. The cluster and temporary credentials were removed. Live provider calls, worker consent checks and production RLS policies were outside the database fixture.

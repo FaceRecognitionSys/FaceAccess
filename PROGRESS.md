@@ -25,6 +25,7 @@
 - [x] Implemented and enabled `0002_tenant_identity_and_sessions.sql`. The seven tables and their tenant keys, constraints, indexes and private ACLs passed the reusable isolated integration suite.
 - [x] Implemented and enabled `0003_facilities_and_entitlements.sql`. The isolated PostgreSQL 17.12 suite verified all 14 implemented application tables, tenant keys, immutable ownership, subscription overlap protection, permission windows and private service ACLs.
 - [x] Implemented and enabled `0004_biometrics_access_and_audit.sql`. The isolated PostgreSQL 17.12 suite verified all 20 implemented application tables, ciphertext storage constraints, consent and command proof relationships, immutable identities, historical deletion and private service ACLs.
+- [x] Implemented and enabled `0005_notifications.sql`. The isolated PostgreSQL 17.12 suite verified all 23 application tables, notification consent snapshots, tenant and event-source constraints, delivery and retry metadata, deduplication and historical deletion.
 
 The successful setup and endpoint tests are confirmed by the project manager. Full application, schema, security and integration tests remain pending.
 
@@ -50,13 +51,13 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 | Python environment | Python 3.11.9, FastAPI and Uvicorn successfully tested, per project manager |
 | PostgreSQL and extensions | Prior PostgreSQL 17.12 checks confirmed readiness. Recorded supplied verified catalog results for the target database: vector 1.0.0 installed and btree_gist 1.7 available but not enabled. |
 | Database role bootstrap | Both scripts and the [role integration test](tests/database/README.md#verified-run) passed on a disposable PostgreSQL 17.12 cluster. No SQL fixes were needed. The existing FaceAccess database was outside the test connection path. |
-| Schema and migrations | `0001` through `0004` are enabled. The [migration 0004 suite](tests/database/README.md#migration-0004-integration-test) verified 20 of 23 application tables and unchanged history on reruns on PostgreSQL 17.12. Versions 0005–0006 remain excluded. Service access stays closed pending the security migration. |
+| Schema and migrations | `0001` through `0005` are enabled. The [migration 0005 suite](tests/database/README.md#migration-0005-integration-test) verified all 23 application tables and unchanged history on reruns on PostgreSQL 17.12. Migration 0006 remains excluded and service access stays closed. |
 | Backend | Initial API endpoint successfully tested; feature implementation and verification pending |
 | Frontend, hardware, integration tests | Implementation and verification pending |
 
 ## Next milestone
 
-Implement the notification migration, then the security policies and grants. Continue the production acceptance checklist covering all FR and NFR requirements.
+Implement the security policies and grants. Continue the production acceptance checklist covering all FR and NFR requirements.
 
 ## Change log
 
@@ -71,3 +72,4 @@ Implement the notification migration, then the security policies and grants. Con
 | 2026-12-21 | Implemented and tested migration 0002 on a disposable PostgreSQL 17.12 cluster. Verified tenant foreign keys, credential and session constraints, service restrictions and stable migration history on rerun. Stopped and removed the disposable cluster. |
 | 2026-12-21 | Implemented and tested migration 0003 on a disposable PostgreSQL 17.12 cluster. Verified all 14 application tables, entitlement constraints and unchanged history on rerun. Stopped and removed the temporary cluster. |
 | 2026-12-21 | Implemented and tested migration 0004 on a disposable PostgreSQL 17.12 cluster. Verified all 20 application tables, biometric and historical integrity, restricted service access and unchanged history on rerun. Stopped and removed the temporary cluster. |
+| 2026-12-21 | Implemented and tested migration 0005 on a disposable PostgreSQL 17.12 cluster. Verified all 23 application tables, notification constraints, restricted access and unchanged history on rerun. Stopped and removed the temporary cluster. |

@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$PostgresBin,
-    [ValidateSet(2, 3, 4)][int]$ThroughMigration = 2
+    [ValidateSet(2, 3, 4, 5)][int]$ThroughMigration = 2
 )
 
 $ErrorActionPreference = 'Stop'
@@ -81,7 +81,7 @@ try {
     # Keep the suite pinned to the selected prefix as later migrations enter the manifest.
     $manifest = @(Get-Content -Raw database/migrations/manifest.json | ConvertFrom-Json)
     $expectedNames = @('0001_extensions.sql', '0002_tenant_identity_and_sessions.sql',
-        '0003_facilities_and_entitlements.sql', '0004_biometrics_access_and_audit.sql')
+        '0003_facilities_and_entitlements.sql', '0004_biometrics_access_and_audit.sql', '0005_notifications.sql')
     $lastIndex = $ThroughMigration - 1
     if ($manifest.Count -lt $ThroughMigration -or
         ($manifest[0..$lastIndex] -join '|') -cne ($expectedNames[0..$lastIndex] -join '|')) {
@@ -99,6 +99,7 @@ try {
         2 = 'tests/database/tenant_identity_and_sessions.sql'
         3 = 'tests/database/facilities_and_entitlements.sql'
         4 = 'tests/database/biometrics_access_and_audit.sql'
+        5 = 'tests/database/notifications.sql'
     }
     $previousHistory = @()
     foreach ($version in 2..$ThroughMigration) {
