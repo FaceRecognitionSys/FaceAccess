@@ -17,6 +17,8 @@ The [role/bootstrap procedure](README.md#bootstrap-procedure-for-a-future-author
 
 Implement credential verification, administrative MFA enrollment and activation, session/refresh lifecycle and the remaining business-specific routines in later reviewed migrations. A routine rollout must test its privilege grants and any pre-context exception to the restrictive baseline with actual non-superuser identities.
 
+**Step 43 review pending approval:** the [independent review](../docs/Step43SecurityReview.md) recommends an activation-first increment using current tenant RLS, exact original credential binding and one authoritative flow/cancellation model. Management must select the scope, state-storage and service-boundary choices and resolve the review corrections before the next migration. General directory lookup/session issuance and protected recovery remain later reviewed work; the manifest still ends at 0008.
+
 ## Implementation and review
 
 - Use contiguous four-digit numbers and descriptive names. Append completed files to the manifest in order. Preserve applied filenames and contents and append a new migration for corrections. Checksums cover UTF-8 SQL with line endings normalized to LF so Windows checkouts are consistent.

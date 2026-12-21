@@ -71,6 +71,8 @@ The provisioning service must verify an independently authorized platform operat
 
 Migration `0006` enables and forces RLS on all 23 application tables. Each has a restrictive tenant predicate for visibility and writes. At that baseline there are no permissive policies or service schema, table, sequence or routine grants. Follow-on migrations define and test individual business routines, adding only the caller's schema USAGE and named EXECUTE plus the routine owner's narrowly scoped permissions and policies. The entries below specify the maximum allowed operations.
 
+The Step 43 [independent design review](../docs/Step43SecurityReview.md) recommends retaining the exact current RLS boundary for the activation-only increment, keeping platform approval, password and MFA proof authorities isolated, and grouping routine owners only by truly shared privilege sets. Proposed new grants and any operational flow infrastructure remain pending management approval. The effective matrix through 0008 is unchanged.
+
 | Caller | Allowed routine operations and underlying data | Explicit exclusions and controls |
 |---|---|---|
 | Runtime | Tenant-scoped management of users, facilities, devices, plan terms and permissions. Authorized role mutations via guarded routines. Record or withdraw consent, enroll or erase templates, return eligible encrypted templates to recognition. Record access decisions, commands and hardware outcomes, read authorized history/statistics, manage preferences and append audit records. | No password/MFA verifiers, refresh-token hashes, general cross-tenant lookups, unguarded role assignment, audit updates or hard purge. Protected account recovery uses the authentication path with independent authorization. |
