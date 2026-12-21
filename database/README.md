@@ -1,6 +1,6 @@
 # FaceAccess database setup
 
-The repository contains a [migration plan](MigrationPlan.md), comment-only numbered migration files, [role bootstrap scripts](bootstrap/) and a [database test plan](../tests/database/README.md). The [privilege matrix](PrivilegeMatrix.md) documents the bootstrap ACLs and the service routine allowlist for migration `0006`.
+The repository contains a [versioned migration runner](Invoke-Migrations.ps1), a [migration plan](MigrationPlan.md), [role bootstrap scripts](bootstrap/) and a [database test plan](../tests/database/README.md). The [privilege matrix](PrivilegeMatrix.md) documents the bootstrap ACLs and the service routine allowlist for migration `0006`.
 
 ## Read-only verification
 
@@ -33,3 +33,21 @@ psql -X -v faceaccess_database=faceaccess_example -f database/bootstrap/02_datab
 ```
 
 Run the first script once per cluster. Role name collisions abort its transaction. Run the second once per target database before adding login memberships. A failed second script rolls back its database changes, leaving the separately committed cluster roles available for an authorized retry. The second script intentionally rejects existing FaceAccess schemas and unexpected role memberships. Both scripts passed on a [disposable PostgreSQL 17.12 cluster](../tests/database/README.md#verified-run). Extension provisioning, login identities, production RLS policies and named grants remain deployment work.
+
+## Provision and run migrations
+
+1. In the authorized **bootstrap superuser** connection profile, provision the pinned extensions. The script can be rerun on a matching installation. It aborts on version or schema drift and rolls back any new installations from that run.
+
+   ```powershell
+   psql -X -v faceaccess_database=faceaccess_example -f database/bootstrap/03_provision_extensions.sql
+   ```
+
+2. Switch to the distinct **migration login** connection profile. That login needs CONNECT through `faceaccess_migration` and a SET path through it to `faceaccess_owner`, per the [privilege matrix](PrivilegeMatrix.md). Run with PowerShell 7 and PostgreSQL 17+ client tools. If `psql` is off PATH, pass its executable path with `-Psql`.
+
+   ```powershell
+   pwsh -NoProfile -File database/Invoke-Migrations.ps1 -Database faceaccess_example
+   ```
+
+   Align the connection profile host and port with the intended target. `-Database` selects the database explicitly. The runner uses noninteractive authentication and rejects a superuser session. `0001` verifies `vector` 1.0.0 and `btree_gist` 1.7 in `public`. The migration login does not install extensions.
+
+Only files listed in [manifest.json](migrations/manifest.json) execute. The runner holds a database-local transaction advisory lock shared with extension provisioning. It verifies the recorded version, filename and SHA-256 checksum prefix, applies pending SQL and records history in `faceaccess.schema_migrations` under the schema owner. Any failure rolls back the whole pending batch and its history writes. A rerun with an unchanged, fully applied manifest has no pending work. On suspected drift, reconcile against the deployed revision before retrying. Treat migration SQL as reviewed owner-level code. Keep it transactional, with schema-qualified objects and no transaction control or psql meta-commands. [PostgreSQL advisory locks](https://www.postgresql.org/docs/17/explicit-locking.html#ADVISORY-LOCKS) · [Extension installation](https://www.postgresql.org/docs/17/sql-createextension.html)

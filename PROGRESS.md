@@ -21,6 +21,7 @@
 - [x] Reserved six numbered, comment-only SQL migration files and documented the migration sequence, read-only setup checks and database test plan.
 - [x] Implemented the seven-role PostgreSQL bootstrap, privilege matrix and disposable-cluster test fixture.
 - [x] Ran both bootstrap scripts and passed the role integration test on an isolated PostgreSQL 17.12 cluster. Verified role isolation, restricted privileges, forced RLS and cross-tenant write denial, then shut down and removed the temporary cluster.
+- [x] Implemented the versioned migration runner, owner-only history and separate extension provisioning. Completed `0001_extensions.sql` and verified first application, reruns, checksum drift, rollback and concurrent execution in an isolated PostgreSQL 17.12 cluster.
 
 The successful setup and endpoint tests are confirmed by the project manager. Full application, schema, security and integration tests remain pending.
 
@@ -46,7 +47,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 | Python environment | Python 3.11.9, FastAPI and Uvicorn successfully tested, per project manager |
 | PostgreSQL and extensions | Prior PostgreSQL 17.12 checks confirmed readiness. Recorded supplied verified catalog results for the target database: vector 1.0.0 installed and btree_gist 1.7 available but not enabled. |
 | Database role bootstrap | Both scripts and the [role integration test](tests/database/README.md#verified-run) passed on a disposable PostgreSQL 17.12 cluster. No SQL fixes were needed. The existing FaceAccess database was outside the test connection path. |
-| Schema and migrations | Comment-only scaffold prepared. Schema implementation, migration application and tests against actual application tables remain pending. See [setup](database/README.md) and [migration plan](database/MigrationPlan.md). |
+| Schema and migrations | `0001` is the only enabled migration and passed the [isolated runner tests](tests/database/README.md#migration-runner-integration-results). The 23 application tables remain unimplemented. Versions 0002–0006 remain excluded placeholders. See [setup](database/README.md) and [migration plan](database/MigrationPlan.md). |
 | Backend | Initial API endpoint successfully tested; feature implementation and verification pending |
 | Frontend, hardware, integration tests | Implementation and verification pending |
 
@@ -63,3 +64,4 @@ Resolve remaining design questions and establish a reproducible development envi
 | 2026-12-21 | Added the numbered migration scaffold and database testing plan. Checked local PostgreSQL readiness and extension files. No migrations were applied. |
 | 2026-12-21 | Implemented PostgreSQL role bootstrap scripts, documented service privilege boundaries, and prepared disposable-cluster tests. Recorded the verified extension baseline. |
 | 2026-12-21 | Passed bootstrap, privilege and RLS fixture tests on an isolated PostgreSQL 17.12 cluster. Verified fixture rollback and server shutdown, then removed the temporary data and credentials. |
+| 2026-12-21 | Completed and tested the migration runner and extension preflight. Verified separate provisioning, rollback, checksum enforcement and concurrent reruns. The temporary cluster was stopped and removed. |

@@ -27,6 +27,23 @@ On 2026-12-21, both bootstrap scripts and `role_bootstrap.sql` passed against Po
 
 No SQL fixes were needed. Feature-specific RLS and routine tests require the actual migrations.
 
+## Migration runner integration results
+
+The 2026-12-21 run used a fresh PostgreSQL 17.12 cluster on loopback port 58719, verified the connected data directory before writes, and used separate temporary bootstrap and migration credentials.
+
+| Scenario | Observed result |
+|---|---|
+| Bootstrap and role fixture | Both bootstrap scripts and the existing role/RLS test passed. |
+| Missing extensions | `0001` failed before provisioning. The newly created history table rolled back. |
+| Privileged provisioning and rerun | Installed `vector` 1.0.0 and `btree_gist` 1.7. Repeating provisioning succeeded with both versions unchanged. |
+| First migration and safe rerun | The migration login applied only `0001`. One version and checksum were recorded. An unchanged rerun reported no pending migrations. Runtime had no history privileges and no application tables were created. |
+| Checksum drift | A comment edit in a temporary copy of an applied migration was rejected. |
+| SQL error and transaction escape | A temporary next migration created a table then divided by zero. Neither its table nor history row persisted. Replacing the error with an explicit COMMIT was also rejected and rolled back. |
+| Parallel runners | Two processes ran against a temporary manifest with one pending fixture. One applied it and the other reported no pending work. The fixture and exactly one history row persisted in the isolated database. |
+| Cleanup | Shutdown was verified and temporary files and credentials were removed. The existing PostgreSQL service was still running. |
+
+The additional migration fixtures were tested from a scratch copy and are outside the repository manifest. Tests against all 23 application tables await their migrations.
+
 ## Later migration tests
 
 | Area | Planned checks |

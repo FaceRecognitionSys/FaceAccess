@@ -1,12 +1,12 @@
 # FaceAccess database migration plan
 
-The [23-table schema](../docs/DatabaseSchema.md) and [decision register](../docs/DECISIONS.md) govern implementation. The numbered files under [migrations](migrations/) reserve an order for implementation. They contain comments only and must be excluded from any migration runner until implemented and reviewed.
+The [23-table schema](../docs/DatabaseSchema.md) and [decision register](../docs/DECISIONS.md) govern implementation. Only reviewed files listed in [manifest.json](migrations/manifest.json) are eligible. Versions 0002–0006 are reserved placeholders and remain excluded.
 
 The [role/bootstrap procedure](README.md#bootstrap-procedure-for-a-future-authorized-run) precedes numbered migrations. The [privilege matrix](PrivilegeMatrix.md) keeps service schema and object access closed until reviewed routines and forced RLS policies are installed. The verified target baseline is `vector` 1.0.0 installed and `btree_gist` 1.7 available but not enabled.
 
 | File | Planned scope and dependency |
 |---|---|
-| `0001_extensions.sql` | Verify approved versions and arrange installation of `vector` and `btree_gist` with the authorized provisioning identity. Persistent vector search stays deferred. |
+| `0001_extensions.sql` | Ready. Verify `vector` 1.0.0 and `btree_gist` 1.7 in `public` after separate privileged provisioning. Persistent vector search stays deferred. |
 | `0002_tenant_identity_and_sessions.sql` | Organization, roles, capabilities, users, credentials, sessions and refresh tokens. Establish tenant keys for subsequent tables. |
 | `0003_facilities_and_entitlements.sql` | Location, zone, point, device, plan, subscription term and permission. Add XOR, date and time checks and the subscription exclusion constraint. |
 | `0004_biometrics_access_and_audit.sql` | Consent, encrypted face data, access log, gate command, gate event and audit log. Add same-subject and same-point composite relationships and explicit historical FK actions. |
@@ -15,7 +15,8 @@ The [role/bootstrap procedure](README.md#bootstrap-procedure-for-a-future-author
 
 ## Implementation and review
 
-- Use four-digit numbers in ascending order and descriptive names. Choose a runner and tracking mechanism before the first application. Once a migration is applied, preserve its contents and append a new migration for corrections.
-- Put table-local foreign keys, checks and indexes in the table's migration when their dependencies are available. Keep pre-security tables inaccessible to runtime roles. Include any nontransactional operations in separately reviewed steps.
+- Use contiguous four-digit numbers and descriptive names. Append completed files to the manifest in order. Preserve applied filenames and contents and append a new migration for corrections. Checksums cover UTF-8 SQL with line endings normalized to LF so Windows checkouts are consistent.
+- Put table-local foreign keys, checks and indexes in the table's migration when their dependencies are available. Keep pre-security tables inaccessible to runtime roles. The runner batches pending transactional SQL and writes history atomically. Any nontransactional operations require a separately reviewed deployment step.
+- Keep the migration history table as owner-only infrastructure, outside the 23 application tables. Preserve it in backups and avoid manual history edits.
 - Rehearse on a disposable PostgreSQL database with synthetic data and separate provisioning, migration and runtime identities. Review forward application, a second run through the runner, interruption handling and an approved recovery procedure. Verify a backup can be restored before changing a shared environment.
 - Use the [database test plan](../tests/database/README.md) as the implementation acceptance checklist. Policy, provider and production choices remain in the [decision register](../docs/DECISIONS.md).
