@@ -143,7 +143,11 @@ class _LoginSessions:
         with self.admission.reserve("session", self.source, org) as admitted:
             if not admitted:
                 raise VerificationUnavailable("Session admission denied")
-            old = refresh_digest(org, token) if token is not None else None
+            try:
+                old = refresh_digest(org, token) if token is not None else None
+            except ValueError:
+                # Malformed cookies identify no refresh family. Let refresh deny and logout clear the cookie.
+                return None
             replacement = new_token() if operation == "refresh" else None
             new = refresh_digest(org, replacement) if replacement is not None else None
             result = self.db.call("admin_session_action", operation, org, sid, user, old, new)

@@ -185,6 +185,8 @@ Passkey fields from the earlier proposal are deferred. Password support and encr
 
 **DB:** Legacy method `PASSWORD` remains valid. Migration 0010 admits `PASSWORD_TOTP` only with a populated MFA verification timestamp and filters administrator access to that method. `expires_at > created_at`, `created_at <= last_seen_at <= idle_expires_at <= expires_at`, MFA verification and revocation timestamps at or after creation. Revocation reason requires revocation. **APP:** Validate JWT signature, issuer, audience, expiration and session binding, and current user, organization, roles and session status on every privileged request. Set MFA verification only by successful server-side challenge. Enforce approved MFA freshness/step-up, session idle/absolute limits and appropriate browser token handling. A terminal fallback uses a point-bound entry request rather than a reusable dashboard session.
 
+**DB (0011):** The private administrator eligibility query checks the current credential expiry and row state after acquiring the shared tenant authorization lock, including after a blocked transaction resumes. No schema columns or constraints change.
+
 ### 11. `auth_refresh_token`
 
 | Column | Type | Constraint/default |

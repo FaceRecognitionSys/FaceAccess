@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-22
 
-**Current phase:** Database implementation and security foundation | **Implementation status:** Initial API tested, all 23 application tables and migration 0009 activation core tested on disposable PostgreSQL | **Production readiness:** Pending.
+**Current phase:** Database implementation and security foundation | **Implementation status:** Initial API, all 23 application tables, activation and administrator login through migration 0011 tested on disposable PostgreSQL | **Production readiness:** Pending.
 
 ## Verified roadmap checkpoint
 
@@ -10,9 +10,9 @@
 |---|---|
 | Latest completed step | **Step 43 — Initial Administrator Activation** (development and isolated testing only) |
 | Overall progress | **42/180 steps completed (23.33%); 138 remaining** |
-| Next step | **Step 44.2 — Consolidated administrator login acceptance**, pending authorization |
-| Verification baseline | Verified GitHub `development` at `4575fce` with zero local divergence. Management approved Step 43 for development and isolated testing only. |
-| Test evidence | [Step 43 test record](tests/database/README.md#planned-migration-0009-activation-acceptance), isolated PostgreSQL 17.12 and Python 3.11.9, with all 23 application tables and one additional private flow relation. |
+| Next step | **Step 44 — management review and development completion decision**, 44.2 isolated acceptance passed |
+| Verification baseline | Fetched GitHub `development` at `296758c` with zero local divergence before Step 44.2. Management approved Step 43 for development and isolated testing only. |
+| Test evidence | [Step 43 test record](tests/database/README.md#planned-migration-0009-activation-acceptance) and [Step 44.2 consolidated acceptance](tests/database/README.md#step-442-consolidated-administrator-login-acceptance), isolated PostgreSQL 17.12 and Python 3.11.9, with all 23 application tables and one additional private flow relation. |
 
 The previous project-manager-verified checkpoint was Step 41, 40/180 completed. The requested Step 42 database enrollment implementation and its integration tests passed, adding one confirmed completion. The original 180-step list is still unavailable in the repository and its available history. The evidence below and [ROADMAP.md](ROADMAP.md#verified-numbered-checkpoint) preserve confirmed work. The exact earlier step statuses and original Step 43 wording remain to be recovered.
 
@@ -53,12 +53,12 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 | Status | Current record |
 |---|---|
-| Implemented | Migrations 0001–0010, all 23 application tables, forced RLS, restricted onboarding, one private activation flow and separate platform, password and MFA worker boundaries. |
-| Tested | Initial environment and API as confirmed by the project manager. Disposable PostgreSQL 17.12 migration and privilege suites and the isolated activation core passed. |
+| Implemented | Migrations 0001–0011, all 23 application tables, forced RLS, restricted onboarding, one private activation flow and separate activation and administrator login worker boundaries. |
+| Tested | Initial environment and API as confirmed by the project manager. Disposable PostgreSQL 17.12 migration and privilege suites, isolated activation, and consolidated 44.2 administrator login acceptance passed. |
 | Approved | The 23-entity architecture, decisions D01–D15 and completion of the [Step 43 specification](docs/Step43ActivationSpecification.md) for development and isolated testing only. Management approved the [Step 44 design](docs/DECISIONS.md#step-44-implementation-design) for isolated development. |
-| Proposed / pending approval | O02/O10/O11 production settings and related identity, key, ingress, audit retention and deployment policies. |
+| Proposed / pending approval | Step 44 development completion. O02/O10/O11 production settings and related identity, key, ingress, audit retention and deployment policies. |
 | Postponed | Passkeys and persistent pgvector similarity searching. General login/directory lookup, session issuance and recovery deferred from Step 43 by D15. |
-| Pending | External provider assurance and production deployment requirements, including live platform proof and delivery, approved KMS and trusted time, deployed ingress and workload isolation. Later session/refresh lifecycle, recovery and the remaining application and hardware work retain their existing status. [Open decisions](docs/DECISIONS.md#open-decisions). |
+| Pending | External provider assurance and production deployment requirements, including live platform proof and delivery, approved KMS and trusted time, deployed ingress and workload isolation. Production session settings, recovery, future protected mutations and the remaining application and hardware work retain their existing status. [Open decisions](docs/DECISIONS.md#open-decisions). |
 
 ## Pending work
 
@@ -100,7 +100,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 | Protected enrollment and browser handoffs | Step 43.7a implemented and tested on disposable PostgreSQL 17.12 and loopback HTTPS. Verified local operator MFA and role separation, one-use enrollment, protected POST routes, secure handle rotation, and local QR delivery and failure cleanup. External provider assurance remains open. See the [focused run](tests/database/README.md#step-437a-isolated-approval-and-browser-run). |
 | Verification and workload isolation | Step 43.7b isolated tests passed on PostgreSQL 17.12. Verified shared admission, distinct workers/pools and custody process, clock failures, actual DB restart and an OTP window expiring during an observed tenant lock wait. See [measurements and limits](tests/database/README.md#step-437b-isolated-runtime-run). |
 | Integrated protected activation | Step 43.7c passed on disposable PostgreSQL 17.12. Separate HTTPS and worker/control processes completed 0008 enrollment and exactly one 0009 activation with no session, refresh, access or gate state. Restart, expiry, hold/cancellation, provider/audit faults and diagnostic redaction passed. See the [consolidated acceptance report](tests/database/README.md#consolidated-application-acceptance-v01v08). |
-| Administrator login | Step 44.1 implemented. The [focused check](tests/database/README.md#step-441-administrator-login-smoke-check) passed on disposable PostgreSQL 17.12 and loopback HTTPS. Migration rerun and prior history preservation, genuine Step 43 activation, scoped proof checks, JWT probe, refresh replay, logout and capability-change revocation verified. Step 44.2 consolidated acceptance remains pending. |
+| Administrator login | Step 44.1 implemented and [smoke-tested](tests/database/README.md#step-441-administrator-login-smoke-check). Step 44.2 [consolidated acceptance](tests/database/README.md#step-442-consolidated-administrator-login-acceptance) passed on disposable PostgreSQL 17.12 and loopback HTTPS. Fixed post-lock credential expiry in 0011 and inconsistent malformed-cookie denial/cleanup. Verified prior migration history, tenant and proof binding, actual transaction races, JWT and live deadlines, lifecycle revocation, rollback, audit/signing/custody/database faults and redaction. Parent step pending management approval. |
 | Backend | Initial API endpoint successfully tested; feature implementation and verification pending |
 | Frontend, hardware, integration tests | Implementation and verification pending |
 
@@ -116,7 +116,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Step 44.2 consolidated isolated acceptance.** Exercise the [Step 44 acceptance matrix](docs/DECISIONS.md#implementation-and-development-acceptance) with the existing disposable PostgreSQL, browser and worker fixtures. Reuse the focused 44.1 results and target unverified concurrency, failure and lifecycle boundaries. External assurance and production release gates remain open.
+**Exact next task — Step 44 management review.** Review the [consolidated 44.2 evidence](tests/database/README.md#step-442-consolidated-administrator-login-acceptance) against the [approved acceptance matrix](docs/DECISIONS.md#implementation-and-development-acceptance) and decide whether to approve development completion. Overall progress stays at 42/180 until management approves. External assurance and production release gates remain open.
 
 ## Change log
 
@@ -160,3 +160,4 @@ The approved plan originally estimated 8–13 engineer-days of isolated delivery
 | 2026-12-22 | Verified development at `7450931`, reviewed existing activation workers and session constraints, recorded Step 44 scope approval and drafted the login/session design. Documentation and diff review only. Implementation and tests pending. Progress remains 42/180. |
 | 2026-12-22 | Finalized the approved-scope Step 44 design, two-substep delivery plan, isolated acceptance criteria and separate production gates against development at `7450931`. Documentation-only review. No code, migrations or tests changed. Progress remains 42/180. |
 | 2026-12-22 | Verified development at `619580e` and implemented management-approved isolated 44.1. Added 0010, bootstrap 07, purpose-specific workers and protected HTTPS login/session routes. Focused PostgreSQL 17.12 run passed after correcting transactional grant order, scalar JSON adaptation and credential guard/validator grants. Verified unchanged 0001–0009 checksums, safe rerun, genuine activation, unproved MFA denial, valid/wrong-password login, JWT tenant/signature checks, refresh replay, logout and capability-change revocation. No existing database changes. Next is 44.2 when authorized; 42/180 remains the total. |
+| 2026-12-22 | Fetched development at `296758c` and executed the consolidated 44.2 package using `Invoke-TenantIdentityIntegration.ps1 -ThroughMigration 11 -AdministratorLoginOnly -AdministratorAcceptance` on disposable PostgreSQL 17.12. Reproduced expired-credential acceptance during a tenant lock wait, appended 0011 without changing 0001–0010, and corrected malformed refresh/logout handling. Final test passed all isolated groups, including real concurrency, expiry, authorization lifecycle, refresh replay, rollback and service failures, redaction, and Step 43 compatibility. All temporary clusters and generated credentials removed. Step 44 submitted for management approval, with production requirements still pending and 42/180 completed. |

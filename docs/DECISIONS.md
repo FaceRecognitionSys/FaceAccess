@@ -68,7 +68,7 @@ Management selected the reduced activation-first option in D15 and conditionally
 
 ## Step 44 implementation design
 
-**Management approved the design for isolated development.** Step 44.1 is implemented and smoke-tested. Step 44.2 consolidated acceptance remains pending. Production deployment remains a separate decision. It follows D15 and the current roadmap. The original Step 44 definition remains unavailable. The regular API still serves health. The isolated administrator app is a separate factory. Step 43 activation remains a separate flow and does not issue sessions.
+**Management approved the design for isolated development.** Step 44.1 is implemented and smoke-tested. Step 44.2 consolidated isolated acceptance passed and is submitted for management review. Production deployment remains a separate decision. It follows D15 and the current roadmap. The original Step 44 definition remains unavailable. The regular API still serves health. The isolated administrator app is a separate factory. Step 43 activation remains a separate flow and does not issue sessions.
 
 | Area | Proposed implementation |
 |---|---|
@@ -92,6 +92,8 @@ Management selected the reduced activation-first option in D15 and conditionally
 | Login and proof | An eligible enrolled administrator receives an MFA-marked session after both factors pass. Wrong tenant/account/password/OTP, inactive or unauthorized account, unverified or changed factor, stale proof, and concurrent OTP replay cannot mint a session. Shared admission and verifier projection remain enforced. |
 | JWT and lifecycle | A valid access token works only for its live tenant/user/session. Invalid signature, algorithm, audience, issuer, expiry, purpose or binding fails. Refresh rotates once and a concurrent or later replay revokes the family. Logout and role, capability, account or credential changes immediately deny subsequent protected use. A concurrent privileged mutation rechecks authorization under the same lock. |
 | Failure safety | Audit, DB, custody and signer failures, rollback and lost responses fail closed with no uncommitted token or partially committed proof/session transition. A known session left by a signing failure is revoked or left inaccessible pending reconciliation. Logs and responses contain no raw secrets. Prior Step 43 activation behavior remains intact. |
+
+**Acceptance correction (44.2).** A real tenant-lock wait reproduced credential eligibility after expiration because 0010 evaluated `statement_timestamp()`. Migration 0011 makes the private eligibility helper volatile and evaluates `clock_timestamp()` after lock acquisition to recheck the current row state and expiration. Existing migrations, application tables, RLS and service grants are preserved. Malformed refresh credentials receive a generic denial, and logout clears an unrecognizable cookie. These corrections remain within the approved isolated design. See the [consolidated acceptance record](../tests/database/README.md#step-442-consolidated-administrator-login-acceptance). Step 44 completion requires management approval. Future protected mutation routines must revalidate within their own authorization transaction. The isolated endpoint exercises live authorization through a read-only probe, with concurrent lifecycle mutations tested at the database boundary.
 
 ### Production deployment remains pending
 

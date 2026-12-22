@@ -48,14 +48,14 @@ def observed_worker(*args, **kwargs):
     run_login_worker(*args, **kwargs)
 
 
-def start_worker(stack, port, role, limiter, *, proof=None, key_channel=None):
+def start_worker(stack, port, role, limiter, *, proof=None, key_channel=None, entry=observed_worker):
     service, endpoint = mp.Pipe()
     coordinator, lease = mp.Pipe()
     thread = Thread(target=serve, args=(coordinator, limiter.bind(role, role)), daemon=True)
     thread.start()
     stack.callback(service.close)
     child = stack.enter_context(process(
-        observed_worker, (role, endpoint, lease, worker_options(port, role, "441")),
+        entry, (role, endpoint, lease, worker_options(port, role, "441")),
         dict(source="127.0.0.1", proof_channel=proof, custody_channel=key_channel),
     ))
     endpoint.close()
@@ -78,7 +78,7 @@ def gateway(channels, monitor, root):
         receive(monitor)
 
 
-def activate(port, subject, password, custody_fixture):
+def activate(port, subject, password, custody_fixture, *, finalize=True):
     def db(role):
         return ActivationDatabase(lambda: connect(port, SERVICE_LOGINS[role], "login_smoke_activation"), role)
 
@@ -97,7 +97,8 @@ def activate(port, subject, password, custody_fixture):
     require(factor is not None, "Step 43 factor setup regressed")
     otp = pyotp.TOTP(factor.seed_base32)
     counter = int(time.time()) // 30
-    require(mfa.verify(source, org, flow, handle, otp.generate_otp(counter-1)), "Step 43 activation regressed")
+    if finalize:
+        require(mfa.verify(source, org, flow, handle, otp.generate_otp(counter-1)), "Step 43 activation regressed")
     return otp
 
 

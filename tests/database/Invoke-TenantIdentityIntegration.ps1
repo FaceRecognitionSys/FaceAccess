@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$PostgresBin,
-    [ValidateSet(2, 3, 4, 5, 6, 7, 8, 9, 10)][int]$ThroughMigration = 2,
+    [ValidateSet(2, 3, 4, 5, 6, 7, 8, 9, 10, 11)][int]$ThroughMigration = 2,
     [string]$ActivationPython,
     [switch]$CredentialConstraintsOnly,
     [switch]$FlowConstraintsOnly,
@@ -19,15 +19,17 @@ param(
     [switch]$ActivationBrowserOnly,
     [switch]$ActivationRuntimeOnly,
     [switch]$ActivationEndToEndOnly,
-    [switch]$AdministratorLoginOnly
+    [switch]$AdministratorLoginOnly,
+    [switch]$AdministratorAcceptance
 )
 
 $ErrorActionPreference = 'Stop'
 $focusedSuites = @($CredentialConstraintsOnly, $FlowConstraintsOnly, $OriginalBindingOnly, $IdentityChallengeOnly, $FlowClaimsOnly, $PasswordProofOnly, $FirstCounterOnly, $ConcurrentActivationOnly, $RollbackReconciliationOnly, $CancellationCleanupOnly, $AuditIsolationOnly, $ServiceContextOnly, $ActivationBrowserOnly, $ActivationRuntimeOnly, $ActivationEndToEndOnly, $AdministratorLoginOnly) | Where-Object { $_ }
+if ($AdministratorAcceptance -and -not $AdministratorLoginOnly) { throw 'Administrator acceptance requires -AdministratorLoginOnly.' }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
 }
-if ([bool]$AdministratorLoginOnly -ne ($ThroughMigration -eq 10)) {
+if ([bool]$AdministratorLoginOnly -ne ($ThroughMigration -ge 10)) {
     throw 'Migration 0010 uses the dedicated administrator login suite.'
 }
 if ($focusedSuites.Count -gt 0 -and -not $AdministratorLoginOnly -and $ThroughMigration -ne 9) {
@@ -314,7 +316,7 @@ try {
         '0003_facilities_and_entitlements.sql', '0004_biometrics_access_and_audit.sql', '0005_notifications.sql',
         '0006_row_security_and_grants.sql', '0007_organization_provisioning.sql',
         '0008_initial_administrator_enrollment.sql', '0009_initial_administrator_activation.sql',
-        '0010_administrator_login.sql')
+        '0010_administrator_login.sql', '0011_administrator_login_live_expiry.sql')
     $lastIndex = $ThroughMigration - 1
     if ($manifest.Count -lt $ThroughMigration -or
         ($manifest[0..$lastIndex] -join '|') -cne ($expectedNames[0..$lastIndex] -join '|')) {
@@ -350,7 +352,7 @@ try {
         '-f', 'database/bootstrap/03_provision_extensions.sql')
     Invoke-Pg psql $extensionBootstrap
     if ($fullActivationSuite) { Invoke-Pg psql $extensionBootstrap }
-    $versions = if ($AdministratorLoginOnly) { @(9, 10) } elseif ($focusedSuites.Count -gt 0 -and -not $CredentialConstraintsOnly) { @(9) } else { 2..$ThroughMigration }
+    $versions = if ($AdministratorLoginOnly) { 9..$ThroughMigration } elseif ($focusedSuites.Count -gt 0 -and -not $CredentialConstraintsOnly) { @(9) } else { 2..$ThroughMigration }
     foreach ($version in $versions) {
         ConvertTo-Json -InputObject $manifest[0..($version - 1)] |
             Set-Content -LiteralPath (Join-Path $migrations 'manifest.json') -Encoding utf8
@@ -487,12 +489,14 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                 $previousHistory = $history
                 continue
             }
-            if ($history.Count -ne 10 -or ($previousHistory -join '|') -cne ($history[0..8] -join '|')) {
-                throw 'Migration 0010 changed the prior migration history.'
+            if ($history.Count -ne $version -or ($previousHistory -join '|') -cne ($history[0..($version - 2)] -join '|')) {
+                throw 'Administrator login migration changed the prior migration history.'
             }
             & $runner -Database $database -Psql $psql
             $again = @(Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $historyQuery)))
-            if (($history -join '|') -cne ($again -join '|')) { throw 'Migration 0010 rerun changed history.' }
+            if (($history -join '|') -cne ($again -join '|')) { throw 'Administrator login migration rerun changed history.' }
+            $previousHistory = $history
+            if ($version -lt $ThroughMigration) { continue }
             New-ActivationTestLogins @{
                 platform = 'faceaccess_activation_approval'
                 password = 'faceaccess_admin_password_verifier'
@@ -502,8 +506,12 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                 login_session = 'faceaccess_login_session'
             }
             New-ActivationOnboardingTestLogins
-            & $ActivationPython -B tests/database/administrator_login_smoke.py $port $admin
-            if ($LASTEXITCODE -ne 0) { throw 'Step 44.1 administrator login smoke check failed.' }
+            if ($AdministratorAcceptance) {
+                & $ActivationPython -B tests/database/administrator_login_acceptance.py $port $admin $PostgresBin
+            } else {
+                & $ActivationPython -B tests/database/administrator_login_smoke.py $port $admin
+            }
+            if ($LASTEXITCODE -ne 0) { throw 'Administrator login integration failed.' }
             continue
         }
         $firstHistory = @(Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $historyQuery)))
