@@ -13,7 +13,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 | Latest completed step | **Step 42** (migration 0008) |
 | Overall completion | **41 of 180 steps (22.78%)** |
 | Next step | **Step 43 — Initial Administrator Activation** (development and isolated testing approved; acceptance pending) |
-| Next task | Complete the outstanding [Step 43 acceptance checks](tests/database/README.md#planned-migration-0009-activation-acceptance) and verify the approved development-only activation boundary. |
+| Next task | Step 43.5 — verify the activation flow schema and referential integrity (A03) when authorized. |
 
 The original 180-step roadmap is referenced by the project manager but is absent from the current repository and available Git history. The exact original wording of Steps 42–43 and individual earlier statuses have yet to be recovered. The supplied prior total of 40 plus the tested Step 42 gives 41 completed steps. This phase summary and the verified checkpoint are the current repository record. The next task follows the existing authentication milestone and requires reconciliation with the original Step 43 definition when recovered. Preserve its numbering and evidenced statuses. Do not infer which earlier individual steps are outstanding from the aggregate count.
 
@@ -42,6 +42,20 @@ The original 180-step roadmap is referenced by the project manager but is absent
 | Administrative sessions and recovery | Later general directory/login, password+MFA session/refresh, reauthentication, factor/password replacement, dual-control recovery and revocation flows. | Deferred from activation-first increment. Demonstrate production MFA across all privileged operations, protected delegation, token/counter replay and last-admin recovery. |
 
 Step 43 remains pending until its approved acceptance criteria pass. The project manager supplied the current activation task title. The original 180-step plan is still unavailable. All existing FR/NFR and production release gates apply.
+
+### Step 43 numbered substeps
+
+The Step 43.4 instruction approves subdivision for focused delivery. Substeps are tracked within Step 43 and the roadmap total remains 180. Acceptance IDs refer to the [test checklist](tests/database/README.md#planned-migration-0009-activation-acceptance).
+
+| Substep | Scope | Status |
+|---|---|---|
+| 43.1 | Design and independent review | Completed. D15 and the detailed specification were approved for development and isolated testing. |
+| 43.2 | Migration 0009, role bootstrap and activation workers | Completed within the development implementation scope. |
+| 43.3 | Migration lifecycle and privilege baseline (A01, A04) | Partially verified. A01 and the tested privilege and context cases passed. Remaining A04 assertions stay open. |
+| 43.4 | Credential schema and constraints (A02) | Completed on disposable PostgreSQL 17.12. |
+| 43.5 | Flow schema and referential integrity (A03) | Pending focused verification. Prior incidental results remain in the acceptance record. |
+| 43.6 | Remaining database behavior and audit coverage (A05–A13) | Partially verified by the activation suite. |
+| 43.7 | Application and provider acceptance (V01–V08) | Partially verified with genuine crypto libraries and synthetic provider fixtures. Protected provider and browser integration remain pending. |
 
 ## Production release gates
 
