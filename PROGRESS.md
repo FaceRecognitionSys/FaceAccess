@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 42** (initial administrator password enrollment, migration 0008) |
 | Overall progress | **41/180 steps completed (22.78%); 139 remaining** |
-| Next step | **Step 43.6 — Remaining database behavior and audit coverage (A05–A13)**, pending authorization |
+| Next step | **Step 43.6b — Identity challenge and platform approval (A06)**, pending authorization |
 | Verification baseline | Fetched GitHub `development` at `cc710fe` with zero local divergence. The manifest now includes 0009 for development and isolated testing. |
 | Test evidence | [Step 43 test record](tests/database/README.md#planned-migration-0009-activation-acceptance), isolated PostgreSQL 17.12 and Python 3.11.9, with all 23 application tables and one additional private flow relation. |
 
@@ -87,12 +87,13 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 | Initial administrator activation | Verified original and legacy binding, handle rotation, encrypted pending factors, real Argon2id and TOTP, durable throttling, holds, expiry, concurrent cancellation and verification, and atomic rollback. Deployment adapters and remaining acceptance cases are pending. |
 | Credential schema and constraints | Step 43.4 completed. The [focused A02 run](tests/database/README.md#step-434-focused-a02-run) passed on disposable PostgreSQL 17.12 without a migration change. |
 | Flow schema and referential integrity | Step 43.5 completed. The [focused A03 run](tests/database/README.md#step-435-focused-a03-run) passed on disposable PostgreSQL 17.12 without a migration change. |
+| Original credential receipt and legacy binding | Step 43.6a completed. The [focused A05 run](tests/database/README.md#step-436a-focused-a05-run) passed on disposable PostgreSQL 17.12. Prior legacy acceptance evidence remains valid. No implementation defect or migration change. |
 | Backend | Initial API endpoint successfully tested; feature implementation and verification pending |
 | Frontend, hardware, integration tests | Implementation and verification pending |
 
 ## Next milestone
 
-**Step 43.6 — Remaining database behavior and audit coverage (A05–A13).** When authorized, review the already verified cases and implement the remaining targeted acceptance checks. The [Step 43 subdivision](ROADMAP.md#step-43-numbered-substeps) records the status of each substep. Provider integration, remaining A04 assertions and production settings remain pending. Step 43 is open and the roadmap count remains 41/180.
+**Step 43.6b — Identity challenge and platform approval (A06).** When authorized, review the existing A06 evidence and test the remaining challenge issuance, binding, expiry and redemption cases. The [Step 43.6 subdivision](ROADMAP.md#step-436-acceptance-subdivision) records the subsequent A07–A13 tasks. Provider integration, remaining A04 assertions and production settings remain pending. Step 43 is open and the roadmap count remains 41/180.
 
 ## Change log
 
@@ -118,3 +119,4 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 | 2026-12-22 | Fetched `development` at `cc710fe`, implemented bootstrap 06, migration 0009, original enrollment receipt binding and separate activation workers after conditional development approval. Tested the migration and activation core through the disposable PostgreSQL 17.12 harness with Python 3.11.9. Updated schema, privileges, migration/setup guides, decisions, roadmap, test matrix and both activation diagram pairs. Temporary server and credentials removed. Existing FaceAccess database and production activation remained outside the test path. Step 43 acceptance pending, 41/180 completed. |
 | 2026-12-22 | Fetched `development` at `6b04805` and completed Step 43.4. The focused PostgreSQL 17.12 run passed the missing A02 checks for credential keys, nullable shapes, envelope bounds, tenant uniqueness and immutable history. The named legacy TOTP preflight rejected the upgrade and preserved history. Added the permanent numbered-substep rule and recorded the Step 43 subdivision. The temporary cluster was removed. A03 remains pending, and overall progress remains 41/180. |
 | 2026-12-22 | Fetched `development` at `f58d1ea` and completed Step 43.5. The focused A03 run passed on PostgreSQL 17.12, covering flow schema, FK mappings, wrong-subject and cross-tenant references, invalid states and transitions, immutable terminal flows and deletion ordering. Fixtures rolled back and the disposable cluster was removed. Earlier suites and migration files were unchanged. Step 43.6 remains pending authorization, and progress remains 41/180. |
+| 2026-12-22 | Fetched `development` at `717a742` and completed Step 43.6a. The focused A05 run passed on disposable PostgreSQL 17.12, covering missing and malformed receipts, original credential mismatch, historical credentials and sessions, changed role/capabilities, invalid original administrator states, legacy overrides and post-0009 enrollment rollback/replay. No implementation defect was found. Fixture mutations rolled back and the test cluster was removed. Recorded 43.6a–43.6i; the next unfinished task is 43.6b (A06), pending authorization. Overall progress remains 41/180. |

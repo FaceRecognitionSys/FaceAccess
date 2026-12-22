@@ -13,7 +13,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 | Latest completed step | **Step 42** (migration 0008) |
 | Overall completion | **41 of 180 steps (22.78%)** |
 | Next step | **Step 43 — Initial Administrator Activation** (development and isolated testing approved; acceptance pending) |
-| Next task | Step 43.6 — remaining database behavior and audit coverage (A05–A13), when authorized. |
+| Next task | Step 43.6b — identity challenge and platform approval (A06), when authorized. |
 
 The original 180-step roadmap is referenced by the project manager but is absent from the current repository and available Git history. The exact original wording of Steps 42–43 and individual earlier statuses have yet to be recovered. The supplied prior total of 40 plus the tested Step 42 gives 41 completed steps. This phase summary and the verified checkpoint are the current repository record. The next task follows the existing authentication milestone and requires reconciliation with the original Step 43 definition when recovered. Preserve its numbering and evidenced statuses. Do not infer which earlier individual steps are outstanding from the aggregate count.
 
@@ -56,6 +56,22 @@ The Step 43.4 instruction approves subdivision for focused delivery. Substeps ar
 | 43.5 | Flow schema and referential integrity (A03) | Completed on disposable PostgreSQL 17.12. |
 | 43.6 | Remaining database behavior and audit coverage (A05–A13) | Partially verified by the activation suite. |
 | 43.7 | Application and provider acceptance (V01–V08) | Partially verified with genuine crypto libraries and synthetic provider fixtures. Protected provider and browser integration remain pending. |
+
+#### Step 43.6 acceptance subdivision
+
+| Substep | Scope | Status |
+|---|---|---|
+| 43.6a | A05 Original credential receipt and legacy binding | Completed on disposable PostgreSQL 17.12, including prior verified genuine legacy evidence. |
+| 43.6b | A06 Identity challenge and platform approval | Partially verified. Next focused task. |
+| 43.6c | A07 Flow state, claims and budget | Partially verified. |
+| 43.6d | A08 Password-proof and pending factor | Partially verified. |
+| 43.6e | A09 First-counter activation | Partially verified. |
+| 43.6f | A10 Actual concurrent interleavings | Partially verified. |
+| 43.6g | A11 Rollback and unknown commit | Partially verified. |
+| 43.6h | A12 Cancellation/hold and cleanup | Partially verified. |
+| 43.6i | A13 Audit and role isolation | Partially verified. |
+
+The 43.6a–43.6i subdivision preserves all acceptance criteria and the 180-step total. Earlier evidence remains in the [acceptance record](tests/database/README.md#planned-migration-0009-activation-acceptance). Remaining A04 and application/provider checks are still open.
 
 ## Production release gates
 
