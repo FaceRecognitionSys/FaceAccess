@@ -10,12 +10,12 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 46 — Tenant User Management Database Routines** (development and isolated testing only) |
-| Overall completion | **45 of 180 steps (25%)** |
-| Next step | **Step 47 — Tenant User Management Backend API** |
-| Next task | Management review of Step 47 completion for development and isolated testing. |
+| Latest completed step | **Step 47 — Tenant User Management Backend API** (development and isolated testing only) |
+| Overall completion | **46 of 180 steps (25.56%)** |
+| Next step | **Proposed Step 48 — Tenant Facilities Management API** |
+| Next task | Management review of the proposed Step 48 scope. |
 
-The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–47 remain authoritative. The verified 40-step baseline plus Steps 42–46 gives 45 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
+The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–47 remain authoritative. The verified 40-step baseline plus Steps 42–47 gives 46 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
 
 ## Existing phase summary
 
@@ -142,7 +142,13 @@ Management approved the scope. The historical Step 47 title differs; the approve
 | Substep | Deliverable | Status |
 |---|---|---|
 | 47.1 | Backend implementation with typed FastAPI routes, restricted worker access, encrypted contacts and focused checks. | Implemented. [Focused HTTPS and PostgreSQL checks passed](tests/database/README.md#step-471-tenant-user-management-https-smoke-check). |
-| 47.2 | Consolidated API acceptance through isolated HTTPS and disposable PostgreSQL, with results submitted for completion approval. | [Passed](tests/database/README.md#step-472-consolidated-tenant-user-management-api-acceptance). Step 47 submitted for management approval. |
+| 47.2 | Consolidated API acceptance through isolated HTTPS and disposable PostgreSQL, with results submitted for completion approval. | [Passed](tests/database/README.md#step-472-consolidated-tenant-user-management-api-acceptance). Management approved Step 47 completion for development and isolated testing. |
+
+## Proposed Step 48 — Tenant Facilities Management API
+
+Pending management scope approval. The recovered roadmap lists environment configuration at historical Step 48 and facility APIs later. Reuse the tested isolated configuration and administrator API infrastructure. Prioritize tenant-scoped CRUD for locations, zones and access points (the facility portions of FR05–FR07), using the existing tables, IANA location time zones and tenant-scoped parent relationships. Use safe deactivation or dependency checks to preserve historical access records. Add only the scoped routines, grants and tests needed for this feature, with live capability checks, fresh MFA for mutations and atomic audit logging.
+
+Device enrollment, entitlement and schedule management, physical gate control and production deployment retain their existing requirements. Existing activation, login, role and user APIs are reused.
 
 ## Production release gates
 
@@ -185,3 +191,4 @@ Management approved the scope. The historical Step 47 title differs; the approve
 | 2026-12-22 | Recovered and archived the original 180 numbered titles from the 2026-12-21 project roadmap, as authorized by the project owner. | Historical reference only. Active numbering, scopes, verification, completion count and production gates unchanged. |
 | 2026-12-22 | Management approved the isolated design. Step 47.1 delivered the authenticated user API and passed focused HTTPS and disposable database checks. | Step 47.2 consolidated acceptance pending. 45/180 completed. |
 | 2026-12-22 | Step 47.2 isolated HTTPS and PostgreSQL acceptance passed. | Step 47 submitted for management approval. 45/180 completed. Production release gates remain open. |
+| 2026-12-22 | Management approved Step 47 completion for development and isolated testing. Reviewed the recovered historical roadmap and proposed active Step 48 for tenant facilities management. | 46/180 completed. Step 48 scope and production gates remain pending. |

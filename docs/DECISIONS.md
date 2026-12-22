@@ -237,7 +237,11 @@ Validate a single email address, trim outer whitespace and normalize the domain 
 | 47.1 Backend implementation | Implemented and verified through the isolated HTTPS app and disposable PostgreSQL 17.12. The existing assignment endpoint uses its Step 45 worker. A separate user-management IPC response limit accommodates a full page of Unicode profiles. [Focused evidence](../tests/database/README.md#step-471-tenant-user-management-https-smoke-check) |
 | 47.2 Consolidated API acceptance | Passed over protected HTTPS on disposable PostgreSQL 17.12. Verified all routes, ingress guards and validation, authorization and observed lock waits, both contact channels, audit rollback and redaction, actual database and key-service failures, worker channel loss and Step 43–46 compatibility. The test package reused the existing fixtures and required no implementation or migration changes. [Consolidated evidence](../tests/database/README.md#step-472-consolidated-tenant-user-management-api-acceptance) |
 
-Step 47 is submitted for management completion approval for development and isolated testing. Overall progress remains 45/180. Production ingress and worker supervision, independent contact verification and delivery, key custody and rotation, trusted time, retention and all existing production gates remain open.
+Management accepted the consolidated Step 47.2 evidence at `71f0e63` and approved Step 47 completion for development and isolated testing. Overall progress is 46/180. Production ingress and worker supervision, independent contact verification and delivery, key custody and rotation, trusted time, retention and all existing production gates remain open.
+
+## Proposed Step 48 scope
+
+The historical Step 48 covers environment configuration. The active proposal reuses the verified isolated setup and advances the facility features from the recovered roadmap. Tenant-scoped locations, zones and access points supply the hierarchy needed for later device registration and entitlement configuration. Reuse existing tables, composite keys, forced RLS and Step 44–47 administrator infrastructure. Use a scoped facilities capability and service routines, validate parent relationships and IANA time zones, protect history, and audit mutations atomically. Preserve outstanding FR05–FR07 work and all other requirements and release gates. Scope approval and implementation are pending. [Roadmap proposal](../ROADMAP.md#proposed-step-48--tenant-facilities-management-api)
 
 ## Proposed administrator authentication and activation (O02, O10, O11)
 
