@@ -30,6 +30,8 @@ from .activation_crypto import (
 _CHALLENGE = b"FA_ACT_CHALLENGE_V1"
 _HANDLE = b"FA_ACT_HANDLE_V1"
 _ROUTINES = {
+    "enrollment_approval": frozenset({"authorize_initial_admin_enrollment"}),
+    "enrollment": frozenset({"enroll_initial_admin_password"}),
     "platform": frozenset({
         "issue_initial_admin_activation", "redeem_initial_admin_activation",
         "close_initial_admin_activation", "get_initial_admin_activation_status",
@@ -111,6 +113,8 @@ class ApprovedSubject:
     approving_operator: UUID
     legacy_ref: UUID | None = None
     legacy_profile: str | None = None
+    delivery_recipient: UUID | None = None
+    applicant: UUID | None = None
 
 
 class PlatformAuthority(Protocol):
@@ -119,6 +123,12 @@ class PlatformAuthority(Protocol):
 
     def deliver(self, subject: ApprovedSubject, flow: UUID, challenge: str) -> None:
         """Deliver once via the established protected channel for the verified subject."""
+
+
+@dataclass(frozen=True)
+class BrowserHandle:
+    token: str = field(repr=False)
+    expires_at: datetime
 
 
 @dataclass(frozen=True)
@@ -176,6 +186,10 @@ class PlatformActivation(_Worker):
         return flow
 
     def redeem(self, source: object, org: int, flow: UUID, challenge: str) -> str | None:
+        handle = self.redeem_for_browser(source, org, flow, challenge)
+        return handle.token if handle else None
+
+    def redeem_for_browser(self, source: object, org: int, flow: UUID, challenge: str) -> BrowserHandle | None:
         with self._admission.reserve("challenge", source, org) as admitted:
             if not admitted:
                 return None
@@ -187,7 +201,23 @@ class PlatformActivation(_Worker):
             changed = self._db.call(
                 "redeem_initial_admin_activation", org, flow, digest, token_digest(_HANDLE, org, flow, handle)
             )
-            return handle if changed["code"] == "ADVANCED" else None
+            return BrowserHandle(handle, changed["expires_at"]) if changed["code"] == "ADVANCED" else None
+
+    def reconcile_handoff(self, evidence: object, flow: UUID) -> str:
+        """Resolve a known lost handoff with fresh, independently authorized evidence."""
+        subject = self._identity.verify("activation_cancel", evidence)
+        status = self._db.call("get_initial_admin_activation_status", subject.organization_id, flow)
+        if status["user_id"] != subject.user_id:
+            return "DENIED"
+        if status["code"] in ("CLOSED", "ACTIVATED"):
+            return status["code"]
+        closed = self._db.call(
+            "close_initial_admin_activation", subject.organization_id, flow, status["version"],
+            "HANDOFF_LOST", subject.approving_operator, subject.evidence,
+        )
+        if closed["code"] != "CLOSED":
+            raise ActivationTransactionError("Lost handoff requires platform reconciliation", correlation_id=flow)
+        return "CLOSED"
 
     def hold(self, evidence: object, hold_id: UUID) -> bool:
         subject = self._identity.verify("activation_hold", evidence)
@@ -204,6 +234,12 @@ class PasswordActivation(_Worker):
         self._dummy = dummy_password_hash()
 
     def verify(self, source: object, org: int, flow: UUID, handle: str, password: str) -> str | None:
+        rotated = self.verify_for_browser(source, org, flow, handle, password)
+        return rotated.token if rotated else None
+
+    def verify_for_browser(
+        self, source: object, org: int, flow: UUID, handle: str, password: str,
+    ) -> BrowserHandle | None:
         with self._admission.reserve("password", source, org) as admitted:
             if not admitted:
                 return None
@@ -231,7 +267,7 @@ class PasswordActivation(_Worker):
             result = self._db.call(
                 "record_initial_admin_password_verified", *args, token_digest(_HANDLE, org, flow, next_handle)
             )
-            return next_handle if result["code"] == "ADVANCED" else None
+            return BrowserHandle(next_handle, result["expires_at"]) if result["code"] == "ADVANCED" else None
 
 
 class MFAActivation(_Worker):
