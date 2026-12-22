@@ -1,0 +1,300 @@
+"""Protected Step 43 workers. No HTTP, general authentication or session endpoints."""
+
+import base64
+import hashlib
+from collections.abc import Callable
+from contextlib import AbstractContextManager
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from typing import Protocol
+from uuid import UUID, uuid4
+
+import psycopg
+from psycopg import sql
+from psycopg.rows import dict_row
+
+from .activation_crypto import (
+    MFAKeyCustody,
+    VerificationUnavailable,
+    dummy_password_hash,
+    new_token,
+    open_factor,
+    password_bytes,
+    seal_factor,
+    token_digest,
+    totp_counter,
+    verify_password,
+)
+
+
+_CHALLENGE = b"FA_ACT_CHALLENGE_V1"
+_HANDLE = b"FA_ACT_HANDLE_V1"
+_ROUTINES = {
+    "platform": frozenset({
+        "issue_initial_admin_activation", "redeem_initial_admin_activation",
+        "close_initial_admin_activation", "get_initial_admin_activation_status",
+        "hold_initial_admin_activation", "get_initial_admin_activation_hold_status",
+    }),
+    "password": frozenset({
+        "claim_initial_admin_password", "record_initial_admin_password_verified",
+        "record_initial_admin_password_failure",
+    }),
+    "mfa": frozenset({
+        "claim_initial_admin_totp_setup", "store_initial_admin_totp",
+        "claim_initial_admin_totp_verification", "record_initial_admin_totp_failure",
+        "confirm_totp_and_activate_initial_admin", "revoke_closed_pending_totp",
+    }),
+}
+
+
+class ActivationTransactionError(Exception):
+    """Reconcile the exact flow through the platform before deciding how to proceed."""
+
+    def __init__(self, message: str, sqlstate: str | None = None, correlation_id: UUID | None = None):
+        super().__init__(message)
+        self.sqlstate = sqlstate
+        self.correlation_id = correlation_id
+
+
+class ActivationDatabase:
+    """Construct separately for each worker using that worker's database identity."""
+
+    def __init__(self, connect: Callable[[], psycopg.Connection], authority: str):
+        self._connect = connect
+        self.authority = authority
+        self._allowed = _ROUTINES[authority]
+
+    def call(self, routine: str, *arguments):
+        if routine not in self._allowed:
+            raise ValueError("Routine outside this worker's authority")
+        query = sql.SQL("SELECT * FROM {}.{}({})").format(
+            sql.Identifier("faceaccess_api"),
+            sql.Identifier(routine),
+            sql.SQL(", ").join(sql.Placeholder() for _ in arguments),
+        )
+        correlation = next((value for value in arguments[1:] if isinstance(value, UUID)), None)
+        if routine == "hold_initial_admin_activation":
+            correlation = arguments[4]
+        try:
+            with self._connect() as conn:
+                if conn.info.transaction_status != psycopg.pq.TransactionStatus.IDLE:
+                    raise ActivationTransactionError("Activation requires a fresh transaction")
+                with conn.transaction():
+                    conn.execute("SET TRANSACTION ISOLATION LEVEL READ COMMITTED")
+                    with conn.cursor(row_factory=dict_row) as cur:
+                        result = cur.execute(query, arguments).fetchone()
+                        if result is None:
+                            raise ActivationTransactionError("Activation returned no result")
+            return result
+        except psycopg.Error as error:
+            # SQL diagnostics may contain parameter or row values. Do not surface them.
+            raise ActivationTransactionError(
+                "Activation transaction could not be confirmed", error.sqlstate, correlation
+            ) from None
+
+
+class Admission(Protocol):
+    def reserve(
+        self, operation: str, trusted_source: object, organization: int
+    ) -> AbstractContextManager[bool]:
+        """Return a shared, fail-closed admission decision and hold the worker resource slot."""
+
+
+@dataclass(frozen=True)
+class ApprovedSubject:
+    organization_id: int
+    user_id: int
+    provisioning_id: UUID
+    enrollment_id: UUID
+    evidence: UUID
+    proofing_operator: UUID
+    approving_operator: UUID
+    legacy_ref: UUID | None = None
+    legacy_profile: str | None = None
+
+
+class PlatformAuthority(Protocol):
+    def verify(self, purpose: str, evidence: object) -> ApprovedSubject:
+        """Check current independent identity proof and operator authority for this purpose."""
+
+    def deliver(self, subject: ApprovedSubject, flow: UUID, challenge: str) -> None:
+        """Deliver once via the established protected channel for the verified subject."""
+
+
+@dataclass(frozen=True)
+class PendingFactor:
+    # This one-time value is for an authenticated, local no-store handoff only.
+    seed_base32: str = field(repr=False)
+
+
+class _Worker:
+    def __init__(self, database: ActivationDatabase, admission: Admission, authority: str):
+        if database.authority != authority:
+            raise ValueError("Incorrect activation worker authority")
+        self._db = database
+        self._admission = admission
+
+
+class PlatformActivation(_Worker):
+    def __init__(self, database: ActivationDatabase, admission: Admission, identity: PlatformAuthority):
+        super().__init__(database, admission, "platform")
+        self._identity = identity
+
+    def issue(self, evidence: object) -> UUID | None:
+        subject = self._identity.verify("activation_issue", evidence)
+        flow, challenge = uuid4(), new_token()
+        result = self._db.call(
+            "issue_initial_admin_activation", subject.organization_id, flow, subject.user_id,
+            subject.provisioning_id, subject.enrollment_id,
+            token_digest(_CHALLENGE, subject.organization_id, flow, challenge),
+            subject.evidence, subject.proofing_operator, subject.approving_operator,
+            subject.legacy_ref, subject.legacy_profile,
+        )
+        if result["code"] != "CREATED":
+            return None
+        try:
+            self._identity.deliver(subject, flow, challenge)
+        except Exception:
+            closed = self._db.call(
+                "close_initial_admin_activation", subject.organization_id, flow, result["version"],
+                "HANDOFF_LOST", subject.approving_operator, subject.evidence,
+            )
+            if closed["code"] != "CLOSED":
+                status = self._db.call("get_initial_admin_activation_status", subject.organization_id, flow)
+                if status["state"] == "ACTIVATED":
+                    return flow
+                if status["code"] != "CLOSED":
+                    closed = self._db.call(
+                        "close_initial_admin_activation", subject.organization_id, flow, status["version"],
+                        "HANDOFF_LOST", subject.approving_operator, subject.evidence,
+                    )
+                    if closed["code"] != "CLOSED":
+                        raise ActivationTransactionError(
+                            "Lost handoff requires platform reconciliation", correlation_id=flow
+                        ) from None
+            raise VerificationUnavailable("Activation challenge handoff failed") from None
+        return flow
+
+    def redeem(self, source: object, org: int, flow: UUID, challenge: str) -> str | None:
+        with self._admission.reserve("challenge", source, org) as admitted:
+            if not admitted:
+                return None
+            try:
+                digest = token_digest(_CHALLENGE, org, flow, challenge)
+            except ValueError:
+                return None
+            handle = new_token()
+            changed = self._db.call(
+                "redeem_initial_admin_activation", org, flow, digest, token_digest(_HANDLE, org, flow, handle)
+            )
+            return handle if changed["code"] == "ADVANCED" else None
+
+    def hold(self, evidence: object, hold_id: UUID) -> bool:
+        subject = self._identity.verify("activation_hold", evidence)
+        result = self._db.call(
+            "hold_initial_admin_activation", subject.organization_id, subject.user_id, subject.provisioning_id,
+            subject.enrollment_id, hold_id, subject.evidence, subject.proofing_operator, subject.approving_operator,
+        )
+        return result["code"] == "HELD"
+
+
+class PasswordActivation(_Worker):
+    def __init__(self, database: ActivationDatabase, admission: Admission):
+        super().__init__(database, admission, "password")
+        self._dummy = dummy_password_hash()
+
+    def verify(self, source: object, org: int, flow: UUID, handle: str, password: str) -> str | None:
+        with self._admission.reserve("password", source, org) as admitted:
+            if not admitted:
+                return None
+            try:
+                digest = token_digest(_HANDLE, org, flow, handle)
+                password_bytes(password, "UTF8_EXACT_V1")
+            except ValueError:
+                return None
+            claim = self._db.call("claim_initial_admin_password", org, flow, digest)
+            if claim["code"] != "CLAIMED":
+                verify_password(self._dummy, password, "UTF8_NFC_V1")
+                return None
+            args = (org, flow, digest, claim["version"], claim["claim_id"], claim["password_credential_id"])
+            reason = "BAD_PASSWORD"
+            try:
+                verified = verify_password(claim["secret_hash"], password, claim["password_input_profile"])
+            except ValueError:
+                verified = False
+            except VerificationUnavailable:
+                verified, reason = False, "VERIFIER_UNAVAILABLE"
+            if not verified:
+                self._db.call("record_initial_admin_password_failure", *args, reason)
+                return None
+            next_handle = new_token()
+            result = self._db.call(
+                "record_initial_admin_password_verified", *args, token_digest(_HANDLE, org, flow, next_handle)
+            )
+            return next_handle if result["code"] == "ADVANCED" else None
+
+
+class MFAActivation(_Worker):
+    def __init__(
+        self, database: ActivationDatabase, admission: Admission, custody: MFAKeyCustody,
+        clocks_healthy: Callable[[], bool],
+    ):
+        super().__init__(database, admission, "mfa")
+        self._custody = custody
+        self._clocks_healthy = clocks_healthy
+
+    def setup(self, source: object, org: int, flow: UUID, handle: str) -> PendingFactor | None:
+        with self._admission.reserve("totp_setup", source, org) as admitted:
+            if not admitted:
+                return None
+            try:
+                digest = token_digest(_HANDLE, org, flow, handle)
+            except ValueError:
+                return None
+            claim = self._db.call("claim_initial_admin_totp_setup", org, flow, digest)
+            if claim["code"] != "CLAIMED":
+                return None
+            args = (org, flow, digest, claim["version"], claim["claim_id"])
+            factor = uuid4()
+            try:
+                if not self._clocks_healthy():
+                    raise VerificationUnavailable("Unhealthy activation clock")
+                seed, envelope, key_ref = seal_factor(self._custody, org, claim["user_id"], factor)
+            except Exception:
+                self._db.call("record_initial_admin_totp_failure", *args, None, None, "VERIFIER_UNAVAILABLE")
+                return None
+            result = self._db.call("store_initial_admin_totp", *args, factor, envelope, key_ref)
+            if result["code"] != "ADVANCED":
+                return None
+            return PendingFactor(base64.b32encode(seed).decode("ascii"))
+
+    def verify(self, source: object, org: int, flow: UUID, handle: str, code: str) -> bool:
+        with self._admission.reserve("totp_verify", source, org) as admitted:
+            if not admitted:
+                return False
+            try:
+                digest = token_digest(_HANDLE, org, flow, handle)
+            except ValueError:
+                return False
+            claim = self._db.call("claim_initial_admin_totp_verification", org, flow, digest)
+            if claim["code"] != "CLAIMED":
+                return False
+            args = (org, flow, digest, claim["version"], claim["claim_id"],
+                    claim["factor_credential_id"], claim["mfa_factor_id"])
+            envelope, key_ref = claim["mfa_secret_encrypted"], claim["mfa_key_ref"]
+            reason = "BAD_TOTP"
+            try:
+                server_time = claim["server_time"]
+                if not self._clocks_healthy() or abs((datetime.now(timezone.utc) - server_time).total_seconds()) > 5:
+                    raise VerificationUnavailable("Unhealthy activation clock")
+                seed = open_factor(self._custody, org, claim["user_id"], claim["mfa_factor_id"], envelope, key_ref)
+                counter = totp_counter(seed, code, server_time.timestamp())
+            except Exception:
+                reason, counter = "VERIFIER_UNAVAILABLE", None
+            if counter is None:
+                self._db.call("record_initial_admin_totp_failure", *args, reason)
+                return False
+            result = self._db.call(
+                "confirm_totp_and_activate_initial_admin", *args, hashlib.sha256(envelope).digest(), key_ref, counter
+            )
+            return result["code"] == "ACTIVATED"

@@ -14,7 +14,8 @@
 | Vector Extension | pgvector successfully tested with PostgreSQL 17.12; persistent vector search deferred |
 | Authentication | JWT, Argon2id, revocable server sessions, hashed rotating refresh tokens; password-based terminal fallback |
 | Administrative MFA | Encrypted authenticator-app TOTP with strict replay protection approved for activation-first (D15); detailed implementation and production settings pending; recovery deferred |
-| Initial activation state | One private PostgreSQL infrastructure relation approved under D15; 23 application entities retained; exact 0009 contract pending approval |
+| Initial activation state | One private PostgreSQL infrastructure relation in migration 0009, retaining all 23 application entities. Development and isolated testing only. |
+| Initial activation verifiers | Separate Python workers using pinned argon2-cffi, cryptography AES-256-GCM, PyOTP and Psycopg 3. Production identity, KMS, admission and clock providers remain pending. |
 | Camera | Webcam |
 | Gate Controller | ESP32 (C/C++ with Arduino framework, proposed) |
 | Notifications | Email (SMTP or transactional API), Meta WhatsApp Business Cloud API |

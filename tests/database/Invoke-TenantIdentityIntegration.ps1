@@ -2,10 +2,15 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$PostgresBin,
-    [ValidateSet(2, 3, 4, 5, 6, 7, 8)][int]$ThroughMigration = 2
+    [ValidateSet(2, 3, 4, 5, 6, 7, 8, 9)][int]$ThroughMigration = 2,
+    [string]$ActivationPython
 )
 
 $ErrorActionPreference = 'Stop'
+if ($ThroughMigration -eq 9) {
+    if (-not $ActivationPython) { throw 'Specify the Python executable with the pinned activation test dependencies.' }
+    $ActivationPython = (Resolve-Path -LiteralPath $ActivationPython).Path
+}
 $PostgresBin = (Resolve-Path -LiteralPath $PostgresBin).Path
 $database = 'faceaccess_role_test'
 $repository = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
@@ -24,6 +29,70 @@ $shutdownVerified = $false
 function Invoke-Pg([string]$Name, [string[]]$PgArguments) {
     & (Join-Path $PostgresBin "$Name.exe") @PgArguments
     if ($LASTEXITCODE -ne 0) { throw "$Name exited with code $LASTEXITCODE." }
+}
+
+function Assert-MigrationRejected([string]$Reason) {
+    $output = @()
+    $rejected = $false
+    try {
+        & $runner -Database $database -Psql $psql 2>&1 | ForEach-Object { $output += "$_" }
+    }
+    catch {
+        $rejected = $_.Exception.Message -like 'Migration runner failed*'
+    }
+    if (-not $rejected -or -not ($output | Select-String -Pattern $Reason)) {
+        throw "Migration did not reject the expected isolated fixture failure: $Reason"
+    }
+}
+
+function Test-MigrationRunner([string[]]$History) {
+    $copy = Join-Path $migrations $manifest[0]
+    Add-Content -LiteralPath $copy -Value '-- Intentional isolated checksum drift'
+    try { Assert-MigrationRejected 'Migration history does not match the manifest prefix' }
+    finally { Copy-Item -LiteralPath (Join-Path database/migrations $manifest[0]) -Destination $copy -Force }
+
+    $fixture = '0010_runner_fixture.sql'
+    $fixturePath = Join-Path $migrations $fixture
+    ConvertTo-Json -InputObject @($manifest[0..8] + $fixture) |
+        Set-Content -LiteralPath (Join-Path $migrations 'manifest.json') -Encoding utf8
+    foreach ($fault in @(
+        @{ Sql = 'SELECT 1/0;'; Error = 'division by zero' },
+        @{ Sql = 'COMMIT;'; Error = 'transaction commands|invalid transaction termination|cannot commit' }
+    )) {
+        Set-Content -LiteralPath $fixturePath -Encoding utf8 -Value "CREATE TABLE faceaccess.runner_fixture (id int); $($fault.Sql)"
+        Assert-MigrationRejected $fault.Error
+        $after = @(Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $historyQuery)))
+        $object = Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c',
+            "SELECT to_regclass('faceaccess.runner_fixture') IS NULL"))
+        if (($after -join '|') -cne ($History -join '|') -or "$object" -ne 't') {
+            throw 'Rejected runner fixture left schema or migration history changes.'
+        }
+    }
+    Set-Content -LiteralPath $fixturePath -Encoding utf8 -Value @'
+CREATE TABLE faceaccess.runner_fixture (id int);
+SELECT pg_sleep(1);
+'@
+    $jobs = @()
+    try {
+        for ($i = 0; $i -lt 2; $i++) {
+            $jobs += Start-Job -ArgumentList $runner, $database, $psql -ScriptBlock {
+                param($RunnerPath, $Target, $PsqlPath)
+                $ErrorActionPreference = 'Stop'
+                & $RunnerPath -Database $Target -Psql $PsqlPath 2>&1 | ForEach-Object { "$_" }
+            }
+        }
+        $null = Wait-Job -Job $jobs -Timeout 15
+        if (@($jobs | Where-Object State -ne 'Completed').Count) { throw 'Parallel migration runners did not finish.' }
+        $results = @($jobs | Receive-Job)
+        if (@($results | Select-String -SimpleMatch "Applying $fixture").Count -ne 1 -or
+            @($results | Select-String -SimpleMatch 'No pending migrations').Count -ne 1) {
+            throw 'Parallel migration runners did not serialize the same pending migration.'
+        }
+    }
+    finally {
+        foreach ($job in $jobs) { Remove-Job -Job $job -Force }
+    }
+    Write-Host 'Verified checksum drift, SQL error and transaction-escape rollback, and concurrent migration runners.'
 }
 
 function Start-EnrollmentRaceClient([string]$Fixture, [string]$ApplicationName, [string[]]$Connection, [string]$Ids) {
@@ -123,8 +192,11 @@ try {
     Write-Host "Verified isolated PostgreSQL $($identityParts[2]) on loopback port $port."
     Invoke-Pg createdb ($connection + @('--maintenance-db=postgres', $database))
     $adminConnection = $connection + @('-X', '-v', 'ON_ERROR_STOP=1', '-d', $database)
-    foreach ($bootstrap in @('01_create_roles.sql', '02_database_privileges.sql', '03_provision_extensions.sql')) {
+    foreach ($bootstrap in @('01_create_roles.sql', '02_database_privileges.sql')) {
         Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database", '-f', "database/bootstrap/$bootstrap"))
+    }
+    if ($ThroughMigration -eq 9) {
+        Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/role_bootstrap.sql'))
     }
     if ($ThroughMigration -ge 7) {
         Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database",
@@ -133,6 +205,13 @@ try {
     if ($ThroughMigration -ge 8) {
         Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database",
             '-f', 'database/bootstrap/05_initial_admin_enrollment_owners.sql'))
+    }
+    if ($ThroughMigration -ge 9) {
+        if ($identityParts[2] -ne '17.12' -and $identityParts[2] -notlike '17.12 *') {
+            throw 'Step 43 acceptance requires PostgreSQL 17.12.'
+        }
+        Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database",
+            '-f', 'database/bootstrap/06_initial_admin_activation_roles.sql'))
     }
 
     # Send the generated secret on stdin only, with no query or error echo.
@@ -150,7 +229,7 @@ try {
     $expectedNames = @('0001_extensions.sql', '0002_tenant_identity_and_sessions.sql',
         '0003_facilities_and_entitlements.sql', '0004_biometrics_access_and_audit.sql', '0005_notifications.sql',
         '0006_row_security_and_grants.sql', '0007_organization_provisioning.sql',
-        '0008_initial_administrator_enrollment.sql')
+        '0008_initial_administrator_enrollment.sql', '0009_initial_administrator_activation.sql')
     $lastIndex = $ThroughMigration - 1
     if ($manifest.Count -lt $ThroughMigration -or
         ($manifest[0..$lastIndex] -join '|') -cne ($expectedNames[0..$lastIndex] -join '|')) {
@@ -172,9 +251,47 @@ try {
         6 = 'tests/database/row_security_catalog.sql'
     }
     $previousHistory = @()
+    $previousPolicies = @()
+    $policyQuery = "SELECT row_to_json(p) FROM pg_policies p WHERE schemaname = 'faceaccess' ORDER BY tablename, policyname"
+    if ($ThroughMigration -eq 9) {
+        ConvertTo-Json -InputObject @($manifest[0]) |
+            Set-Content -LiteralPath (Join-Path $migrations 'manifest.json') -Encoding utf8
+        Assert-MigrationRejected 'vector'
+        $historyAbsent = Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c',
+            "SELECT to_regclass('faceaccess.schema_migrations') IS NULL"))
+        if ("$historyAbsent" -ne 't') { throw 'Missing extension left a migration history relation.' }
+    }
+    $extensionBootstrap = $adminConnection + @('-v', "faceaccess_database=$database",
+        '-f', 'database/bootstrap/03_provision_extensions.sql')
+    Invoke-Pg psql $extensionBootstrap
+    if ($ThroughMigration -eq 9) { Invoke-Pg psql $extensionBootstrap }
     foreach ($version in 2..$ThroughMigration) {
         ConvertTo-Json -InputObject $manifest[0..($version - 1)] |
             Set-Content -LiteralPath (Join-Path $migrations 'manifest.json') -Encoding utf8
+        if ($version -eq 9) {
+            Invoke-Pg psql ($adminConnection + @('-c', @'
+INSERT INTO faceaccess.user_credential
+    (organization_id, user_id, credential_type, mfa_secret_encrypted, mfa_key_ref, revoked_at)
+SELECT organization_id, user_id, 'TOTP', decode('01', 'hex'), 'legacy-test-only', CURRENT_TIMESTAMP
+FROM faceaccess.app_user ORDER BY user_id LIMIT 1
+'@))
+            $rejected = $false
+            try {
+                $null = & $runner -Database $database -Psql $psql 2>&1
+            }
+            catch {
+                $rejected = $_.Exception.Message -like 'Migration runner failed*'
+            }
+            $afterRejection = @(Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $historyQuery)))
+            $flowExists = Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c',
+                "SELECT to_regclass('faceaccess_auth_internal.initial_admin_activation_flow') IS NOT NULL"))
+            if (-not $rejected -or ($afterRejection -join '|') -cne ($previousHistory -join '|') -or "$flowExists" -ne 'f') {
+                throw 'Legacy TOTP did not reject migration 0009 with complete transactional rollback.'
+            }
+            Invoke-Pg psql ($adminConnection + @('-c',
+                "DELETE FROM faceaccess.user_credential WHERE credential_type = 'TOTP' AND mfa_key_ref = 'legacy-test-only'"))
+            Write-Host 'Verified legacy TOTP preflight rejects migration 0009 and preserves history.'
+        }
         & $runner -Database $database -Psql $psql
         $firstHistory = @(Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $historyQuery)))
         & $runner -Database $database -Psql $psql
@@ -237,6 +354,34 @@ try {
             Invoke-Pg psql ($enrollmentConnection + @('-U', 'fa_rls_provisioning', '-f', 'tests/database/enrollment_reapproval.sql'))
             Invoke-EnrollmentRace $adminConnection $enrollmentIds
             Invoke-Pg psql ($enrollmentConnection + @('-f', 'tests/database/enrollment_assertions.sql'))
+            $previousPolicies = @(Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $policyQuery)))
+        }
+        if ($version -eq 9) {
+            $currentPolicies = @(Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $policyQuery)))
+            foreach ($policy in $previousPolicies) {
+                if ($currentPolicies -cnotcontains $policy) { throw 'An existing RLS policy definition changed.' }
+            }
+            $testRoles = @{
+                platform = 'faceaccess_activation_approval'
+                password = 'faceaccess_admin_password_verifier'
+                mfa = 'faceaccess_admin_mfa_verifier'
+            }
+            foreach ($entry in $testRoles.GetEnumerator()) {
+                $login = "fa_step43_$($entry.Key)"
+                $password = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+                [IO.File]::AppendAllLines($passFile, [string[]]@(
+                    ('127.0.0.1:{0}:{1}:{2}:{3}' -f $port, $database, $login, $password)
+                ), [Text.Encoding]::ASCII)
+                "CREATE ROLE $login LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '$password'; GRANT $($entry.Value) TO $login WITH INHERIT TRUE, SET FALSE, ADMIN FALSE;" |
+                    & $psql @adminConnection -q -f - 2>$null
+                $loginExit = $LASTEXITCODE
+                Remove-Variable password
+                if ($loginExit -ne 0) { throw 'Temporary activation test login setup failed.' }
+            }
+            Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/activation_catalog.sql'))
+            & $ActivationPython -B tests/database/activation_integration.py $port $admin
+            if ($LASTEXITCODE -ne 0) { throw 'Activation integration failed.' }
+            Test-MigrationRunner $previousHistory
         }
     }
 }

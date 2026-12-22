@@ -6,5 +6,6 @@
   "0005_notifications.sql",
   "0006_row_security_and_grants.sql",
   "0007_organization_provisioning.sql",
-  "0008_initial_administrator_enrollment.sql"
+  "0008_initial_administrator_enrollment.sql",
+  "0009_initial_administrator_activation.sql"
 ]

@@ -54,7 +54,13 @@ Run the first script once per cluster. Role name collisions abort its transactio
    psql -X -v faceaccess_database=faceaccess_example -f database/bootstrap/05_initial_admin_enrollment_owners.sql
    ```
 
-4. Switch to the distinct **migration login** connection profile. That login needs CONNECT through `faceaccess_migration` and a SET path through it to `faceaccess_owner`, per the [privilege matrix](PrivilegeMatrix.md). Run with PowerShell 7 and PostgreSQL 17+ client tools. If `psql` is off PATH, pass its executable path with `-Psql`.
+4. For an authorized isolated Step 43 cluster, run the activation bootstrap with the bootstrap superuser. This creates the empty private schema and non-login identities without giving the migration owner database CREATE privileges. Do not apply this procedure to the existing or production database.
+
+   ```powershell
+   psql -X -v faceaccess_database=faceaccess_role_test -f database/bootstrap/06_initial_admin_activation_roles.sql
+   ```
+
+5. Switch to the distinct **migration login** connection profile. That login needs CONNECT through `faceaccess_migration` and a SET path through it to `faceaccess_owner`, per the [privilege matrix](PrivilegeMatrix.md). Run with PowerShell 7 and PostgreSQL 17+ client tools. If `psql` is off PATH, pass its executable path with `-Psql`.
 
    ```powershell
    pwsh -NoProfile -File database/Invoke-Migrations.ps1 -Database faceaccess_example
@@ -121,8 +127,8 @@ The two audit events contain only tenant/subject, correlation UUIDs, timestamps 
 
 See the [effective privileges](PrivilegeMatrix.md#effective-initial-administrator-enrollment-privileges-after-0008) and [isolated integration results](../tests/database/README.md#migration-0008-integration-test).
 
-## Planned initial administrator activation (0009)
+## Initial administrator activation (0009)
 
-Management approved the activation-first architecture (D15), with existing RLS retained, authoritative state in one private PostgreSQL infrastructure relation, independent platform/password/MFA authorities and encrypted TOTP. The [implementation specification](../docs/Step43ActivationSpecification.md), [planned exact privilege matrix](PrivilegeMatrix.md#0009-activation-privilege-specification-pending-implementation-approval) and [acceptance cases](../tests/database/README.md#planned-migration-0009-activation-acceptance) await management sign-off. The actual bootstrap, SQL migration and application bodies have yet to be created. All currently executable setup remains through migration 0008.
+Management approved 0009 for development and isolated testing. Run it through the [disposable test harness](../tests/database/README.md#planned-migration-0009-activation-acceptance). The [specification](../docs/Step43ActivationSpecification.md) and [privilege matrix](PrivilegeMatrix.md#0009-activation-privilege-specification-pending-implementation-approval) define the approval, original password and pending TOTP flow. The application entry points are isolated worker modules. FastAPI exposes no activation route or session endpoint.
 
-After specification approval, the authorized 0009 bootstrap will prepare separate non-login caller/definer identities and the reviewed migration will add only the private flow relation and specified application-schema delta. The operational contract uses exact verified original credential identity, committed one-use challenge redemption, bounded password/TOTP attempt claims and atomic activation; cancellation/hold and claim expiry are authoritative in PostgreSQL. Keep raw material in protected application memory/channel only, separate proof workloads and KMS rights, reconcile uncertain commits by exact flow correlation, and use a new independently authorized flow after terminal cancellation. No general slug lookup, login, session or recovery operation is in 0009. Production identities and activation endpoint availability follow actual application and isolated database tests plus the pending production policy approvals. The 0008 credentials in an inactive initial account confer no administrator session.
+Use three separately authenticated primary database connections and the worker's named routine grants. Bind all arguments, avoid bind or row data in logs, and reconcile any uncertain transaction by exact known flow via the platform authority. Production deployments require independent identity proof, approved real KMS, shared admission, clock health, protected delivery and workload-isolation validation. Never add production login memberships for these activation roles under the Step 43 approval.

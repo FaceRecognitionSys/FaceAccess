@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="Step43ActivationSequence" name="FaceAccess | Initial administrator activation">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageScale="1" background="#FFFFFF" pageWidth="1440" pageHeight="1040">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="v1" value="Initial administrator activation" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=36;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="35" y="24" width="1370" height="61" as="geometry" />
+        </mxCell>
+        <mxCell id="v2" value="Step 43   •   Development and isolated testing   •   Dedicated platform, password and MFA service identities" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#49627A;fontStyle=0;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="35" y="90" width="1370" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="v3" value="Responsible authority" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#EAF3FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="35" y="148" width="220" height="47" as="geometry" />
+        </mxCell>
+        <mxCell id="v4" value="Trusted worker action" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#EAF3FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="265" y="148" width="525" height="47" as="geometry" />
+        </mxCell>
+        <mxCell id="v5" value="PostgreSQL primary • bounded transaction and tenant lock" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#EAF3FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="851" y="148" width="550" height="47" as="geometry" />
+        </mxCell>
+        <mxCell id="v6" value="Platform approval" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#F4F8FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="35" y="207" width="220" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="v7" value="Verify original appointment, distinct authorized operators and independent delivery." style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#F4F8FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#172B43;fontStyle=0;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="265" y="207" width="525" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="" style="edgeStyle=none;html=0;strokeColor=#0D766E;strokeWidth=2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="800" y="256" as="sourcePoint" /><mxPoint x="841" y="256" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="v9" value="CHALLENGE_PENDING" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#E5F5F0;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=16;fontColor=#0D766E;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="851" y="207" width="550" height="31" as="geometry" />
+        </mxCell>
+        <mxCell id="v10" value="Issue stores an opaque reference and a challenge digest." style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#F4F8FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="851" y="238" width="550" height="67" as="geometry" />
+        </mxCell>
+        <mxCell id="v11" value="Platform approval" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="35" y="323" width="220" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="v12" value="Redeem the one-use challenge tied to this organization and flow." style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#172B43;fontStyle=0;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="265" y="323" width="525" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" value="" style="edgeStyle=none;html=0;strokeColor=#0D766E;strokeWidth=2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="800" y="372" as="sourcePoint" /><mxPoint x="841" y="372" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="v14" value="PASSWORD_PENDING" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#E5F5F0;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=16;fontColor=#0D766E;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="851" y="323" width="550" height="31" as="geometry" />
+        </mxCell>
+        <mxCell id="v15" value="Commit a new handle digest and clear the challenge." style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="851" y="354" width="550" height="67" as="geometry" />
+        </mxCell>
+        <mxCell id="v16" value="Password verifier" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#F4F8FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="35" y="439" width="220" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="v17" value="Claim the original immutable credential. Verify Argon2id outside PostgreSQL." style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#F4F8FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#172B43;fontStyle=0;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="265" y="439" width="525" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="e18" value="" style="edgeStyle=none;html=0;strokeColor=#0D766E;strokeWidth=2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="800" y="488" as="sourcePoint" /><mxPoint x="841" y="488" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="v19" value="PASSWORD_VERIFIED" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#E5F5F0;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=16;fontColor=#0D766E;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="851" y="439" width="550" height="31" as="geometry" />
+        </mxCell>
+        <mxCell id="v20" value="Commit the proof, rotate the handle and clear the claim." style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#F4F8FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="851" y="470" width="550" height="67" as="geometry" />
+        </mxCell>
+        <mxCell id="v21" value="MFA verifier" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="35" y="555" width="220" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="v22" value="Claim setup. Generate and wrap a fresh TOTP seed outside PostgreSQL." style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#172B43;fontStyle=0;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="265" y="555" width="525" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="e23" value="" style="edgeStyle=none;html=0;strokeColor=#0D766E;strokeWidth=2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="800" y="604" as="sourcePoint" /><mxPoint x="841" y="604" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="v24" value="TOTP_PENDING" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#E5F5F0;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=16;fontColor=#0D766E;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="851" y="555" width="550" height="31" as="geometry" />
+        </mxCell>
+        <mxCell id="v25" value="Store an expiring, encrypted factor. Hand off the seed once after commit." style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="851" y="586" width="550" height="67" as="geometry" />
+        </mxCell>
+        <mxCell id="v26" value="MFA verifier" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#F4F8FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="35" y="671" width="220" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="v27" value="Claim the exact factor. Verify a current or previous TOTP counter." style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#F4F8FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#172B43;fontStyle=0;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="265" y="671" width="525" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="e28" value="" style="edgeStyle=none;html=0;strokeColor=#0D766E;strokeWidth=2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="800" y="720" as="sourcePoint" /><mxPoint x="841" y="720" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="v29" value="ACTIVATED" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#E5F5F0;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=16;fontColor=#0D766E;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="851" y="671" width="550" height="31" as="geometry" />
+        </mxCell>
+        <mxCell id="v30" value="Atomically record the counter, activate the user and append the audit receipt." style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#F4F8FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="851" y="702" width="550" height="67" as="geometry" />
+        </mxCell>
+        <mxCell id="v31" value="Platform / MFA" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="35" y="787" width="220" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="v32" value="Cancel, hold or reconcile by exact correlation. Revoke a closed pending factor." style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#172B43;fontStyle=0;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="265" y="787" width="525" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="e33" value="" style="edgeStyle=none;html=0;strokeColor=#0D766E;strokeWidth=2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="800" y="836" as="sourcePoint" /><mxPoint x="841" y="836" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="v34" value="CANCELLED / EXPIRED" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#E5F5F0;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=16;fontColor=#0D766E;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="851" y="787" width="550" height="31" as="geometry" />
+        </mxCell>
+        <mxCell id="v35" value="Clear digests and claims. A delayed worker cannot advance a closed flow." style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="851" y="818" width="550" height="67" as="geometry" />
+        </mxCell>
+        <mxCell id="v36" value="Platform proof, Argon2id and TOTP verification use different authorities. TOTP confirmation grants no session, role change or gate access. Production deployment stays disabled." style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#EAF3FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="35" y="925" width="1366" height="76" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

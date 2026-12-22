@@ -2,14 +2,13 @@
 
 | Item | Status |
 |---|---|
-| Revision | 2026-12-21, based on verified GitHub development commit `252ff0e` |
+| Revision | 2026-12-22, implemented from verified GitHub development commit `cc710fe` |
 | Architectural direction | **Management approved** — [D15](DECISIONS.md#approved-decisions) |
-| Detailed implementation specification | **Submitted for management approval** |
-| Implemented/tested baseline | Migrations 0001–0008; see [independent review](Step43SecurityReview.md#verification-and-acceptance) |
-| Next migration | 0009, not yet implemented |
+| Detailed implementation specification | **Conditionally approved for development and isolated testing** |
+| Implemented baseline | Migrations 0001–0009; see the [acceptance record](../tests/database/README.md#planned-migration-0009-activation-acceptance) |
 | Roadmap | Step 42 complete, 41/180 (22.78%); Step 43 pending |
 
-This is the canonical proposed contract for implementing the approved reduced activation-first direction. It resolves the design issues identified in [Step43SecurityReview.md](Step43SecurityReview.md) and supersedes conflicting portions of the earlier proposal for this increment, including the directory RLS exception, external authoritative flow store and session/recovery scope. Management must approve this detailed specification before implementation. Production parameter choices and deployment approval are distinct from architectural approval.
+This is the canonical contract for the approved activation-first direction. It addresses the findings in the [independent security review](Step43SecurityReview.md). Production approval, provider selection and acceptance are separate from the development and isolated-testing authorization.
 
 ## 1. Scope and trust boundaries
 
@@ -169,9 +168,11 @@ Proposed RFC 6238 parameters are HMAC-SHA-1, six decimal digits, 30-second count
 
 Known subject budgets are authoritative in the single flow relation under the tenant lock. Increment each admitted challenge/password/TOTP attempt before proof verification; cap counters and count all flow rows with expires_at greater than now minus the relevant window (conservative overcount; every attempt inside that window belongs to such a row). Apply per-flow and per-subject limits even after reissue, count issuance rows created within the hourly window, and check exact credential failed_attempts/locked_until. No attempt/claim takeover, replacement or terminal row cleanup resets a budget. The trusted shared ingress/admission layer must rate-limit unknown/malformed locators, source/network, candidate tenant and global KDF resources before DB lookup; unknown inputs create no operational rows and no guessed-tenant audit. Select and test a shared ingress limiter and worker budgets before production; authoritative flow state remains PostgreSQL. No Redis or second operational relation is required by this increment. If ingress admission is unavailable or loses counters, deny new admission until controlled restoration or conservative full-window recovery. Do not let caller headers set source identity. Generic failure and no account existence data on public responses.
 
-## 5. Routine interface contract (proposed migration 0009)
+<a id="5-routine-interface-contract-proposed-migration-0009"></a>
 
-All public entry points are in `faceaccess_api` with exactly named EXECUTE grants for the corresponding role. All accept organization_id as a candidate locator, validate actual service authority and exact flow binding in reviewed code, and use the same locked primary transaction rules. Names/argument lists below are interface specifications, not implemented SQL. Internally return bounded outcomes (CREATED, ADVANCED, CLAIMED, DENIED, BUSY, CLOSED, HELD, ACTIVATED, REVOKED, NO_FACTOR, ALREADY_REVOKED) and current version/state/deadline only to an authorized caller for its bound operation. A reconciliation endpoint may return exact non-secret status, binding and correlation for the authenticated platform only. Public response maps failures to uniform generic denial; sensitive payloads of accepted claims never leave the assigned verifier.
+## 5. Migration 0009 routine interface contract
+
+All public entry points are in `faceaccess_api` with exactly named EXECUTE grants for the corresponding role. All accept organization_id as a candidate locator, validate actual service authority and exact flow binding in reviewed code, and use the same locked primary transaction rules. These names and argument lists are the database interface for development and isolated testing. Internally return bounded outcomes (CREATED, ADVANCED, CLAIMED, DENIED, BUSY, CLOSED, HELD, ACTIVATED, REVOKED, NO_FACTOR, ALREADY_REVOKED) and current version/state/deadline only to an authorized caller for its bound operation. A reconciliation endpoint may return exact non-secret status, binding and correlation for the authenticated platform only. Public response maps failures to uniform generic denial; sensitive payloads of accepted claims never leave the assigned verifier.
 
 For all flow routines the first parameters are `p_organization_id BIGINT, p_flow_id UUID` in that order. Each row lists the remaining parameters in order, with explicit types. `p_version BIGINT, p_claim_id UUID` refer to the version and server-generated claim ID returned at claim commit. `p_handle_digest BYTEA` is the service-derived digest of the current browser handle. UUID/digest/profile validation is required. Nullable inputs are documented; all other arguments mandatory.
 
@@ -220,7 +221,7 @@ New action-specific permissive INSERT policies and additive restrictive INSERT o
 
 **Approved architecture under D15:** activation-first, existing RLS predicates preserved, PostgreSQL-owned single private flow relation, 23 application entities, Argon2id/encrypted TOTP with counter replay protection, independent platform/password/MFA authorities, no general login/directory/session/recovery in this increment.
 
-**Detailed contract proposed for sign-off:** the exact schema/guard/privilege delta, password-origin binding and legacy proof, terminal hold/cancellation and reissue, bounded claim protocol, operator/delivery proof contracts, interfaces, audit actions and planned acceptance checks in this specification and [PrivilegeMatrix](../database/PrivilegeMatrix.md#0009-activation-privilege-specification-pending-implementation-approval). No part has been implemented as migration 0009.
+**Detailed contract conditionally approved on 2026-12-22:** development and isolated testing only. Migration 0009, the privileged bootstrap, and the isolated Python workers implement the activation-first contract. Production settings and adapters require separate approval and testing. See the [privilege matrix](../database/PrivilegeMatrix.md#0009-activation-privilege-specification-pending-implementation-approval).
 
 | Remaining decision | Must be resolved before enabling production activation/privileged access |
 |---|---|
@@ -245,6 +246,4 @@ For disposable tests the proposed settings in section 4 supply a deterministic i
 
 ## 9. Acceptance and delivery
 
-The [0009 acceptance specification](../tests/database/README.md#planned-migration-0009-activation-acceptance) is part of this submission. Regression through 0008 was rerun successfully by the independent review at `252ff0e`; no proposed 0009 SQL or crypto integration has been executed in this documentation task. Documentation consistency checks matched the 31 flow columns to the privilege matrix, the 15 public API names, 10 reserved audit actions and seven high-finding dispositions. Verify exact schema/ACL/policy definitions and transition/constraint tests with actual isolated non-superuser identities, credential/approval/flow binding and race/rollback scenarios, then actual application verification, error handling and protected deployment identities before enabling activation. Do not interpret synthetic PHC/counter database fixtures as real password or MFA verification.
-
-After management approves this specification, implement the reviewed bootstrap and migration 0009 in development with the planned test suite, preserving checksums on earlier migrations. Update baseline schema/diagrams and setup instructions at implementation review; current diagrams depict the 23 implemented application entities through 0008. Step 43 remains pending until its approved implementation and verification are complete.
+The [0009 acceptance record](../tests/database/README.md#planned-migration-0009-activation-acceptance) records the executed PostgreSQL 17.12 and application checks and outstanding coverage. The suite uses separately authenticated database identities, a synthetic identity provider and key custody fixture, and real Argon2id, AES-GCM and TOTP libraries. The existing FaceAccess database is outside the test path. The [activation sequence](Step43ActivationSequence.drawio) supplements the 23-entity conceptual and access-control diagrams. Step 43 remains pending until the remaining approved acceptance criteria pass.

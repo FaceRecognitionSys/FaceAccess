@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="Step43ActivationDatabase" name="FaceAccess | Physical activation database relationships">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageScale="1" background="#FFFFFF" pageWidth="1440" pageHeight="875">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="v1" value="Initial activation database relationships" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=36;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="35" y="24" width="1370" height="61" as="geometry" />
+        </mxCell>
+        <mxCell id="v2" value="Migration 0009   •   Physical schema supplement   •   23 application tables and one private activation relation" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#49627A;fontStyle=0;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="35" y="90" width="1370" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="v3" value="Tenant boundary   •   Existing application policies preserved   •   Forced RLS on the private flow" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#EAF3FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="35" y="150" width="1370" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="v4" value="faceaccess_auth_internal.initial_admin_activation_flow" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=#A9BECF;fillColor=#E5F5F0;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="35" y="236" width="560" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="v5" value="PK (organization_id, flow_id)&#xa;Globally unique flow_id and one open flow per subject&#xa;&#xa;Bound identity and provenance&#xa;Tenant, user, protected role, two audit receipts&#xa;Exact original password and optional pending TOTP factor&#xa;&#xa;State and evidence&#xa;Stage, version, digests, claims, attempt budgets&#xa;Fixed deadlines, terminal status and close reason" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=#A9BECF;fillColor=#F4F8FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=21;fontColor=#172B43;fontStyle=0;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="35" y="290" width="560" height="390" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="" style="edgeStyle=none;html=0;strokeColor=#0D766E;strokeWidth=2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="598" y="261" as="sourcePoint" /><mxPoint x="666" y="261" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="v7" value="organization" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#EAF3FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=22;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="672" y="236" width="733" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="v8" value="Many flows per organization. One organization per flow." style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#F4F8FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#172B43;fontStyle=0;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="672" y="275" width="733" height="61" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="" style="edgeStyle=none;html=0;strokeColor=#0D766E;strokeWidth=2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="598" y="374" as="sourcePoint" /><mxPoint x="666" y="374" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="v10" value="app_user + role" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#EAF3FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=22;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="672" y="349" width="733" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="v11" value="Same-tenant subject and protected role, each required." style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#F4F8FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#172B43;fontStyle=0;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="672" y="388" width="733" height="61" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="" style="edgeStyle=none;html=0;strokeColor=#0D766E;strokeWidth=2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="598" y="487" as="sourcePoint" /><mxPoint x="666" y="487" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="v13" value="audit_log" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#EAF3FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=22;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="672" y="462" width="733" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="v14" value="Two required same-tenant references to original provisioning and enrollment receipts." style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#F4F8FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#172B43;fontStyle=0;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="672" y="501" width="733" height="61" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" value="" style="edgeStyle=none;html=0;strokeColor=#0D766E;strokeWidth=2;endArrow=classic;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="598" y="600" as="sourcePoint" /><mxPoint x="666" y="600" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="v16" value="user_credential" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#EAF3FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=22;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="672" y="575" width="733" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="v17" value="Required original password and optional pending TOTP. Both use tenant + user + credential ID." style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#F4F8FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#172B43;fontStyle=0;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="672" y="614" width="733" height="61" as="geometry" />
+        </mxCell>
+        <mxCell id="v18" value="All flow foreign keys use RESTRICT and preserve onboarding history. The TOTP-only mfa_factor_id is a UUID, unique per tenant including revoked factors. Protected audit actions record issuance, holds and one lifetime initial activation." style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#EAF3FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="35" y="725" width="1370" height="110" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

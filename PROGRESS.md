@@ -1,8 +1,8 @@
 # FaceAccess — Project Progress
 
-**Last updated:** 2026-12-21
+**Last updated:** 2026-12-22
 
-**Current phase:** Database implementation and security foundation | **Implementation status:** Initial API tested; all 23 tables, organization provisioning and initial administrator password enrollment tested on disposable PostgreSQL | **Production readiness:** Pending implementation and validation.
+**Current phase:** Database implementation and security foundation | **Implementation status:** Initial API tested, all 23 application tables and migration 0009 activation core tested on disposable PostgreSQL | **Production readiness:** Pending.
 
 ## Verified roadmap checkpoint
 
@@ -10,9 +10,9 @@
 |---|---|
 | Latest completed step | **Step 42** (initial administrator password enrollment, migration 0008) |
 | Overall progress | **41/180 steps completed (22.78%); 139 remaining** |
-| Next step | **Step 43** (architecture approved, detailed implementation specification pending management approval) |
-| Verification baseline | Fetched GitHub development commit `252ff0e`; local HEAD matched with zero divergence. Database migrations still through previously tested 0008. |
-| Test evidence | [Independent review and fresh 0001–0008 regression run](docs/Step43SecurityReview.md#verification-and-acceptance), PostgreSQL 17.12 disposable cluster, including prior migration reruns and observed concurrent enrollment. |
+| Next step | **Step 43 — Initial Administrator Activation** (implemented and partly verified, acceptance remains open) |
+| Verification baseline | Fetched GitHub `development` at `cc710fe` with zero local divergence. The manifest now includes 0009 for development and isolated testing. |
+| Test evidence | [Step 43 test record](tests/database/README.md#planned-migration-0009-activation-acceptance), isolated PostgreSQL 17.12 and Python 3.11.9, with all 23 application tables and one additional private flow relation. |
 
 The previous project-manager-verified checkpoint was Step 41, 40/180 completed. The requested Step 42 database enrollment implementation and its integration tests passed, adding one confirmed completion. The original 180-step list is still unavailable in the repository and its available history. The evidence below and [ROADMAP.md](ROADMAP.md#verified-numbered-checkpoint) preserve confirmed work. The exact earlier step statuses and original Step 43 wording remain to be recovered.
 
@@ -44,6 +44,8 @@ The previous project-manager-verified checkpoint was Step 41, 40/180 completed. 
 - [x] Reviewed O02, O10 and O11 against the current verified schema, role grants, migration 0008 and security standards. Documented a concrete [proposed administrator authentication and activation design](docs/DECISIONS.md#proposed-administrator-authentication-and-activation-o02-o10-o11) for management approval. This is design work within the pending Step 43 milestone.
 - [x] Independently reviewed the proposed authentication and activation design against `01614de`, current implementation and security guidance. Documented required corrections (password credential provenance, authoritative flow cancellation, trusted verifier separation, TOTP/activation guards and lockout) and recommended scope/storage/role simplifications in [Step43SecurityReview.md](docs/Step43SecurityReview.md). Fresh isolated PostgreSQL 17.12 regression suite through 0008 passed. This completes the review subtask; it does not complete or approve Step 43.
 - [x] Recorded management-approved D15 activation-first architecture. Finalized the [detailed implementation specification](docs/Step43ActivationSpecification.md) for sign-off, resolving each high review finding in the design. Preserve existing RLS, one private PostgreSQL flow relation and 23 application entities, original credential binding, durable claims/cancellation, encrypted TOTP and independent approval/password/MFA verifiers. No 0009 implementation or new numbered step.
+- [x] Implemented the development-only 0009 bootstrap, database routines and isolated Python verifiers. Exercised application passwords and encrypted TOTP with the genuine libraries, separate authenticated database roles, a cancellation race, expiry, read-only reconciliation and rollback. Recorded the remaining coverage and provider work in the [acceptance record](tests/database/README.md#planned-migration-0009-activation-acceptance).
+- [x] Added distinct activation [sequence](docs/Step43ActivationSequence.drawio) and [physical schema](docs/Step43ActivationDatabase.drawio) views with reviewed PNG exports.
 
 The successful setup and endpoint tests are confirmed by the project manager. Full application, security, concurrency and production integration validation remain pending. The individual database migration results are recorded below.
 
@@ -51,16 +53,16 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 | Status | Current record |
 |---|---|
-| Implemented | Migrations 0001–0008, all 23 application tables, forced RLS, restricted organization provisioning and independent initial password enrollment. |
-| Tested | Initial environment and API as confirmed by the project manager; migration and database privilege integration suites on disposable PostgreSQL 17.12, including atomic onboarding, actual concurrent enrollment and rollback. |
-| Approved | Conditionally approved 23-entity architecture, D01–D14 and D15 activation-first direction in [DECISIONS.md](docs/DECISIONS.md). |
-| Proposed / pending approval | [Final Step 43 implementation specification](docs/Step43ActivationSpecification.md), exact flow schema, credential-origin binding, guards/ACLs, operational interfaces, provisional limits, high-finding traceability and acceptance tests. O02/O10/O11 production settings and related identity/key/retention decisions remain open. |
+| Implemented | Migrations 0001–0009, all 23 application tables, forced RLS, restricted onboarding, one private activation flow and separate platform, password and MFA worker boundaries. |
+| Tested | Initial environment and API as confirmed by the project manager. Disposable PostgreSQL 17.12 migration and privilege suites and the isolated activation core passed. |
+| Approved | The 23-entity architecture, decisions D01–D15 and conditional development and isolated-testing approval of the [Step 43 specification](docs/Step43ActivationSpecification.md). |
+| Proposed / pending approval | O02/O10/O11 production settings and related identity, key, ingress, audit retention and deployment policies. |
 | Postponed | Passkeys and persistent pgvector similarity searching. General login/directory lookup, session issuance and recovery deferred from Step 43 by D15. |
-| Pending | Specification sign-off, migration 0009 implementation, actual independent proof/password/MFA verification and activation tests, later session/refresh lifecycle, remaining service routines, final delegation/recovery procedures, provider and hardware integration, retention approval and production validation. Open decisions are tracked in [DECISIONS.md](docs/DECISIONS.md#open-decisions). |
+| Pending | Outstanding Step 43 acceptance, including independently authenticated platform proof and delivery, protected browser handoff, shared admission and provider/workload isolation. Later session/refresh lifecycle, recovery and the remaining application and hardware work retain their existing status. [Open decisions](docs/DECISIONS.md#open-decisions). |
 
 ## Pending work
 
-- [ ] Management sign-off on the [final Step 43 activation implementation specification](docs/Step43ActivationSpecification.md), [privilege matrix](database/PrivilegeMatrix.md#0009-activation-privilege-specification-pending-implementation-approval) and [acceptance tests](tests/database/README.md#planned-migration-0009-activation-acceptance). D15 approves the architecture; detailed schema/interface contracts and provisional production settings remain pending. Step 43 remains pending.
+- [ ] Complete the remaining [Step 43 acceptance cases](tests/database/README.md#planned-migration-0009-activation-acceptance) with isolated workload identities and provider fixtures. Keep production activation disabled pending separate approval.
 - [ ] Resolve outstanding architectural and operational decisions in the decision register.
 - [ ] Record reproducible setup instructions and pin remaining dependency versions using the verified environment.
 - [ ] Implement and validate business-specific database routines and their least-privilege grants in incremental migrations.
@@ -81,14 +83,14 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 | Python environment | Python 3.11.9, FastAPI and Uvicorn successfully tested, per project manager |
 | PostgreSQL and extensions | Prior PostgreSQL 17.12 checks confirmed readiness. Recorded supplied verified catalog results for the target database: vector 1.0.0 installed and btree_gist 1.7 available but not enabled. |
 | Database role bootstrap | Both scripts and the [role integration test](tests/database/README.md#verified-run) passed on a disposable PostgreSQL 17.12 cluster. No SQL fixes were needed. The existing FaceAccess database was outside the test connection path. |
-| Schema and migrations | `0001` through `0008` are enabled. The [migration 0008 suite](tests/database/README.md#migration-0008-integration-test) verified all 23 application tables, forced RLS, unchanged history on reruns, independent enrollment approval, successful password storage for three inactive initial administrators and rollback/replay/concurrency protections. Only the reviewed provisioning, approval and password-enrollment API routines are exposed to their assigned service roles. |
-| Administrator authentication/MFA design | Independent review and existing 0001–0008 disposable PostgreSQL 17.12 regression suite passed before D15. On fetched baseline `252ff0e`, [finalized activation specification](docs/Step43ActivationSpecification.md) resolves all high findings in design and is submitted for approval. No new implementation, cryptographic or runtime results for 0009. Manifest remains through 0008. |
+| Schema and migrations | The [disposable PostgreSQL 17.12 suite](tests/database/README.md#planned-migration-0009-activation-acceptance) passed the historical bootstrap, extension, checksum, rollback and parallel-runner regressions, plus all migration prefixes through 0009. Verified preserved history and policies, the 23 forced-RLS application tables, the private relation and the 15 routine grants. |
+| Initial administrator activation | Verified original and legacy binding, handle rotation, encrypted pending factors, real Argon2id and TOTP, durable throttling, holds, expiry, concurrent cancellation and verification, and atomic rollback. Deployment adapters and remaining acceptance cases are pending. |
 | Backend | Initial API endpoint successfully tested; feature implementation and verification pending |
 | Frontend, hardware, integration tests | Implementation and verification pending |
 
 ## Next milestone
 
-**Step 43 — Architectural direction approved; detailed specification pending approval.** Obtain management sign-off on [Step43ActivationSpecification.md](docs/Step43ActivationSpecification.md), including schema, exact RLS/privilege deltas, original password provenance, authoritative flow/claim/cancellation and atomic TOTP activation contracts, provisional settings and test criteria. After sign-off, implement the specified 0009 bootstrap/migration and run the isolated database suite and actual trusted application verification tests, withholding shared-environment activation until the gates are met. The exact original Step 43 title is unavailable; this is the next documented engineering task from the existing authentication milestone. General login/directory, sessions/refresh and recovery are deferred. Overall progress remains 41/180.
+**Step 43 — Initial Administrator Activation.** Implement and test the isolated identity-proof and protected browser delivery boundary with separate service identities, then close the remaining database, admission, verifier and rollback coverage in the [acceptance checklist](tests/database/README.md#planned-migration-0009-activation-acceptance). Keep the production settings and deployment decisions open. The count remains 41/180 until Step 43 acceptance is complete.
 
 ## Change log
 
@@ -111,3 +113,4 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 | 2026-12-21 | Reviewed open O02/O10/O11 and recorded the proposed administrator authentication and activation design, schema changes, remaining management decisions and integration acceptance tests in DECISIONS.md, ROADMAP.md and PROGRESS.md. Verified GitHub development baseline c12ff6d and current 0008 implementation/test evidence. Checked three-document scope, unchanged D01–D14, local links, checkpoint consistency, manifest through 0008 and diff formatting; credential scan detected no hardcoded secrets. Documentation-only design review with activation and migration 0009 pending. Step 42 remains the latest completed numbered step (41/180); no additional runtime tests or database modifications. |
 | 2026-12-21 | Fetched GitHub development `01614de` (zero divergence) and independently reviewed O02/O10/O11. Recorded [required corrections, simplification options, unresolved choices and acceptance criteria](docs/Step43SecurityReview.md). Passed the unchanged `Invoke-TenantIdentityIntegration.ps1 -ThroughMigration 8` suite on isolated PostgreSQL 17.12; observed concurrent enrollment serialization, verified rollback and RLS, and confirmed server shutdown and removal of temporary data and credentials. Checked documentation-only scope, D01–D14 preservation, local links, checkpoint consistency, unchanged manifest and diff formatting. Staged-content scan detected no hardcoded credentials. Existing database untouched. No migration 0009, approval or numbered completion; Step 43 pending management review with 41/180 completed. |
 | 2026-12-21 | Fetched GitHub development `252ff0e` (zero divergence); recorded management-approved D15 and finalized the [Step 43 activation implementation specification](docs/Step43ActivationSpecification.md), schema delta, privilege matrix, operational contracts and acceptance tests addressing the independent review's high findings. Checked all 31 flow columns against grants, 15 API names, 10 reserved audit actions, seven high-finding dispositions, documentation scope/links/tables, D01–D14 preservation, D15 addition, checkpoint and unchanged manifest. Prior isolated 0001–0008 tests remain the verified baseline. Document-only submission awaiting detailed management approval; no migration 0009, runtime verification, database or application edits, or additional numbered completion. 41/180 completed, Step 43 pending. |
+| 2026-12-22 | Fetched `development` at `cc710fe`, implemented bootstrap 06, migration 0009, original enrollment receipt binding and separate activation workers after conditional development approval. Tested the migration and activation core through the disposable PostgreSQL 17.12 harness with Python 3.11.9. Updated schema, privileges, migration/setup guides, decisions, roadmap, test matrix and both activation diagram pairs. Temporary server and credentials removed. Existing FaceAccess database and production activation remained outside the test path. Step 43 acceptance pending, 41/180 completed. |

@@ -1,6 +1,6 @@
 # FaceAccess database migration plan
 
-The [23-table schema](../docs/DatabaseSchema.md) and [decision register](../docs/DECISIONS.md) govern implementation. Only reviewed files listed in [manifest.json](migrations/manifest.json) are eligible. The manifest currently enables versions 0001 through 0008.
+The [23-table schema](../docs/DatabaseSchema.md) and [decision register](../docs/DECISIONS.md) govern implementation. Only reviewed files listed in [manifest.json](migrations/manifest.json) are eligible. The manifest enables versions 0001 through 0009 for development and isolated testing.
 
 The [role/bootstrap procedure](README.md#bootstrap-procedure-for-a-future-authorized-run) precedes numbered migrations. The [privilege matrix](PrivilegeMatrix.md) keeps service schema and object access closed until reviewed routines and forced RLS policies are installed. The verified target baseline is `vector` 1.0.0 installed and `btree_gist` 1.7 available but not enabled.
 
@@ -15,11 +15,9 @@ The [role/bootstrap procedure](README.md#bootstrap-procedure-for-a-future-author
 | `0007_organization_provisioning.sql` | Ready and tested on PostgreSQL 17.12. Requires privileged bootstrap `04_provisioning_routine_owner.sql`. Expose the single provisioning routine, allocate a fresh tenant context, seed four protected roles and initial capabilities, register an inactive administrator and append a success audit event atomically. |
 | `0008_initial_administrator_enrollment.sql` | Ready and tested on PostgreSQL 17.12. Requires privileged bootstrap `05_initial_admin_enrollment_owners.sql`. Bind onboarding receipts to the original administrator, authorize enrollment through the provisioning service, and permit the authentication service to store exactly one validated Argon2id password and append the success audit atomically. Protect reserved onboarding evidence and serialize enrollment on the tenant authorization lock. |
 
-Implement credential verification, administrative MFA enrollment and activation, session/refresh lifecycle and the remaining business-specific routines in later reviewed migrations. A routine rollout must test its privilege grants and any pre-context exception to the restrictive baseline with actual non-superuser identities.
+| `0009_initial_administrator_activation.sql` | Development and isolated testing only. Requires `06_initial_admin_activation_roles.sql`. Adds one forced-RLS private flow relation, credential provenance and TOTP guards, audit protections, separate service routine grants and atomic activation. Prior policies and migration checksums are retained. |
 
-**Step 43 direction approved; specification pending approval.** D15 adopts the activation-first direction from the [independent review](../docs/Step43SecurityReview.md), existing RLS policies, a single private PostgreSQL infrastructure flow relation, Argon2id/encrypted TOTP and independent verification authorities. The [finalized specification](../docs/Step43ActivationSpecification.md), [privilege matrix](PrivilegeMatrix.md#0009-activation-privilege-specification-pending-implementation-approval) and [planned acceptance tests](../tests/database/README.md#planned-migration-0009-activation-acceptance) are submitted for management review before implementation.
-
-Planned 0009 scope, after approval: privileged owner bootstrap, data/provenance preflight, private activation flow schema/guards, credential binding and typed audit protections, reviewed versioned replacement of the original enrollment routine, scoped role grants and identity/password/TOTP claim and atomic activation routines. Keep all 23 application entities and existing RLS policies; defer directory, general login, session issuance and recovery. No migration file, manifest entry or rollout instructions are authorized by the direction alone. Manifest remains through 0008.
+See the [approved development specification](../docs/Step43ActivationSpecification.md), [privilege matrix](PrivilegeMatrix.md#0009-activation-privilege-specification-pending-implementation-approval) and [acceptance record](../tests/database/README.md#planned-migration-0009-activation-acceptance). The activation path has no general directory, login, session issuance or recovery. Production activation and the remaining business routines need separate approval and validation.
 
 ## Implementation and review
 
