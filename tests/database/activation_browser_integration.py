@@ -120,7 +120,7 @@ class LocalAdmission:
 
 
 @contextmanager
-def tls_server(build_app, temp_root):
+def tls_server(build_app, temp_root, *, export_cert=False, port=0):
     key = ec.generate_private_key(ec.SECP256R1())
     name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "127.0.0.1")])
     now = datetime.now(timezone.utc)
@@ -138,7 +138,7 @@ def tls_server(build_app, temp_root):
         key_path.write_bytes(key.private_bytes(
             serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption(),
         ))
-        sock.bind(("127.0.0.1", 0))
+        sock.bind(("127.0.0.1", port))
         sock.listen()
         origin = f"https://127.0.0.1:{sock.getsockname()[1]}"
         context = ssl.create_default_context(cadata=cert.decode("ascii"))
@@ -153,7 +153,7 @@ def tls_server(build_app, temp_root):
             while not server.started and thread.is_alive() and time.monotonic() < deadline:
                 time.sleep(0.05)
             require(server.started, "Isolated TLS server failed to start")
-            yield origin, context
+            yield origin, cert.decode("ascii") if export_cert else context
         finally:
             server.should_exit = True
             thread.join(timeout=10)

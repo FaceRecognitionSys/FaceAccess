@@ -120,40 +120,29 @@ class IndependentApproval:
         self.send(subject, "activation", flow, challenge)
 
 
-class EnrollmentHandoff:
-    """Bounded single-instance grants for the isolated service. PostgreSQL enforces one credential."""
+class EnrollmentReceiver:
+    """Consume a bound handoff in the credential-writing workload."""
 
-    def __init__(self, approval_db: ActivationDatabase, enrollment_db: ActivationDatabase,
-                 identity: IndependentApproval, admission: Admission):
-        if (approval_db.authority, enrollment_db.authority) != ("enrollment_approval", "enrollment"):
-            raise ValueError("Separate initial enrollment authorities required")
-        self._approval_db = approval_db
+    def __init__(self, enrollment_db: ActivationDatabase, identity: IndependentApproval, admission: Admission):
+        if enrollment_db.authority != "enrollment":
+            raise ValueError("Initial enrollment authority required")
         self._enrollment_db = enrollment_db
         self._identity = identity
         self._admission = admission
         self._grants: dict[bytes, tuple[datetime, ApprovedSubject]] = {}
         self._lock = Lock()
 
-    def authorize(self, evidence: ApprovalRequest) -> None:
-        subject = self._identity.verify("initial_enrollment", evidence)
-        token = new_token()
-        digest = token_digest(_ENROLLMENT_PURPOSE, subject.organization_id, subject.enrollment_id, token)
-        self._approval_db.call(
-            "authorize_initial_admin_enrollment", subject.organization_id, subject.user_id,
-            subject.provisioning_id, subject.enrollment_id,
-        )
+    def install(self, digest: bytes, subject: ApprovedSubject) -> None:
         with self._lock:
             now = datetime.now(timezone.utc)
             self._grants = {k: grant for k, grant in self._grants.items() if grant[0] > now}
-            if len(self._grants) >= 128:
+            if len(self._grants) >= 128 or digest in self._grants:
                 raise VerificationUnavailable("Enrollment handoff unavailable")
             self._grants[digest] = (now + _FRESHNESS, subject)
-        try:
-            self._identity.send(subject, "enrollment", subject.enrollment_id, token)
-        except Exception:
-            with self._lock:
-                self._grants.pop(digest, None)
-            raise VerificationUnavailable("Enrollment handoff failed") from None
+
+    def discard(self, digest: bytes) -> None:
+        with self._lock:
+            self._grants.pop(digest, None)
 
     def enroll(self, source: object, org: int, enrollment: UUID, token: str, password: str) -> bool:
         with self._admission.reserve("initial_enrollment", source, org) as admitted:
@@ -171,3 +160,44 @@ class EnrollmentHandoff:
                 "enroll_initial_admin_password", org, subject.user_id, subject.provisioning_id, enrollment, verifier,
             )
             return True
+
+
+class EnrollmentGrantTarget(Protocol):
+    def install(self, digest: bytes, subject: ApprovedSubject) -> None: ...
+    def discard(self, digest: bytes) -> None: ...
+
+
+class EnrollmentIssuer:
+    """Authorize 0008 and deliver only after the receiver installs the digest."""
+
+    def __init__(self, approval_db: ActivationDatabase, identity: IndependentApproval, receiver: EnrollmentGrantTarget):
+        if approval_db.authority != "enrollment_approval":
+            raise ValueError("Initial enrollment approval authority required")
+        self._approval_db = approval_db
+        self._identity = identity
+        self._receiver = receiver
+
+    def authorize(self, evidence: ApprovalRequest) -> None:
+        subject = self._identity.verify("initial_enrollment", evidence)
+        token = new_token()
+        digest = token_digest(_ENROLLMENT_PURPOSE, subject.organization_id, subject.enrollment_id, token)
+        self._approval_db.call(
+            "authorize_initial_admin_enrollment", subject.organization_id, subject.user_id,
+            subject.provisioning_id, subject.enrollment_id,
+        )
+        self._receiver.install(digest, subject)
+        try:
+            self._identity.send(subject, "enrollment", subject.enrollment_id, token)
+        except Exception:
+            self._receiver.discard(digest)
+            raise VerificationUnavailable("Enrollment handoff failed") from None
+
+
+class EnrollmentHandoff(EnrollmentIssuer):
+    """Single-process composition for the earlier isolated browser fixture."""
+
+    def __init__(self, approval_db: ActivationDatabase, enrollment_db: ActivationDatabase,
+                 identity: IndependentApproval, admission: Admission):
+        receiver = EnrollmentReceiver(enrollment_db, identity, admission)
+        super().__init__(approval_db, identity, receiver)
+        self.enroll = receiver.enroll

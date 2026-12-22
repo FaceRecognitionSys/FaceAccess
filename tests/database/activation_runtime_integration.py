@@ -190,31 +190,51 @@ def custody(key):
 
 
 def worker_options(port, role, suffix):
-    login = SERVICE_LOGINS[role]
+    login = SERVICE_LOGINS["authentication" if role == "enrollment" else role]
     line = next(row for row in Path(os.environ["PGPASSFILE"]).read_text().splitlines()
                 if row.startswith(f"127.0.0.1:{port}:faceaccess_role_test:{login}:"))
     return dict(host="127.0.0.1", port=port, dbname="faceaccess_role_test", user=login,
                 password=line.split(":", 4)[4], application_name=f"runtime_{role}_{suffix}", connect_timeout=2)
 
 
+class FixturePlatformClient:
+    def __init__(self, browser, control):
+        self.browser = browser
+        self.control = control
+
+    def call(self, operation, **values):
+        client = self.browser if operation == "redeem" else self.control
+        return client.call(operation, **values)
+
+
 @contextmanager
-def worker(port, role, limiter, suffix, *, authority=None, custody_channel=None, source="127.0.0.1"):
+def worker(port, role, limiter, suffix, *, authority=None, custody_channel=None, source="127.0.0.1", control_channel=None, raw=False, entry=run_activation_worker):
+    fixture_control = None
+    if role == "platform" and control_channel is None:
+        fixture_control, control_channel = mp.Pipe()
     ingress, endpoint = mp.Pipe()
     coord, reservation = mp.Pipe()
     identity = f"{role}-{suffix}"
     server = Thread(target=serve, args=(coord, limiter.bind(role, identity)), daemon=True)
     server.start()
-    with process(run_activation_worker, (
+    with process(entry, (
         role, endpoint, reservation, custody_channel, worker_options(port, role, suffix),
-    ), dict(source=source, authority=authority)) as child:
+    ), dict(source=source, authority=authority, control_channel=control_channel)) as child:
         endpoint.close()
         reservation.close()
         if custody_channel is not None:
             custody_channel.close()
+        if control_channel is not None:
+            control_channel.close()
         try:
-            yield PrivateClient(ingress), child.pid
+            client = ingress if raw else PrivateClient(ingress)
+            if fixture_control is not None:
+                client = FixturePlatformClient(client, PrivateClient(fixture_control))
+            yield client, child.pid
         finally:
             ingress.close()
+            if fixture_control is not None:
+                fixture_control.close()
             child.join(3)
             if child.is_alive():
                 child.terminate()

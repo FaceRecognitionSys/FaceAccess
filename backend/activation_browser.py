@@ -2,17 +2,15 @@
 
 from collections.abc import Callable
 from datetime import datetime, timezone
-from io import BytesIO
 from urllib.parse import urlsplit
 from uuid import UUID
 
 from fastapi import FastAPI, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
-import qrcode
-from qrcode.image.pure import PyPNGImage
 from starlette.concurrency import run_in_threadpool
 
 from .activation_handoff import EnrollmentHandoff
+from .activation_qr import render_qr as _png
 from .initial_admin_activation import MFAActivation, PasswordActivation, PlatformActivation
 
 _COOKIE = "__Host-fa-activation"
@@ -55,17 +53,11 @@ def _token_cookie(response: Response, token: str, age: int) -> None:
     response.set_cookie(_COOKIE, token, max_age=age, path="/", secure=True, httponly=True, samesite="strict")
 
 
-def _png(seed: str) -> bytes:
-    uri = f"otpauth://totp/FaceAccess:Initial%20Administrator?secret={seed}&issuer=FaceAccess"
-    output = BytesIO()
-    qrcode.make(uri, image_factory=PyPNGImage).save(output)
-    return output.getvalue()
-
-
 def create_activation_app(
     origin: str, enrollment: EnrollmentHandoff, platform: PlatformActivation,
     password: PasswordActivation, mfa: MFAActivation,
     report_handoff_failure: Callable[[str, int, UUID], None],
+    *, setup_image: Callable[[object, int, UUID, str], bytes | None] | None = None,
 ) -> FastAPI:
     """Explicit isolated entry point. The normal API does not mount this app."""
     parsed = urlsplit(origin)
@@ -136,12 +128,13 @@ def create_activation_app(
         ), 300)
 
     def factor_setup(request, data):
-        pending = mfa.setup(
-            request.client.host, data.organization, data.flow, request.cookies.get(_COOKIE, ""),
-        )
-        if pending is None:
-            return _denied()
-        return Response(_png(pending.seed_base32), media_type="image/png")
+        arguments = (request.client.host, data.organization, data.flow, request.cookies.get(_COOKIE, ""))
+        if setup_image is None:
+            pending = mfa.setup(*arguments)
+            image = _png(pending.seed_base32) if pending else None
+        else:
+            image = setup_image(*arguments)
+        return Response(image, media_type="image/png") if image else _denied()
 
     def factor_verified(request, data):
         ok = mfa.verify(request.client.host, data.organization, data.flow, request.cookies.get(_COOKIE, ""), data.code)
