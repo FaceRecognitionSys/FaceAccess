@@ -9,11 +9,12 @@ param(
     [switch]$OriginalBindingOnly,
     [switch]$IdentityChallengeOnly,
     [switch]$FlowClaimsOnly,
-    [switch]$PasswordProofOnly
+    [switch]$PasswordProofOnly,
+    [switch]$FirstCounterOnly
 )
 
 $ErrorActionPreference = 'Stop'
-$focusedSuites = @($CredentialConstraintsOnly, $FlowConstraintsOnly, $OriginalBindingOnly, $IdentityChallengeOnly, $FlowClaimsOnly, $PasswordProofOnly) | Where-Object { $_ }
+$focusedSuites = @($CredentialConstraintsOnly, $FlowConstraintsOnly, $OriginalBindingOnly, $IdentityChallengeOnly, $FlowClaimsOnly, $PasswordProofOnly, $FirstCounterOnly) | Where-Object { $_ }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
 }
@@ -279,11 +280,11 @@ try {
         '-f', 'database/bootstrap/03_provision_extensions.sql')
     Invoke-Pg psql $extensionBootstrap
     if ($fullActivationSuite) { Invoke-Pg psql $extensionBootstrap }
-    $versions = if ($FlowConstraintsOnly -or $OriginalBindingOnly -or $IdentityChallengeOnly -or $FlowClaimsOnly -or $PasswordProofOnly) { @(9) } else { 2..$ThroughMigration }
+    $versions = if ($FlowConstraintsOnly -or $OriginalBindingOnly -or $IdentityChallengeOnly -or $FlowClaimsOnly -or $PasswordProofOnly -or $FirstCounterOnly) { @(9) } else { 2..$ThroughMigration }
     foreach ($version in $versions) {
         ConvertTo-Json -InputObject $manifest[0..($version - 1)] |
             Set-Content -LiteralPath (Join-Path $migrations 'manifest.json') -Encoding utf8
-        if ($version -eq 9 -and -not ($FlowConstraintsOnly -or $OriginalBindingOnly -or $IdentityChallengeOnly -or $FlowClaimsOnly -or $PasswordProofOnly)) {
+        if ($version -eq 9 -and -not ($FlowConstraintsOnly -or $OriginalBindingOnly -or $IdentityChallengeOnly -or $FlowClaimsOnly -or $PasswordProofOnly -or $FirstCounterOnly)) {
             Invoke-Pg psql ($adminConnection + @('-c', @'
 INSERT INTO faceaccess.user_credential
     (organization_id, user_id, credential_type, mfa_secret_encrypted, mfa_key_ref, revoked_at)
@@ -320,6 +321,10 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
         }
         if ($PasswordProofOnly) {
             Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/activation_password_proof.sql'))
+            continue
+        }
+        if ($FirstCounterOnly) {
+            Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/activation_first_counter.sql'))
             continue
         }
         $firstHistory = @(Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $historyQuery)))
@@ -425,6 +430,7 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
             Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/activation_identity_challenge.sql'))
             Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/activation_flow_claims.sql'))
             Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/activation_password_proof.sql'))
+            Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/activation_first_counter.sql'))
             & $ActivationPython -B tests/database/activation_integration.py $port $admin
             if ($LASTEXITCODE -ne 0) { throw 'Activation integration failed.' }
             Test-MigrationRunner $previousHistory

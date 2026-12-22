@@ -170,7 +170,7 @@ The isolated PostgreSQL 17.12 suite passed with Python 3.11.9, the pinned activa
 | A06 | Completed in Step 43.6b. The [focused challenge fixture](activation_identity_challenge.sql) verifies operator/evidence references, invalid digests and bindings, fixed challenge expiry, globally unique issuance, stale approval/role/credential denial, five-attempt closure, hold and one-time PASSWORD_PENDING transition. Prior competing redemption, cross-flow challenge budgeting and three-per-hour issuance-limit results remain part of A06 evidence. |
 | A07 | Completed in Step 43.6c. The [focused claims fixture](activation_flow_claims.sql) verifies exact state/version changes, claim and handle binding, expired/stale result denial, password and TOTP budgets across reissues, lock progression/expiration, verifier-unavailable closure and removal of claim/digest state. Earlier actual claim-expiry, password exhaustion and activation results remain valid. |
 | A08 | Completed in Step 43.6d. The [focused password-proof fixture](activation_password_proof.sql) verifies password-verifier-only result authority, exact original credential/claim, old-handle denial, elapsed lock reset, fresh proof/approval, scoped pending-factor storage and expiry, malformed envelope/UUID rejection and verified factor replacement denial. Earlier genuine Argon2id, AES-GCM and setup-claim evidence remains valid. |
-| A09 | Tested valid TOTP confirmation and exactly one activation with a factor counter and no session. Remaining first-counter activation cases remain pending. |
+| A09 | Completed in Step 43.6e. The [focused first-counter fixture](activation_first_counter.sql) verifies current/previous counter acceptance, invalid and replayed counter denial, exact factor/envelope/key binding, expired/revoked/locked state denial, atomic user/factor/flow changes, exact protected activation receipt and preservation of unrelated identity and session state. Earlier genuine TOTP, concurrent confirmation and final-audit rollback evidence remains valid. |
 | A10–A13 | Tested competing TOTP verification, observed a delayed verifier waiting on cancellation's advisory lock, proved cancellation/hold and expiry deny stale work, and verified protected cleanup and reissue. An injected final audit failure rolled back user, pending factor and flow writes. Tested lost challenge delivery and exact-ID reconciliation, and generic audit writer denial for all 10 reserved actions. Other stage-specific injected failures and explicit generic update/delete probes remain pending. |
 | V01–V08 | Real unique-salt Argon2id verification with NFC and exact profiles, excessive-cost rejection, AES-GCM/KMS contract round-trip and swapped or tampered envelope rejection, an RFC 6238 vector and real concurrent OTP verification passed with synthetic identity and wrapped-key fixtures. Isolated IdP assurance, browser cookies/CSRF/origin and secure delivery, shared admission and outage behavior, actual KMS workload rights, clock fault testing, KDF benchmarking and cross-service logging reviews remain pending. |
 
@@ -271,6 +271,24 @@ Passed on disposable PostgreSQL 17.12 on 2026-12-22. The harness applied migrati
 | Pending factor and expiry | Exact setup created one same-subject encrypted TOTP row with the supplied factor UUID, proof-clipped expiry, NULL enrollment and counter, and a binding audit receipt. A verification claim returned exactly that factor's encrypted snapshot, and an expired pending factor was denied even while the flow's proof remained fresh. Consumed setup could not replace the pending factor. |
 
 All stale-state/age mutations rolled back, and the temporary cluster and generated credentials were removed. No implementation defect or migration change was required. A09 confirmation and application/provider acceptance remain separate.
+
+### Step 43.6e focused A09 run
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 9 -FirstCounterOnly
+```
+
+Passed on disposable PostgreSQL 17.12 on 2026-12-22. The harness applied migrations 0001–0009 once for setup. Two independently provisioned synthetic subjects advanced through the real onboarding and claim routines. The finalizer was exercised under the MFA-verifier role using synthetic counter results and envelope snapshots; prior actual TOTP verification and atomic audit-failure evidence were reused.
+
+| Area | Observed result |
+|---|---|
+| Counter window | The current counter activated one original administrator; the immediately previous counter activated the other. Each counter was checked against the committed receipt time. Future, older, negative and missing counters were denied. |
+| Exact factor/result binding | Wrong or missing factor IDs/UUIDs, the same subject's password credential ID, mismatched or malformed envelope fingerprints, wrong or missing key references, incorrect handles, stale versions and wrong/missing claims were denied without protected state changes. |
+| Fresh eligibility | Expired verification claim, password proof or flow, revoked/expired original password or factor, newly locked factor, previously activated user, changed original capabilities and a prior protected activation receipt each caused denial. Aged-row and inconsistent-state mutations were rollback fixtures. |
+| Atomic activation and receipt | Each successful result committed exactly one user activation, first accepted counter, matching factor enrollment/use and user-update timestamps, reset elapsed factor lock/failure state, cleared expiry, consumed claim/digests and wrote one exact SYSTEM success receipt with the bound IDs and counter. Whole-row comparisons preserved other fields, original passwords, roles, capabilities, sessions, refresh tokens and the other tenant's state. |
+| Replay and duplication | The exact consumed result and a later counter could not reopen the completed flow. New issuance was denied for an already activated original subject. Earlier concurrent confirmation and final-audit rollback results established serialization and failure atomicity. |
+
+All focused assertions passed. No implementation defect or migration change was required. Fixture mutations rolled back and the temporary cluster, test data and generated credentials were removed. Remaining concurrency and operational acceptance cases are tracked under A10–A13 and the provider verification criteria.
 
 ### Database acceptance
 
