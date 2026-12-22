@@ -13,7 +13,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 | Latest completed step | **Step 42** (migration 0008) |
 | Overall completion | **41 of 180 steps (22.78%)** |
 | Next step | **Step 43 — Initial Administrator Activation** (development and isolated testing approved; acceptance pending) |
-| Next task | Step 43.3 — remaining exact service ACL and context checks (A04), when authorized. |
+| Next task | Step 43.7 — remaining application and provider acceptance (V01–V08), when authorized. |
 
 The original 180-step roadmap is referenced by the project manager but is absent from the current repository and available Git history. The exact original wording of Steps 42–43 and individual earlier statuses have yet to be recovered. The supplied prior total of 40 plus the tested Step 42 gives 41 completed steps. This phase summary and the verified checkpoint are the current repository record. The next task follows the existing authentication milestone and requires reconciliation with the original Step 43 definition when recovered. Preserve its numbering and evidenced statuses. Do not infer which earlier individual steps are outstanding from the aggregate count.
 
@@ -51,7 +51,7 @@ The Step 43.4 instruction approves subdivision for focused delivery. Substeps ar
 |---|---|---|
 | 43.1 | Design and independent review | Completed. D15 and the detailed specification were approved for development and isolated testing. |
 | 43.2 | Migration 0009, role bootstrap and activation workers | Completed within the development implementation scope. |
-| 43.3 | Migration lifecycle and privilege baseline (A01, A04) | Partially verified. A01 and the tested privilege and context cases passed. Remaining A04 assertions stay open. |
+| 43.3 | Migration lifecycle and privilege baseline (A01, A04) | Completed on disposable PostgreSQL 17.12. Reused A01 lifecycle evidence and completed the remaining A04 service ACL and context checks. |
 | 43.4 | Credential schema and constraints (A02) | Completed on disposable PostgreSQL 17.12. |
 | 43.5 | Flow schema and referential integrity (A03) | Completed on disposable PostgreSQL 17.12. |
 | 43.6 | Remaining database behavior and audit coverage (A05–A13) | Completed on disposable PostgreSQL 17.12 through focused substeps 43.6a–43.6i. |
@@ -71,7 +71,7 @@ The Step 43.4 instruction approves subdivision for focused delivery. Substeps ar
 | 43.6h | A12 Cancellation/hold and cleanup | Completed on disposable PostgreSQL 17.12, reusing prior expiry/concurrency and FK evidence. |
 | 43.6i | A13 Audit and role isolation | Completed on disposable PostgreSQL 17.12, reusing earlier generic audit and protected-evidence checks. |
 
-The 43.6a–43.6i subdivision preserves all acceptance criteria and the 180-step total. Earlier evidence remains in the [acceptance record](tests/database/README.md#planned-migration-0009-activation-acceptance). The next unfinished task returns to Step 43.3 for remaining A04 assertions. Application/provider checks in 43.7 are still open.
+The 43.6a–43.6i subdivision preserves all acceptance criteria and the 180-step total. Earlier evidence remains in the [acceptance record](tests/database/README.md#planned-migration-0009-activation-acceptance). Database acceptance A01–A13 is complete. The next unfinished task is the remaining application and provider acceptance in Step 43.7.
 
 ## Production release gates
 

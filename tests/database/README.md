@@ -163,7 +163,8 @@ The isolated PostgreSQL 17.12 suite passed with Python 3.11.9, the pinned activa
 
 | Covered criteria | Observed evidence and remaining coverage |
 |---|---|
-| A01, A04 | All migration prefixes applied and reran with unchanged historical records. The legacy-factor negative migration rolled back. The catalog confirmed 23 application tables under forced RLS, one private forced-RLS flow table, 31 flow columns, unchanged preexisting RLS policy definitions and exact caller grants for the 15 routines. Actual logins could neither assume peer/definer roles nor read credentials or initialize tenant context. The test rejected a pre-stamped transaction and REPEATABLE READ and accepted a fresh transaction on the same connection. |
+| A01 | Completed in Step 43.3. All migration prefixes applied and reran with unchanged historical records. The legacy-factor negative migration rolled back. The catalog confirmed 23 application tables under forced RLS, one private forced-RLS flow table, 31 flow columns and unchanged preexisting RLS policy definitions. |
+| A04 | Completed in Step 43.3. The [focused service-context fixture](activation_service_context.py) verified exact service grants, PUBLIC and owner isolation, verifier-only secret projections, invalid and fabricated context, reused connections, and compatibility with existing RLS. Reused earlier actual-login denial, pre-stamped/REPEATABLE READ denial and tenant-scoping evidence. |
 | A02 | Completed in Step 43.4. The [focused credential fixture](activation_credential_constraints.sql) verifies nullable TOTP-only factor UUIDs, credential and supporting FK keys, invalid shapes and timestamps, envelope and key-reference boundaries, unrevoked factor limits, per-tenant UUID uniqueness across revoked rows, and immutable credential history. The harness rejected the pre-0009 revoked TOTP fixture on the named preflight constraint and preserved migration history. |
 | A03 | Completed in Step 43.5. The [focused flow fixture](activation_flow_constraints.sql) verifies all 31 columns, key and index definitions, tenant and same-subject FK enforcement, malformed states and proof tuples, immutable bindings and version transitions, expired open-flow uniqueness, RLS boundaries and deletion restrictions. |
 | A05 | Completed in Step 43.6a. The [focused original-binding fixture](activation_original_binding.sql) rejects missing, mismatched and malformed original receipts, credential replacement and historical credentials, unexpected role/capability changes, sessions and invalid administrator states. The post-0009 enrollment replacement retained its API, PHC bounds, atomic receipt binding and one-use behavior. Earlier verified genuine pre-upgrade receipts and legacy rebind denial remain part of A05 evidence. |
@@ -372,7 +373,26 @@ Passed on 2026-12-22 on disposable PostgreSQL 17.12 with Python 3.11.9 and Psyco
 | Private eligibility helpers | Exact EXECUTE ACLs checked for four eligibility helpers against six owners and five actual service identities. Twenty direct helper calls by the authenticated service identities denied with SQLSTATE 42501. Eligibility owner had no tenant initializer grant. |
 | Unknown locator | Eight operations against both an unknown flow in an existing tenant and a nonexistent tenant returned DENIED with no secret payload. Global audit, flow and credential counts remained unchanged. |
 
-The first run passed with 247 malformed/secret metadata denials; the expanded run passed with 324 and added scalar/principal, cross-tenant duplicate and direct helper probes. Both temporary clusters stopped and their data and credentials were removed. No implementation defect or migration change was required. The focused A05–A13 subdivision is complete; remaining A04 checks in Step 43.3, V01–V08 in Step 43.7 and production approvals are still open.
+The first run passed with 247 malformed/secret metadata denials; the expanded run passed with 324 and added scalar/principal, cross-tenant duplicate and direct helper probes. Both temporary clusters stopped and their data and credentials were removed. No implementation defect or migration change was required. The focused A05–A13 subdivision is complete. The A04 result is recorded below. V01–V08 in Step 43.7 and production approvals are still open.
+
+### Step 43.3 focused A04 run
+
+```powershell
+python -m pip install 'psycopg[binary]==3.3.3'
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 9 -ServiceContextOnly -ActivationPython (Get-Command python).Source
+```
+
+Passed on 2026-12-22 on disposable PostgreSQL 17.12 with Python 3.11.9 and Psycopg 3.3.3. Applied migrations 0001–0009 once per isolated run. Reused A01 policy-definition and migration lifecycle evidence, the 0006 behavioral baseline, and the exact binding, credential and helper isolation evidence from earlier activation tests.
+
+| Area | Observed result |
+|---|---|
+| Routine permissions and roles | Verified 18 exact signatures and caller grants (15 activation and three onboarding), fixed definer configuration, and exact service memberships. Eight separately authenticated service identities received 126 unauthorized routine denials. Role switches, direct credential/flow/audit access and mutation, tenant initializer, sequence and DDL access denied even with a fabricated current transaction stamp. |
+| PUBLIC and owners | No PUBLIC database, schema, application relation/sequence, helper/routine or result-type access. All six activation owners were non-login, non-bypass roles with no table/sequence ownership or residual schema CREATE and a single SET-only membership granted to the trusted DDL owner. |
+| Credential projections | Wrong handles and wrong-tenant bindings denied without credential payloads. A valid password claim received only its exact original hash. Only a valid MFA verification claim received its bound encrypted factor and key reference. Setup, storage and platform status exposed neither verifier. A13 covered audit-field and eligibility-helper isolation. |
+| Tenant context and pooled connections | Missing, malformed, overflowing and mismatched settings exposed no private-flow rows. Platform entry rejected fabricated same-transaction context, and stale prior-transaction settings did not authorize mismatched locators. Fresh, correctly bound calls succeeded on the same connection after commit and rollback. Cross-tenant private-flow writes affected zero rows. |
+| Existing RLS | Confirmed the 23 original app tables retain forced restrictive tenant policies. The migration 0009 eligibility reader could see only its tenant's organization metadata through the existing tenant predicate, without adding fixture privileges or policies. |
+
+The first run stopped on a test-only quoted bigint alias in the typed unauthorized-call probe. After correction, all focused assertions passed. Both disposable clusters stopped and their data and generated credentials were removed. No implementation defect or migration change was required. Database acceptance A01–A13 is complete. Step 43 remains open for application and provider acceptance in 43.7 and separate production decisions.
 
 ### Database acceptance
 
