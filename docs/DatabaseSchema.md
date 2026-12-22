@@ -600,6 +600,8 @@ In a tenant-scoped transaction lock the user, deactivate, revoke sessions/tokens
 
 Actively audit user deletion and distinguish removal of identifying data from logical deactivation. Soft deletion alone does not satisfy a requested erasure. Face withdrawal does not delete the whole user or invalidate independent password authentication.
 
+**Isolated implementation (0013):** The approved Step 46.1 routines use the existing user, contact and dependent rows. Suspension blocks the account, revokes sessions and suspends active direct grants and terms. Reactivation changes account state only. Soft deletion is terminal, clears both contacts and verification, revokes credentials and own entitlements, closes consent and deletes dependent face templates under the tenant/user lock. Pending affected entry OPEN commands and active recipient jobs are cancelled atomically; finalized history, acknowledged work, shared plan grants and CLOSE/STOP states are preserved. Profile contact writes structurally validate a bounded versioned envelope and reset only the changed channel's verification/consent and outstanding jobs. The future application owns authenticated encryption and independent proof. Existing FKs, rows required for historical retention, all 23 table definitions and the prior migration history are preserved. The [Step 46 contract](DECISIONS.md#step-46-implementation-design) separates isolated database coverage from production erasure, hardware/provider, backend and retention requirements.
+
 ### 8.2 Other deletion paths and purge ordering
 
 | Parent/source | Behavior |

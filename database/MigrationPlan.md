@@ -1,6 +1,6 @@
 # FaceAccess database migration plan
 
-The [23-table schema](../docs/DatabaseSchema.md) and [decision register](../docs/DECISIONS.md) govern implementation. Only reviewed files listed in [manifest.json](migrations/manifest.json) are eligible. The manifest enables versions 0001 through 0012 for development and isolated testing.
+The [23-table schema](../docs/DatabaseSchema.md) and [decision register](../docs/DECISIONS.md) govern implementation. Only reviewed files listed in [manifest.json](migrations/manifest.json) are eligible. The manifest enables versions 0001 through 0013 for development and isolated testing.
 
 The [role/bootstrap procedure](README.md#bootstrap-procedure-for-a-future-authorized-run) precedes numbered migrations. The [privilege matrix](PrivilegeMatrix.md) keeps service schema and object access closed until reviewed routines and forced RLS policies are installed. The verified target baseline is `vector` 1.0.0 installed and `btree_gist` 1.7 available but not enabled.
 
@@ -19,6 +19,7 @@ The [role/bootstrap procedure](README.md#bootstrap-procedure-for-a-future-author
 | `0010_administrator_login.sql` | Isolated Step 44.1 only. Requires `07_administrator_login_roles.sql`. Adds MFA session method, scoped verifier/session APIs, single-use audit proof receipts and lifecycle invalidation. Reuses the 23 tables and original forced RLS. |
 | `0011_administrator_login_live_expiry.sql` | Step 44.2 correction. Replaces the private eligibility helper with a volatile query using the current clock after authorization locking. Prevents credentials expiring during a lock wait from remaining eligible. Preserves the 0010 checksum and adds no tables, policies or grants. |
 | `0012_tenant_role_administration.sql` | Isolated Step 45.1. Requires bootstrap `08_role_administration_roles.sql`. Adds scoped tenant role and capability readings, custom-role mutations and subordinate assignments with live session/MFA checks, protected roles, delegation, atomic session-family invalidation and protected audit evidence. No new application tables or columns. Consolidated 45.2 acceptance passed on disposable PostgreSQL 17.12; development completion pending management approval. |
+| `0013_tenant_user_management.sql` | Isolated Step 46.1. Requires bootstrap `09_user_management_roles.sql`. Adds restricted user/profile/contact/lifecycle routines, dependent invalidation and protected audit. Role changes cancel affected pending manual entry. Retains 23 tables and their columns and FKs, existing RLS and 0001–0012 migration checksums. Focused checks passed on disposable PostgreSQL 17.12. Consolidated 46.2 and backend integration are pending. |
 
 See the [approved development specification](../docs/Step43ActivationSpecification.md), [privilege matrix](PrivilegeMatrix.md#0009-activation-privilege-specification-pending-implementation-approval) and [acceptance record](../tests/database/README.md#planned-migration-0009-activation-acceptance). The activation path has no general directory, login, session issuance or recovery. Production activation and the remaining business routines need separate approval and validation.
 

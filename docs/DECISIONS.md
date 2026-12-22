@@ -147,7 +147,7 @@ The five-minute freshness and conservative delegation set are approved for isola
 
 ## Step 46 implementation design
 
-**Management approved the scope on 2026-12-22.** The following detailed database-first design is submitted for review and applies to isolated development and testing under D06/D08, O02/O06/O10/O11 and O14. Use the original activated Administrator and existing 0012 authorization foundation. Implementation and tests remain pending. The original Step 46 definition is unavailable. Preserve FR01–FR34 and NFR01–NFR12. See the [two-substep roadmap](../ROADMAP.md#step-46--tenant-user-management-database-routines).
+**Management approved the scope and detailed database-first design for isolated development.** Step 46.1 is implemented and passed focused database checks on 2026-12-22. Step 46.2 consolidated acceptance remains pending. The design applies under D06/D08, O02/O06/O10/O11 and O14 and reuses the original activated Administrator and existing 0012 authorization foundation. The original Step 46 definition is unavailable. Preserve FR01–FR34 and NFR01–NFR12. See the [two-substep roadmap](../ROADMAP.md#step-46--tenant-user-management-database-routines).
 
 ### Database operation contracts
 
@@ -165,7 +165,7 @@ All calls use a dedicated authenticated user-management service. The common trus
 
 Reads and mutations enforce the current and requested role's 0012 strict subordinate set and current capability scope. The actor is the original eligible activated Administrator with a live PASSWORD_TOTP session, manage_users and (for creation/assignment) manage_roles. Require five-minute half-open fresh MFA for every mutator and exact contact read; reads use the current fifteen-minute general MFA window. Future timestamps, stale signed expiry/session, inactive tenant/actor, protected/system Administrator membership, original administrator activation/enrollment provenance, peer/superior accounts and self-targeting all deny. Neither tenant operators nor general account recovery/credential-reset callers acquire these routines. The original administrator remains eligible before and after each change; this slice cannot suspend, delete, rename, recover or change that account. Any future protected lifecycle must enforce O11 independently.
 
-The proposed named routines are admin_user_create, admin_user_list, admin_user_get, admin_user_profile, admin_user_lifecycle (fixed SUSPEND, REACTIVATE or SOFT_DELETE operation), admin_user_contact_read and admin_user_contact_write. Keep the existing admin_role_change assignment routine. Parameters follow the common binding and the typed operation inputs above; the lifecycle operation is allowlisted and requires expected updated_at and state. Use private helpers for shared authorization and invalidation. Detailed SQL signatures and exact ACLs will be recorded with 46.1.
+The named routines are admin_user_create, admin_user_list, admin_user_get, admin_user_profile, admin_user_lifecycle (fixed SUSPEND, REACTIVATE or SOFT_DELETE operation), admin_user_contact_read and admin_user_contact_write. Keep the existing admin_role_change assignment routine. Parameters follow the common binding and the typed operation inputs above; the lifecycle operation is allowlisted and requires expected updated_at and state. Shared authorization and invalidation helpers remain private. See the [SQL contracts](../database/README.md#isolated-tenant-user-management-0013) and [scoped privileges](../database/PrivilegeMatrix.md#0013-tenant-user-management-privileges).
 
 ### Contact encryption and verification boundary
 
@@ -194,7 +194,7 @@ Use existing audit_log, reserved USER action-specific insert policies and restri
 
 ### Delivery and development acceptance
 
-**46.1 — Database implementation.** Deliver the minimal reviewed additive migration, non-login service bootstrap if required, typed user read/write/contact/lifecycle routines, private dependent invalidation and audit protection. Reuse existing role assignment and session infrastructure. Verify focused DB calls in the disposable harness. Backend routes, general credential onboarding, independent contact verification provider, full retention worker and hardware dispatch remain separate functionality.
+**46.1 — Database implementation.** Delivered bootstrap 09 and additive migration 0013 with seven restricted user routines, compatible 0012 assignment and private dependent invalidation and audit. The [focused suite](../tests/database/README.md#step-461-tenant-user-management-smoke-check) passed on disposable PostgreSQL 17.12 using actual authenticated non-superuser service connections. Verified profile/search/contact boundaries, both session-family revocations, terminal deletion and related biometric/entry/notification cleanup, history and audit rollback. The existing role guard, tenant lock, RLS, 23 application tables, activation relation and 0001–0012 checksums are preserved. Backend routes, general credential onboarding, independent contact verification provider, full retention worker and hardware dispatch remain separate functionality.
 
 **46.2 — Consolidated acceptance.** Use one disposable PostgreSQL 17.12 test package with synthetic records, restricted authenticated roles, actual tenant-lock waits and existing Step 43–45 fixtures/evidence:
 

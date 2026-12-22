@@ -64,7 +64,9 @@ Run the first script once per cluster. Role name collisions abort its transactio
 
 6. For an authorized isolated Step 45 target, also apply `database/bootstrap/08_role_administration_roles.sql` with the bootstrap superuser and the verified disposable database as `faceaccess_database`. This creates the `faceaccess_role_admin` and separate non-login routine-owner principals required by 0012. Only a disposable fixture may receive login membership at this stage.
 
-7. Switch to the distinct **migration login** connection profile. That login needs CONNECT through `faceaccess_migration` and a SET path through it to `faceaccess_owner`, per the [privilege matrix](PrivilegeMatrix.md). Run with PowerShell 7 and PostgreSQL 17+ client tools. If `psql` is off PATH, pass its executable path with `-Psql`.
+7. For an authorized isolated Step 46 target, also apply `database/bootstrap/09_user_management_roles.sql` with the bootstrap superuser and the verified disposable database as `faceaccess_database`. Only a disposable fixture may receive user-management login membership at this stage.
+
+8. Switch to the distinct **migration login** connection profile. That login needs CONNECT through `faceaccess_migration` and a SET path through it to `faceaccess_owner`, per the [privilege matrix](PrivilegeMatrix.md). Run with PowerShell 7 and PostgreSQL 17+ client tools. If `psql` is off PATH, pass its executable path with `-Psql`.
 
    ```powershell
    pwsh -NoProfile -File database/Invoke-Migrations.ps1 -Database faceaccess_example
@@ -151,3 +153,19 @@ The administrator HTTPS factory accepts an optional private `administration` wor
 | `/admin/roles/assign` | `request_id`, `user_id`, `expected_role_id`, `role_id` |
 
 Role specifications contain `name`, nullable `description` and `capabilities` (an array of codes). For edits/deletion use the prior role specification from the authorized list, excluding `role_id` and `system`. Capability array ordering does not affect equality. Mutations require distinct nonzero correlation UUIDs and a live original Administrator with MFA newer than five minutes. A committed change returns `target_id` (role ID, or user ID for assignment). Denials use generic responses. In cases of uncertain commit, read current authorized state before making another mutation. See the [privilege matrix](PrivilegeMatrix.md#0012-tenant-role-administration-privileges) and [approved design](../docs/DECISIONS.md#step-45-implementation-design) for the detailed delegation, protection and audit contracts. The [consolidated 45.2 suite](../tests/database/README.md#step-452-consolidated-tenant-role-administration-acceptance) passed on the isolated profile; management completion approval and production enablement remain pending.
+
+## Isolated tenant user management (0013)
+
+Use a separate `faceaccess_user_admin` fixture login over a trusted connection to the disposable primary. Each call takes the common 0012 binding first (`organization_id bigint`, `session_id bigint`, `actor_user_id bigint`, gateway-verified JWT expiry as epoch seconds `bigint`). A future authorized backend verifies the actual signature and passes that binding privately. Every call starts a fresh READ COMMITTED transaction and commits before returning data to the caller. The database validates live authority and tenant scope. No backend endpoint or verification-provider integration is part of 46.1.
+
+| `faceaccess_api` routine | Additional parameters in order | Successful result |
+|---|---|---|
+| `admin_user_create` | request UUID, role bigint, first name text, last name text, username text | Minimal profile JSONB |
+| `admin_user_list` | after user ID bigint (0 for first page), active boolean (NULL defaults to active), literal prefix text (NULL for unfiltered) | JSONB `users` with at most 50 profiles and nullable `next_after` |
+| `admin_user_get` | user bigint | Minimal undeleted profile JSONB |
+| `admin_user_profile` | request UUID, user bigint, expected updated_at timestamptz, first name text, last name text, username text | Updated profile JSONB |
+| `admin_user_lifecycle` | request UUID, operation text (`SUSPEND`, `REACTIVATE`, `SOFT_DELETE`), user bigint, expected updated_at timestamptz, expected active boolean | Updated profile or JSONB deletion confirmation |
+| `admin_user_contact_write` | request UUID, user bigint, expected updated_at timestamptz, channel text (`EMAIL`, `WHATSAPP`), envelope bytea (NULL removes) | Updated profile JSONB |
+| `admin_user_contact_read` | request UUID, user bigint, channel text | One row with envelope bytea and verified_at timestamptz, each nullable |
+
+Expected denials return SQL NULL or zero rows for contact reads. Mutations and exact contact reads require a nonzero correlation UUID and fresh MFA. Use 0012 `admin_role_change` for assignments. Only the future trusted application can encrypt or authenticate contacts with a secret key and the user/channel-bound AAD. The DB validates framing and clears verification, preference consent and affected claims when a destination changes. No verification setter is available. See the [implementation design](../docs/DECISIONS.md#step-46-implementation-design), [privilege matrix](PrivilegeMatrix.md#0013-tenant-user-management-privileges) and [focused checks](../tests/database/README.md#step-461-tenant-user-management-smoke-check).

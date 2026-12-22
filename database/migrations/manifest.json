@@ -10,5 +10,6 @@
   "0009_initial_administrator_activation.sql",
   "0010_administrator_login.sql",
   "0011_administrator_login_live_expiry.sql",
-  "0012_tenant_role_administration.sql"
+  "0012_tenant_role_administration.sql",
+  "0013_tenant_user_management.sql"
 ]
