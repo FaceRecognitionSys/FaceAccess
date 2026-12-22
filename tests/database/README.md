@@ -169,7 +169,8 @@ The isolated PostgreSQL 17.12 suite passed with Python 3.11.9, the pinned activa
 | A05 | Completed in Step 43.6a. The [focused original-binding fixture](activation_original_binding.sql) rejects missing, mismatched and malformed original receipts, credential replacement and historical credentials, unexpected role/capability changes, sessions and invalid administrator states. The post-0009 enrollment replacement retained its API, PHC bounds, atomic receipt binding and one-use behavior. Earlier verified genuine pre-upgrade receipts and legacy rebind denial remain part of A05 evidence. |
 | A06 | Completed in Step 43.6b. The [focused challenge fixture](activation_identity_challenge.sql) verifies operator/evidence references, invalid digests and bindings, fixed challenge expiry, globally unique issuance, stale approval/role/credential denial, five-attempt closure, hold and one-time PASSWORD_PENDING transition. Prior competing redemption, cross-flow challenge budgeting and three-per-hour issuance-limit results remain part of A06 evidence. |
 | A07 | Completed in Step 43.6c. The [focused claims fixture](activation_flow_claims.sql) verifies exact state/version changes, claim and handle binding, expired/stale result denial, password and TOTP budgets across reissues, lock progression/expiration, verifier-unavailable closure and removal of claim/digest state. Earlier actual claim-expiry, password exhaustion and activation results remain valid. |
-| A08–A09 | Tested exact original password, rotated handle, wrong password/OTP, one-time pending seed, valid TOTP confirmation and exactly one activation with a factor counter and no session. Remaining pending-factor and first-counter activation cases are tracked separately. |
+| A08 | Completed in Step 43.6d. The [focused password-proof fixture](activation_password_proof.sql) verifies password-verifier-only result authority, exact original credential/claim, old-handle denial, elapsed lock reset, fresh proof/approval, scoped pending-factor storage and expiry, malformed envelope/UUID rejection and verified factor replacement denial. Earlier genuine Argon2id, AES-GCM and setup-claim evidence remains valid. |
+| A09 | Tested valid TOTP confirmation and exactly one activation with a factor counter and no session. Remaining first-counter activation cases remain pending. |
 | A10–A13 | Tested competing TOTP verification, observed a delayed verifier waiting on cancellation's advisory lock, proved cancellation/hold and expiry deny stale work, and verified protected cleanup and reissue. An injected final audit failure rolled back user, pending factor and flow writes. Tested lost challenge delivery and exact-ID reconciliation, and generic audit writer denial for all 10 reserved actions. Other stage-specific injected failures and explicit generic update/delete probes remain pending. |
 | V01–V08 | Real unique-salt Argon2id verification with NFC and exact profiles, excessive-cost rejection, AES-GCM/KMS contract round-trip and swapped or tampered envelope rejection, an RFC 6238 vector and real concurrent OTP verification passed with synthetic identity and wrapped-key fixtures. Isolated IdP assurance, browser cookies/CSRF/origin and secure delivery, shared admission and outage behavior, actual KMS workload rights, clock fault testing, KDF benchmarking and cross-service logging reviews remain pending. |
 
@@ -252,6 +253,24 @@ Passed on disposable PostgreSQL 17.12 on 2026-12-22. The harness applied migrati
 | Terminal state | Unavailable-verifier results closed the password, setup and TOTP-verification paths without charging credential failure. Attempt exhaustion and claim-timeout closure removed both digests and the claim tuple. TOTP failure never advanced the accepted counter or mutated the password's failure counter. No password hash or encrypted factor payload is stored in the flow relation. |
 
 All focused assertions passed. Deadline aging, historical counters and inconsistent-record mutations were synthetic rollback fixtures; no server clock was changed. The temporary cluster and generated credentials were removed. No implementation defect or migration change was required. Other acceptance suites were outside this run.
+
+### Step 43.6d focused A08 run
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 9 -PasswordProofOnly
+```
+
+Passed on disposable PostgreSQL 17.12 on 2026-12-22. The harness applied migrations 0001–0009 once for setup. Two genuine synthetic onboarding and challenge flows had distinct original credentials and handles. The test exercised the existing platform, password and MFA routine grants and reused previously verified real crypto and claim-lifecycle evidence.
+
+| Area | Observed result |
+|---|---|
+| Password proof authority | Password claims returned only the exact tenant-bound original PHC and profile. Platform and MFA roles could not submit the password result. Another eligible tenant's real credential ID or claim was denied. A fresh lock after admission denied the delayed successful result. |
+| Successful proof | A seeded, elapsed non-NULL credential lock and failure count were cleared by the exact result; the proof timestamp/deadline and rotated handle were recorded with one correlated success receipt. The original handle and another subject's handle denied setup and store. |
+| Fresh approval and setup | Cross-subject setup claims and locators, missing or invalidated original approval, and aged proof/setup deadlines denied factor storage. An unrevoked pending factor or verified factor already present prevented replacement. Prior wrong-claim/version and no-takeover tests remain part of A08 evidence. |
+| Factor envelope and UUID | NULL/nil UUID, duplicate UUID retained in revoked history, NULL/truncated/oversized envelope, unsupported header version or algorithm, inconsistent wrapped length and invalid key reference were rejected by the scoped store path. Rejected calls left the original claim and credential state unchanged. Earlier real AES-GCM tag and context-binding rejection tests cover cryptographic verification outside the database. |
+| Pending factor and expiry | Exact setup created one same-subject encrypted TOTP row with the supplied factor UUID, proof-clipped expiry, NULL enrollment and counter, and a binding audit receipt. A verification claim returned exactly that factor's encrypted snapshot, and an expired pending factor was denied even while the flow's proof remained fresh. Consumed setup could not replace the pending factor. |
+
+All stale-state/age mutations rolled back, and the temporary cluster and generated credentials were removed. No implementation defect or migration change was required. A09 confirmation and application/provider acceptance remain separate.
 
 ### Database acceptance
 
