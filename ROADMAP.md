@@ -12,10 +12,10 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 44 — Administrator Login with MFA and Revocable Sessions** (development and isolated testing only) |
 | Overall completion | **43 of 180 steps (23.89%)** |
-| Next step | **Step 45 — Tenant Administrative Authorization and Role Management (proposed)** |
-| Next task | Step 45 — management scope review and approval of the proposed authorization foundation. |
+| Next step | **Step 45 — Tenant Administrative Authorization and Role Management** |
+| Next task | Step 45.1 — implement the approved-scope authorization boundary according to the design, when authorized. |
 
-The original 180-step roadmap is referenced by the project manager but is absent from the current repository and available Git history. The exact original wording of Steps 42–43 and individual earlier statuses have yet to be recovered. The verified 40-step baseline plus Steps 42, 43 and 44 gives 43 completed steps. This phase summary and the verified checkpoint are the current repository record. The approved Step 44 scope and proposed Step 45 scope follow the current architecture. Reconcile it with the original plan if recovered. Preserve its numbering and evidenced statuses. Do not infer which earlier individual steps are outstanding from the aggregate count.
+The original 180-step roadmap is referenced by the project manager but is absent from the current repository and available Git history. The exact original wording of Steps 42–43 and individual earlier statuses have yet to be recovered. The verified 40-step baseline plus Steps 42, 43 and 44 gives 43 completed steps. This phase summary and the verified checkpoint are the current repository record. The approved Step 44 and Step 45 scopes follow the current architecture. Reconcile it with the original plan if recovered. Preserve its numbering and evidenced statuses. Do not infer which earlier individual steps are outstanding from the aggregate count.
 
 ## Existing phase summary
 
@@ -113,15 +113,16 @@ Design a tenant-scoped login for activated administrators using the bound Argon2
 
 **44.1** implemented the isolated login and session path in 0010 and passed the [focused smoke check](tests/database/README.md#step-441-administrator-login-smoke-check). **44.2** passed the [consolidated acceptance suite](tests/database/README.md#step-442-consolidated-administrator-login-acceptance) on PostgreSQL 17.12 after the 0011 credential-expiry correction and malformed-cookie handling. Management approved Step 44 for development and isolated testing on 2026-12-22 at checkpoint `b3e9ebb`. Production gates remain in force. Overall progress is 43/180.
 
-## Proposed Step 45 — Tenant Administrative Authorization and Role Management
+## Step 45 — Tenant Administrative Authorization and Role Management
 
-**Pending management scope approval.** The original Step 45 wording is unavailable. This proposed scope builds on the verified live administrator session and the authorization rules in DatabaseSchema.md (FR01, FR30 and FR31). Establish the protected administrative mutation boundary before broadening user management.
+**Scope approved by management on 2026-12-22. Design documented for review; implementation and consolidated acceptance pending.** The original Step 45 wording is unavailable. The [implementation design](docs/DECISIONS.md#step-45-implementation-design) builds on the verified Step 44 administrator session and D08/O11 authorization rules (FR01, FR30 and FR31).
 
-- Define the allowed role and capability delegation rules, protected roles and last-administrator safeguards under O11. Confirm which operations require fresh MFA.
-- Reuse the existing tenant lock, RLS, session validation, role/capability tables and atomic revocation and audit contracts. Propose narrowly granted tenant-scoped role/capability reads and authorized changes or assignments.
-- Require isolated acceptance for cross-tenant denial, stale sessions, self-escalation, peer/superior changes, over-delegation, last-administrator protection, concurrent authorization changes and rollback on audit failure.
+| Substep | Scope and acceptance | Status |
+|---|---|---|
+| 45.1 | Implement the isolated role and capability read/write contracts, restricted role assignments, protected role and last-administrator safeguards, fresh MFA checks, locked authorization, session-family revocation and audit. Reuse existing tables, RLS, Step 44 login/session infrastructure and protected browser controls. Run focused implementation checks. | Pending implementation authorization |
+| 45.2 | Run one consolidated disposable PostgreSQL and isolated HTTPS acceptance package covering positive operations, least privileges, cross-tenant denial, delegation, protected roles, MFA expiry, concurrency, revocation, audit/rollback and Step 43–44 compatibility. Submit development completion for management review. | Pending |
 
-The next task is scope approval, followed by a focused design and acceptance plan. Credential recovery, general user onboarding, broader dashboard features and production deployment retain their existing pending status.
+The substeps count once toward the original 180-step total after acceptance and management approval. Privileged operator authentication, protected administrator appointment/recovery, broader user onboarding and production deployment retain their existing pending status.
 
 ## Production release gates
 
@@ -151,4 +152,5 @@ The next task is scope approval, followed by a focused design and acceptance pla
 | 2026-12-22 | Recorded management approval of Step 44 scope and drafted the implementation design. | Design review pending. No implementation or new numbered completion. 42/180 remains the verified total. |
 | 2026-12-22 | Management approved isolated Step 44 development. Implemented and smoke-tested 44.1 on disposable PostgreSQL 17.12. | Step 44.2 is next. Step 44 remains open and completion remains 42/180. |
 | 2026-12-22 | Completed the single 44.2 isolated acceptance package, corrected the credential lock-wait expiry defect in 0011 and verified malformed-cookie handling. | All consolidated isolated groups passed. Step 44 is pending management approval, 42/180 confirmed. |
-| 2026-12-22 | Management approved Step 44 development completion at verified checkpoint 3e9ebb; proposed Step 45 scope. | 43/180 completed. Production gates and original numbering preserved. |
+| 2026-12-22 | Management approved Step 44 development completion at verified checkpoint `b3e9ebb`; proposed Step 45 scope. | 43/180 completed. Production gates and original numbering preserved. |
+| 2026-12-22 | Management approved Step 45 scope; documented the conservative delegation design and 45.1/45.2 delivery plan at d2ad6c0. | Implementation and testing pending. Step 44 remains the latest completion, 43/180. Original numbering and production gates preserved. |
