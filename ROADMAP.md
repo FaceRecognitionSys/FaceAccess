@@ -12,8 +12,8 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 46 — Tenant User Management Database Routines** (development and isolated testing only) |
 | Overall completion | **45 of 180 steps (25%)** |
-| Next step | **Proposed Step 47 — Tenant User Management Backend API** |
-| Next task | Management review of the proposed Step 47 scope. |
+| Next step | **Step 47 — Tenant User Management Backend API** |
+| Next task | Review the implementation design, then start 47.1 when authorized. |
 
 The original 180-step roadmap is referenced by the project manager but is absent from the current repository and available Git history. The exact original wording of Steps 42–43 and individual earlier statuses have yet to be recovered. The verified 40-step baseline plus Steps 42–46 gives 45 completed steps. This phase summary and the verified checkpoint are the current repository record. The approved Step 44, Step 45 and Step 46 scopes follow the current architecture. Reconcile it with the original plan if recovered. Preserve its numbering and evidenced statuses. Do not infer which earlier individual steps are outstanding from the aggregate count.
 
@@ -24,7 +24,7 @@ The original 180-step roadmap is referenced by the project manager but is absent
 | 1. Requirements and architecture | Requirements, technology choices, initial diagrams, approved 23-table baseline | Decisions recorded, open issues tracked, requirements mapped | In progress, conditional approval |
 | 2. Design alignment and development setup | Align diagrams after authorization, document tested Python 3.11.9, FastAPI, Uvicorn, PostgreSQL 17.12 and pgvector environment, establish reproducible configuration | Reproducible setup, no committed secrets, updated diagrams reviewed | In progress, initial environment and API tests confirmed |
 | 3. Database and security foundation | Implement approved schema and migrations, tenant-aware keys, RLS, constrained provisioning, authentication, sessions, roles, MFA and retention workflows | Cross-tenant isolation, escalation prevention, concurrent token rotation, deletion and restore tests pass | Planned foundation complete for development and isolated testing through migration 0013. Implement remaining specialized routines alongside their backend features. Production gates remain open. |
-| 4. Management and access control | Users, organizations, locations, zones, devices, plans, subscriptions, permissions, dashboard APIs | FR01–FR14 and FR29–FR31 demonstrated, including expiry and time-zone boundaries | Current phase. Step 47 is proposed as the first backend feature. |
+| 4. Management and access control | Users, organizations, locations, zones, devices, plans, subscriptions, permissions, dashboard APIs | FR01–FR14 and FR29–FR31 demonstrated, including expiry and time-zone boundaries | Current phase. Management approved Step 47 as the first backend feature. |
 | 5. Biometrics and alternative access | YuNet, SFace, encrypted templates, consent lifecycle, tenant-scoped Python matching, secure terminal password flow, liveness | FR15–FR19, FR33–FR34 demonstrated, withdrawal race tests pass, NFR01 and NFR02 measured | Planned |
 | 6. Hardware and access history | Simulated gate first, then ESP32 prototype, safe local control, physical event recording and reporting | FR20–FR28 demonstrated, duplicate/stale command handling, offline denial and independent emergency egress validated | Planned |
 | 7. Notifications and dashboard | Email and official WhatsApp API, durable queue, opt-in history, signed webhooks, dashboard integration | FR31–FR32.6 demonstrated, tenant isolation, opt-out races, provider failures and retry tests pass | Planned |
@@ -135,11 +135,14 @@ The substeps count once toward the original 180-step total after acceptance and 
 
 The original 180-step total is preserved. The two substeps count once after acceptance and management approval. The tested contracts support subsequent functional backend integration. General credential enrollment/recovery, operational contact verification, full retention/erasure, facilities, entitlements, device, biometric and notification services and production deployment retain their separate approval and acceptance requirements.
 
-## Proposed Step 47 — Tenant User Management Backend API
+## Step 47 — Tenant User Management Backend API
 
-Pending management scope approval. The original Step 47 definition is unavailable. Deliver authenticated FastAPI routes for tenant user creation, list/search, profile changes, suspension, reactivation, soft deletion and authorized role assignment. Reuse the tested Step 44 session checks, Step 45 assignment and Step 46 routines through the restricted service interfaces. Define the contact API boundary using the existing encrypted storage contract. Independent contact verification retains its own approval and acceptance.
+Management approved the scope. The original Step 47 definition is unavailable. The implementation design covers authenticated user creation, list/search, profile and lifecycle operations, role assignment and encrypted contacts using Steps 44–46. Independent contact verification retains its own approval and acceptance. [Step 47 implementation design](docs/DECISIONS.md#step-47-implementation-design)
 
-Isolated acceptance should exercise legitimate and denied HTTPS requests, tenant isolation, live authorization and MFA freshness, stale updates, audit integrity and response redaction. Build any necessary specialized database routines and their grants and tests with the corresponding backend feature.
+| Substep | Deliverable | Status |
+|---|---|---|
+| 47.1 | Backend implementation with typed FastAPI routes, restricted worker access, encrypted contacts and focused checks. | Pending implementation authorization |
+| 47.2 | Consolidated API acceptance through isolated HTTPS and disposable PostgreSQL, with results submitted for completion approval. | Pending |
 
 ## Production release gates
 
@@ -178,3 +181,4 @@ Isolated acceptance should exercise legitimate and denied HTTPS requests, tenant
 | 2026-12-22 | Management approved the isolated Step 46 design. Delivered 46.1 database routines in 0013 and passed focused PostgreSQL checks. | Step 46.2 consolidated database acceptance pending. 44/180 confirmed. Backend integration and production gates remain pending. |
 | 2026-12-22 | Step 46.2 consolidated database acceptance passed against migration 0013. | Step 46 submitted for management completion approval. Overall progress remains 44/180. |
 | 2026-12-22 | Management approved Step 46 and closed the planned database foundation phase for isolated development. | 45/180 completed. Functional backend development is current. Step 47 is proposed and production gates remain open. |
+| 2026-12-22 | Management approved Step 47 scope. Recorded the implementation design and the 47.1/47.2 delivery plan. | 45/180 completed. Implementation and acceptance remain pending. |
