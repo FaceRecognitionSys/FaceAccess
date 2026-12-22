@@ -171,7 +171,8 @@ The isolated PostgreSQL 17.12 suite passed with Python 3.11.9, the pinned activa
 | A07 | Completed in Step 43.6c. The [focused claims fixture](activation_flow_claims.sql) verifies exact state/version changes, claim and handle binding, expired/stale result denial, password and TOTP budgets across reissues, lock progression/expiration, verifier-unavailable closure and removal of claim/digest state. Earlier actual claim-expiry, password exhaustion and activation results remain valid. |
 | A08 | Completed in Step 43.6d. The [focused password-proof fixture](activation_password_proof.sql) verifies password-verifier-only result authority, exact original credential/claim, old-handle denial, elapsed lock reset, fresh proof/approval, scoped pending-factor storage and expiry, malformed envelope/UUID rejection and verified factor replacement denial. Earlier genuine Argon2id, AES-GCM and setup-claim evidence remains valid. |
 | A09 | Completed in Step 43.6e. The [focused first-counter fixture](activation_first_counter.sql) verifies current/previous counter acceptance, invalid and replayed counter denial, exact factor/envelope/key binding, expired/revoked/locked state denial, atomic user/factor/flow changes, exact protected activation receipt and preservation of unrelated identity and session state. Earlier genuine TOTP, concurrent confirmation and final-audit rollback evidence remains valid. |
-| A10–A13 | Tested competing TOTP verification, observed a delayed verifier waiting on cancellation's advisory lock, proved cancellation/hold and expiry deny stale work, and verified protected cleanup and reissue. An injected final audit failure rolled back user, pending factor and flow writes. Tested lost challenge delivery and exact-ID reconciliation, and generic audit writer denial for all 10 reserved actions. Other stage-specific injected failures and explicit generic update/delete probes remain pending. |
+| A10 | Completed in Step 43.6f. The [focused concurrency fixture](activation_concurrency.py) observed 12 blocked authenticated connections across issuance, duplicate UUID, password/MFA claim, activation/hold, timeout and cleanup races. A committed claim survived abrupt worker-process exit; a real deadline elapsed before stale-result rejection and safe replacement. Earlier concurrent redemption/confirmation and cancellation-first evidence remains valid. |
+| A11–A13 | An injected final audit failure rolled back user, pending factor and flow writes. Prior tests verified cancellation, hold, protected factor cleanup and reissue, lost challenge delivery, exact-ID reconciliation and generic audit writer denial for all 10 reserved actions. Further stage-specific injected failures and explicit generic update/delete probes remain pending. |
 | V01–V08 | Real unique-salt Argon2id verification with NFC and exact profiles, excessive-cost rejection, AES-GCM/KMS contract round-trip and swapped or tampered envelope rejection, an RFC 6238 vector and real concurrent OTP verification passed with synthetic identity and wrapped-key fixtures. Isolated IdP assurance, browser cookies/CSRF/origin and secure delivery, shared admission and outage behavior, actual KMS workload rights, clock fault testing, KDF benchmarking and cross-service logging reviews remain pending. |
 
 Run the [catalog checks](activation_catalog.sql) and [worker integration](activation_integration.py) via the harness. Extend the missing cases below before closing Step 43. Production decisions O02/O10/O11 and the related operational gates require separate approval.
@@ -289,6 +290,28 @@ Passed on disposable PostgreSQL 17.12 on 2026-12-22. The harness applied migrati
 | Replay and duplication | The exact consumed result and a later counter could not reopen the completed flow. New issuance was denied for an already activated original subject. Earlier concurrent confirmation and final-audit rollback results established serialization and failure atomicity. |
 
 All focused assertions passed. No implementation defect or migration change was required. Fixture mutations rolled back and the temporary cluster, test data and generated credentials were removed. Remaining concurrency and operational acceptance cases are tracked under A10–A13 and the provider verification criteria.
+
+### Step 43.6f focused A10 run
+
+```powershell
+# Use Python 3.11 with the pinned Psycopg driver from backend/requirements-activation.txt.
+python -m pip install 'psycopg[binary]==3.3.3'
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 9 -ConcurrentActivationOnly -ActivationPython (Get-Command python).Source
+```
+
+Passed on 2026-12-22 using disposable PostgreSQL 17.12, Python 3.11.9 and Psycopg 3.3.3. The harness applied migrations 0001–0009 once for setup and created distinct authenticated non-superuser provisioning, authentication, platform, password and MFA test logins with temporary SCRAM credentials. Concurrent API calls used separate backend sessions. The test checked `pg_stat_activity`, `pg_blocking_pids` and matching advisory lock keys in `pg_locks` before releasing each leader transaction. In total, it observed **12 blocked connections, 11 advisory-lock waits and one transaction-ID wait**.
+
+| Observed interleaving | Result |
+|---|---|
+| Competing issuance for the same tenant | The second issue waited on the tenant advisory lock; one flow and issuance receipt committed. The uncommitted leader was invisible to the observer. |
+| Duplicate UUID across two eligible tenants | The second issuer held its own tenant advisory lock and waited on the conflicting transaction ID. The first committed the globally unique flow; the losing tenant had no new flow. |
+| Competing password success and failure results | Two waiting result connections retained no authority after the first proof committed. Only its handle rotation and success receipt persisted; the losing failure left the credential counter at zero. |
+| Competing setup and verification claims | Each MFA claim race serialized on the tenant lock. The leader's exact claim/version committed and the follower returned BUSY; setup charged no verification attempt and the first verification claim charged one. |
+| Activation-first and hold-first | Activation committed ahead of both waiting cancellation and hold requests, which were denied. The platform status returned ACTIVATED. In the reverse hold-first race, the waiting verifier was denied and the factor remained unverified. Prior cancellation-first and competing real TOTP verification results were reused. |
+| Abrupt worker exit and actual claim expiry | A separate authenticated process committed its TOTP claim and exited abruptly; its database connection disappeared while the claim persisted. A competing claim and premature timeout were denied. The test waited for the actual database 30-second deadline without altering timestamps. Expired-claim takeover, late result and issue-before-terminal requests were denied. |
+| Timeout, cleanup and replacement | The timeout leader committed before waiting stale-worker and premature-issue requests, which were denied. A separate cleanup leader revoked the old pending factor before the waiting fresh issue committed. The new flow had fresh evidence/UUID and no inherited claim or factor. The resumed old worker could advance neither flow, while the replacement's legitimate confirmation activated once and preserved the revoked factor. |
+
+No implementation defect or migration change was required. A09 and the other acceptance suites were outside this run. The temporary cluster stopped and its data and generated credentials were removed.
 
 ### Database acceptance
 

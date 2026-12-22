@@ -10,11 +10,12 @@ param(
     [switch]$IdentityChallengeOnly,
     [switch]$FlowClaimsOnly,
     [switch]$PasswordProofOnly,
-    [switch]$FirstCounterOnly
+    [switch]$FirstCounterOnly,
+    [switch]$ConcurrentActivationOnly
 )
 
 $ErrorActionPreference = 'Stop'
-$focusedSuites = @($CredentialConstraintsOnly, $FlowConstraintsOnly, $OriginalBindingOnly, $IdentityChallengeOnly, $FlowClaimsOnly, $PasswordProofOnly, $FirstCounterOnly) | Where-Object { $_ }
+$focusedSuites = @($CredentialConstraintsOnly, $FlowConstraintsOnly, $OriginalBindingOnly, $IdentityChallengeOnly, $FlowClaimsOnly, $PasswordProofOnly, $FirstCounterOnly, $ConcurrentActivationOnly) | Where-Object { $_ }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
 }
@@ -22,7 +23,7 @@ if ($focusedSuites.Count -gt 0 -and $ThroughMigration -ne 9) {
     throw 'Activation acceptance tests require the migration 0009 prefix.'
 }
 $fullActivationSuite = $ThroughMigration -eq 9 -and $focusedSuites.Count -eq 0
-if ($fullActivationSuite) {
+if ($fullActivationSuite -or $ConcurrentActivationOnly) {
     if (-not $ActivationPython) { throw 'Specify the Python executable with the pinned activation test dependencies.' }
     $ActivationPython = (Resolve-Path -LiteralPath $ActivationPython).Path
 }
@@ -44,6 +45,30 @@ $shutdownVerified = $false
 function Invoke-Pg([string]$Name, [string[]]$PgArguments) {
     & (Join-Path $PostgresBin "$Name.exe") @PgArguments
     if ($LASTEXITCODE -ne 0) { throw "$Name exited with code $LASTEXITCODE." }
+}
+
+function New-ActivationTestLogins([hashtable]$Roles) {
+    foreach ($entry in $Roles.GetEnumerator()) {
+        $login = "fa_step43_$($entry.Key)"
+        $password = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+        [IO.File]::AppendAllLines($passFile, [string[]]@(
+            ('127.0.0.1:{0}:{1}:{2}:{3}' -f $port, $database, $login, $password)
+        ), [Text.Encoding]::ASCII)
+        "CREATE ROLE $login LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '$password'; GRANT $($entry.Value) TO $login WITH INHERIT TRUE, SET FALSE, ADMIN FALSE;" |
+            & $psql @adminConnection -q -f - 2>$null
+        $loginExit = $LASTEXITCODE
+        Remove-Variable password
+        if ($loginExit -ne 0) { throw 'Temporary activation test login setup failed.' }
+    }
+}
+
+function Invoke-ActivationConcurrency {
+    New-ActivationTestLogins @{
+        provisioning = 'faceaccess_provisioning'
+        authentication = 'faceaccess_authentication'
+    }
+    & $ActivationPython -B tests/database/activation_concurrency.py $port $admin
+    if ($LASTEXITCODE -ne 0) { throw 'A10 activation concurrency integration failed.' }
 }
 
 function Assert-MigrationRejected([string]$Reason) {
@@ -280,11 +305,11 @@ try {
         '-f', 'database/bootstrap/03_provision_extensions.sql')
     Invoke-Pg psql $extensionBootstrap
     if ($fullActivationSuite) { Invoke-Pg psql $extensionBootstrap }
-    $versions = if ($FlowConstraintsOnly -or $OriginalBindingOnly -or $IdentityChallengeOnly -or $FlowClaimsOnly -or $PasswordProofOnly -or $FirstCounterOnly) { @(9) } else { 2..$ThroughMigration }
+    $versions = if ($focusedSuites.Count -gt 0 -and -not $CredentialConstraintsOnly) { @(9) } else { 2..$ThroughMigration }
     foreach ($version in $versions) {
         ConvertTo-Json -InputObject $manifest[0..($version - 1)] |
             Set-Content -LiteralPath (Join-Path $migrations 'manifest.json') -Encoding utf8
-        if ($version -eq 9 -and -not ($FlowConstraintsOnly -or $OriginalBindingOnly -or $IdentityChallengeOnly -or $FlowClaimsOnly -or $PasswordProofOnly -or $FirstCounterOnly)) {
+        if ($version -eq 9 -and ($fullActivationSuite -or $CredentialConstraintsOnly)) {
             Invoke-Pg psql ($adminConnection + @('-c', @'
 INSERT INTO faceaccess.user_credential
     (organization_id, user_id, credential_type, mfa_secret_encrypted, mfa_key_ref, revoked_at)
@@ -325,6 +350,15 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
         }
         if ($FirstCounterOnly) {
             Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/activation_first_counter.sql'))
+            continue
+        }
+        if ($ConcurrentActivationOnly) {
+            New-ActivationTestLogins @{
+                platform = 'faceaccess_activation_approval'
+                password = 'faceaccess_admin_password_verifier'
+                mfa = 'faceaccess_admin_mfa_verifier'
+            }
+            Invoke-ActivationConcurrency
             continue
         }
         $firstHistory = @(Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $historyQuery)))
@@ -406,22 +440,10 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
             foreach ($policy in $previousPolicies) {
                 if ($currentPolicies -cnotcontains $policy) { throw 'An existing RLS policy definition changed.' }
             }
-            $testRoles = @{
+            New-ActivationTestLogins @{
                 platform = 'faceaccess_activation_approval'
                 password = 'faceaccess_admin_password_verifier'
                 mfa = 'faceaccess_admin_mfa_verifier'
-            }
-            foreach ($entry in $testRoles.GetEnumerator()) {
-                $login = "fa_step43_$($entry.Key)"
-                $password = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
-                [IO.File]::AppendAllLines($passFile, [string[]]@(
-                    ('127.0.0.1:{0}:{1}:{2}:{3}' -f $port, $database, $login, $password)
-                ), [Text.Encoding]::ASCII)
-                "CREATE ROLE $login LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '$password'; GRANT $($entry.Value) TO $login WITH INHERIT TRUE, SET FALSE, ADMIN FALSE;" |
-                    & $psql @adminConnection -q -f - 2>$null
-                $loginExit = $LASTEXITCODE
-                Remove-Variable password
-                if ($loginExit -ne 0) { throw 'Temporary activation test login setup failed.' }
             }
             Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/activation_catalog.sql'))
             Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/activation_credential_constraints.sql'))
@@ -433,6 +455,7 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
             Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/activation_first_counter.sql'))
             & $ActivationPython -B tests/database/activation_integration.py $port $admin
             if ($LASTEXITCODE -ne 0) { throw 'Activation integration failed.' }
+            Invoke-ActivationConcurrency
             Test-MigrationRunner $previousHistory
         }
     }
