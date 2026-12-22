@@ -239,9 +239,37 @@ Validate a single email address, trim outer whitespace and normalize the domain 
 
 Management accepted the consolidated Step 47.2 evidence at `71f0e63` and approved Step 47 completion for development and isolated testing. Overall progress is 46/180. Production ingress and worker supervision, independent contact verification and delivery, key custody and rotation, trusted time, retention and all existing production gates remain open.
 
-## Proposed Step 48 scope
+## Step 48 implementation design
 
-The historical Step 48 covers environment configuration. The active proposal reuses the verified isolated setup and advances the facility features from the recovered roadmap. Tenant-scoped locations, zones and access points supply the hierarchy needed for later device registration and entitlement configuration. Reuse existing tables, composite keys, forced RLS and Step 44–47 administrator infrastructure. Use a scoped facilities capability and service routines, validate parent relationships and IANA time zones, protect history, and audit mutations atomically. Preserve outstanding FR05–FR07 work and all other requirements and release gates. Scope approval and implementation are pending. [Roadmap proposal](../ROADMAP.md#proposed-step-48--tenant-facilities-management-api)
+**Management approved the scope.** The active step delivers location, zone and access-point administration using the existing 0013 schema and Step 44–47 administrator app. The recovered roadmap lists environment configuration at historical Step 48. Reuse the tested configuration. Device enrollment, entitlement management and physical gate control remain in their corresponding delivery steps.
+
+### API contract
+
+Use protected JSON POST endpoints under `/admin/facilities/{resource}/{operation}` with fixed resource names `locations`, `zones` and `access-points`. All bodies include `organization` and require the existing Bearer JWT, HTTPS, origin and CSRF controls.
+
+| Operation | Additional request fields | Success |
+|---|---|---|
+| `create` | Nonzero `request_id` and the resource fields below. | 201 with facility record |
+| `list` | Optional `after` (default 0), literal name `prefix`, `effective_active` and parent ID filter for zones or access points. Omitting the state filter lists both states. | 200 with up to 50 `items` ordered by ID and nullable `next_after` |
+| `get` | Resource ID. | 200 with facility record, including inactive records |
+| `update` | Resource ID, `request_id`, offset-aware `expected_updated_at` and full editable fields below. | 200 with updated record |
+| `deactivate` | Resource ID, `request_id` and `expected_updated_at`. The routine requires the row to be active locally. | 200 with updated record |
+
+Records expose the resource ID, descriptive fields, parent ID where applicable, `is_active`, computed `effective_active`, and `updated_at`. Access-point records also expose read-only reported `status`. Locations accept name, address and IANA `time_zone`. Zones accept name and nullable description, plus `location_id` on create. Access points accept name plus `zone_id` and type (`DOOR`, `GATE` or `TURNSTILE`) on create. Tenant, parent, type, creation timestamp and hardware status are outside the edit contract. Retire and recreate a facility to change its historical parent or a point's type.
+
+Use strict bounded models. Validate positive signed-bigint IDs, allow 0 only for the initial cursor, reject blank names or addresses, control characters and unexpected fields, and apply existing bounds of 100 characters for names and 255 for address and description. Trim names and respect existing scoped uniqueness. Validate time-zone names in the application against IANA zone data and in SQL against recognized allowed zone names. Reject offsets and abbreviations as substitutes for names. Preserve microsecond revisions. Reuse generic 403 for denied, stale or inaccessible operations, redacted 422 for malformed input, 413 for body limits, 429 for admission limits and 503 for temporary service failures.
+
+### Database, dependencies and safety
+
+- Reuse `manage_locations` for all three resources and existing live session checks. Require the general fifteen-minute MFA window for reads and five-minute freshness for writes. Bind authorized tenant, actor, session and JWT expiry in the gateway and pass them over private IPC to a dedicated restricted facilities worker. Add only reviewed routine and column grants with a non-login owner under the existing forced RLS. Preserve existing tables and migration checksums.
+- Use the existing tenant advisory lock and tenant-scoped parent joins. Check active organization and ancestors for creation and edits. Lock relevant rows in location–zone–point order, validate revision and dependencies, and recheck live authorization before committing. Composite keys and immutable hierarchy protect identity. Reserve mutation success per tenant/request and audit actor, action, target, changed field names, state transition and affected command counts atomically. Record generic denials for verified actors. Roll back on audit or dependent update failure.
+- Deactivation sets only the selected row inactive. Effective activity requires an active tenant, location, zone and point along the relevant path. Descendants immediately become ineligible for new entry without losing their local state or relationships. Keep devices, entitlements, command outcomes, access events and audit history. Ordinary APIs expose neither hard deletion nor reactivation. Reject time-zone changes that would reinterpret non-revoked current or future local-time schedules until those dependencies are resolved. Keep stored historical time-zone snapshots intact.
+- In the same transaction, cancel affected unissued pending central entry `OPEN` commands on deactivation or on an allowed time-zone change. Preserve acknowledged outcomes, safety `CLOSE`/`STOP` commands and independent local emergency egress. Future entry authorizers and dispatchers must revalidate the full active hierarchy under the same lock before issuance or dispatch, including after cache or worker restart. Deny entry when the hierarchy cannot be verified. Step 48 verifies database eligibility and command state using isolated fixtures. Hardware behavior retains separate acceptance.
+
+| Delivery | Acceptance |
+|---|---|
+| 48.1 Database routines and backend implementation | Add scoped routines, grants, protected audit and typed routes over the existing worker design. Run focused positive and denial checks with disposable PostgreSQL and isolated HTTPS. |
+| 48.2 Consolidated acceptance testing | Verify the full hierarchy, tenant and capability denial, time-zone and dependency constraints, stale and concurrent changes, inherited denial, pending-entry cancellation, egress and history preservation, audit rollback, and compatibility with Steps 44–47. Submit isolated results for management completion review. |
 
 ## Proposed administrator authentication and activation (O02, O10, O11)
 
