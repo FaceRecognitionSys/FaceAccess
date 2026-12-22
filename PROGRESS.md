@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 42** (initial administrator password enrollment, migration 0008) |
 | Overall progress | **41/180 steps completed (22.78%); 139 remaining** |
-| Next step | **Step 43.7 — Remaining application and provider acceptance (V01–V08)**, pending authorization |
+| Next step | **Management approval of the Step 43.7 completion plan**, then proposed 43.7a |
 | Verification baseline | Fetched GitHub `development` at `cc710fe` with zero local divergence. The manifest now includes 0009 for development and isolated testing. |
 | Test evidence | [Step 43 test record](tests/database/README.md#planned-migration-0009-activation-acceptance), isolated PostgreSQL 17.12 and Python 3.11.9, with all 23 application tables and one additional private flow relation. |
 
@@ -102,7 +102,17 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 ## Next milestone
 
-**Step 43.7 — Remaining application and provider acceptance (V01–V08).** When authorized, reconcile earlier cryptographic and worker evidence with the V01–V08 checklist and pursue the remaining protected provider, browser and operational integration checks in focused substeps. Production settings and approvals remain pending. Step 43 is open and the roadmap count remains 41/180.
+**Step 43.7 plan submitted for management approval.** All eight V criteria remain required. A01–A13 are complete. Existing genuine crypto and worker results cover the core activation path with synthetic providers. The remaining work is protected application and provider integration, operational failure testing and consolidated evidence review. See the [criterion-by-criterion plan and blockers](ROADMAP.md#step-437-proposed-completion-plan).
+
+| Proposed package | Scope | Estimate |
+|---|---|---|
+| 43.7a | Isolated approval, initial enrollment, protected browser and one-time QR handoffs. | 3–5 engineer-days |
+| 43.7b | Verifier bounds and clock faults, KMS custody, shared admission and separated workloads. | 3–5 engineer-days |
+| 43.7c | Protected end-to-end failure and redaction coverage, evidence reconciliation and management review. | 2–3 engineer-days |
+
+The estimate totals 8–13 engineer-days of isolated delivery, with one target commit per package. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
+
+**Exact next task after approval — 43.7a.** Confirm the isolated identity, evidence and delivery fixtures, then implement and verify the first protected enrollment/activation handoff together with its browser and QR boundaries. Record blocked criteria explicitly if a dependency is unavailable. Step 43 remains open at 41/180.
 
 ## Change log
 
@@ -138,3 +148,4 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 | 2026-12-22 | Fetched `development` at `8742d65` and completed Step 43.6h. Focused A12 passed on disposable PostgreSQL 17.12 with authenticated services and a restricted retention test login. Verified standalone and active-flow holds, manual/deadline closure, pending factor unusability before cleanup, exact one-time revocation, verified-factor protection, reissue gating, protected audit update/delete denial with positive controls and genuine historical FK restrictions. Corrected a missing test-only CHECK helper grant on the first run; the rerun passed. Reused prior actual expiry, concurrency and FK evidence. No implementation defect or migration change. Both temporary clusters and credentials were removed. Next unfinished task 43.6i (A13), pending authorization. Overall progress remains 41/180. |
 | 2026-12-22 | Fetched `development` at `5983d82` and completed Step 43.6i. The focused A13 suite passed twice on disposable PostgreSQL 17.12; the expanded run exercised 108 owner/action/phase combinations, 324 malformed/secret metadata denials, four duplicate receipt denials, exact audit and credential ACLs, pending-only updates, 20 direct helper denials and 16 unknown-locator denials without fabricated records. Reused earlier generic audit forgery and A12 protected update/delete evidence. Non-login owners were assumed only by the isolated cluster owner in rollback transactions; routine evidence and direct helper probes used separately authenticated service logins. Both clusters and credentials were removed. No implementation defect or migration change. A05–A13 complete; next unfinished task Step 43.3 (remaining A04), pending authorization. Overall progress remains 41/180. |
 | 2026-12-22 | Fetched `development` at `36acb4c` and completed the remaining A04 checks in Step 43.3 on disposable PostgreSQL 17.12. Verified 18 exact API signatures and ACLs, 126 unauthorized calls from eight authenticated service logins, role and object restrictions, closed PUBLIC ACLs, non-login owner boundaries, invalid/fabricated/stale context handling, connection reuse, verifier-only secret projection and compatibility with the existing 23-table forced RLS baseline. The first run exposed a test-only quoted bigint type alias; the corrected run passed. Reused A01–A13 evidence without rerunning unrelated suites. Both clusters and generated credentials were removed. No implementation defect or migration change. Database acceptance A01–A13 is complete; Step 43.7 (remaining V01–V08) is next, pending authorization. Overall progress remains 41/180. |
+| 2026-12-22 | Fetched development at `cf875b1` and reconciled V01–V08 with the approved specification, implementation and committed acceptance evidence. Proposed 43.7a–43.7c with provider inputs, an 8–13 engineer-day isolated estimate and a separate production-validation estimate. Documentation review only. No features or tests were run or changed. Pending management approval, then 43.7a. Step 43 remains open at 41/180. |
