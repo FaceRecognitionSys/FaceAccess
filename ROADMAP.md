@@ -13,7 +13,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 | Latest completed step | **Step 45 — Tenant Administrative Authorization and Role Management** (development and isolated testing only) |
 | Overall completion | **44 of 180 steps (24.44%)** |
 | Next step | **Step 46 — Tenant User Management Database Routines** |
-| Next task | Step 46.2 — consolidated isolated user-management database acceptance, when authorized. |
+| Next task | Management review of the Step 46 isolated database acceptance results. |
 
 The original 180-step roadmap is referenced by the project manager but is absent from the current repository and available Git history. The exact original wording of Steps 42–43 and individual earlier statuses have yet to be recovered. The verified 40-step baseline plus Steps 42, 43, 44 and 45 gives 44 completed steps. This phase summary and the verified checkpoint are the current repository record. The approved Step 44, Step 45 and Step 46 scopes follow the current architecture. Reconcile it with the original plan if recovered. Preserve its numbering and evidenced statuses. Do not infer which earlier individual steps are outstanding from the aggregate count.
 
@@ -126,12 +126,12 @@ The substeps count once toward the original 180-step total after acceptance and 
 
 ## Step 46 — Tenant User Management Database Routines
 
-**Scope and design approved by management for isolated development. Step 46.1 implemented and passed focused database checks. Step 46.2 remains pending.** The original Step 46 wording is unavailable. Build on the 23 application tables, forced RLS, provisioning, authentication and role administration through 0012. The [database implementation design](docs/DECISIONS.md#step-46-implementation-design) establishes the secure user-management foundation for FR01, FR02 and FR30.
+**Management approved the scope and design for isolated development. Steps 46.1 and 46.2 passed database verification. Step 46 awaits management completion approval.** The original Step 46 wording is unavailable. The user-management routines build on the 23 application tables, forced RLS, provisioning, authentication and role administration through 0012. The [database design](docs/DECISIONS.md#step-46-implementation-design) covers FR01, FR02 and FR30.
 
 | Substep | Scope and acceptance | Status |
 |---|---|---|
 | 46.1 | Database implementation of restricted user creation, bounded list/search, profile and encrypted-contact contracts, suspension/reactivation, soft deletion, protected role assignment, dependent invalidation and atomic audit. Reuse the existing tenant lock, role/session checks and table schema; add only reviewed routines, grants and policies. Run focused database checks on a disposable cluster. | Implemented with bootstrap 09 and migration 0013. [Focused checks passed](tests/database/README.md#step-461-tenant-user-management-smoke-check) on disposable PostgreSQL 17.12. |
-| 46.2 | One consolidated database acceptance package covering operations, least privilege, protected identities, ciphertext and verification boundaries, lifecycle/history constraints, actual concurrency, session/access invalidation, rollback/redaction and prior migration compatibility. Submit development completion for management approval. | Pending |
+| 46.2 | One consolidated database acceptance package covering operations, least privilege, protected identities, ciphertext and verification boundaries, lifecycle/history constraints, actual concurrency, session/access invalidation, rollback/redaction and prior migration compatibility. Submit development completion for management approval. | [Passed on disposable PostgreSQL 17.12](tests/database/README.md#step-462-consolidated-tenant-user-management-acceptance). Submitted for management approval. |
 
 The original 180-step total is preserved. The two substeps count once after acceptance and management approval. The tested contracts support subsequent functional backend integration. General credential enrollment/recovery, operational contact verification, full retention/erasure, facilities, entitlements, device, biometric and notification services and production deployment retain their separate approval and acceptance requirements.
 
@@ -170,3 +170,4 @@ The original 180-step total is preserved. The two substeps count once after acce
 | 2026-12-22 | Management approved Step 45 completion at verified checkpoint 4595f8c for development and isolated testing. Proposed Step 46 user-management database scope. | 44/180 completed. Original numbering and production gates preserved. |
 | 2026-12-22 | Management approved Step 46 scope; documented the database-first design and 46.1/46.2 delivery plan at 3f1db52. | Implementation and consolidated testing pending. Step 45 remains the latest completion, 44/180. Original numbering and production gates preserved. |
 | 2026-12-22 | Management approved the isolated Step 46 design. Delivered 46.1 database routines in 0013 and passed focused PostgreSQL checks. | Step 46.2 consolidated database acceptance pending. 44/180 confirmed. Backend integration and production gates remain pending. |
+| 2026-12-22 | Step 46.2 consolidated database acceptance passed against migration 0013. | Step 46 submitted for management completion approval. Overall progress remains 44/180. |

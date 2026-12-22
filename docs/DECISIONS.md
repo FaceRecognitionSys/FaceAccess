@@ -147,7 +147,7 @@ The five-minute freshness and conservative delegation set are approved for isola
 
 ## Step 46 implementation design
 
-**Management approved the scope and detailed database-first design for isolated development.** Step 46.1 is implemented and passed focused database checks on 2026-12-22. Step 46.2 consolidated acceptance remains pending. The design applies under D06/D08, O02/O06/O10/O11 and O14 and reuses the original activated Administrator and existing 0012 authorization foundation. The original Step 46 definition is unavailable. Preserve FR01–FR34 and NFR01–NFR12. See the [two-substep roadmap](../ROADMAP.md#step-46--tenant-user-management-database-routines).
+**Management approved the scope and detailed database-first design for isolated development.** Step 46.1 implementation and Step 46.2 consolidated acceptance passed on 2026-12-22. Management completion approval remains pending. The design applies under D06/D08, O02/O06/O10/O11 and O14 and reuses the original activated Administrator and existing 0012 authorization foundation. The original Step 46 definition is unavailable. Preserve FR01–FR34 and NFR01–NFR12. See the [two-substep roadmap](../ROADMAP.md#step-46--tenant-user-management-database-routines).
 
 ### Database operation contracts
 
@@ -196,7 +196,7 @@ Use existing audit_log, reserved USER action-specific insert policies and restri
 
 **46.1 — Database implementation.** Delivered bootstrap 09 and additive migration 0013 with seven restricted user routines, compatible 0012 assignment and private dependent invalidation and audit. The [focused suite](../tests/database/README.md#step-461-tenant-user-management-smoke-check) passed on disposable PostgreSQL 17.12 using actual authenticated non-superuser service connections. Verified profile/search/contact boundaries, both session-family revocations, terminal deletion and related biometric/entry/notification cleanup, history and audit rollback. The existing role guard, tenant lock, RLS, 23 application tables, activation relation and 0001–0012 checksums are preserved. Backend routes, general credential onboarding, independent contact verification provider, full retention worker and hardware dispatch remain separate functionality.
 
-**46.2 — Consolidated acceptance.** Use one disposable PostgreSQL 17.12 test package with synthetic records, restricted authenticated roles, actual tenant-lock waits and existing Step 43–45 fixtures/evidence:
+**46.2 — Consolidated acceptance.** Passed using one disposable PostgreSQL 17.12 package with synthetic records, restricted authenticated roles, actual tenant-lock waits and existing Step 43–45 fixtures and evidence. Verified database permissions, authorization deadlines, concurrency, dependent invalidation and history, protected audit, rollback and redaction. The test record contains the command and results. [Step 46.2 evidence](../tests/database/README.md#step-462-consolidated-tenant-user-management-acceptance)
 
 | Group | Required isolated result |
 |---|---|
@@ -206,7 +206,7 @@ Use existing audit_log, reserved USER action-specific insert policies and restri
 | Lifecycle and history | Both session methods and full token families revoked; direct permissions/terms suspended or revoked as specified, shared grants/unrelated users and prior revoked states preserved. Reactivation does not restore suspended grants, revoked sessions or cancelled work; deleted is terminal. Soft deletion closes consent, deletes templates with protected history, clears contacts, cancels pending affected OPEN commands and active jobs; protected users, finalized records and independent egress unaffected. |
 | Atomicity and concurrency | Real separate connections exercise competing profile/role/state changes, expiry while waiting, suspension/deletion vs dependent authorization and stale result/claim, and retry/duplicate correlation. Roll back all profile, dependent and receipt state upon fault, timeout, explicit rollback or audit failure. Verify lawful metadata, forgery/tamper denial, no secret or personal data leakage, migration reruns and unchanged checksums and prior 43–45 compatibility. |
 
-Step 46 counts once after consolidated acceptance and management approval. Overall progress remains 44/180. The tested database contracts can then support functional backend user-management APIs while production MFA/step-up and recovery, protected administrator appointment, external identity and contact verification, signer/KMS custody, workload/ingress isolation, trusted time, retention/erasure, notification-provider and hardware safety/revalidation gates remain outstanding (O02/O05/O06/O09/O10/O11/O14). No production settings are approved by this proposed detailed design.
+Step 46 is submitted for management approval of development and isolated testing. Overall progress remains 44/180 until that approval is recorded. The tested database contracts can then support functional backend user-management APIs. Production MFA/step-up and recovery, protected administrator appointment, external identity and contact verification, signer/KMS custody, workload/ingress isolation, trusted time, retention/erasure, notification-provider and hardware safety/revalidation gates remain outstanding (O02/O05/O06/O09/O10/O11/O14).
 
 ## Proposed administrator authentication and activation (O02, O10, O11)
 
