@@ -13,11 +13,12 @@ param(
     [switch]$FirstCounterOnly,
     [switch]$ConcurrentActivationOnly,
     [switch]$RollbackReconciliationOnly,
-    [switch]$CancellationCleanupOnly
+    [switch]$CancellationCleanupOnly,
+    [switch]$AuditIsolationOnly
 )
 
 $ErrorActionPreference = 'Stop'
-$focusedSuites = @($CredentialConstraintsOnly, $FlowConstraintsOnly, $OriginalBindingOnly, $IdentityChallengeOnly, $FlowClaimsOnly, $PasswordProofOnly, $FirstCounterOnly, $ConcurrentActivationOnly, $RollbackReconciliationOnly, $CancellationCleanupOnly) | Where-Object { $_ }
+$focusedSuites = @($CredentialConstraintsOnly, $FlowConstraintsOnly, $OriginalBindingOnly, $IdentityChallengeOnly, $FlowClaimsOnly, $PasswordProofOnly, $FirstCounterOnly, $ConcurrentActivationOnly, $RollbackReconciliationOnly, $CancellationCleanupOnly, $AuditIsolationOnly) | Where-Object { $_ }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
 }
@@ -25,7 +26,7 @@ if ($focusedSuites.Count -gt 0 -and $ThroughMigration -ne 9) {
     throw 'Activation acceptance tests require the migration 0009 prefix.'
 }
 $fullActivationSuite = $ThroughMigration -eq 9 -and $focusedSuites.Count -eq 0
-if ($fullActivationSuite -or $ConcurrentActivationOnly -or $RollbackReconciliationOnly -or $CancellationCleanupOnly) {
+if ($fullActivationSuite -or $ConcurrentActivationOnly -or $RollbackReconciliationOnly -or $CancellationCleanupOnly -or $AuditIsolationOnly) {
     if (-not $ActivationPython) { throw 'Specify the Python executable with the pinned activation test dependencies.' }
     $ActivationPython = (Resolve-Path -LiteralPath $ActivationPython).Path
 }
@@ -85,6 +86,11 @@ function Invoke-ActivationCancellationCleanup {
     New-ActivationTestLogins @{ retention = 'faceaccess_retention' }
     & $ActivationPython -B tests/database/activation_cancellation_cleanup.py $port $admin
     if ($LASTEXITCODE -ne 0) { throw 'A12 cancellation and cleanup integration failed.' }
+}
+
+function Invoke-ActivationAuditIsolation {
+    & $ActivationPython -B tests/database/activation_audit_isolation.py $port $admin
+    if ($LASTEXITCODE -ne 0) { throw 'A13 audit and role isolation integration failed.' }
 }
 
 function Assert-MigrationRejected([string]$Reason) {
@@ -398,6 +404,16 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
             Invoke-ActivationCancellationCleanup
             continue
         }
+        if ($AuditIsolationOnly) {
+            New-ActivationTestLogins @{
+                platform = 'faceaccess_activation_approval'
+                password = 'faceaccess_admin_password_verifier'
+                mfa = 'faceaccess_admin_mfa_verifier'
+            }
+            New-ActivationOnboardingTestLogins
+            Invoke-ActivationAuditIsolation
+            continue
+        }
         $firstHistory = @(Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $historyQuery)))
         & $runner -Database $database -Psql $psql
         $rerunHistory = @(Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $historyQuery)))
@@ -496,6 +512,7 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
             Invoke-ActivationConcurrency
             Invoke-ActivationRollback
             Invoke-ActivationCancellationCleanup
+            Invoke-ActivationAuditIsolation
             Test-MigrationRunner $previousHistory
         }
     }

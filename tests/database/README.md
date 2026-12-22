@@ -174,7 +174,7 @@ The isolated PostgreSQL 17.12 suite passed with Python 3.11.9, the pinned activa
 | A10 | Completed in Step 43.6f. The [focused concurrency fixture](activation_concurrency.py) observed 12 blocked authenticated connections across issuance, duplicate UUID, password/MFA claim, activation/hold, timeout and cleanup races. A committed claim survived abrupt worker-process exit; a real deadline elapsed before stale-result rejection and safe replacement. Earlier concurrent redemption/confirmation and cancellation-first evidence remains valid. |
 | A11 | Completed in Step 43.6g. The [focused rollback fixture](activation_rollback.py) verified 13 stage-specific audit faults, explicit outer rollback, actual lock timeout and backend termination, failed/uncertain challenge and QR handoffs, authoritative flow-store failure, before/after-commit response loss and safe non-secret reconciliation. Earlier injected final-audit rollback and actual worker-crash evidence remain valid. |
 | A12 | Completed in Step 43.6h. The [focused lifecycle fixture](activation_cancellation_cleanup.py) verified durable holds, terminal closure, delayed cleanup and revocation, verified factor protection, reissue gating, protected audit update/delete denial and genuine historical FK restrictions. Prior actual expiry, concurrent closure/cleanup and A03 FK evidence remains valid. |
-| A13 | Partially verified. Earlier generic audit writer denial for all 10 reserved actions and A12 protected update/delete probes remain valid. Remaining action/phase-specific audit ownership, metadata and role isolation are the next focused task. |
+| A13 | Completed in Step 43.6i. The [focused audit fixture](activation_audit_isolation.py) verified exact audit owner/phase and credential ACLs, typed metadata and secret-field rejection, protected receipt uniqueness, private helper isolation and no fabricated unknown-locator evidence. Earlier generic audit writer denial for all 10 reserved actions and A12 protected update/delete probes remain valid. |
 | V01–V08 | Real unique-salt Argon2id verification with NFC and exact profiles, excessive-cost rejection, AES-GCM/KMS contract round-trip and swapped or tampered envelope rejection, an RFC 6238 vector and real concurrent OTP verification passed with synthetic identity and wrapped-key fixtures. Isolated IdP assurance, browser cookies/CSRF/origin and secure delivery, shared admission and outage behavior, actual KMS workload rights, clock fault testing, KDF benchmarking and cross-service logging reviews remain pending. |
 
 Run the [catalog checks](activation_catalog.sql) and [worker integration](activation_integration.py) via the harness. Extend the missing cases below before closing Step 43. Production decisions O02/O10/O11 and the related operational gates require separate approval.
@@ -353,6 +353,26 @@ Passed on 2026-12-22 on disposable PostgreSQL 17.12 with Python 3.11.9 and Psyco
 | Historical FK restrictions | Actual retained held and expired flow references denied deletion of the original password, pending factor, provisioning receipt and password enrollment receipt (eight FK violations). Reused A03 comprehensive FK mapping and deletion evidence. |
 
 The aged deadline and inconsistent-terminal cases were explicit disposable fixtures; earlier A07/A10 evidence covers actual elapsed claim expiry and transaction interleavings. No implementation defect or migration change was required. Both temporary clusters stopped and their data and generated credentials were removed. Other acceptance suites were outside this run.
+
+### Step 43.6i focused A13 run
+
+```powershell
+python -m pip install 'psycopg[binary]==3.3.3'
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 9 -AuditIsolationOnly -ActivationPython (Get-Command python).Source
+```
+
+Passed on 2026-12-22 on disposable PostgreSQL 17.12 with Python 3.11.9 and Psycopg 3.3.3. Applied migrations 0001–0009 once per isolated run. Genuine onboarding and activation routines executed under separately authenticated service logins. Direct owner-policy probes used SET LOCAL ROLE from the disposable cluster owner, with valid transaction-local context and rollback; no LOGIN or service grants were added to the non-login definers.
+
+| Area | Observed result |
+|---|---|
+| Audit authority | Verified exact audit INSERT column grants for all five writer owners, no eligibility INSERT or owner UPDATE/DELETE table grant, and 108 owner/action/phase combinations with positive controls and SQLSTATE 42501 denials for unauthorized owners. Tested all ten reserved actions, three claim kinds and five failure phases, plus 18 forged database-principal denials. Reused earlier generic-writer and A12 evidence protection results. |
+| Required metadata and secret isolation | Genuine receipts for all ten actions had only the prescribed keys, correct authenticated service principal, actor and correlation shape. The database rejected 324 malformed or secret-bearing metadata inserts with SQLSTATE 23514, including missing/non-null-required fields, invalid scalar types/values, invalid or missing principal, and extra hash/digest/ciphertext/key/fingerprint/seed/OTP/token keys. |
+| Protected duplicates | Four SQLSTATE 23505 denials for repeated issue correlation in the same and another tenant, repeated hold and repeated activation even with fresh correlation UUIDs. |
+| Credentials | Verified exact SELECT and UPDATE column ACLs for six owners, tenant/type-scoped credential visibility, forbidden secret reads and immutable hash writes. Positive password-result and pending-TOTP updates succeeded only on their permitted credential types; verified/revoked-factor update attempts affected zero rows. All owner mutation probes rolled back. |
+| Private eligibility helpers | Exact EXECUTE ACLs checked for four eligibility helpers against six owners and five actual service identities. Twenty direct helper calls by the authenticated service identities denied with SQLSTATE 42501. Eligibility owner had no tenant initializer grant. |
+| Unknown locator | Eight operations against both an unknown flow in an existing tenant and a nonexistent tenant returned DENIED with no secret payload. Global audit, flow and credential counts remained unchanged. |
+
+The first run passed with 247 malformed/secret metadata denials; the expanded run passed with 324 and added scalar/principal, cross-tenant duplicate and direct helper probes. Both temporary clusters stopped and their data and credentials were removed. No implementation defect or migration change was required. The focused A05–A13 subdivision is complete; remaining A04 checks in Step 43.3, V01–V08 in Step 43.7 and production approvals are still open.
 
 ### Database acceptance
 
