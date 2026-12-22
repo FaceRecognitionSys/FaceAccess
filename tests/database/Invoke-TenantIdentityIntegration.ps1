@@ -12,11 +12,12 @@ param(
     [switch]$PasswordProofOnly,
     [switch]$FirstCounterOnly,
     [switch]$ConcurrentActivationOnly,
-    [switch]$RollbackReconciliationOnly
+    [switch]$RollbackReconciliationOnly,
+    [switch]$CancellationCleanupOnly
 )
 
 $ErrorActionPreference = 'Stop'
-$focusedSuites = @($CredentialConstraintsOnly, $FlowConstraintsOnly, $OriginalBindingOnly, $IdentityChallengeOnly, $FlowClaimsOnly, $PasswordProofOnly, $FirstCounterOnly, $ConcurrentActivationOnly, $RollbackReconciliationOnly) | Where-Object { $_ }
+$focusedSuites = @($CredentialConstraintsOnly, $FlowConstraintsOnly, $OriginalBindingOnly, $IdentityChallengeOnly, $FlowClaimsOnly, $PasswordProofOnly, $FirstCounterOnly, $ConcurrentActivationOnly, $RollbackReconciliationOnly, $CancellationCleanupOnly) | Where-Object { $_ }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
 }
@@ -24,7 +25,7 @@ if ($focusedSuites.Count -gt 0 -and $ThroughMigration -ne 9) {
     throw 'Activation acceptance tests require the migration 0009 prefix.'
 }
 $fullActivationSuite = $ThroughMigration -eq 9 -and $focusedSuites.Count -eq 0
-if ($fullActivationSuite -or $ConcurrentActivationOnly -or $RollbackReconciliationOnly) {
+if ($fullActivationSuite -or $ConcurrentActivationOnly -or $RollbackReconciliationOnly -or $CancellationCleanupOnly) {
     if (-not $ActivationPython) { throw 'Specify the Python executable with the pinned activation test dependencies.' }
     $ActivationPython = (Resolve-Path -LiteralPath $ActivationPython).Path
 }
@@ -78,6 +79,12 @@ function Invoke-ActivationConcurrency {
 function Invoke-ActivationRollback {
     & $ActivationPython -B tests/database/activation_rollback.py $port $admin
     if ($LASTEXITCODE -ne 0) { throw 'A11 activation rollback and reconciliation integration failed.' }
+}
+
+function Invoke-ActivationCancellationCleanup {
+    New-ActivationTestLogins @{ retention = 'faceaccess_retention' }
+    & $ActivationPython -B tests/database/activation_cancellation_cleanup.py $port $admin
+    if ($LASTEXITCODE -ne 0) { throw 'A12 cancellation and cleanup integration failed.' }
 }
 
 function Assert-MigrationRejected([string]$Reason) {
@@ -381,6 +388,16 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
             Invoke-ActivationRollback
             continue
         }
+        if ($CancellationCleanupOnly) {
+            New-ActivationTestLogins @{
+                platform = 'faceaccess_activation_approval'
+                password = 'faceaccess_admin_password_verifier'
+                mfa = 'faceaccess_admin_mfa_verifier'
+            }
+            New-ActivationOnboardingTestLogins
+            Invoke-ActivationCancellationCleanup
+            continue
+        }
         $firstHistory = @(Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $historyQuery)))
         & $runner -Database $database -Psql $psql
         $rerunHistory = @(Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $historyQuery)))
@@ -478,6 +495,7 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
             New-ActivationOnboardingTestLogins
             Invoke-ActivationConcurrency
             Invoke-ActivationRollback
+            Invoke-ActivationCancellationCleanup
             Test-MigrationRunner $previousHistory
         }
     }
