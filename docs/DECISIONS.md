@@ -235,7 +235,9 @@ Validate a single email address, trim outer whitespace and normalize the domain 
 | Delivery | Acceptance |
 |---|---|
 | 47.1 Backend implementation | Implemented and verified through the isolated HTTPS app and disposable PostgreSQL 17.12. The existing assignment endpoint uses its Step 45 worker. A separate user-management IPC response limit accommodates a full page of Unicode profiles. [Focused evidence](../tests/database/README.md#step-471-tenant-user-management-https-smoke-check) |
-| 47.2 Consolidated API acceptance | Reuse Step 44–46 fixtures on disposable PostgreSQL. Exercise all routes over protected HTTPS, including strict validation, bounded pagination, tenant and worker isolation, current session and MFA boundaries, protected identities, stale and concurrent writes, encrypted contact set/remove/read and channel isolation, key/worker failures, audit rollback, redaction and compatibility. Submit results for management completion review. |
+| 47.2 Consolidated API acceptance | Passed over protected HTTPS on disposable PostgreSQL 17.12. Verified all routes, ingress guards and validation, authorization and observed lock waits, both contact channels, audit rollback and redaction, actual database and key-service failures, worker channel loss and Step 43–46 compatibility. The test package reused the existing fixtures and required no implementation or migration changes. [Consolidated evidence](../tests/database/README.md#step-472-consolidated-tenant-user-management-api-acceptance) |
+
+Step 47 is submitted for management completion approval for development and isolated testing. Overall progress remains 45/180. Production ingress and worker supervision, independent contact verification and delivery, key custody and rotation, trusted time, retention and all existing production gates remain open.
 
 ## Proposed administrator authentication and activation (O02, O10, O11)
 

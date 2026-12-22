@@ -640,4 +640,22 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 - A separate contact key process sealed a synthetic email destination under the expected tenant/user/channel AAD. The fixture independently verified the stored ciphertext, checked flag-only readback and explicit removal, and checked protected audit records and PostgreSQL logs for synthetic sensitive canaries.
 - Migration prefixes through 0013 applied and reran with unchanged recorded history. The harness stopped and removed the cluster and disposable credentials.
 
-Step 47.2 remains the consolidated API acceptance run, including both contact channels, fault and rollback coverage and concurrent requests. Production provider and release requirements remain open.
+The consolidated run below reuses the HTTPS fixture and the earlier database evidence.
+
+## Step 47.2 consolidated tenant user management API acceptance
+
+**Passed on 2026-12-22** using Python 3.11.9 and disposable PostgreSQL 17.12. The harness applied and safely reran migration prefixes through 0013, then stopped and removed the isolated cluster and its credentials. No application or database defect required an implementation change.
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 13 -AdministratorLoginOnly -RoleAdministrationOnly -UserManagementOnly -UserManagementApiAcceptance -ActivationPython (Get-Command python).Source
+```
+
+| Acceptance area | Evidence |
+|---|---|
+| HTTPS operations and validation | Exercised all user routes and existing role assignment. Checked origin and CSRF headers, no-store and generic errors, malformed and oversized bodies, strict field and ID types, protected identities, literal search and stable 50+1 Unicode pagination. |
+| Tenant scope, privileges and live authorization | Genuine Step 43 activation and Step 44 login, valid and expired bearer tokens and logout. Wrong tenant and foreign targets denied. Authenticated service logins failed direct secret reads, owner escalation and cross-service routine calls. Requests crossed the five- and fifteen-minute MFA cutoffs during observed advisory lock waits. |
+| Concurrent changes | A role assignment on an independent authenticated connection held the tenant lock while an HTTPS profile update queued. The assigned role survived and the stale profile update was denied. Successful profile changes, suspension, reactivation and terminal soft deletion were verified alongside the prior Step 46 concurrency and historical evidence. |
+| Contact confidentiality and isolation | Verified stored AES-256-GCM ciphertext independently for email and WhatsApp with their own AAD. Checked flag-only reads, explicit removal, channel-specific verification and claim cancellation, and failure when the dedicated key process stopped. |
+| Faults, audit and redaction | A mandatory audit fault rolled back deletion, family revocation and dependent cleanup. The safe retry produced one protected success receipt. During an actual database stop the write returned 503 and left no success receipt or mutation after restart. A closed user-service channel failed safely while the session worker remained available. Responses, audit records and PostgreSQL logs were checked for redacted errors and synthetic sensitive canaries. |
+
+Management completion approval remains pending. This evidence covers isolated development. Live contact verification and delivery, production key custody, deployment supervision and the existing release gates retain separate acceptance.

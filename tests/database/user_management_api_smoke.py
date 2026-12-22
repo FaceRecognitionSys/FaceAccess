@@ -6,9 +6,10 @@ import secrets
 import sys
 import time
 import traceback
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from functools import partial
 from pathlib import Path
+from types import SimpleNamespace
 from uuid import uuid4
 
 import jwt
@@ -28,7 +29,8 @@ from backend.contact_custody import contact_key_provider
 from role_administration_smoke import permission_denied
 
 
-def run(port, admin):
+@contextmanager
+def api_fixture(port, admin):
     verify_target_environment(port)
     require(admin.startswith("fa_test_"), "Unexpected disposable login")
     SERVICE_LOGINS.update({role: f"fa_step43_{role}" for role in ("login_password", "login_mfa", "login_session", "role_admin", "user_admin")})
@@ -71,12 +73,24 @@ def run(port, admin):
         token = issued["access_token"]
         request("probe", {"organization": org}, token=token, status=204)
 
-        def call(path, status=200, **fields):
+        def call(path, status=200, *, bearer=token, **fields):
             now[0] += 300
-            result, _ = request(path, dict({"organization": org}, **fields), token=token, status=status)
+            result, _ = request(path, dict({"organization": org}, **fields), token=bearer, status=status)
             if status >= 400:
                 require(result == {"status": "denied"}, "API error exposed details")
             return result
+
+        yield SimpleNamespace(
+            observer=observer, stack=stack, root=root, directory=target["data"], org=org, subject=subject, foreign=foreign,
+            roles=roles, phc=phc, phrase=phrase, key=key, key_ref=key_ref, key_process=key_process, worker=worker,
+            clients=clients, origin=origin, context=context, request=request, call=call, token=token, refresh=refresh,
+            limiter=limiter, now=now,
+        )
+
+
+def run(port, admin):
+    with api_fixture(port, admin) as f:
+        observer, org, roles, call = f.observer, f.org, f.roles, f.call
 
         def mutate(path, status=200, **fields):
             return call(path, status, request_id=str(uuid4()), **fields)
@@ -87,7 +101,7 @@ def run(port, admin):
         call("users/list", 403, organization=foreign.organization_id)
         call("users/get", 422, user_id=True)
         mutate("users/create", 403, role_id=roles["Administrator"], first_name="Synthetic", last_name="User", username="denied")
-        admit = limiter.bind("user_admin", "user_admin")
+        admit = f.limiter.bind("user_admin", "user_admin")
         require(admit("reserve", stage="user_admin", source="127.0.0.1", organization=org), "Admission fixture failed")
         try:
             call("users/list", 429)
@@ -118,10 +132,10 @@ def run(port, admin):
         flags = mutate("users/contact/read", user_id=uid, channel="EMAIL")
         require(flags == {"channel": "EMAIL", "present": True, "verified": False}, "Incorrect protected contact projection")
         stored = observer.execute("SELECT email_encrypted FROM faceaccess.app_user WHERE organization_id=%s AND user_id=%s", (org, uid)).fetchone()["email_encrypted"]
-        start = len(key_ref) + 2
-        require(stored[:start] == bytes((1, len(key_ref))) + key_ref.encode("ascii"), "Incorrect contact envelope header")
-        aad = f"FA_CONTACT_V1|{org}|{uid}|EMAIL|{key_ref}".encode("ascii")
-        require(AESGCM(key).decrypt(stored[start:start + 12], stored[start + 12:], aad).decode() == destination, "Incorrect stored ciphertext")
+        start = len(f.key_ref) + 2
+        require(stored[:start] == bytes((1, len(f.key_ref))) + f.key_ref.encode("ascii"), "Incorrect contact envelope header")
+        aad = f"FA_CONTACT_V1|{org}|{uid}|EMAIL|{f.key_ref}".encode("ascii")
+        require(AESGCM(f.key).decrypt(stored[start:start + 12], stored[start + 12:], aad).decode() == destination, "Incorrect stored ciphertext")
         profile = mutate("users/contact/write", user_id=uid, expected_updated_at=profile["updated_at"], channel="EMAIL", value=None)
         require(not profile["email_present"], "Contact removal failed")
         profile = mutate("users/suspend", user_id=uid, expected_updated_at=profile["updated_at"])
@@ -139,19 +153,19 @@ def run(port, admin):
         page = call("users/list", prefix="page-")
         require(len(page["users"]) == 50 and len(call("users/list", prefix="page-", after=page["next_after"])["users"]) == 1,
                 "Wide roster exceeded IPC bound or lost pagination")
-        sid = int(jwt.decode(token, options={"verify_signature": False})["sid"])
+        sid = int(jwt.decode(f.token, options={"verify_signature": False})["sid"])
         observer.execute("""UPDATE faceaccess.auth_session SET created_at=clock_timestamp()-interval '6 minutes',
             mfa_verified_at=clock_timestamp()-interval '5 minutes 1 second' WHERE organization_id=%s AND session_id=%s""", (org, sid))
         call("users/list")
         mutate("users/contact/read", 403, user_id=page["users"][0]["user_id"], channel="EMAIL")
-        now[0] += 300
-        request("logout", {"organization": org}, cookie=refresh, status=204)
+        f.now[0] += 300
+        f.request("logout", {"organization": org}, cookie=f.refresh, status=204)
         call("users/list", 403)
         receipts = observer.execute("""SELECT action,metadata::text FROM faceaccess.audit_log WHERE organization_id=%s
             AND outcome='SUCCESS' AND action LIKE 'admin_user_%%'""", (org,)).fetchall()
         require(len(receipts) == 8, "Unexpected successful user-management audit count")
-        absent((destination, local, phc, phrase, stored.hex()), json.dumps([profile, flags, receipts]) +
-               (root / "postgres.log").read_text(encoding="utf-8", errors="replace"))
+        absent((destination, local, f.phc, f.phrase, stored.hex()), json.dumps([profile, flags, receipts]) +
+               (f.root / "postgres.log").read_text(encoding="utf-8", errors="replace"))
         print("47.1 passed: protected HTTPS lifecycle, assignment, restricted worker and admission, wide roster, contact AEAD, audit, MFA and redaction", flush=True)
 
 

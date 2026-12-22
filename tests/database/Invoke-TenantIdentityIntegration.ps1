@@ -25,7 +25,8 @@ param(
     [switch]$RoleAdministrationAcceptance,
     [switch]$UserManagementOnly,
     [switch]$UserManagementAcceptance,
-    [switch]$UserManagementApiSmoke
+    [switch]$UserManagementApiSmoke,
+    [switch]$UserManagementApiAcceptance
 )
 
 $ErrorActionPreference = 'Stop'
@@ -35,6 +36,9 @@ if ($RoleAdministrationAcceptance -and -not $RoleAdministrationOnly) { throw 'Ro
 if ($UserManagementAcceptance -and -not $UserManagementOnly) { throw 'User management acceptance requires -UserManagementOnly.' }
 if ($UserManagementApiSmoke -and (-not $UserManagementOnly -or $UserManagementAcceptance)) {
     throw 'User management API smoke requires -UserManagementOnly and runs separately from database acceptance.'
+}
+if ($UserManagementApiAcceptance -and (-not $UserManagementOnly -or $UserManagementAcceptance -or $UserManagementApiSmoke)) {
+    throw 'User management API acceptance requires -UserManagementOnly and runs as one suite.'
 }
 if ([bool]$RoleAdministrationOnly -ne ($ThroughMigration -ge 12) -or
     ($RoleAdministrationOnly -and (-not $AdministratorLoginOnly -or $AdministratorAcceptance))) {
@@ -536,7 +540,9 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                 New-ActivationTestLogins @{ role_admin = 'faceaccess_role_admin' }
                 if ($UserManagementOnly) {
                     New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin' }
-                    if ($UserManagementApiSmoke) {
+                    if ($UserManagementApiAcceptance) {
+                        & $ActivationPython -B tests/database/user_management_api_acceptance.py $port $admin $PostgresBin
+                    } elseif ($UserManagementApiSmoke) {
                         & $ActivationPython -B tests/database/user_management_api_smoke.py $port $admin
                     } elseif ($UserManagementAcceptance) {
                         & $ActivationPython -B tests/database/user_management_acceptance.py $port $admin
