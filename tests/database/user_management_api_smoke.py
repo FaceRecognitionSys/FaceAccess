@@ -30,7 +30,7 @@ from role_administration_smoke import permission_denied
 
 
 @contextmanager
-def api_fixture(port, admin):
+def api_fixture(port, admin, *, facilities=False):
     verify_target_environment(port)
     require(admin.startswith("fa_test_"), "Unexpected disposable login")
     SERVICE_LOGINS.update({role: f"fa_step43_{role}" for role in ("login_password", "login_mfa", "login_session", "role_admin", "user_admin")})
@@ -67,6 +67,11 @@ def api_fixture(port, admin):
                        administration=PrivateClient(administration),
                        user_management=PrivateClient(worker, response_limit=USER_ADMIN_RESPONSE_LIMIT),
                        signing_key=Ed25519PrivateKey.generate())
+        if facilities:
+            SERVICE_LOGINS["facility_admin"] = "fa_step43_facility_admin"
+            channel, fpid = start_worker(stack, port, "facility_admin", limiter)
+            require(fpid not in {ppid, mpid, spid, apid, wpid, key_process.pid}, "Facilities worker not isolated")
+            clients["facility_management"] = PrivateClient(channel, response_limit=USER_ADMIN_RESPONSE_LIMIT)
         origin, context = stack.enter_context(tls_server(partial(create_administrator_app, **clients), root))
         request = partial(post, origin, context)
         issued, refresh = request("login", {"organization": org, "username": "admin", "password": phrase, "code": otp.now()}, status=200)
@@ -98,7 +103,7 @@ def run(port, admin):
         permission_denied(port, "user_admin", "SELECT email_encrypted FROM faceaccess.app_user")
         permission_denied(port, "user_admin", "SET ROLE faceaccess_user_admin_owner")
         permission_denied(port, "role_admin", "SELECT faceaccess_api.admin_user_get(1,1,1,1,1)")
-        call("users/list", 403, organization=foreign.organization_id)
+        call("users/list", 403, organization=f.foreign.organization_id)
         call("users/get", 422, user_id=True)
         mutate("users/create", 403, role_id=roles["Administrator"], first_name="Synthetic", last_name="User", username="denied")
         admit = f.limiter.bind("user_admin", "user_admin")

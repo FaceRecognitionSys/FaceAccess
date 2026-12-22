@@ -13,6 +13,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .activation_browser import _denied, protected_auth_app
 from .activation_crypto import VerificationUnavailable
+from .facility_management_api import FACILITY_ROUTES
 from .user_management_api import Identifier, TenantRequest, USER_ROUTES
 
 _COOKIE = "__Host-fa-admin-refresh"
@@ -111,7 +112,8 @@ def _cookie(response, token, age):
     response.set_cookie(_COOKIE, token, max_age=age, path="/", secure=True, httponly=True, samesite="strict")
 
 
-def create_administrator_app(origin, password, mfa, sessions, signing_key, *, administration=None, user_management=None):
+def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
+                             administration=None, user_management=None, facility_management=None):
     """Explicit isolated app. Accept browser IPC clients, never the proof channel."""
     app = protected_auth_app(origin)
     tokens = AdminTokens(signing_key)
@@ -247,33 +249,39 @@ def create_administrator_app(origin, password, mfa, sessions, signing_key, *, ad
         async def role_assign(request: Request):
             return await dispatch(request, RoleAssignRequest, lambda r, d: role_action(r, d, "assign"))
 
+    def service_route(client, operation, request_model, response_model, status):
+        def action(request, data):
+            headers = request.headers.getlist("authorization")
+            binding = tokens.validate(headers[0], data.organization, include_expiry=True) if len(headers) == 1 else None
+            if binding is None:
+                return _denied()
+            sid, actor, expires = binding
+            result = client.call(operation, org=data.organization, sid=sid, actor=actor, expires=expires,
+                                 **data.model_dump(mode="json", exclude={"organization"}))
+            if result is None:
+                return _denied()
+            if result == {"admitted": False}:
+                return _denied(429)
+            try:
+                response = response_model.model_validate(result)
+            except ValueError:
+                return _denied(503)
+            return JSONResponse(response.model_dump(mode="json"), status_code=status)
+
+        async def endpoint(request: Request):
+            return await dispatch(request, request_model, action, max_body=8192, invalid_body=422)
+
+        return endpoint
+
     if user_management is not None:
-        def user_route(operation, request_model, response_model, status):
-            def action(request, data):
-                headers = request.headers.getlist("authorization")
-                binding = tokens.validate(headers[0], data.organization, include_expiry=True) if len(headers) == 1 else None
-                if binding is None:
-                    return _denied()
-                sid, actor, expires = binding
-                result = user_management.call(operation, org=data.organization, sid=sid, actor=actor, expires=expires,
-                                              **data.model_dump(mode="json", exclude={"organization"}))
-                if result is None:
-                    return _denied()
-                if result == {"admitted": False}:
-                    return _denied(429)
-                try:
-                    response = response_model.model_validate(result)
-                except ValueError:
-                    return _denied(503)
-                return JSONResponse(response.model_dump(mode="json"), status_code=status)
-
-            async def endpoint(request: Request):
-                return await dispatch(request, request_model, action, max_body=8192, invalid_body=422)
-
-            return endpoint
-
         for operation, request_model, response_model, status in USER_ROUTES:
-            app.add_api_route("/admin/users/" + operation, user_route(operation, request_model, response_model, status),
+            app.add_api_route("/admin/users/" + operation,
+                              service_route(user_management, operation, request_model, response_model, status),
                               methods=["POST"], name="admin_user_" + operation.replace("/", "_"))
+    if facility_management is not None:
+        for path, operation, request_model, response_model, status in FACILITY_ROUTES:
+            app.add_api_route("/admin/facilities/" + path,
+                              service_route(facility_management, operation, request_model, response_model, status),
+                              methods=["POST"], name="admin_facility_" + operation.replace(":", "_"))
 
     return app

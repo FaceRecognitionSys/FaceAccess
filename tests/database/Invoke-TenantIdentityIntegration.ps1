@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$PostgresBin,
-    [ValidateSet(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13)][int]$ThroughMigration = 2,
+    [ValidateSet(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14)][int]$ThroughMigration = 2,
     [string]$ActivationPython,
     [switch]$CredentialConstraintsOnly,
     [switch]$FlowConstraintsOnly,
@@ -26,7 +26,8 @@ param(
     [switch]$UserManagementOnly,
     [switch]$UserManagementAcceptance,
     [switch]$UserManagementApiSmoke,
-    [switch]$UserManagementApiAcceptance
+    [switch]$UserManagementApiAcceptance,
+    [switch]$FacilityManagementOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -46,6 +47,9 @@ if ([bool]$RoleAdministrationOnly -ne ($ThroughMigration -ge 12) -or
 }
 if ([bool]$UserManagementOnly -ne ($ThroughMigration -eq 13) -or ($UserManagementOnly -and $RoleAdministrationAcceptance)) {
     throw 'Migration 0013 requires -UserManagementOnly and the isolated administrator harness.'
+}
+if ([bool]$FacilityManagementOnly -ne ($ThroughMigration -eq 14) -or ($FacilityManagementOnly -and $RoleAdministrationAcceptance)) {
+    throw 'Migration 0014 requires -FacilityManagementOnly and the isolated administrator harness.'
 }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
@@ -324,9 +328,13 @@ try {
         Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database",
             '-f', 'database/bootstrap/08_role_administration_roles.sql'))
     }
-    if ($UserManagementOnly) {
+    if ($UserManagementOnly -or $FacilityManagementOnly) {
         Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database",
             '-f', 'database/bootstrap/09_user_management_roles.sql'))
+    }
+    if ($FacilityManagementOnly) {
+        Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database",
+            '-f', 'database/bootstrap/10_facility_management_roles.sql'))
     }
 
     # Send the generated secret on stdin only, with no query or error echo.
@@ -346,7 +354,7 @@ try {
         '0006_row_security_and_grants.sql', '0007_organization_provisioning.sql',
         '0008_initial_administrator_enrollment.sql', '0009_initial_administrator_activation.sql',
         '0010_administrator_login.sql', '0011_administrator_login_live_expiry.sql', '0012_tenant_role_administration.sql',
-        '0013_tenant_user_management.sql')
+        '0013_tenant_user_management.sql', '0014_tenant_facility_management.sql')
     $lastIndex = $ThroughMigration - 1
     if ($manifest.Count -lt $ThroughMigration -or
         ($manifest[0..$lastIndex] -join '|') -cne ($expectedNames[0..$lastIndex] -join '|')) {
@@ -538,7 +546,10 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
             New-ActivationOnboardingTestLogins
             if ($RoleAdministrationOnly) {
                 New-ActivationTestLogins @{ role_admin = 'faceaccess_role_admin' }
-                if ($UserManagementOnly) {
+                if ($FacilityManagementOnly) {
+                    New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin'; facility_admin = 'faceaccess_facility_admin' }
+                    & $ActivationPython -B tests/database/facility_management_api_smoke.py $port $admin
+                } elseif ($UserManagementOnly) {
                     New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin' }
                     if ($UserManagementApiAcceptance) {
                         & $ActivationPython -B tests/database/user_management_api_acceptance.py $port $admin $PostgresBin

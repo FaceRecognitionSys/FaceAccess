@@ -225,3 +225,9 @@ Bootstrap 09 adds non-login `faceaccess_user_admin` and `faceaccess_user_admin_o
 | `faceaccess_user_admin_owner` audit scope | Append allowlisted `admin_user_*` USER actions with exact typed metadata, scoped actor/target and UUID correlation. Read only the relevant reserved provenance and user-management receipts. Restrictive audit guards deny other writers and rewrites/deletion. A tenant/request unique success index prevents duplicate success. |
 
 Private triggers under the user owner cancel only affected PENDING manual OPEN commands as part of existing role assignment and role-definition/capability updates. Full lifecycle cancellation follows exact tenant and subject proofs. All new policies are additive to the existing restrictive tenant boundary. General worker access, real key custody, production memberships and deployment assurance remain pending.
+
+## 0014 tenant facilities management privileges
+
+Bootstrap 10 adds non-login `faceaccess_facility_admin` and `faceaccess_facility_admin_owner`. The dedicated service can execute only `admin_facility_read` and `admin_facility_change`. It has no direct application-table, private-helper, credential or tenant-context authority. The routines run as the non-login owner with forced RLS and the shared live-session helper.
+
+The owner can read the tenant activity and facility hierarchy, insert allowed facility columns and update descriptive fields, location time zone, local activity and revision. It cannot write parent or point type after creation, set hardware status or delete records. Its schedule projection checks daily windows and expiry without reading recipient identities. Its command grant can cancel unacknowledged pending central entry OPEN rows. Audit writes use reserved typed `admin_facility_*` receipts with a unique success correlation per tenant and restrictive rewrite/deletion guards. [Routine contracts](README.md#isolated-tenant-facilities-management-0014)

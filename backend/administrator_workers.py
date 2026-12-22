@@ -19,6 +19,7 @@ from .activation_crypto import (
     verify_password,
 )
 from .activation_runtime import PrivateClient, RemoteAdmission, RemoteCustody, TrustedClock, USER_ADMIN_RESPONSE_LIMIT, serve
+from .facility_management_worker import FacilityManagement
 from .initial_admin_activation import ActivationDatabase
 from .user_management_worker import UserManagement
 
@@ -198,6 +199,10 @@ def run_login_worker(role, connection, admission_channel, db_options, *, source,
             dispatch = _RoleAdministration(db, admission, source)
         elif role == "user_admin" and proof_channel is None and custody_channel is not None:
             dispatch = UserManagement(db, admission, PrivateClient(custody_channel), source)
+            serve(connection, dispatch, response_limit=USER_ADMIN_RESPONSE_LIMIT)
+            return
+        elif role == "facility_admin" and proof_channel is None and custody_channel is None:
+            dispatch = FacilityManagement(db, admission, source)
             serve(connection, dispatch, response_limit=USER_ADMIN_RESPONSE_LIMIT)
             return
         else:

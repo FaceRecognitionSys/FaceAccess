@@ -6,3 +6,4 @@ qrcode==8.2
 pypng==0.20220715.0
 psycopg-pool==3.3.0
 PyJWT==2.15.1
+tzdata==2026.6

@@ -659,3 +659,18 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 | Faults, audit and redaction | A mandatory audit fault rolled back deletion, family revocation and dependent cleanup. The safe retry produced one protected success receipt. During an actual database stop the write returned 503 and left no success receipt or mutation after restart. A closed user-service channel failed safely while the session worker remained available. Responses, audit records and PostgreSQL logs were checked for redacted errors and synthetic sensitive canaries. |
 
 Management completion approval remains pending. This evidence covers isolated development. Live contact verification and delivery, production key custody, deployment supervision and the existing release gates retain separate acceptance.
+
+## Step 48.1 tenant facilities HTTPS smoke check
+
+**Passed on 2026-12-22** with PostgreSQL 17.12 and Python 3.11.9 on a disposable loopback cluster. The harness applied and reran migrations through 0014, checked previous history and removed the cluster and credentials. The focused Step 47.1 HTTPS regression also passed on a separate disposable cluster.
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 14 -AdministratorLoginOnly -RoleAdministrationOnly -FacilityManagementOnly -ActivationPython (Get-Command python).Source
+```
+
+- Verified all three facility resources over the protected HTTPS app, including create, literal search, parent filtering, lookup, edit and deactivation. Cross-tenant parents and reads, stale revisions, caller-supplied parent/type changes and stale write MFA were denied.
+- Checked actual authenticated worker boundaries and all 23 forced-RLS application tables. IANA names were validated independently by the API and SQL. A suspended non-revoked daily schedule blocked a zone interpretation change. After resolving the fixture dependency, the allowed time-zone update cancelled pending entry while retaining the prior access-log time zone.
+- Deactivating an ancestor left descendants locally active but effectively inactive and ineligible for entry. Verified pending central OPEN cancellation, retained CLOSE/STOP and acknowledged work, preserved emergency-egress history and the protected deactivation receipt. An injected late audit failure rolled back both facility state and command cancellation.
+- The first run identified the existing audit constraint's validator privilege requirement. The corrected migration grants only that validator to the facilities routine owner. The Step 47.1 regression fixture's foreign-tenant reference was also corrected. No previous migration file changed.
+
+Step 48.2 is reserved for consolidated acceptance. The fixture verifies database state and safety boundaries. Physical emergency egress and dispatch still require hardware acceptance.

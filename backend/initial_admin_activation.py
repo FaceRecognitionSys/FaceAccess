@@ -34,6 +34,7 @@ _ROUTINES = {
     "login_mfa": frozenset({"admin_login_factor", "admin_login_totp_failed", "finish_admin_login"}),
     "login_session": frozenset({"admin_session_action"}),
     "role_admin": frozenset({"admin_role_list", "admin_role_user", "admin_role_change"}),
+    "facility_admin": frozenset({"admin_facility_read", "admin_facility_change"}),
     "user_admin": frozenset({
         "admin_user_create", "admin_user_list", "admin_user_get", "admin_user_profile",
         "admin_user_lifecycle", "admin_user_contact_read", "admin_user_contact_write",

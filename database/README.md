@@ -65,6 +65,7 @@ Run the first script once per cluster. Role name collisions abort its transactio
 6. For an authorized isolated Step 45 target, also apply `database/bootstrap/08_role_administration_roles.sql` with the bootstrap superuser and the verified disposable database as `faceaccess_database`. This creates the `faceaccess_role_admin` and separate non-login routine-owner principals required by 0012. Only a disposable fixture may receive login membership at this stage.
 
 7. For an authorized isolated Step 46 target, also apply `database/bootstrap/09_user_management_roles.sql` with the bootstrap superuser and the verified disposable database as `faceaccess_database`. Only a disposable fixture may receive user-management login membership at this stage.
+8. For an authorized isolated Step 48 target, apply `database/bootstrap/10_facility_management_roles.sql` using the same target check before applying 0014. Use a distinct facilities worker login in the disposable fixture.
 
 8. Switch to the distinct **migration login** connection profile. That login needs CONNECT through `faceaccess_migration` and a SET path through it to `faceaccess_owner`, per the [privilege matrix](PrivilegeMatrix.md). Run with PowerShell 7 and PostgreSQL 17+ client tools. If `psql` is off PATH, pass its executable path with `-Psql`.
 
@@ -179,3 +180,14 @@ Step 47.1 uses the existing `create_administrator_app` entry point. Supply the p
 The separate local contact key provider receives a dedicated AES-256 key and key reference. It seals or authenticates the existing versioned envelope outside SQL transactions. The browser receives contact presence and verification flags. The isolated email validator accepts ASCII dot-atom local parts and DNS labels, preserves local-part case and lowercases the domain. WhatsApp uses canonical E.164. The protected read receipt records successful database authorization to release ciphertext to the worker. A later key failure still returns a redacted temporary failure to the browser. Real contact proof, production key custody and deployment remain pending. [Step 47 contracts](../docs/DECISIONS.md#step-47-implementation-design)
 
 Step 47.2 verified these endpoints against the existing database role grants and migration history. A key-service outage returns a temporary failure for reads of stored ciphertext and for writes that require encryption. An explicit null removal remains available. An unavailable database or user worker returns a temporary failure. Use authorized current-state reads to reconcile an uncertain write after recovery. [Consolidated API acceptance](../tests/database/README.md#step-472-consolidated-tenant-user-management-api-acceptance)
+
+## Isolated tenant facilities management (0014)
+
+Connect the optional `facility_management` private client to `run_login_worker("facility_admin", ...)` with its own authenticated database pool and admission channel. Use the existing bounded roster response limit for the client. Install `backend/requirements-activation.txt` for the portable IANA data fallback. Use the two fixed routines in `faceaccess_api` with the common tenant, session, actor and JWT-expiry binding first.
+
+| Routine | Additional parameters in order |
+|---|---|
+| `admin_facility_read` | Resource kind, nullable target ID, nullable cursor, nullable literal prefix, nullable effective activity filter, nullable parent ID |
+| `admin_facility_change` | Resource kind, operation, request UUID, nullable target ID, nullable expected timestamp, nullable parent ID, nullable name, nullable address or description, nullable IANA time-zone name, nullable access-point type |
+
+Resource kinds are `location`, `zone` and `access_point`. A read with a target ID returns one facility record. A read with cursor 0 or higher returns a page. Write operations are `create`, `update` and `deactivate`. The HTTP models and worker supply only fields relevant to the operation. Authorized calls commit results before returning them. Restricted routines return SQL NULL on business denial. Delete, reactivation, reparenting, device enrollment and physical command dispatch have no facility endpoints. [API and transaction contracts](../docs/DECISIONS.md#step-48-implementation-design)
