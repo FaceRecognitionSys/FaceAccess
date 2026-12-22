@@ -101,7 +101,7 @@ Before deployment, approve signer custody and key rotation, provider and workloa
 
 ## Step 45 implementation design
 
-**Management approved the scope on 2026-12-22.** The following is the proposed detailed design for isolated development and testing under D06, D08 and O11, based on the verified Step 44 implementation through 0011. Implementation and acceptance are pending. The original Step 45 wording is unavailable. See the [two-substep roadmap](../ROADMAP.md#step-45--tenant-administrative-authorization-and-role-management).
+**Management approved the scope and detailed design for isolated development.** Step 45.1 is implemented and passed focused checks on 2026-12-22. Step 45.2 consolidated acceptance is pending. The design follows D06, D08 and O11 and the verified Step 44 implementation through 0011. The original Step 45 wording is unavailable. See the [two-substep roadmap](../ROADMAP.md#step-45--tenant-administrative-authorization-and-role-management).
 
 ### Authorization rules and operation contracts
 
@@ -127,7 +127,7 @@ Append protected action-specific audit receipts in the same transaction as succe
 
 ### Delivery and development acceptance
 
-**45.1 — Implementation.** Deliver the minimal additive migration/role bootstrap, restricted routines, isolated HTTPS/worker operations and focused positive and negative implementation checks. Preserve the 23 application tables and one private activation relation. No general administrator/operator onboarding, credential changes, production enablement or other business API is in this slice.
+**45.1 — Implementation.** Delivered bootstrap 08 and additive migration 0012, with the existing 23 application tables, private activation relation and 0001–0011 history preserved. Three purpose-scoped database APIs (`admin_role_list`, `admin_role_user`, `admin_role_change`) are callable only by the new role administration service. A dedicated private gateway IPC channel feeds its own authenticated worker, pool and shared admission reservation. The optional administration client enables six protected POST routes in the existing isolated administrator app. Existing callers retain the Step 44 routes. Role management and assignment apply the approved delegation set and five-minute MFA interval. The mutation validates current and expected state under the tenant lock, checks the original administrator again before success, and reuses 0010 invalidation plus a scoped legacy PASSWORD family revocation helper. Protected audit records identify the verified actor and request, record bounded capability sets or role IDs, and reserve mutation success per tenant/request. Denials with a verified actor record generic metadata. The [focused 45.1 run](../tests/database/README.md#step-451-tenant-role-administration-smoke-check) passed, including actual non-superuser ACL denials, protected system names, custom role CRUD, assignments, revocation of both session methods, audit-failure rollback, stale MFA denial and Step 43/44 compatibility. General administrator/operator onboarding, credential changes and production enablement remain pending.
 
 **45.2 — Consolidated acceptance.** Use the existing disposable PostgreSQL 17.12 harness, synthetic identities, authenticated non-superuser service connections, Step 44 sessions/HTTPS and fault/concurrency fixtures. Reuse verified Step 43–44 evidence for unchanged controls. Verify affected regressions and record actual results together:
 
@@ -143,7 +143,7 @@ Step 45 completion requires the consolidated results and management approval. Ov
 
 ### Outstanding production requirements
 
-The five-minute freshness and conservative delegation set are proposed isolated settings. Approve production delegation policy, any additional operator login and sensitive-action step-up, independently authorized protected-admin appointment and last-admin recovery, signer/KMS custody, rotation, workload and provider assurance, trusted time, TLS and ingress, rate/lockout/session settings, audit retention and restore/revocation procedures under O02/O05/O06/O10/O11 before deployment. All previously recorded production release gates remain applicable, including O14 gate authorization revalidation and independent emergency egress.
+The five-minute freshness and conservative delegation set are approved for isolated development. Approve production delegation policy, any additional operator login and sensitive-action step-up, independently authorized protected-admin appointment and last-admin recovery, signer/KMS custody, rotation, workload and provider assurance, trusted time, TLS and ingress, rate/lockout/session settings, audit retention and restore/revocation procedures under O02/O05/O06/O10/O11 before deployment. All previously recorded production release gates remain applicable, including O14 gate authorization revalidation and independent emergency egress.
 
 ## Proposed administrator authentication and activation (O02, O10, O11)
 

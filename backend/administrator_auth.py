@@ -1,6 +1,8 @@
 """Administrator login HTTPS surface for isolated development."""
 
 from threading import Lock
+from typing import Annotated
+from uuid import UUID
 
 import jwt
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -30,6 +32,48 @@ class LoginRequest(TenantRequest):
     code: str = Field(pattern=r"^[0-9]{6}$", repr=False)
 
 
+Identifier = Annotated[int, Field(strict=True, gt=0, lt=2**63)]
+
+
+class RoleListRequest(TenantRequest):
+    after: int = Field(default=0, strict=True, ge=0, lt=2**63)
+
+
+class RoleUserRequest(TenantRequest):
+    user_id: Identifier
+
+
+class RoleSpec(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    name: str = Field(min_length=1, max_length=50)
+    description: str | None = Field(max_length=255)
+    capabilities: list[Annotated[str, Field(min_length=1, max_length=80)]] = Field(max_length=13)
+
+
+class RoleMutation(TenantRequest):
+    request_id: UUID
+
+
+class RoleCreateRequest(RoleMutation):
+    proposed: RoleSpec
+
+
+class RoleDeleteRequest(RoleMutation):
+    role_id: Identifier
+    expected: RoleSpec
+
+
+class RoleUpdateRequest(RoleDeleteRequest):
+    proposed: RoleSpec
+
+
+class RoleAssignRequest(RoleMutation):
+    user_id: Identifier
+    expected_role_id: Identifier
+    role_id: Identifier
+
+
 class AdminTokens:
     def __init__(self, key: Ed25519PrivateKey):
         if not isinstance(key, Ed25519PrivateKey):
@@ -46,7 +90,7 @@ class AdminTokens:
             raise VerificationUnavailable("Invalid administrator token lifetime")
         return jwt.encode(claims, self._key, algorithm="EdDSA", headers={"typ": _TOKEN_TYPE})
 
-    def validate(self, authorization: str, organization: int):
+    def validate(self, authorization: str, organization: int, *, include_expiry=False):
         if not authorization.startswith("Bearer ") or len(authorization) > 2048:
             return None
         try:
@@ -66,7 +110,7 @@ class AdminTokens:
             if not (0 < sid < 2**63 and 0 < user < 2**63
                     and claims["sid"] == str(sid) and claims["sub"] == str(user)):
                 return None
-            return sid, user
+            return (sid, user, claims["exp"]) if include_expiry else (sid, user)
         except (jwt.InvalidTokenError, TypeError, ValueError):
             return None
 
@@ -75,7 +119,7 @@ def _cookie(response, token, age):
     response.set_cookie(_COOKIE, token, max_age=age, path="/", secure=True, httponly=True, samesite="strict")
 
 
-def create_administrator_app(origin, password, mfa, sessions, signing_key):
+def create_administrator_app(origin, password, mfa, sessions, signing_key, *, administration=None):
     """Explicit isolated app. Accept browser IPC clients, never the proof channel."""
     app = protected_auth_app(origin)
     tokens = AdminTokens(signing_key)
@@ -129,13 +173,35 @@ def create_administrator_app(origin, password, mfa, sessions, signing_key):
         outcome = sessions.call("probe", org=data.organization, sid=sid, user=user)
         return Response(status_code=204) if outcome == {"allowed": True} else _denied()
 
-    async def dispatch(request, model, action):
+    def role_action(request, data, operation):
+        binding = tokens.validate(request.headers.get("authorization", ""), data.organization, include_expiry=True)
+        if binding is None:
+            return _denied()
+        sid, user, expires = binding
+        parameters = {"org": data.organization, "sid": sid, "user": user, "expires": expires}
+        if operation == "list":
+            parameters["after"] = data.after
+        elif operation == "user":
+            parameters["target"] = data.user_id
+        else:
+            parameters["request_id"] = str(data.request_id)
+            if operation == "assign":
+                parameters.update(target=data.user_id, expected=data.expected_role_id, proposed=data.role_id)
+            else:
+                if operation != "create":
+                    parameters.update(target=data.role_id, expected=data.expected.model_dump())
+                if operation != "delete":
+                    parameters["proposed"] = data.proposed.model_dump()
+        result = administration.call(operation, **parameters)
+        return JSONResponse(result) if result is not None else _denied()
+
+    async def dispatch(request, model, action, *, max_body=2048):
         if request.client.host != "127.0.0.1":
             return _denied()
         try:
             body = bytearray()
             async for part in request.stream():
-                if len(body) + len(part) > 2048:
+                if len(body) + len(part) > max_body:
                     return _denied(413)
                 body.extend(part)
             data = model.model_validate_json(body)
@@ -160,5 +226,30 @@ def create_administrator_app(origin, password, mfa, sessions, signing_key):
     @app.post("/admin/probe")
     async def protected_probe(request: Request):
         return await dispatch(request, TenantRequest, probe)
+
+    if administration is not None:
+        @app.post("/admin/roles/list")
+        async def role_list(request: Request):
+            return await dispatch(request, RoleListRequest, lambda r, d: role_action(r, d, "list"))
+
+        @app.post("/admin/roles/user")
+        async def role_user(request: Request):
+            return await dispatch(request, RoleUserRequest, lambda r, d: role_action(r, d, "user"))
+
+        @app.post("/admin/roles/create")
+        async def role_create(request: Request):
+            return await dispatch(request, RoleCreateRequest, lambda r, d: role_action(r, d, "create"), max_body=8192)
+
+        @app.post("/admin/roles/update")
+        async def role_update(request: Request):
+            return await dispatch(request, RoleUpdateRequest, lambda r, d: role_action(r, d, "update"), max_body=8192)
+
+        @app.post("/admin/roles/delete")
+        async def role_delete(request: Request):
+            return await dispatch(request, RoleDeleteRequest, lambda r, d: role_action(r, d, "delete"), max_body=8192)
+
+        @app.post("/admin/roles/assign")
+        async def role_assign(request: Request):
+            return await dispatch(request, RoleAssignRequest, lambda r, d: role_action(r, d, "assign"))
 
     return app

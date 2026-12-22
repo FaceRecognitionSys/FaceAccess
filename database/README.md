@@ -62,7 +62,9 @@ Run the first script once per cluster. Role name collisions abort its transactio
 
 5. For an authorized isolated Step 44 target using the manifest through 0011, apply `database/bootstrap/07_administrator_login_roles.sql` with the bootstrap superuser and the verified disposable database as `faceaccess_database`. This adds separate NOLOGIN password, MFA and session principals. Login memberships are fixture-only. Migration 0011 requires no new bootstrap or permissions.
 
-6. Switch to the distinct **migration login** connection profile. That login needs CONNECT through `faceaccess_migration` and a SET path through it to `faceaccess_owner`, per the [privilege matrix](PrivilegeMatrix.md). Run with PowerShell 7 and PostgreSQL 17+ client tools. If `psql` is off PATH, pass its executable path with `-Psql`.
+6. For an authorized isolated Step 45 target, also apply `database/bootstrap/08_role_administration_roles.sql` with the bootstrap superuser and the verified disposable database as `faceaccess_database`. This creates the `faceaccess_role_admin` and separate non-login routine-owner principals required by 0012. Only a disposable fixture may receive login membership at this stage.
+
+7. Switch to the distinct **migration login** connection profile. That login needs CONNECT through `faceaccess_migration` and a SET path through it to `faceaccess_owner`, per the [privilege matrix](PrivilegeMatrix.md). Run with PowerShell 7 and PostgreSQL 17+ client tools. If `psql` is off PATH, pass its executable path with `-Psql`.
 
    ```powershell
    pwsh -NoProfile -File database/Invoke-Migrations.ps1 -Database faceaccess_example
@@ -134,3 +136,18 @@ See the [effective privileges](PrivilegeMatrix.md#effective-initial-administrato
 Management approved 0009 for development and isolated testing. Run it through the [disposable test harness](../tests/database/README.md#planned-migration-0009-activation-acceptance). The [specification](../docs/Step43ActivationSpecification.md) and [privilege matrix](PrivilegeMatrix.md#0009-activation-privilege-specification-pending-implementation-approval) define the approval, original password and pending TOTP flow. The application entry points are isolated worker modules. FastAPI exposes no activation route or session endpoint.
 
 Use three separately authenticated primary database connections and the worker's named routine grants. Bind all arguments, avoid bind or row data in logs, and reconcile any uncertain transaction by exact known flow via the platform authority. Production deployments require independent identity proof, approved real KMS, shared admission, clock health, protected delivery and workload-isolation validation. Never add production login memberships for these activation roles under the Step 43 approval.
+
+## Isolated tenant role administration (0012)
+
+The administrator HTTPS factory accepts an optional private `administration` worker client. Construct it with a separately authenticated `faceaccess_role_admin` fixture login and the existing shared admission coordinator; it receives no custody or password-proof channel. Run the [focused harness](../tests/database/README.md#step-451-tenant-role-administration-smoke-check) for an example supervisor using a disposable cluster. Normal API entry points and previous login-only factory callers do not enable these role routes. Each protected POST uses the existing trusted origin and CSRF header, JSON body with `organization`, and Step 44 Bearer access token. The gateway obtains user/session/expiry from the token and the database rechecks current authorization under the tenant lock.
+
+| POST path | Additional body fields |
+|---|---|
+| `/admin/roles/list` | `after` (optional cursor, default 0); returns at most three role projections with `next_after` if another page can be requested |
+| `/admin/roles/user` | `user_id` (eligible existing subordinate); returns user and role IDs |
+| `/admin/roles/create` | `request_id`, `proposed` |
+| `/admin/roles/update` | `request_id`, `role_id`, `expected`, `proposed` |
+| `/admin/roles/delete` | `request_id`, `role_id`, `expected` |
+| `/admin/roles/assign` | `request_id`, `user_id`, `expected_role_id`, `role_id` |
+
+Role specifications contain `name`, nullable `description` and `capabilities` (an array of codes). For edits/deletion use the prior role specification from the authorized list, excluding `role_id` and `system`. Capability array ordering does not affect equality. Mutations require distinct nonzero correlation UUIDs and a live original Administrator with MFA newer than five minutes. A committed change returns `target_id` (role ID, or user ID for assignment). Denials use generic responses. In cases of uncertain commit, read current authorized state before making another mutation. See the [privilege matrix](PrivilegeMatrix.md#0012-tenant-role-administration-privileges) and [approved design](../docs/DECISIONS.md#step-45-implementation-design) for the detailed delegation, protection and audit contracts. Consolidated acceptance and production enablement remain pending.

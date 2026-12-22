@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$PostgresBin,
-    [ValidateSet(2, 3, 4, 5, 6, 7, 8, 9, 10, 11)][int]$ThroughMigration = 2,
+    [ValidateSet(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)][int]$ThroughMigration = 2,
     [string]$ActivationPython,
     [switch]$CredentialConstraintsOnly,
     [switch]$FlowConstraintsOnly,
@@ -20,12 +20,17 @@ param(
     [switch]$ActivationRuntimeOnly,
     [switch]$ActivationEndToEndOnly,
     [switch]$AdministratorLoginOnly,
-    [switch]$AdministratorAcceptance
+    [switch]$AdministratorAcceptance,
+    [switch]$RoleAdministrationOnly
 )
 
 $ErrorActionPreference = 'Stop'
 $focusedSuites = @($CredentialConstraintsOnly, $FlowConstraintsOnly, $OriginalBindingOnly, $IdentityChallengeOnly, $FlowClaimsOnly, $PasswordProofOnly, $FirstCounterOnly, $ConcurrentActivationOnly, $RollbackReconciliationOnly, $CancellationCleanupOnly, $AuditIsolationOnly, $ServiceContextOnly, $ActivationBrowserOnly, $ActivationRuntimeOnly, $ActivationEndToEndOnly, $AdministratorLoginOnly) | Where-Object { $_ }
 if ($AdministratorAcceptance -and -not $AdministratorLoginOnly) { throw 'Administrator acceptance requires -AdministratorLoginOnly.' }
+if ([bool]$RoleAdministrationOnly -ne ($ThroughMigration -eq 12) -or
+    ($RoleAdministrationOnly -and (-not $AdministratorLoginOnly -or $AdministratorAcceptance))) {
+    throw 'Migration 0012 requires -AdministratorLoginOnly -RoleAdministrationOnly.'
+}
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
 }
@@ -299,6 +304,10 @@ try {
         Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database",
             '-f', 'database/bootstrap/07_administrator_login_roles.sql'))
     }
+    if ($RoleAdministrationOnly) {
+        Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database",
+            '-f', 'database/bootstrap/08_role_administration_roles.sql'))
+    }
 
     # Send the generated secret on stdin only, with no query or error echo.
     "CREATE ROLE $migrationLogin LOGIN PASSWORD '$migrationPassword'; GRANT faceaccess_migration TO $migrationLogin WITH INHERIT TRUE, SET TRUE, ADMIN FALSE;" |
@@ -316,7 +325,7 @@ try {
         '0003_facilities_and_entitlements.sql', '0004_biometrics_access_and_audit.sql', '0005_notifications.sql',
         '0006_row_security_and_grants.sql', '0007_organization_provisioning.sql',
         '0008_initial_administrator_enrollment.sql', '0009_initial_administrator_activation.sql',
-        '0010_administrator_login.sql', '0011_administrator_login_live_expiry.sql')
+        '0010_administrator_login.sql', '0011_administrator_login_live_expiry.sql', '0012_tenant_role_administration.sql')
     $lastIndex = $ThroughMigration - 1
     if ($manifest.Count -lt $ThroughMigration -or
         ($manifest[0..$lastIndex] -join '|') -cne ($expectedNames[0..$lastIndex] -join '|')) {
@@ -506,7 +515,10 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                 login_session = 'faceaccess_login_session'
             }
             New-ActivationOnboardingTestLogins
-            if ($AdministratorAcceptance) {
+            if ($RoleAdministrationOnly) {
+                New-ActivationTestLogins @{ role_admin = 'faceaccess_role_admin' }
+                & $ActivationPython -B tests/database/role_administration_smoke.py $port $admin
+            } elseif ($AdministratorAcceptance) {
                 & $ActivationPython -B tests/database/administrator_login_acceptance.py $port $admin $PostgresBin
             } else {
                 & $ActivationPython -B tests/database/administrator_login_smoke.py $port $admin

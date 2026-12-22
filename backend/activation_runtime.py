@@ -25,13 +25,14 @@ _ROLE_OPERATIONS = {
     "login_password": {"password"},
     "login_mfa": {"totp_verify"},
     "login_session": {"session"},
+    "role_admin": {"role_admin"},
     "enrollment": {"initial_enrollment"},
     "mfa": {"totp_setup", "totp_verify"},
 }
 
 
 def send(connection, value):
-    payload = json.dumps(value, separators=(",", ":")).encode()
+    payload = json.dumps(value, separators=(",", ":"), ensure_ascii=False).encode()
     if len(payload) > _MAX_MESSAGE:
         raise VerificationUnavailable("Local message exceeds limit")
     connection.send_bytes(payload)

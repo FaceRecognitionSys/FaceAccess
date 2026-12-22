@@ -33,6 +33,7 @@ _ROUTINES = {
     "login_password": frozenset({"admin_login_password", "admin_login_password_passed", "admin_login_password_failed"}),
     "login_mfa": frozenset({"admin_login_factor", "admin_login_totp_failed", "finish_admin_login"}),
     "login_session": frozenset({"admin_session_action"}),
+    "role_admin": frozenset({"admin_role_list", "admin_role_user", "admin_role_change"}),
     "enrollment_approval": frozenset({"authorize_initial_admin_enrollment"}),
     "enrollment": frozenset({"enroll_initial_admin_password"}),
     "platform": frozenset({

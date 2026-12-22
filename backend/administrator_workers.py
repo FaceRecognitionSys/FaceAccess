@@ -156,6 +156,26 @@ class _LoginSessions:
             return result
 
 
+class _RoleAdministration:
+    def __init__(self, database, admission, source):
+        self.db, self.admission, self.source = database, admission, source
+
+    def __call__(self, operation, *, org, sid, user, expires, after=None, target=None,
+                 request_id=None, expected=None, proposed=None):
+        with self.admission.reserve("role_admin", self.source, org) as admitted:
+            if not admitted:
+                raise VerificationUnavailable("Administration admission denied")
+            if operation == "list":
+                return self.db.call("admin_role_list", org, sid, user, expires, after)
+            if operation == "user":
+                return self.db.call("admin_role_user", org, sid, user, expires, target)
+            if operation not in ("create", "update", "delete", "assign"):
+                raise VerificationUnavailable("Administration operation denied")
+            return self.db.call("admin_role_change", org, sid, user, expires, UUID(request_id), operation, target,
+                                Jsonb(expected) if expected is not None else None,
+                                Jsonb(proposed) if proposed is not None else None)
+
+
 def run_login_worker(role, connection, admission_channel, db_options, *, source,
                      proof_channel=None, custody_channel=None):
     """The supervisor gives the password/MFA peer pipe to those workers only."""
@@ -173,6 +193,8 @@ def run_login_worker(role, connection, admission_channel, db_options, *, source,
             Thread(target=serve, args=(proof_channel, pending.stage), daemon=True).start()
         elif role == "login_session" and proof_channel is None and custody_channel is None:
             dispatch = _LoginSessions(db, admission, source)
+        elif role == "role_admin" and proof_channel is None and custody_channel is None:
+            dispatch = _RoleAdministration(db, admission, source)
         else:
             raise VerificationUnavailable("Invalid administrator worker configuration")
         serve(connection, dispatch)

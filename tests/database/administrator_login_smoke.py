@@ -96,8 +96,12 @@ def activate(port, subject, password, custody_fixture, *, finalize=True):
     factor = mfa.setup(source, org, flow, handle)
     require(factor is not None, "Step 43 factor setup regressed")
     otp = pyotp.TOTP(factor.seed_base32)
-    counter = int(time.time()) // 30
     if finalize:
+        # Leave enough time for the previous counter to remain eligible in the DB transaction.
+        remaining = 30 - time.time() % 30
+        if remaining < 3:
+            time.sleep(remaining + 0.1)
+        counter = int(time.time()) // 30
         require(mfa.verify(source, org, flow, handle, otp.generate_otp(counter-1)), "Step 43 activation regressed")
     return otp
 
