@@ -165,7 +165,8 @@ The isolated PostgreSQL 17.12 suite passed with Python 3.11.9, the pinned activa
 |---|---|
 | A01, A04 | All migration prefixes applied and reran with unchanged historical records. The legacy-factor negative migration rolled back. The catalog confirmed 23 application tables under forced RLS, one private forced-RLS flow table, 31 flow columns, unchanged preexisting RLS policy definitions and exact caller grants for the 15 routines. Actual logins could neither assume peer/definer roles nor read credentials or initialize tenant context. The test rejected a pre-stamped transaction and REPEATABLE READ and accepted a fresh transaction on the same connection. |
 | A02 | Completed in Step 43.4. The [focused credential fixture](activation_credential_constraints.sql) verifies nullable TOTP-only factor UUIDs, credential and supporting FK keys, invalid shapes and timestamps, envelope and key-reference boundaries, unrevoked factor limits, per-tenant UUID uniqueness across revoked rows, and immutable credential history. The harness rejected the pre-0009 revoked TOTP fixture on the named preflight constraint and preserved migration history. |
-| A03, A05 | Prior tests verified original password and provisioning receipt deletion restrictions, exact new enrollment receipts and genuine pre-upgrade receipts, and denial for unknown or changed legacy provenance. The full flow constraint matrix, wrong same-tenant subjects, malformed receipts and unexpected role/session changes remain pending. |
+| A03 | Completed in Step 43.5. The [focused flow fixture](activation_flow_constraints.sql) verifies all 31 columns, key and index definitions, tenant and same-subject FK enforcement, malformed states and proof tuples, immutable bindings and version transitions, expired open-flow uniqueness, RLS boundaries and deletion restrictions. |
+| A05 | Prior tests verified exact new enrollment receipts and genuine pre-upgrade receipts, and denial for unknown or changed legacy provenance. Malformed receipts and unexpected role/session changes remain pending. |
 | A06–A09 | Tested competing challenge redemption, cross-tenant denial, exact original password, rotated handle, wrong password/OTP, one-time pending seed, valid TOTP confirmation and a durable suspension of further admissions at the tested attempt limits. Cross-flow challenge and hourly budgets were exercised. Exactly one transaction activated the original subject and recorded a factor counter with no session. Exhaustive boundary, lock progression and stale factor/proof cases remain pending. |
 | A10–A13 | Tested competing TOTP verification, observed a delayed verifier waiting on cancellation's advisory lock, proved cancellation/hold and expiry deny stale work, and verified protected cleanup and reissue. An injected final audit failure rolled back user, pending factor and flow writes. Tested lost challenge delivery and exact-ID reconciliation, and generic audit writer denial for all 10 reserved actions. Other stage-specific injected failures and explicit generic update/delete probes remain pending. |
 | V01–V08 | Real unique-salt Argon2id verification with NFC and exact profiles, excessive-cost rejection, AES-GCM/KMS contract round-trip and swapped or tampered envelope rejection, an RFC 6238 vector and real concurrent OTP verification passed with synthetic identity and wrapped-key fixtures. Isolated IdP assurance, browser cookies/CSRF/origin and secure delivery, shared admission and outage behavior, actual KMS workload rights, clock fault testing, KDF benchmarking and cross-service logging reviews remain pending. |
@@ -179,6 +180,22 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 ```
 
 The focused run applied the migration prefix as setup and ran the credential fixture on disposable PostgreSQL 17.12. It reused the legacy-factor preflight and the existing SQL rejection helper to verify SQLSTATEs and named constraints. Prior immutability evidence for password hashes and decreasing counters also counts toward A02. The fixture rolled back and the harness stopped and removed the cluster and temporary credentials. A03 was outside this run.
+
+### Step 43.5 focused A03 run
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 9 -FlowConstraintsOnly
+```
+
+Passed on disposable PostgreSQL 17.12 on 2026-12-22. The harness applied migrations 0001–0009 once as fixture setup. The SQL fixture verified:
+
+- All 31 column types, defaults and nullability, primary and unique keys, all seven foreign key mappings and RESTRICT actions, nine tenant-leading indexes, and forced RLS.
+- Rejection of cross-tenant references and wrong same-tenant password and factor references, globally reused flow IDs and a second open flow even after the first deadline.
+- Mandatory proof fields, receipt/legacy shapes, digest lengths, state and reason allowlists, paired claims, timestamp bounds, counter limits, immutable bindings, version changes and prohibited transitions. Valid structural progression and terminal closure succeeded.
+- Missing tenant context returned no rows. A scoped generic writer could read only its tenant and could neither insert across tenants nor update/delete flows. The approval owner could not update another tenant's flow.
+- Referenced credentials, audit receipts, users, roles and organizations resisted deletion. A rolled-back superuser fixture demonstrated dependency ordering, with terminal flow removal before credential/user removal and continued preservation of receipts and the other tenant.
+
+The run reuses earlier proof and cancellation results for real API transitions. All fixture writes and probe grants rolled back and the temporary cluster and credentials were removed. A02 and other suites were outside this focused run. No migration changes were needed.
 
 ### Database acceptance
 

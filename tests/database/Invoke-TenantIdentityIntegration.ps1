@@ -4,14 +4,19 @@ param(
     [Parameter(Mandatory)][string]$PostgresBin,
     [ValidateSet(2, 3, 4, 5, 6, 7, 8, 9)][int]$ThroughMigration = 2,
     [string]$ActivationPython,
-    [switch]$CredentialConstraintsOnly
+    [switch]$CredentialConstraintsOnly,
+    [switch]$FlowConstraintsOnly
 )
 
 $ErrorActionPreference = 'Stop'
-if ($CredentialConstraintsOnly -and $ThroughMigration -ne 9) {
-    throw 'Credential constraint tests require the migration 0009 prefix.'
+if (($CredentialConstraintsOnly -or $FlowConstraintsOnly) -and $ThroughMigration -ne 9) {
+    throw 'Activation constraint tests require the migration 0009 prefix.'
 }
-if ($ThroughMigration -eq 9 -and -not $CredentialConstraintsOnly) {
+if ($CredentialConstraintsOnly -and $FlowConstraintsOnly) {
+    throw 'Select one focused acceptance suite at a time.'
+}
+$fullActivationSuite = $ThroughMigration -eq 9 -and -not ($CredentialConstraintsOnly -or $FlowConstraintsOnly)
+if ($fullActivationSuite) {
     if (-not $ActivationPython) { throw 'Specify the Python executable with the pinned activation test dependencies.' }
     $ActivationPython = (Resolve-Path -LiteralPath $ActivationPython).Path
 }
@@ -199,7 +204,7 @@ try {
     foreach ($bootstrap in @('01_create_roles.sql', '02_database_privileges.sql')) {
         Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database", '-f', "database/bootstrap/$bootstrap"))
     }
-    if ($ThroughMigration -eq 9 -and -not $CredentialConstraintsOnly) {
+    if ($fullActivationSuite) {
         Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/role_bootstrap.sql'))
     }
     if ($ThroughMigration -ge 7) {
@@ -257,7 +262,7 @@ try {
     $previousHistory = @()
     $previousPolicies = @()
     $policyQuery = "SELECT row_to_json(p) FROM pg_policies p WHERE schemaname = 'faceaccess' ORDER BY tablename, policyname"
-    if ($ThroughMigration -eq 9 -and -not $CredentialConstraintsOnly) {
+    if ($fullActivationSuite) {
         ConvertTo-Json -InputObject @($manifest[0]) |
             Set-Content -LiteralPath (Join-Path $migrations 'manifest.json') -Encoding utf8
         Assert-MigrationRejected 'vector'
@@ -268,11 +273,12 @@ try {
     $extensionBootstrap = $adminConnection + @('-v', "faceaccess_database=$database",
         '-f', 'database/bootstrap/03_provision_extensions.sql')
     Invoke-Pg psql $extensionBootstrap
-    if ($ThroughMigration -eq 9 -and -not $CredentialConstraintsOnly) { Invoke-Pg psql $extensionBootstrap }
-    foreach ($version in 2..$ThroughMigration) {
+    if ($fullActivationSuite) { Invoke-Pg psql $extensionBootstrap }
+    $versions = if ($FlowConstraintsOnly) { @(9) } else { 2..$ThroughMigration }
+    foreach ($version in $versions) {
         ConvertTo-Json -InputObject $manifest[0..($version - 1)] |
             Set-Content -LiteralPath (Join-Path $migrations 'manifest.json') -Encoding utf8
-        if ($version -eq 9) {
+        if ($version -eq 9 -and -not $FlowConstraintsOnly) {
             Invoke-Pg psql ($adminConnection + @('-c', @'
 INSERT INTO faceaccess.user_credential
     (organization_id, user_id, credential_type, mfa_secret_encrypted, mfa_key_ref, revoked_at)
@@ -291,6 +297,10 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
             Write-Host 'Verified legacy TOTP preflight rejects migration 0009 and preserves history.'
         }
         & $runner -Database $database -Psql $psql
+        if ($FlowConstraintsOnly) {
+            Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/activation_flow_constraints.sql'))
+            continue
+        }
         $firstHistory = @(Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $historyQuery)))
         & $runner -Database $database -Psql $psql
         $rerunHistory = @(Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $historyQuery)))
@@ -389,6 +399,7 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
             }
             Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/activation_catalog.sql'))
             Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/activation_credential_constraints.sql'))
+            Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/activation_flow_constraints.sql'))
             & $ActivationPython -B tests/database/activation_integration.py $port $admin
             if ($LASTEXITCODE -ne 0) { throw 'Activation integration failed.' }
             Test-MigrationRunner $previousHistory
