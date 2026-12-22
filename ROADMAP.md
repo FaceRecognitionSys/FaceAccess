@@ -10,12 +10,12 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 44 — Administrator Login with MFA and Revocable Sessions** (development and isolated testing only) |
-| Overall completion | **43 of 180 steps (23.89%)** |
-| Next step | **Step 45 — Tenant Administrative Authorization and Role Management** |
-| Next task | Step 45 — management review of the consolidated 45.2 isolated acceptance results. |
+| Latest completed step | **Step 45 — Tenant Administrative Authorization and Role Management** (development and isolated testing only) |
+| Overall completion | **44 of 180 steps (24.44%)** |
+| Next step | **Step 46 — Tenant User Management Database Routines (proposed)** |
+| Next task | Step 46 — management review of the proposed user-management database scope. |
 
-The original 180-step roadmap is referenced by the project manager but is absent from the current repository and available Git history. The exact original wording of Steps 42–43 and individual earlier statuses have yet to be recovered. The verified 40-step baseline plus Steps 42, 43 and 44 gives 43 completed steps. This phase summary and the verified checkpoint are the current repository record. The approved Step 44 and Step 45 scopes follow the current architecture. Reconcile it with the original plan if recovered. Preserve its numbering and evidenced statuses. Do not infer which earlier individual steps are outstanding from the aggregate count.
+The original 180-step roadmap is referenced by the project manager but is absent from the current repository and available Git history. The exact original wording of Steps 42–43 and individual earlier statuses have yet to be recovered. The verified 40-step baseline plus Steps 42, 43, 44 and 45 gives 44 completed steps. This phase summary and the verified checkpoint are the current repository record. The approved Step 44 and Step 45 scopes and proposed Step 46 scope follow the current architecture. Reconcile it with the original plan if recovered. Preserve its numbering and evidenced statuses. Do not infer which earlier individual steps are outstanding from the aggregate count.
 
 ## Existing phase summary
 
@@ -115,14 +115,25 @@ Design a tenant-scoped login for activated administrators using the bound Argon2
 
 ## Step 45 — Tenant Administrative Authorization and Role Management
 
-**Scope and design approved by management for isolated development. Step 45.1 implemented and passed focused checks. Step 45.2 consolidated isolated acceptance passed and is submitted for management approval.** The original Step 45 wording is unavailable. The [implementation design](docs/DECISIONS.md#step-45-implementation-design) builds on the verified Step 44 administrator session and D08/O11 authorization rules (FR01, FR30 and FR31).
+**Scope and design approved by management for isolated development. Step 45.1 implemented and passed focused checks. Step 45.2 consolidated isolated acceptance passed. Management approved Step 45 development completion.** The original Step 45 wording is unavailable. The [implementation design](docs/DECISIONS.md#step-45-implementation-design) builds on the verified Step 44 administrator session and D08/O11 authorization rules (FR01, FR30 and FR31).
 
 | Substep | Scope and acceptance | Status |
 |---|---|---|
 | 45.1 | Implement the isolated role and capability read/write contracts, restricted role assignments, protected role and last-administrator safeguards, fresh MFA checks, locked authorization, session-family revocation and audit. Reuse existing tables, RLS, Step 44 login/session infrastructure and protected browser controls. Run focused implementation checks. | Implemented with bootstrap 08 and migration 0012. [Focused checks passed](tests/database/README.md#step-451-tenant-role-administration-smoke-check) on disposable PostgreSQL 17.12 and loopback HTTPS. |
-| 45.2 | Run one consolidated disposable PostgreSQL and isolated HTTPS acceptance package covering positive operations, least privileges, cross-tenant denial, delegation, protected roles, MFA expiry, concurrency, revocation, audit/rollback and Step 43–44 compatibility. Submit development completion for management review. | [Consolidated isolated acceptance passed](tests/database/README.md#step-452-consolidated-tenant-role-administration-acceptance) on PostgreSQL 17.12. Development completion pending management approval. |
+| 45.2 | Run one consolidated disposable PostgreSQL and isolated HTTPS acceptance package covering positive operations, least privileges, cross-tenant denial, delegation, protected roles, MFA expiry, concurrency, revocation, audit/rollback and Step 43–44 compatibility. Submit development completion for management review. | [Consolidated isolated acceptance passed](tests/database/README.md#step-452-consolidated-tenant-role-administration-acceptance) on PostgreSQL 17.12. Management approved isolated development completion. |
 
 The substeps count once toward the original 180-step total after acceptance and management approval. Privileged operator authentication, protected administrator appointment/recovery, broader user onboarding and production deployment retain their existing pending status.
+
+## Proposed Step 46 — Tenant User Management Database Routines
+
+**Pending management scope approval.** The original Step 46 wording is unavailable. The 23 application tables, forced RLS, provisioning, authentication and role administration through 0012 are established. The next logical database slice is the restricted user-management service foundation for FR01, FR02 and FR30, enabling functional backend user APIs.
+
+- Design narrowly granted routines for tenant-scoped user creation, bounded search/list, permitted profile edits and suspension/soft deletion, with the approved subordinate role assignment rules.
+- Reuse live session authorization, fresh MFA for sensitive changes, composite tenant keys, current delegation, tenant locking, atomic invalidation and protected audit. Protect administrator identities and historical records.
+- Define encrypted contact handling and verification dependencies, deletion/retention behavior and permission invalidation before implementing affected operations. Preserve credential and recovery boundaries.
+- Verify positive operations, tenant/role denial, duplicate usernames, lifecycle concurrency, audit rollback and prior migrations using a disposable database. Use the resulting routines as the functional backend contract.
+
+The scope is proposed for the database foundation first, followed by authorized backend integration. Facilities, entitlements, device, biometric, retention, notification and remaining security routines remain tracked by the existing architecture and roadmap.
 
 ## Production release gates
 
@@ -156,3 +167,4 @@ The substeps count once toward the original 180-step total after acceptance and 
 | 2026-12-22 | Management approved Step 45 scope; documented the conservative delegation design and 45.1/45.2 delivery plan at d2ad6c0. | Implementation and testing pending. Step 44 remains the latest completion, 43/180. Original numbering and production gates preserved. |
 | 2026-12-22 | Management approved the isolated Step 45 design. Delivered 45.1 using 0012 and a dedicated role administration worker. Focused PostgreSQL/HTTPS checks passed. | Step 45.2 consolidated acceptance pending. 43/180 confirmed. |
 | 2026-12-22 | Completed consolidated 45.2 isolated acceptance through 0012 on disposable PostgreSQL 17.12. Reused valid evidence and verified remaining time, permission, real race, revocation, rollback and audit controls. | All isolated acceptance groups passed. Step 45 pending management approval, 43/180 confirmed. |
+| 2026-12-22 | Management approved Step 45 completion at verified checkpoint 4595f8c for development and isolated testing. Proposed Step 46 user-management database scope. | 44/180 completed. Original numbering and production gates preserved. |
