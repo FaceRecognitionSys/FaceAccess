@@ -147,7 +147,7 @@ The five-minute freshness and conservative delegation set are approved for isola
 
 ## Step 46 implementation design
 
-**Management approved the scope and detailed database-first design for isolated development.** Step 46.1 implementation and Step 46.2 consolidated acceptance passed on 2026-12-22. Management completion approval remains pending. The design applies under D06/D08, O02/O06/O10/O11 and O14 and reuses the original activated Administrator and existing 0012 authorization foundation. The original Step 46 definition is unavailable. Preserve FR01–FR34 and NFR01–NFR12. See the [two-substep roadmap](../ROADMAP.md#step-46--tenant-user-management-database-routines).
+**Management approved the scope and detailed database-first design for isolated development.** Step 46.1 implementation and Step 46.2 consolidated acceptance passed on 2026-12-22. Management approved Step 46 completion for development and isolated testing only. The design applies under D06/D08, O02/O06/O10/O11 and O14 and reuses the original activated Administrator and existing 0012 authorization foundation. The original Step 46 definition is unavailable. Preserve FR01–FR34 and NFR01–NFR12. See the [two-substep roadmap](../ROADMAP.md#step-46--tenant-user-management-database-routines).
 
 ### Database operation contracts
 
@@ -206,7 +206,9 @@ Use existing audit_log, reserved USER action-specific insert policies and restri
 | Lifecycle and history | Both session methods and full token families revoked; direct permissions/terms suspended or revoked as specified, shared grants/unrelated users and prior revoked states preserved. Reactivation does not restore suspended grants, revoked sessions or cancelled work; deleted is terminal. Soft deletion closes consent, deletes templates with protected history, clears contacts, cancels pending affected OPEN commands and active jobs; protected users, finalized records and independent egress unaffected. |
 | Atomicity and concurrency | Real separate connections exercise competing profile/role/state changes, expiry while waiting, suspension/deletion vs dependent authorization and stale result/claim, and retry/duplicate correlation. Roll back all profile, dependent and receipt state upon fault, timeout, explicit rollback or audit failure. Verify lawful metadata, forgery/tamper denial, no secret or personal data leakage, migration reruns and unchanged checksums and prior 43–45 compatibility. |
 
-Step 46 is submitted for management approval of development and isolated testing. Overall progress remains 44/180 until that approval is recorded. The tested database contracts can then support functional backend user-management APIs. Production MFA/step-up and recovery, protected administrator appointment, external identity and contact verification, signer/KMS custody, workload/ingress isolation, trusted time, retention/erasure, notification-provider and hardware safety/revalidation gates remain outstanding (O02/O05/O06/O09/O10/O11/O14).
+Management accepted the consolidated Step 46 results at `11b471b` for development and isolated testing. Overall progress is 45/180. The planned database foundation phase is complete through migration 0013. Functional backend development is now the current phase. Implement remaining specialized database routines, scoped grants and tests alongside their corresponding backend features. The proposed first feature is the tenant user management API, pending management scope approval. [Proposed Step 47](../ROADMAP.md#proposed-step-47--tenant-user-management-backend-api)
+
+Production MFA/step-up and recovery, protected administrator appointment, external identity and contact verification, signer/KMS custody, workload/ingress isolation, trusted time, retention/erasure, notification-provider and hardware safety/revalidation gates remain outstanding (O02/O05/O06/O09/O10/O11/O14).
 
 ## Proposed administrator authentication and activation (O02, O10, O11)
 
