@@ -60,7 +60,9 @@ Run the first script once per cluster. Role name collisions abort its transactio
    psql -X -v faceaccess_database=faceaccess_role_test -f database/bootstrap/06_initial_admin_activation_roles.sql
    ```
 
-5. Switch to the distinct **migration login** connection profile. That login needs CONNECT through `faceaccess_migration` and a SET path through it to `faceaccess_owner`, per the [privilege matrix](PrivilegeMatrix.md). Run with PowerShell 7 and PostgreSQL 17+ client tools. If `psql` is off PATH, pass its executable path with `-Psql`.
+5. For an authorized isolated Step 44 target using the manifest through 0010, apply `database/bootstrap/07_administrator_login_roles.sql` with the bootstrap superuser and the verified disposable database as `faceaccess_database`. This adds separate NOLOGIN password, MFA and session principals. Login memberships are fixture-only.
+
+6. Switch to the distinct **migration login** connection profile. That login needs CONNECT through `faceaccess_migration` and a SET path through it to `faceaccess_owner`, per the [privilege matrix](PrivilegeMatrix.md). Run with PowerShell 7 and PostgreSQL 17+ client tools. If `psql` is off PATH, pass its executable path with `-Psql`.
 
    ```powershell
    pwsh -NoProfile -File database/Invoke-Migrations.ps1 -Database faceaccess_example

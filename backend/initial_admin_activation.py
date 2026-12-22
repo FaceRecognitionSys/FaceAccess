@@ -30,6 +30,9 @@ from .activation_crypto import (
 _CHALLENGE = b"FA_ACT_CHALLENGE_V1"
 _HANDLE = b"FA_ACT_HANDLE_V1"
 _ROUTINES = {
+    "login_password": frozenset({"admin_login_password", "admin_login_password_passed", "admin_login_password_failed"}),
+    "login_mfa": frozenset({"admin_login_factor", "admin_login_totp_failed", "finish_admin_login"}),
+    "login_session": frozenset({"admin_session_action"}),
     "enrollment_approval": frozenset({"authorize_initial_admin_enrollment"}),
     "enrollment": frozenset({"enroll_initial_admin_password"}),
     "platform": frozenset({
@@ -61,10 +64,11 @@ class ActivationTransactionError(Exception):
 class ActivationDatabase:
     """Construct separately for each worker using that worker's database identity."""
 
-    def __init__(self, connect: Callable[[], psycopg.Connection], authority: str):
+    def __init__(self, connect: Callable[[], psycopg.Connection], authority: str, *, scalar: bool = False):
         self._connect = connect
         self.authority = authority
         self._allowed = _ROUTINES[authority]
+        self._scalar = scalar
 
     def call(self, routine: str, *arguments):
         if routine not in self._allowed:
@@ -87,7 +91,7 @@ class ActivationDatabase:
                         result = cur.execute(query, arguments).fetchone()
                         if result is None:
                             raise ActivationTransactionError("Activation returned no result")
-            return result
+            return result[routine] if self._scalar else result
         except psycopg.Error as error:
             # SQL diagnostics may contain parameter or row values. Do not surface them.
             raise ActivationTransactionError(

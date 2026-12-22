@@ -514,3 +514,21 @@ A01–A13 are summarized in the [database acceptance register](#consolidated-dat
 | V08 | End-to-end initial activation | From independently verified 0008 enrollment through new activation challenge, real password and TOTP, exactly original fresh tenant becomes active once with confirmed factor and durable proof. Cancel/hold/expire at every stage, stale verifier result, uncertain commit and restart, preactivation replacement or role change all fail safely. No dashboard access/session/JWT/refresh or direct gate admission created by activation. |
 
 The isolated test profile uses provisional constants from the specification. Reconcile approved limits and parameters before production. Full recovery, session/refresh/step-up, general login/directory, protected credential replacement, runtime access checks and independent emergency egress remain later acceptance work. Production activation stays disabled.
+
+## Step 44.1 administrator login smoke check
+
+```powershell
+python -m pip install -r backend/requirements-activation.txt fastapi==0.168.4 uvicorn==0.58.0
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 10 -AdministratorLoginOnly -ActivationPython (Get-Command python).Source
+```
+
+Passed on 2026-12-22 with disposable PostgreSQL 17.12, generated local credentials and loopback HTTPS. The harness applies the 0009 baseline, bootstraps the new NOLOGIN roles, applies 0010 and compares the previous history. A second 0010 run leaves the full history unchanged.
+
+- Created and activated synthetic administrators using the existing Step 43 path through the new migration prefix. Activation alone created no sessions.
+- Checked cross-role ACLs, denied actual MFA lookup of an attempt with no protected password proof, and rejected a forged proof operation on the browser channel.
+- Ran the separate login-password, MFA, session and HTTPS processes. A wrong password was denied. Real Argon2id and a later TOTP produced an MFA-marked session. The JWT-backed probe passed, while a modified signature and mismatched tenant were denied.
+- Confirmed refresh rotation, rejection of the spent digest and invalidation of its replacement family. Verified logout and the transactional revocation of an active session after a capability change.
+
+The first runs exposed dependent-grant order, scalar JSON adaptations and 0009 credential guard/check integration issues. These were corrected before the passing run. The test server and generated credentials were removed. The existing FaceAccess database was untouched.
+
+**Pending 44.2:** Consolidated concurrency, replay, denial, fault and lifecycle acceptance. Production signing custody, provider assurance, operational parameters and enablement remain separately governed.

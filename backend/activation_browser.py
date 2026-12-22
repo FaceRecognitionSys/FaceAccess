@@ -53,13 +53,7 @@ def _token_cookie(response: Response, token: str, age: int) -> None:
     response.set_cookie(_COOKIE, token, max_age=age, path="/", secure=True, httponly=True, samesite="strict")
 
 
-def create_activation_app(
-    origin: str, enrollment: EnrollmentHandoff, platform: PlatformActivation,
-    password: PasswordActivation, mfa: MFAActivation,
-    report_handoff_failure: Callable[[str, int, UUID], None],
-    *, setup_image: Callable[[object, int, UUID, str], bytes | None] | None = None,
-) -> FastAPI:
-    """Explicit isolated entry point. The normal API does not mount this app."""
+def protected_auth_app(origin: str) -> FastAPI:
     parsed = urlsplit(origin)
     if (parsed.scheme != "https" or not parsed.hostname or parsed.username is not None
         or origin != f"https://{parsed.netloc}"):
@@ -80,6 +74,18 @@ def create_activation_app(
         response = await call_next(request)
         response.headers.update(_SECURITY_HEADERS)
         return response
+
+    return app
+
+
+def create_activation_app(
+    origin: str, enrollment: EnrollmentHandoff, platform: PlatformActivation,
+    password: PasswordActivation, mfa: MFAActivation,
+    report_handoff_failure: Callable[[str, int, UUID], None],
+    *, setup_image: Callable[[object, int, UUID, str], bytes | None] | None = None,
+) -> FastAPI:
+    """Explicit isolated entry point. The normal API does not mount this app."""
+    app = protected_auth_app(origin)
 
     async def dispatch(request: Request, model, operation):
         data = None

@@ -183,7 +183,7 @@ Passkey fields from the earlier proposal are deferred. Password support and encr
 | ip_address | INET? | |
 | user_agent | TEXT? | |
 
-**DB:** Method `PASSWORD`. `expires_at > created_at`, `created_at <= last_seen_at <= idle_expires_at <= expires_at`, MFA verification and revocation timestamps at or after creation. Revocation reason requires revocation. **APP:** Validate JWT signature, issuer, audience, expiration and session binding, and current user, organization, roles and session status on every privileged request. Set MFA verification only by successful server-side challenge. Enforce approved MFA freshness/step-up, session idle/absolute limits and appropriate browser token handling. A terminal fallback uses a point-bound entry request rather than a reusable dashboard session.
+**DB:** Legacy method `PASSWORD` remains valid. Migration 0010 admits `PASSWORD_TOTP` only with a populated MFA verification timestamp and filters administrator access to that method. `expires_at > created_at`, `created_at <= last_seen_at <= idle_expires_at <= expires_at`, MFA verification and revocation timestamps at or after creation. Revocation reason requires revocation. **APP:** Validate JWT signature, issuer, audience, expiration and session binding, and current user, organization, roles and session status on every privileged request. Set MFA verification only by successful server-side challenge. Enforce approved MFA freshness/step-up, session idle/absolute limits and appropriate browser token handling. A terminal fallback uses a point-bound entry request rather than a reusable dashboard session.
 
 ### 11. `auth_refresh_token`
 
@@ -198,7 +198,7 @@ Passkey fields from the earlier proposal are deferred. Password support and encr
 | consumed_at | T? | |
 | revoked_at | T? | |
 
-**DB:** Expiry follows issue. Consumption/revocation at or after issuance. Partial UQ `(organization_id, session_id)` where `consumed_at IS NULL AND revoked_at IS NULL`. **APP:** Use high-entropy random opaque refresh tokens, SHA-256 verifier, expiry no later than parent session, and atomic rotation under session/token locks. A consumed-token replay revokes the whole session and active tokens; expired unconsumed tokens are closed before replacement. Retain spent hashes while the session remains valid to detect reuse. Raw tokens never persist in the database or logs.
+**DB:** Expiry follows issue. Consumption/revocation at or after issuance. Partial UQ `(organization_id, session_id)` where `consumed_at IS NULL AND revoked_at IS NULL`. **APP/DB:** Administrator refresh uses high-entropy opaque tokens and a tenant- and purpose-bound SHA-256 verifier. Under the shared tenant lock, 0010 consumes the exact current row before inserting a successor and clips expiry to idle, absolute and MFA deadlines. A consumed-token replay revokes the whole session and its token family. Expired tokens require fresh login. Retain spent hashes while the session remains valid to detect reuse. Raw tokens never persist in the database or logs.
 
 ### 12. `biometric_consent`
 

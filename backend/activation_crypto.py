@@ -50,7 +50,7 @@ def new_token() -> str:
 
 
 def token_digest(label: bytes, org: int, flow: UUID, token: str) -> bytes:
-    if label not in (b"FA_ACT_CHALLENGE_V1", b"FA_ACT_HANDLE_V1", b"FA_ENROLL_HANDOFF_V1"):
+    if label not in (b"FA_ACT_CHALLENGE_V1", b"FA_ACT_HANDLE_V1", b"FA_ENROLL_HANDOFF_V1", b"FA_ADMIN_REFRESH_V1"):
         raise ValueError("Invalid activation token purpose")
     if not isinstance(token, str) or not _TOKEN.fullmatch(token):
         raise ValueError("Invalid activation token")

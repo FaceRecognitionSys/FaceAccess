@@ -185,3 +185,15 @@ All five outer owners may INSERT only organization_id, actor_type, action, targe
 | initial_admin_activated | Finalizer only |
 
 Existing 0008 reserved evidence policies remain as-is. New policies protect the new actions from generic audit INSERT and from UPDATE/DELETE by all non-superuser roles (including later retention until reviewed evidence lifecycle). Migration 0009 retains all prior policies and adds only the documented column-level grants and scoped policies. Static scope does not prove actual end-user crypto results: deploy role memberships only after the [acceptance tests](../tests/database/README.md#planned-migration-0009-activation-acceptance) and separate trusted service isolation checks pass.
+
+## 0010 administrator login privileges
+
+Bootstrap 07 creates separate NOLOGIN roles and routine owners for login password, MFA finalization and session handling. The migration grants only named APIs to the matching services. Callers retain no direct table or tenant-context helper privileges. Login owners have column-limited projections and tenant policies under existing forced RLS.
+
+| Service | Allowed operations |
+|---|---|
+| Login password | Exact tenant/username lookup of the activated administrator and original PHC/profile. Record scoped password failures or append the short-lived password proof receipt after verification. |
+| Login MFA | Claim a matching protected password-proof attempt, read only the bound verified factor envelope and key reference, update its attempts/counter, and create one MFA session plus refresh digest atomically. No PHC read. |
+| Login session | Check the exact signed subject/session and current authorization, rotate refresh digests, revoke on logout or replay, and support trigger-driven lifecycle revocation. No verifier reads. |
+
+The MFA worker accepts the request-bound password handoff only on its private verifier channel. Protected audit records bind each attempt UUID, tenant, subject, snapshot digest and deadline. RLS prevents unrelated audit writers from creating or rewriting these records. The password receipt, MFA claim and terminal outcome have distinct authority and uniqueness. The credential guard still reserves initial factor enrollment to 0009 and limits the 0010 MFA finalizer to advancing an already confirmed factor. Future lifecycle writers must take the tenant authorization lock before mutating account, role, capability or credential state. Production memberships remain withheld.

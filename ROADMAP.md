@@ -13,7 +13,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 | Latest completed step | **Step 43 — Initial Administrator Activation** (development and isolated testing only) |
 | Overall completion | **42 of 180 steps (23.33%)** |
 | Next step | **Step 44 — Administrator Login with MFA and Revocable Sessions** |
-| Next task | Review the Step 44 implementation design before authorizing implementation. |
+| Next task | Step 44.2 — consolidated isolated acceptance for administrator login and sessions, when authorized. |
 
 The original 180-step roadmap is referenced by the project manager but is absent from the current repository and available Git history. The exact original wording of Steps 42–43 and individual earlier statuses have yet to be recovered. The verified 40-step baseline plus Steps 42 and 43 gives 42 completed steps. This phase summary and the verified checkpoint are the current repository record. The proposed Step 44 scope follows the current architecture. Reconcile it with the original plan if recovered. Preserve its numbering and evidenced statuses. Do not infer which earlier individual steps are outstanding from the aggregate count.
 
@@ -107,11 +107,11 @@ For planning, allow a further **3–6 engineer-days** for Step 43-specific produ
 
 ## Step 44 — Administrator Login with MFA and Revocable Sessions
 
-**Scope approved. Implementation design submitted for review.** This follows D15 and the existing authentication sequence. See the [implementation design](docs/DECISIONS.md#step-44-implementation-design). The original definition of Step 44 is unavailable.
+**Design approved for isolated development. 44.1 implemented and smoke-tested.** This follows D15 and the existing authentication sequence. See the [implementation design](docs/DECISIONS.md#step-44-implementation-design). The original definition of Step 44 is unavailable.
 
 Design a tenant-scoped login for activated administrators using the bound Argon2id password and a fresh verified TOTP proof. Specify least-privilege lookup and verification, then issue short-lived JWTs backed by revocable sessions and rotating refresh tokens. The proposed acceptance should cover tenant and credential binding, MFA replay, concurrent refresh and reuse, revocation, and denial after account or role changes. Preserve the separation between activation and login. Recovery, credential replacement, production activation and gate authorization remain separately governed.
 
-The delivery plan has two substeps. **44.1** implements the isolated login and session path. **44.2** runs one focused acceptance suite. Both remain pending.
+**44.1** implemented the isolated login and session path in 0010 and passed the [focused smoke check](tests/database/README.md#step-441-administrator-login-smoke-check). **44.2** remains pending for consolidated acceptance. Step 44 is open and production gates remain in force.
 
 ## Production release gates
 
@@ -139,3 +139,4 @@ The delivery plan has two substeps. **44.1** implements the isolated login and s
 | 2026-12-22 | Delivered 43.7c and consolidated A01–A13 and V01–V08 evidence for management. | Isolated development approval recommended. Step 43 remains pending at 41/180. External provider and production gates preserved. |
 | 2026-12-22 | Management approved Step 43 completion for development and isolated testing only at the verified `4575fce` checkpoint. Proposed Step 44 for scope review. | 42/180 completed. Original numbering and production gates preserved. |
 | 2026-12-22 | Recorded management approval of Step 44 scope and drafted the implementation design. | Design review pending. No implementation or new numbered completion. 42/180 remains the verified total. |
+| 2026-12-22 | Management approved isolated Step 44 development. Implemented and smoke-tested 44.1 on disposable PostgreSQL 17.12. | Step 44.2 is next. Step 44 remains open and completion remains 42/180. |

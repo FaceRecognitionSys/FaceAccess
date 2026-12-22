@@ -22,6 +22,9 @@ _AAD_PREFIX = b"FA_TOTP_V1"
 _ROLE_OPERATIONS = {
     "platform": {"challenge"},
     "password": {"password"},
+    "login_password": {"password"},
+    "login_mfa": {"totp_verify"},
+    "login_session": {"session"},
     "enrollment": {"initial_enrollment"},
     "mfa": {"totp_setup", "totp_verify"},
 }
@@ -94,7 +97,7 @@ class SharedAdmission:
 
         def dispatch(operation, *, stage=None, source=None, organization=None):
             with self._lock:
-                if operation == "clock" and role == "mfa":
+                if operation == "clock" and role in ("mfa", "login_mfa"):
                     return self._reference()
                 if operation == "release":
                     self._leases.pop(worker, None)

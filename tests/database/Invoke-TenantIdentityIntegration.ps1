@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$PostgresBin,
-    [ValidateSet(2, 3, 4, 5, 6, 7, 8, 9)][int]$ThroughMigration = 2,
+    [ValidateSet(2, 3, 4, 5, 6, 7, 8, 9, 10)][int]$ThroughMigration = 2,
     [string]$ActivationPython,
     [switch]$CredentialConstraintsOnly,
     [switch]$FlowConstraintsOnly,
@@ -18,19 +18,23 @@ param(
     [switch]$ServiceContextOnly,
     [switch]$ActivationBrowserOnly,
     [switch]$ActivationRuntimeOnly,
-    [switch]$ActivationEndToEndOnly
+    [switch]$ActivationEndToEndOnly,
+    [switch]$AdministratorLoginOnly
 )
 
 $ErrorActionPreference = 'Stop'
-$focusedSuites = @($CredentialConstraintsOnly, $FlowConstraintsOnly, $OriginalBindingOnly, $IdentityChallengeOnly, $FlowClaimsOnly, $PasswordProofOnly, $FirstCounterOnly, $ConcurrentActivationOnly, $RollbackReconciliationOnly, $CancellationCleanupOnly, $AuditIsolationOnly, $ServiceContextOnly, $ActivationBrowserOnly, $ActivationRuntimeOnly, $ActivationEndToEndOnly) | Where-Object { $_ }
+$focusedSuites = @($CredentialConstraintsOnly, $FlowConstraintsOnly, $OriginalBindingOnly, $IdentityChallengeOnly, $FlowClaimsOnly, $PasswordProofOnly, $FirstCounterOnly, $ConcurrentActivationOnly, $RollbackReconciliationOnly, $CancellationCleanupOnly, $AuditIsolationOnly, $ServiceContextOnly, $ActivationBrowserOnly, $ActivationRuntimeOnly, $ActivationEndToEndOnly, $AdministratorLoginOnly) | Where-Object { $_ }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
 }
-if ($focusedSuites.Count -gt 0 -and $ThroughMigration -ne 9) {
+if ([bool]$AdministratorLoginOnly -ne ($ThroughMigration -eq 10)) {
+    throw 'Migration 0010 uses the dedicated administrator login suite.'
+}
+if ($focusedSuites.Count -gt 0 -and -not $AdministratorLoginOnly -and $ThroughMigration -ne 9) {
     throw 'Activation acceptance tests require the migration 0009 prefix.'
 }
 $fullActivationSuite = $ThroughMigration -eq 9 -and $focusedSuites.Count -eq 0
-if ($fullActivationSuite -or $ConcurrentActivationOnly -or $RollbackReconciliationOnly -or $CancellationCleanupOnly -or $AuditIsolationOnly -or $ServiceContextOnly -or $ActivationBrowserOnly -or $ActivationRuntimeOnly -or $ActivationEndToEndOnly) {
+if ($fullActivationSuite -or $ConcurrentActivationOnly -or $RollbackReconciliationOnly -or $CancellationCleanupOnly -or $AuditIsolationOnly -or $ServiceContextOnly -or $ActivationBrowserOnly -or $ActivationRuntimeOnly -or $ActivationEndToEndOnly -or $AdministratorLoginOnly) {
     if (-not $ActivationPython) { throw 'Specify the Python executable with the pinned activation test dependencies.' }
     $ActivationPython = (Resolve-Path -LiteralPath $ActivationPython).Path
 }
@@ -289,6 +293,11 @@ try {
             '-f', 'database/bootstrap/06_initial_admin_activation_roles.sql'))
     }
 
+    if ($AdministratorLoginOnly) {
+        Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database",
+            '-f', 'database/bootstrap/07_administrator_login_roles.sql'))
+    }
+
     # Send the generated secret on stdin only, with no query or error echo.
     "CREATE ROLE $migrationLogin LOGIN PASSWORD '$migrationPassword'; GRANT faceaccess_migration TO $migrationLogin WITH INHERIT TRUE, SET TRUE, ADMIN FALSE;" |
         & $psql @adminConnection -q -f - 2>$null
@@ -304,7 +313,8 @@ try {
     $expectedNames = @('0001_extensions.sql', '0002_tenant_identity_and_sessions.sql',
         '0003_facilities_and_entitlements.sql', '0004_biometrics_access_and_audit.sql', '0005_notifications.sql',
         '0006_row_security_and_grants.sql', '0007_organization_provisioning.sql',
-        '0008_initial_administrator_enrollment.sql', '0009_initial_administrator_activation.sql')
+        '0008_initial_administrator_enrollment.sql', '0009_initial_administrator_activation.sql',
+        '0010_administrator_login.sql')
     $lastIndex = $ThroughMigration - 1
     if ($manifest.Count -lt $ThroughMigration -or
         ($manifest[0..$lastIndex] -join '|') -cne ($expectedNames[0..$lastIndex] -join '|')) {
@@ -340,7 +350,7 @@ try {
         '-f', 'database/bootstrap/03_provision_extensions.sql')
     Invoke-Pg psql $extensionBootstrap
     if ($fullActivationSuite) { Invoke-Pg psql $extensionBootstrap }
-    $versions = if ($focusedSuites.Count -gt 0 -and -not $CredentialConstraintsOnly) { @(9) } else { 2..$ThroughMigration }
+    $versions = if ($AdministratorLoginOnly) { @(9, 10) } elseif ($focusedSuites.Count -gt 0 -and -not $CredentialConstraintsOnly) { @(9) } else { 2..$ThroughMigration }
     foreach ($version in $versions) {
         ConvertTo-Json -InputObject $manifest[0..($version - 1)] |
             Set-Content -LiteralPath (Join-Path $migrations 'manifest.json') -Encoding utf8
@@ -469,6 +479,31 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
             New-ActivationOnboardingTestLogins
             & $ActivationPython -B tests/database/activation_end_to_end.py $port $admin
             if ($LASTEXITCODE -ne 0) { throw 'Step 43.7c end-to-end activation integration failed.' }
+            continue
+        }
+        if ($AdministratorLoginOnly) {
+            $history = @(Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $historyQuery)))
+            if ($version -eq 9) {
+                $previousHistory = $history
+                continue
+            }
+            if ($history.Count -ne 10 -or ($previousHistory -join '|') -cne ($history[0..8] -join '|')) {
+                throw 'Migration 0010 changed the prior migration history.'
+            }
+            & $runner -Database $database -Psql $psql
+            $again = @(Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $historyQuery)))
+            if (($history -join '|') -cne ($again -join '|')) { throw 'Migration 0010 rerun changed history.' }
+            New-ActivationTestLogins @{
+                platform = 'faceaccess_activation_approval'
+                password = 'faceaccess_admin_password_verifier'
+                mfa = 'faceaccess_admin_mfa_verifier'
+                login_password = 'faceaccess_login_password'
+                login_mfa = 'faceaccess_login_mfa'
+                login_session = 'faceaccess_login_session'
+            }
+            New-ActivationOnboardingTestLogins
+            & $ActivationPython -B tests/database/administrator_login_smoke.py $port $admin
+            if ($LASTEXITCODE -ne 0) { throw 'Step 44.1 administrator login smoke check failed.' }
             continue
         }
         $firstHistory = @(Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $historyQuery)))
