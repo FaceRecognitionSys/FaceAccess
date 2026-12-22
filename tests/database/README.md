@@ -434,7 +434,35 @@ The [HTTPS factory](../../backend/activation_browser.py) is opt-in and uses a de
 
 The approval and enrollment interfaces are trusted entry points. The browser never supplies operator permissions, independently verified identity or application access proof. Single-instance enrollment grants are bounded, purpose-bound and consumed before credential creation. A lost or uncertain result requires separate reconciliation and fresh approval where eligible. PostgreSQL continues to enforce one original credential and authoritative activation state.
 
-**Open evidence:** external IdP MFA/authority, sponsor/applicant proof and legacy attestation, independent delivery-provider assurance, and production deployment are pending. Local custody is a test fixture. Policy-capable KMS, shared admission, workload transports/pools, verifier clocks and KDF budgets remain 43.7b work. Expanded logging and protected end-to-end failure coverage remain 43.7c work. The HTTPS test combines the clients in one isolated process and does not prove deployed workload isolation. No paid subscriptions, production credentials, migrations or production memberships were used. The existing FaceAccess database was untouched.
+**Open evidence:** external IdP MFA/authority, sponsor/applicant proof and legacy attestation, independent delivery-provider assurance, and production deployment are pending. The [43.7b run](#step-437b-isolated-runtime-run) covers local custody, admission, clock and worker boundaries using separately scoped processes. External KMS and trusted-provider assurance remain open. Expanded logging and protected end-to-end failure coverage remain 43.7c work. The HTTPS test combines the clients in one isolated process and does not prove deployed workload isolation. No paid subscriptions, production credentials, migrations or production memberships were used. The existing FaceAccess database was untouched.
+
+### Step 43.7b isolated runtime run
+
+```powershell
+python -m pip install -r backend/requirements-activation.txt
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 9 -ActivationRuntimeOnly -ActivationPython (Get-Command python).Source
+```
+
+Passed on 2026-12-22 on Python 3.11.9 and disposable PostgreSQL 17.12 with the pinned activation dependencies. The [focused runner](activation_runtime_integration.py) uses migrations 0001–0009, genuine test service logins, actual worker processes, a local custody process and a shared coordinator. It reuses A01–A13 and 43.7a evidence for existing PHC/profile, original binding, budget, factor/QR, rollback and receipt rules.
+
+| Scope | Observed result |
+|---|---|
+| V03 resource bounds | Invalid PHC type, weak/excessive parameters, malformed canonical encoding and oversized password input denied. Real admitted unknown requests used the actual dummy verifier under the shared reservation and returned the same result as wrong passwords. Two concurrent maximum 256 MiB, 10-pass, 8-lane verifications completed. The test observed both claims committed and both respective PostgreSQL connections idle, with no open transaction during KDF. The coordinator caps aggregate KDF workspace at 512 MiB and 16 lanes and admits no queued KDF requests. Process overhead is additional. |
+| V04 shared admission | Checked source/network, candidate tenant and global budgets across scoped clients, wrong-stage/source denial, a shared two-slot password/enrollment KDF limit, confirmed worker exit release, unavailable coordinator denial and full 300-second cold-start recovery using an injected monotonic clock. The isolated profile permits 30 per source in 300 seconds, 100 per tenant in 60 seconds, 300 total in 300 seconds and at most eight simultaneous reservations. Closed channels fail closed. |
+| V04 outage and restart | Actually stopped the disposable DB, observed a worker fail closed, restarted it and compared durable claim, version and credential failure count. A separately spawned replacement password worker could not take over the outstanding claim. The coordinator kept its rate ledger across worker restart. Existing A10–A12 evidence covers stale-result and terminal reconciliation. |
+| V05 custody | A separate local AES-GCM wrapping process held the test master key. Verified the canonical envelope and AAD independently, fresh seed/nonce/wrapped material, wrong key reference, tenant/user/factor swap, tamper and provider-outage denials. Only the MFA worker held the private custody endpoint. Killing that provider denied factor setup. 43.7a supplies one-time local QR and abandonment evidence. |
+| V06 time and replay | Current and previous codes passed in library checks. Future, older and injected ambiguous matches were rejected. The clock checker rejected reference skew, latched a backward local wall-clock jump and denied setup on simulated six-second reference drift. A genuinely verified previous counter expired during an observed PostgreSQL tenant advisory-lock wait and did not activate. A subsequent healthy flow activated with a genuine code and denied replay. |
+| V07 workload portion | Separate platform, two password and MFA worker PIDs used separate pools with scoped SCRAM credentials. Child processes inherited only their assigned private OS channel handles; the launcher omitted the harness-wide credential-file environment reference. Bounded JSON IPC uses role-specific operations and fixed trusted ingress source for the local run. Peer operations and arbitrary custody use were denied by the worker interfaces. A04/A13 carry forward actual DB grant and audit restrictions. |
+
+| Argon2id observation | Elapsed milliseconds | CPU milliseconds | Peak process working set |
+|---|---:|---:|---:|
+| Warm dummy, median of three | 130.0 | — | — |
+| Wrong target password, median of three | 152.6 | — | — |
+| Concurrent maximum requests, one per password process | 964.4 / 1170.0 | 5281.2 / 5062.5 | 299.6 / 299.4 MiB |
+
+These measurements include the worker round trip and were taken on the local development host. CPU time sums time across process threads. The small sample compares behavior and sizes the isolated fixture; it cannot establish production timing indistinguishability, capacity or safe rollout parameters. The first restart attempts exposed test-fixture call syntax and Windows captured-output inheritance problems. Both were corrected. The successful run verified restart with detached subprocess output, and the disposable clusters and generated credentials were removed.
+
+**Still open:** Real provider and external clock assurance, production KMS/HSM policy and recovery, representative KDF/limiter calibration, and OS/network credential isolation are release blockers. Private inherited handles and separate SCRAM identities prove the local process boundaries exercised here. Processes share a test OS account. The protected browser-to-worker composition, cross-boundary logging/redaction and V08 fault matrix remain 43.7c work. Production claims are outside this fixture. No existing FaceAccess database, migration, production membership or external account was changed.
 
 ### Actual application and security acceptance (required before activation memberships are enabled)
 

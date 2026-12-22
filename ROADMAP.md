@@ -13,7 +13,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 | Latest completed step | **Step 42** (migration 0008) |
 | Overall completion | **41 of 180 steps (22.78%)** |
 | Next step | **Step 43 — Initial Administrator Activation** (development and isolated testing approved; acceptance pending) |
-| Next task | Step 43.7b — verification, shared admission and separated workloads, when authorized. |
+| Next task | Step 43.7c — integrated acceptance and review, when authorized. |
 
 The original 180-step roadmap is referenced by the project manager but is absent from the current repository and available Git history. The exact original wording of Steps 42–43 and individual earlier statuses have yet to be recovered. The supplied prior total of 40 plus the tested Step 42 gives 41 completed steps. This phase summary and the verified checkpoint are the current repository record. The next task follows the existing authentication milestone and requires reconciliation with the original Step 43 definition when recovered. Preserve its numbering and evidenced statuses. Do not infer which earlier individual steps are outstanding from the aggregate count.
 
@@ -55,7 +55,7 @@ The Step 43.4 instruction approves subdivision for focused delivery. Substeps ar
 | 43.4 | Credential schema and constraints (A02) | Completed on disposable PostgreSQL 17.12. |
 | 43.5 | Flow schema and referential integrity (A03) | Completed on disposable PostgreSQL 17.12. |
 | 43.6 | Remaining database behavior and audit coverage (A05–A13) | Completed on disposable PostgreSQL 17.12 through focused substeps 43.6a–43.6i. |
-| 43.7 | Application and provider acceptance (V01–V08) | Partially verified. Three-package structure approved for isolated development and testing. 43.7a isolated delivery is recorded below. |
+| 43.7 | Application and provider acceptance (V01–V08) | Partially verified. Three-package structure approved for isolated development and testing. 43.7a and 43.7b isolated delivery are recorded below. |
 
 #### Step 43.6 acceptance subdivision
 
@@ -75,7 +75,7 @@ The 43.6a–43.6i subdivision preserves all acceptance criteria and the 180-step
 
 #### Step 43.7 completion plan
 
-**Status: Management approved the three-package structure for isolated development and testing.** Database acceptance A01–A13 and the recorded worker/crypto results carry forward. A dedicated isolated HTTPS application now integrates the protected enrollment, activation and local QR handoffs with the existing workers and database routines. External provider assurance and separately deployed workload isolation stay open. The [43.7a evidence](tests/database/README.md#step-437a-isolated-approval-and-browser-run) records which V01–V02 and browser-facing V05 cases ran and the remaining boundaries. The [V01–V08 checklist](tests/database/README.md#actual-application-and-security-acceptance-required-before-activation-memberships-are-enabled) and [activation specification](docs/Step43ActivationSpecification.md) remain authoritative. Every criterion must have passing evidence at its required boundary before Step 43 can be reviewed for completion. A missing provider or failed criterion stays open for management review.
+**Status: Management approved the three-package structure for isolated development and testing.** Database acceptance A01–A13 and the recorded worker/crypto results carry forward. A dedicated isolated HTTPS application now integrates the protected enrollment, activation and local QR handoffs with the existing workers and database routines. The local runtime now uses distinct worker processes and PostgreSQL pools, private IPC and an MFA-only custody process. External provider assurance and deployment-level workload isolation stay open. The [43.7a evidence](tests/database/README.md#step-437a-isolated-approval-and-browser-run) records isolated V01–V02 and browser-facing V05 cases. The [43.7b evidence](tests/database/README.md#step-437b-isolated-runtime-run) records isolated V03–V06 and the workload portion of V07. The [V01–V08 checklist](tests/database/README.md#actual-application-and-security-acceptance-required-before-activation-memberships-are-enabled) and [activation specification](docs/Step43ActivationSpecification.md) remain authoritative. Every criterion must have passing evidence at its required boundary before Step 43 can be reviewed for completion. A missing provider or failed criterion stays open for management review.
 
 | Criterion | Evidence to reuse | Acceptance work by criterion |
 |---|---|---|
@@ -91,8 +91,8 @@ The 43.6a–43.6i subdivision preserves all acceptance criteria and the 180-step
 | Approved substep | Work package and exit evidence | Estimate |
 |---|---|---|
 | 43.7a | Approval, protected browser and QR handoffs. Integrate isolated identity/proof/delivery, original enrollment handoff, activation routes and one-time local QR response using existing worker contracts. Record V01–V02 and browser-facing V05 evidence. Isolated implementation and focused tests passed with the local custody fixture. External assurance remains open. | 3–5 engineer-days |
-| 43.7b | Verification, admission and runtime isolation. Finish V03–V04 and V05–V06 provider/verifier checks, and establish the V07 separated worker transports, pools and scoped credentials. Run the KDF/load, clock, shared limiter and outage checks against the same isolated deployment. Pending next authorization. | 3–5 engineer-days |
-| 43.7c | Integrated acceptance and review. Close V07 transport/redaction/failure coverage and execute V08 through the actual protected interfaces. Record the evidence for each V identifier, any remaining blocker, and submit the acceptance record to management. Pending 43.7b and the remaining provider evidence. | 2–3 engineer-days |
+| 43.7b | Verification, admission and runtime isolation. Finish V03–V04 and V05–V06 provider/verifier checks, and establish the V07 separated worker transports, pools and scoped credentials. Run the KDF/load, clock, shared limiter and outage checks against the same isolated deployment. The isolated [43.7b run](tests/database/README.md#step-437b-isolated-runtime-run) passed. Provider and production deployment approvals stay open. | 3–5 engineer-days |
+| 43.7c | Integrated acceptance and review. Close V07 transport/redaction/failure coverage and execute V08 through the actual protected interfaces. Record the evidence for each V identifier, any remaining blocker, and submit the acceptance record to management. Next package, pending authorization. External provider evidence remains separately tracked. | 2–3 engineer-days |
 
 **Delivery budget:** 8–13 engineer-days of implementation, isolated tests and evidence review, assuming usable test services, existing worker interfaces and no unexpected defects. This excludes provider access lead time, management decisions and production rollout. Target one reviewed commit per work package, including code, focused tests and documentation. Reuse the disposable harness, fixture identities, failure helpers and earlier acceptance records. Run the changed boundary tests for each package and one integrated acceptance pass in 43.7c. Repeat affected baseline checks if a change invalidates their evidence.
 
@@ -127,3 +127,4 @@ For planning, allow a further **3–6 engineer-days** for Step 43-specific produ
 | 2026-12-22 | Conditional development approval and implementation of initial administrator activation. Disposable PostgreSQL tests verified the migration and activation core using genuine Argon2id and encrypted TOTP. | Step 43 remains pending the outstanding application and database acceptance. Numbering and denominator preserved at 41/180. |
 | 2026-12-22 | Proposed three Step 43.7 substeps for management approval after reviewing V01–V08 and the evidence at `cf875b1`. | All V criteria and the 180-step denominator preserved. No implementation or new acceptance result. Step 43 remains open at 41/180. |
 | 2026-12-22 | Management approved the three-package Step 43.7 structure for isolated testing. Verified 43.7a with local providers and disposable PostgreSQL. | External provider assurance stays open. 43.7b is the next delivery package. Step 43 remains pending, 41/180. |
+| 2026-12-22 | Delivered and verified isolated 43.7b on disposable PostgreSQL 17.12 with separate local workloads, shared admission, scoped custody and clock/restart checks. | 43.7c is next. Unresolved external assurance and production settings remain open. Step 43 remains pending, 41/180. |

@@ -231,7 +231,7 @@ class PlatformActivation(_Worker):
 class PasswordActivation(_Worker):
     def __init__(self, database: ActivationDatabase, admission: Admission):
         super().__init__(database, admission, "password")
-        self._dummy = dummy_password_hash()
+        self._dummy: str | None = None
 
     def verify(self, source: object, org: int, flow: UUID, handle: str, password: str) -> str | None:
         rotated = self.verify_for_browser(source, org, flow, handle, password)
@@ -250,6 +250,8 @@ class PasswordActivation(_Worker):
                 return None
             claim = self._db.call("claim_initial_admin_password", org, flow, digest)
             if claim["code"] != "CLAIMED":
+                if self._dummy is None:
+                    self._dummy = dummy_password_hash()
                 verify_password(self._dummy, password, "UTF8_NFC_V1")
                 return None
             args = (org, flow, digest, claim["version"], claim["claim_id"], claim["password_credential_id"])

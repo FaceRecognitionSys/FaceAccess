@@ -16,11 +16,12 @@ param(
     [switch]$CancellationCleanupOnly,
     [switch]$AuditIsolationOnly,
     [switch]$ServiceContextOnly,
-    [switch]$ActivationBrowserOnly
+    [switch]$ActivationBrowserOnly,
+    [switch]$ActivationRuntimeOnly
 )
 
 $ErrorActionPreference = 'Stop'
-$focusedSuites = @($CredentialConstraintsOnly, $FlowConstraintsOnly, $OriginalBindingOnly, $IdentityChallengeOnly, $FlowClaimsOnly, $PasswordProofOnly, $FirstCounterOnly, $ConcurrentActivationOnly, $RollbackReconciliationOnly, $CancellationCleanupOnly, $AuditIsolationOnly, $ServiceContextOnly, $ActivationBrowserOnly) | Where-Object { $_ }
+$focusedSuites = @($CredentialConstraintsOnly, $FlowConstraintsOnly, $OriginalBindingOnly, $IdentityChallengeOnly, $FlowClaimsOnly, $PasswordProofOnly, $FirstCounterOnly, $ConcurrentActivationOnly, $RollbackReconciliationOnly, $CancellationCleanupOnly, $AuditIsolationOnly, $ServiceContextOnly, $ActivationBrowserOnly, $ActivationRuntimeOnly) | Where-Object { $_ }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
 }
@@ -28,7 +29,7 @@ if ($focusedSuites.Count -gt 0 -and $ThroughMigration -ne 9) {
     throw 'Activation acceptance tests require the migration 0009 prefix.'
 }
 $fullActivationSuite = $ThroughMigration -eq 9 -and $focusedSuites.Count -eq 0
-if ($fullActivationSuite -or $ConcurrentActivationOnly -or $RollbackReconciliationOnly -or $CancellationCleanupOnly -or $AuditIsolationOnly -or $ServiceContextOnly -or $ActivationBrowserOnly) {
+if ($fullActivationSuite -or $ConcurrentActivationOnly -or $RollbackReconciliationOnly -or $CancellationCleanupOnly -or $AuditIsolationOnly -or $ServiceContextOnly -or $ActivationBrowserOnly -or $ActivationRuntimeOnly) {
     if (-not $ActivationPython) { throw 'Specify the Python executable with the pinned activation test dependencies.' }
     $ActivationPython = (Resolve-Path -LiteralPath $ActivationPython).Path
 }
@@ -445,6 +446,17 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
             New-ActivationOnboardingTestLogins
             & $ActivationPython -B tests/database/activation_browser_integration.py $port $admin
             if ($LASTEXITCODE -ne 0) { throw 'Step 43.7a activation browser integration failed.' }
+            continue
+        }
+        if ($ActivationRuntimeOnly) {
+            New-ActivationTestLogins @{
+                platform = 'faceaccess_activation_approval'
+                password = 'faceaccess_admin_password_verifier'
+                mfa = 'faceaccess_admin_mfa_verifier'
+            }
+            New-ActivationOnboardingTestLogins
+            & $ActivationPython -B tests/database/activation_runtime_integration.py $port $admin $PostgresBin
+            if ($LASTEXITCODE -ne 0) { throw 'Step 43.7b activation runtime integration failed.' }
             continue
         }
         $firstHistory = @(Invoke-Pg psql ($adminConnection + @('-A', '-t', '-c', $historyQuery)))

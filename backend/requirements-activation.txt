@@ -4,3 +4,4 @@ psycopg[binary]==3.3.3
 pyotp==2.9.0
 qrcode==8.2
 pypng==0.20220715.0
+psycopg-pool==3.3.0
