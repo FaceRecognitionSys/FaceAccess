@@ -15,7 +15,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 | Next step | **Step 47 — Tenant User Management Backend API** |
 | Next task | Review the implementation design, then start 47.1 when authorized. |
 
-The original 180-step roadmap is referenced by the project manager but is absent from the current repository and available Git history. The exact original wording of Steps 42–43 and individual earlier statuses have yet to be recovered. The verified 40-step baseline plus Steps 42–46 gives 45 completed steps. This phase summary and the verified checkpoint are the current repository record. The approved Step 44, Step 45 and Step 46 scopes follow the current architecture. Reconcile it with the original plan if recovered. Preserve its numbering and evidenced statuses. Do not infer which earlier individual steps are outstanding from the aggregate count.
+The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–47 remain authoritative. The verified 40-step baseline plus Steps 42–46 gives 45 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
 
 ## Existing phase summary
 
@@ -41,7 +41,7 @@ The original 180-step roadmap is referenced by the project manager but is absent
 | Application verification and activation | Connect the isolated platform, password and MFA workers to the reviewed database routines. Exercise the approved provider contracts and application boundaries. | Worker modules implemented with injected identity, key custody, admission and clock-health dependencies. Protected deployment integrations and outstanding acceptance remain pending. |
 | Administrative sessions and recovery | Later general directory/login, password+MFA session/refresh, reauthentication, factor/password replacement, dual-control recovery and revocation flows. | Deferred from activation-first increment. Demonstrate production MFA across all privileged operations, protected delegation, token/counter replay and last-admin recovery. |
 
-Management approved Step 43 as complete for development and isolated testing only, based on the consolidated A01–A13 and isolated V01–V08 evidence at `4575fce`. Production activation remains disabled. The project manager supplied the current activation task title. The original 180-step plan is still unavailable. All existing FR/NFR and production release gates apply.
+Management approved Step 43 as complete for development and isolated testing only, based on the consolidated A01–A13 and isolated V01–V08 evidence at `4575fce`. Production activation remains disabled. The project manager supplied the current activation task title. The recovered original roadmap used a different Step 43 title; the approved activation scope remains authoritative. All existing FR/NFR and production release gates apply.
 
 ### Step 43 numbered substeps
 
@@ -107,7 +107,7 @@ For planning, allow a further **3–6 engineer-days** for Step 43-specific produ
 
 ## Step 44 — Administrator Login with MFA and Revocable Sessions
 
-**Design approved for isolated development. 44.1 implemented and smoke-tested. 44.2 isolated acceptance passed. Management approved Step 44 development completion.** This follows D15 and the existing authentication sequence. See the [implementation design](docs/DECISIONS.md#step-44-implementation-design). The original definition of Step 44 is unavailable.
+**Design approved for isolated development. 44.1 implemented and smoke-tested. 44.2 isolated acceptance passed. Management approved Step 44 development completion.** This follows D15 and the existing authentication sequence. See the [implementation design](docs/DECISIONS.md#step-44-implementation-design). The historical Step 44 title differs; the approved login scope remains authoritative.
 
 Design a tenant-scoped login for activated administrators using the bound Argon2id password and a fresh verified TOTP proof. Specify least-privilege lookup and verification, then issue short-lived JWTs backed by revocable sessions and rotating refresh tokens. The proposed acceptance should cover tenant and credential binding, MFA replay, concurrent refresh and reuse, revocation, and denial after account or role changes. Preserve the separation between activation and login. Recovery, credential replacement, production activation and gate authorization remain separately governed.
 
@@ -115,7 +115,7 @@ Design a tenant-scoped login for activated administrators using the bound Argon2
 
 ## Step 45 — Tenant Administrative Authorization and Role Management
 
-**Scope and design approved by management for isolated development. Step 45.1 implemented and passed focused checks. Step 45.2 consolidated isolated acceptance passed. Management approved Step 45 development completion.** The original Step 45 wording is unavailable. The [implementation design](docs/DECISIONS.md#step-45-implementation-design) builds on the verified Step 44 administrator session and D08/O11 authorization rules (FR01, FR30 and FR31).
+**Scope and design approved by management for isolated development. Step 45.1 implemented and passed focused checks. Step 45.2 consolidated isolated acceptance passed. Management approved Step 45 development completion.** The historical Step 45 title differs; the approved role administration scope remains authoritative. The [implementation design](docs/DECISIONS.md#step-45-implementation-design) builds on the verified Step 44 administrator session and D08/O11 authorization rules (FR01, FR30 and FR31).
 
 | Substep | Scope and acceptance | Status |
 |---|---|---|
@@ -126,7 +126,7 @@ The substeps count once toward the original 180-step total after acceptance and 
 
 ## Step 46 — Tenant User Management Database Routines
 
-**Management approved the scope and design for isolated development. Steps 46.1 and 46.2 passed database verification. Management approved Step 46 completion for development and isolated testing.** The original Step 46 wording is unavailable. The user-management routines build on the 23 application tables, forced RLS, provisioning, authentication and role administration through 0012. The [database design](docs/DECISIONS.md#step-46-implementation-design) covers FR01, FR02 and FR30.
+**Management approved the scope and design for isolated development. Steps 46.1 and 46.2 passed database verification. Management approved Step 46 completion for development and isolated testing.** The historical Step 46 title differs; the approved user management database scope remains authoritative. The user-management routines build on the 23 application tables, forced RLS, provisioning, authentication and role administration through 0012. The [database design](docs/DECISIONS.md#step-46-implementation-design) covers FR01, FR02 and FR30.
 
 | Substep | Scope and acceptance | Status |
 |---|---|---|
@@ -137,7 +137,7 @@ The original 180-step total is preserved. The two substeps count once after acce
 
 ## Step 47 — Tenant User Management Backend API
 
-Management approved the scope. The original Step 47 definition is unavailable. The implementation design covers authenticated user creation, list/search, profile and lifecycle operations, role assignment and encrypted contacts using Steps 44–46. Independent contact verification retains its own approval and acceptance. [Step 47 implementation design](docs/DECISIONS.md#step-47-implementation-design)
+Management approved the scope. The historical Step 47 title differs; the approved backend API scope remains authoritative. The implementation design covers authenticated user creation, list/search, profile and lifecycle operations, role assignment and encrypted contacts using Steps 44–46. Independent contact verification retains its own approval and acceptance. [Step 47 implementation design](docs/DECISIONS.md#step-47-implementation-design)
 
 | Substep | Deliverable | Status |
 |---|---|---|
@@ -182,3 +182,4 @@ Management approved the scope. The original Step 47 definition is unavailable. T
 | 2026-12-22 | Step 46.2 consolidated database acceptance passed against migration 0013. | Step 46 submitted for management completion approval. Overall progress remains 44/180. |
 | 2026-12-22 | Management approved Step 46 and closed the planned database foundation phase for isolated development. | 45/180 completed. Functional backend development is current. Step 47 is proposed and production gates remain open. |
 | 2026-12-22 | Management approved Step 47 scope. Recorded the implementation design and the 47.1/47.2 delivery plan. | 45/180 completed. Implementation and acceptance remain pending. |
+| 2026-12-22 | Recovered and archived the original 180 numbered titles from the 2026-12-21 project roadmap, as authorized by the project owner. | Historical reference only. Active numbering, scopes, verification, completion count and production gates unchanged. |

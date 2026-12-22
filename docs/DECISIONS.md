@@ -68,7 +68,7 @@ Management selected the reduced activation-first option in D15 and conditionally
 
 ## Step 44 implementation design
 
-**Management approved the design for isolated development.** Step 44.1 is implemented and smoke-tested. Step 44.2 consolidated isolated acceptance passed. Management approved Step 44 as complete for development and isolated testing only on 2026-12-22 at verified checkpoint `b3e9ebb`. Production deployment remains a separate decision. It follows D15 and the current roadmap. The original Step 44 definition remains unavailable. The regular API still serves health. The isolated administrator app is a separate factory. Step 43 activation remains a separate flow and does not issue sessions.
+**Management approved the design for isolated development.** Step 44.1 is implemented and smoke-tested. Step 44.2 consolidated isolated acceptance passed. Management approved Step 44 as complete for development and isolated testing only on 2026-12-22 at verified checkpoint `b3e9ebb`. Production deployment remains a separate decision. It follows D15 and the current roadmap. The [recovered historical list](roadmap-archive-2026-12-21.md) used a different Step 44 title; the approved login scope is unchanged. The regular API still serves health. The isolated administrator app is a separate factory. Step 43 activation remains a separate flow and does not issue sessions.
 
 | Area | Proposed implementation |
 |---|---|
@@ -101,7 +101,7 @@ Before deployment, approve signer custody and key rotation, provider and workloa
 
 ## Step 45 implementation design
 
-**Management approved the scope and detailed design for isolated development.** Step 45.1 is implemented and passed focused checks on 2026-12-22. Step 45.2 consolidated isolated acceptance passed. Management approved Step 45 completion for development and isolated testing only on 2026-12-22 at checkpoint 4595f8c. The design follows D06, D08 and O11 and the verified Step 44 implementation through 0011. The original Step 45 wording is unavailable. See the [two-substep roadmap](../ROADMAP.md#step-45--tenant-administrative-authorization-and-role-management).
+**Management approved the scope and detailed design for isolated development.** Step 45.1 is implemented and passed focused checks on 2026-12-22. Step 45.2 consolidated isolated acceptance passed. Management approved Step 45 completion for development and isolated testing only on 2026-12-22 at checkpoint 4595f8c. The design follows D06, D08 and O11 and the verified Step 44 implementation through 0011. The historical Step 45 title differs; the approved role administration scope is unchanged. See the [two-substep roadmap](../ROADMAP.md#step-45--tenant-administrative-authorization-and-role-management).
 
 ### Authorization rules and operation contracts
 
@@ -147,7 +147,7 @@ The five-minute freshness and conservative delegation set are approved for isola
 
 ## Step 46 implementation design
 
-**Management approved the scope and detailed database-first design for isolated development.** Step 46.1 implementation and Step 46.2 consolidated acceptance passed on 2026-12-22. Management approved Step 46 completion for development and isolated testing only. The design applies under D06/D08, O02/O06/O10/O11 and O14 and reuses the original activated Administrator and existing 0012 authorization foundation. The original Step 46 definition is unavailable. Preserve FR01–FR34 and NFR01–NFR12. See the [two-substep roadmap](../ROADMAP.md#step-46--tenant-user-management-database-routines).
+**Management approved the scope and detailed database-first design for isolated development.** Step 46.1 implementation and Step 46.2 consolidated acceptance passed on 2026-12-22. Management approved Step 46 completion for development and isolated testing only. The design applies under D06/D08, O02/O06/O10/O11 and O14 and reuses the original activated Administrator and existing 0012 authorization foundation. The historical Step 46 title differs; the approved user management database scope is unchanged. Preserve FR01–FR34 and NFR01–NFR12. See the [two-substep roadmap](../ROADMAP.md#step-46--tenant-user-management-database-routines).
 
 ### Database operation contracts
 
