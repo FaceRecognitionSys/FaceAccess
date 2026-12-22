@@ -8,10 +8,10 @@
 
 | Item | Status |
 |---|---|
-| Latest completed step | **Step 42** (initial administrator password enrollment, migration 0008) |
-| Overall progress | **41/180 steps completed (22.78%); 139 remaining** |
-| Next step | **Management review of Step 43 isolated development completion**, pending approval |
-| Verification baseline | Fetched GitHub `development` at `cc710fe` with zero local divergence. The manifest now includes 0009 for development and isolated testing. |
+| Latest completed step | **Step 43 — Initial Administrator Activation** (development and isolated testing only) |
+| Overall progress | **42/180 steps completed (23.33%); 138 remaining** |
+| Next step | **Proposed Step 44 — Administrator Login with MFA and Revocable Sessions**, pending scope approval |
+| Verification baseline | Verified GitHub `development` at `4575fce` with zero local divergence. Management approved Step 43 for development and isolated testing only. |
 | Test evidence | [Step 43 test record](tests/database/README.md#planned-migration-0009-activation-acceptance), isolated PostgreSQL 17.12 and Python 3.11.9, with all 23 application tables and one additional private flow relation. |
 
 The previous project-manager-verified checkpoint was Step 41, 40/180 completed. The requested Step 42 database enrollment implementation and its integration tests passed, adding one confirmed completion. The original 180-step list is still unavailable in the repository and its available history. The evidence below and [ROADMAP.md](ROADMAP.md#verified-numbered-checkpoint) preserve confirmed work. The exact earlier step statuses and original Step 43 wording remain to be recovered.
@@ -55,14 +55,14 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 |---|---|
 | Implemented | Migrations 0001–0009, all 23 application tables, forced RLS, restricted onboarding, one private activation flow and separate platform, password and MFA worker boundaries. |
 | Tested | Initial environment and API as confirmed by the project manager. Disposable PostgreSQL 17.12 migration and privilege suites and the isolated activation core passed. |
-| Approved | The 23-entity architecture, decisions D01–D15 and conditional development and isolated-testing approval of the [Step 43 specification](docs/Step43ActivationSpecification.md). |
+| Approved | The 23-entity architecture, decisions D01–D15 and completion of the [Step 43 specification](docs/Step43ActivationSpecification.md) for development and isolated testing only. |
 | Proposed / pending approval | O02/O10/O11 production settings and related identity, key, ingress, audit retention and deployment policies. |
 | Postponed | Passkeys and persistent pgvector similarity searching. General login/directory lookup, session issuance and recovery deferred from Step 43 by D15. |
-| Pending | Outstanding Step 43 acceptance, including independently authenticated platform proof and delivery, protected browser handoff, shared admission and provider/workload isolation. Later session/refresh lifecycle, recovery and the remaining application and hardware work retain their existing status. [Open decisions](docs/DECISIONS.md#open-decisions). |
+| Pending | External provider assurance and production deployment requirements, including live platform proof and delivery, approved KMS and trusted time, deployed ingress and workload isolation. Later session/refresh lifecycle, recovery and the remaining application and hardware work retain their existing status. [Open decisions](docs/DECISIONS.md#open-decisions). |
 
 ## Pending work
 
-- [ ] Complete the remaining [Step 43 acceptance cases](tests/database/README.md#planned-migration-0009-activation-acceptance) with isolated workload identities and provider fixtures. Keep production activation disabled pending separate approval.
+- [ ] Resolve the [external provider and deployment requirements](tests/database/README.md#consolidated-application-acceptance-v01v08) for Step 43. Keep production activation disabled pending separate approval.
 - [ ] Resolve outstanding architectural and operational decisions in the decision register.
 - [ ] Record reproducible setup instructions and pin remaining dependency versions using the verified environment.
 - [ ] Implement and validate business-specific database routines and their least-privilege grants in incremental migrations.
@@ -111,11 +111,11 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 |---|---|---|
 | 43.7a | Isolated approval, initial enrollment, protected browser and one-time QR handoffs delivered. External assurance remains open. | 3–5 engineer-days |
 | 43.7b | Isolated verifier bounds, shared admission, separated workers/pools, clock checks and local custody passed. External assurance remains open. | 3–5 engineer-days |
-| 43.7c | Protected end-to-end and redaction tests passed in isolation. Consolidated evidence submitted for management review. | 2–3 engineer-days |
+| 43.7c | Protected end-to-end and redaction tests passed in isolation. Consolidated development evidence approved by management. | 2–3 engineer-days |
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — management review of the consolidated Step 43 acceptance evidence.** A01–A13 passed and V01–V08 have passing isolated evidence. Recommend approval of development completion within the isolated scope. External IdP/proof/delivery, trusted time, KMS, production workload isolation, telemetry/privacy, operational limits and recovery decisions remain open. Step 43 remains pending at 41/180.
+**Exact next task — approve the proposed Step 44 scope.** Review [Administrator Login with MFA and Revocable Sessions](ROADMAP.md#proposed-step-44--administrator-login-with-mfa-and-revocable-sessions) for isolated design and testing. Management approved Step 43 on A01–A13 and isolated V01–V08 evidence. External assurance, production settings and release gates remain open.
 
 ## Change log
 
@@ -155,3 +155,4 @@ The approved plan originally estimated 8–13 engineer-days of isolated delivery
 | 2026-12-22 | Fetched development at `c58782a`. Recorded management approval of the three-package structure for isolated development/testing and delivered 43.7a. Verified scoped local operator authentication/approval, enrollment and browser handoffs, token and cookie controls, one-time QR and lost-handoff handling on disposable PostgreSQL 17.12 and local HTTPS. No schema changes or production credentials. External provider assurance remains pending; 43.7b is next, pending authorization. Step 43 remains open at 41/180. |
 | 2026-12-22 | Fetched development at `84162aa` and verified isolated 43.7b. Dummy/wrong-password median latencies were 130.0/152.6 ms; concurrent maximum verifications took 964.4 and 1170.0 ms, with peak process working sets of 299.6 and 299.4 MiB. Verified shared limits, separate authenticated database pools and private worker IPC, local custody outage and replay denial, clock drift/rollback, and actual database restart preserving committed claim and counters. A real previous counter aged out during a tenant lock wait. Two earlier fixture failures were corrected (claim call arguments and Windows restart output inheritance). Disposable clusters and credentials were removed. External providers and OS/deployment assurance remain open. Next is 43.7c when authorized. Step 43 remains 41/180. |
 | 2026-12-22 | Fetched development at `f446dbb` and delivered 43.7c. Disposable PostgreSQL 17.12 and isolated HTTPS completed a full original enrollment/activation through separate worker/control channels. Verified one confirmation under replay, no session/refresh/access/gate state, gateway restart, hold/cancel/expiry, provider/audit failure and diagnostics redaction. Fixed a test-only worker-log hook before the passing run. Reused A01–A13 and local provider evidence and reran focused browser and runtime regressions. Submitted consolidated development acceptance for management review. External and production gates remain open; overall progress 41/180. |
+| 2026-12-22 | Verified development at `4575fce` and reviewed the consolidated A01–A13 and V01–V08 evidence. Recorded management approval of Step 43 for development and isolated testing only. Proposed Step 44 for scope review. Documentation and diff review only. Existing test evidence reused. Production activation remains disabled. Overall progress is 42/180. |
