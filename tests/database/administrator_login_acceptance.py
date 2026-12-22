@@ -67,7 +67,7 @@ class Fixture:
             (SELECT count(*) FROM faceaccess.audit_log WHERE organization_id=%s AND action='admin_login_succeeded') AS receipts
             """, (org, org, org, org)).fetchone()
 
-    def race(self, org, *calls, before_release=None):
+    def race(self, org, *calls, before_release=None, application_pattern="accept44_login_%"):
         # Wait for both independent authenticated transactions at the real tenant lock.
         with ThreadPoolExecutor(max_workers=len(calls)) as pool:
             with self.observer.transaction():
@@ -77,7 +77,7 @@ class Fixture:
                 while True:
                     self.observer.execute("SELECT pg_stat_clear_snapshot()")
                     count = self.observer.execute("""SELECT count(*) AS n FROM pg_stat_activity
-                        WHERE application_name LIKE 'accept44_login_%' AND wait_event='advisory'""").fetchone()["n"]
+                        WHERE application_name LIKE %s AND wait_event='advisory'""", (application_pattern,)).fetchone()["n"]
                     if count == len(calls):
                         break
                     require(time.monotonic() < end, "Concurrent authenticated transactions did not block on tenant lock")

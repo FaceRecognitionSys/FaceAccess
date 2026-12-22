@@ -21,12 +21,14 @@ param(
     [switch]$ActivationEndToEndOnly,
     [switch]$AdministratorLoginOnly,
     [switch]$AdministratorAcceptance,
-    [switch]$RoleAdministrationOnly
+    [switch]$RoleAdministrationOnly,
+    [switch]$RoleAdministrationAcceptance
 )
 
 $ErrorActionPreference = 'Stop'
 $focusedSuites = @($CredentialConstraintsOnly, $FlowConstraintsOnly, $OriginalBindingOnly, $IdentityChallengeOnly, $FlowClaimsOnly, $PasswordProofOnly, $FirstCounterOnly, $ConcurrentActivationOnly, $RollbackReconciliationOnly, $CancellationCleanupOnly, $AuditIsolationOnly, $ServiceContextOnly, $ActivationBrowserOnly, $ActivationRuntimeOnly, $ActivationEndToEndOnly, $AdministratorLoginOnly) | Where-Object { $_ }
 if ($AdministratorAcceptance -and -not $AdministratorLoginOnly) { throw 'Administrator acceptance requires -AdministratorLoginOnly.' }
+if ($RoleAdministrationAcceptance -and -not $RoleAdministrationOnly) { throw 'Role administration acceptance requires -RoleAdministrationOnly.' }
 if ([bool]$RoleAdministrationOnly -ne ($ThroughMigration -eq 12) -or
     ($RoleAdministrationOnly -and (-not $AdministratorLoginOnly -or $AdministratorAcceptance))) {
     throw 'Migration 0012 requires -AdministratorLoginOnly -RoleAdministrationOnly.'
@@ -517,7 +519,11 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
             New-ActivationOnboardingTestLogins
             if ($RoleAdministrationOnly) {
                 New-ActivationTestLogins @{ role_admin = 'faceaccess_role_admin' }
-                & $ActivationPython -B tests/database/role_administration_smoke.py $port $admin
+                if ($RoleAdministrationAcceptance) {
+                    & $ActivationPython -B tests/database/role_administration_acceptance.py $port $admin $PostgresBin
+                } else {
+                    & $ActivationPython -B tests/database/role_administration_smoke.py $port $admin
+                }
             } elseif ($AdministratorAcceptance) {
                 & $ActivationPython -B tests/database/administrator_login_acceptance.py $port $admin $PostgresBin
             } else {

@@ -101,7 +101,7 @@ Before deployment, approve signer custody and key rotation, provider and workloa
 
 ## Step 45 implementation design
 
-**Management approved the scope and detailed design for isolated development.** Step 45.1 is implemented and passed focused checks on 2026-12-22. Step 45.2 consolidated acceptance is pending. The design follows D06, D08 and O11 and the verified Step 44 implementation through 0011. The original Step 45 wording is unavailable. See the [two-substep roadmap](../ROADMAP.md#step-45--tenant-administrative-authorization-and-role-management).
+**Management approved the scope and detailed design for isolated development.** Step 45.1 is implemented and passed focused checks on 2026-12-22. Step 45.2 consolidated isolated acceptance passed and is submitted for management review. The design follows D06, D08 and O11 and the verified Step 44 implementation through 0011. The original Step 45 wording is unavailable. See the [two-substep roadmap](../ROADMAP.md#step-45--tenant-administrative-authorization-and-role-management).
 
 ### Authorization rules and operation contracts
 
@@ -139,7 +139,7 @@ Append protected action-specific audit receipts in the same transaction as succe
 | Live MFA and concurrency | Require valid current JWT and session, deny revoked/expired sessions, future/stale MFA and refresh-based freshness extension. Test the exact five-minute boundary, credential/account/capability changes while a request waits, concurrent conflicting writes, role edit vs assignment and refresh vs revocation using separate authenticated connections and observed waits. Enforce current state and expected-value checks after the lock. No stale authorized success. |
 | Atomicity and audit | Confirm affected session and entire refresh-family revocation, unaffected tenant/users unchanged, live denial after commit, correct protected actor/target/correlation/outcome and bounded metadata, no audit forgery or secrets. Inject audit/revocation error, explicit rollback, lock timeout and DB outage; deny with no partial mutation or uncommitted success. Verify safe recovery after uncertain response and duplicate/stale requests. |
 
-Step 45 completion requires the consolidated results and management approval. Overall progress remains 43/180.
+**45.2 acceptance report, 2026-12-22.** The [consolidated suite](../tests/database/README.md#step-452-consolidated-tenant-role-administration-acceptance) passed every isolated acceptance group on disposable PostgreSQL 17.12. Verified current delegation, protected roles and last-admin eligibility, cross-tenant and exact worker privileges, five-minute and session/JWT expiration boundaries under observed advisory waits, concurrent edits/assignments and refresh versus revocation, retained token-family history, protected audit metadata and forgery/tamper denial, rollback including a late legacy revocation failure, actual DB outage/restart, redaction and genuine activation/login/refresh compatibility. Used the tested 45.1 and Step 43–44 evidence for unchanged controls. The consolidated test harness and assertions were added without implementation defects or changes to 0001–0012, bootstrap or backend. The development result is submitted for management approval; overall progress remains 43/180.
 
 ### Outstanding production requirements
 
