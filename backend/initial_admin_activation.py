@@ -34,6 +34,10 @@ _ROUTINES = {
     "login_mfa": frozenset({"admin_login_factor", "admin_login_totp_failed", "finish_admin_login"}),
     "login_session": frozenset({"admin_session_action"}),
     "role_admin": frozenset({"admin_role_list", "admin_role_user", "admin_role_change"}),
+    "user_admin": frozenset({
+        "admin_user_create", "admin_user_list", "admin_user_get", "admin_user_profile",
+        "admin_user_lifecycle", "admin_user_contact_read", "admin_user_contact_write",
+    }),
     "enrollment_approval": frozenset({"authorize_initial_admin_enrollment"}),
     "enrollment": frozenset({"enroll_initial_admin_password"}),
     "platform": frozenset({
@@ -91,8 +95,10 @@ class ActivationDatabase:
                     with conn.cursor(row_factory=dict_row) as cur:
                         result = cur.execute(query, arguments).fetchone()
                         if result is None:
+                            if routine == "admin_user_contact_read":
+                                return None
                             raise ActivationTransactionError("Activation returned no result")
-            return result[routine] if self._scalar else result
+            return result[routine] if self._scalar and routine != "admin_user_contact_read" else result
         except psycopg.Error as error:
             # SQL diagnostics may contain parameter or row values. Do not surface them.
             raise ActivationTransactionError(

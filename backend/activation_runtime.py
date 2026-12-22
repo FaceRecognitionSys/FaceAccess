@@ -14,6 +14,8 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from .activation_crypto import VerificationUnavailable
 
 _MAX_MESSAGE = 8192
+# One 50-profile page can contain three 100-character Unicode fields per row.
+USER_ADMIN_RESPONSE_LIMIT = 128 * 1024
 _SOURCE_WINDOW = 300
 _TENANT_WINDOW = 60
 _KDF_OPERATIONS = {"password", "initial_enrollment"}
@@ -26,28 +28,30 @@ _ROLE_OPERATIONS = {
     "login_mfa": {"totp_verify"},
     "login_session": {"session"},
     "role_admin": {"role_admin"},
+    "user_admin": {"user_admin"},
     "enrollment": {"initial_enrollment"},
     "mfa": {"totp_setup", "totp_verify"},
 }
 
 
-def send(connection, value):
+def send(connection, value, limit=_MAX_MESSAGE):
     payload = json.dumps(value, separators=(",", ":"), ensure_ascii=False).encode()
-    if len(payload) > _MAX_MESSAGE:
+    if len(payload) > limit:
         raise VerificationUnavailable("Local message exceeds limit")
     connection.send_bytes(payload)
 
 
-def receive(connection):
-    return json.loads(connection.recv_bytes(_MAX_MESSAGE))
+def receive(connection, limit=_MAX_MESSAGE):
+    return json.loads(connection.recv_bytes(limit))
 
 
 class PrivateClient:
     """One inherited OS channel, one in-flight request and no pickle on the wire."""
 
-    def __init__(self, connection):
+    def __init__(self, connection, *, response_limit=_MAX_MESSAGE):
         self._connection = connection
         self._lock = Lock()
+        self._response_limit = response_limit
 
     def call(self, operation, **parameters):
         with self._lock:
@@ -55,7 +59,7 @@ class PrivateClient:
                 send(self._connection, {"operation": operation, **parameters})
                 if not self._connection.poll(8):
                     raise TimeoutError
-                response = receive(self._connection)
+                response = receive(self._connection, self._response_limit)
                 if response["ok"] is True:
                     return response["result"]
                 raise VerificationUnavailable("Local operation denied")
@@ -64,7 +68,7 @@ class PrivateClient:
                 raise VerificationUnavailable("Local provider unavailable") from None
 
 
-def serve(connection, dispatch):
+def serve(connection, dispatch, *, response_limit=_MAX_MESSAGE):
     """The supervisor gives each separately spawned peer only its scoped endpoints."""
     with connection:
         while True:
@@ -74,7 +78,7 @@ def serve(connection, dispatch):
                     response = {"ok": True, "result": dispatch(**request)}
                 except Exception:
                     response = {"ok": False}
-                send(connection, response)
+                send(connection, response, response_limit)
             except (EOFError, OSError, ValueError):
                 return
 
@@ -145,10 +149,12 @@ class RemoteAdmission:
         self._client = client
 
     @contextmanager
-    def reserve(self, operation, trusted_source, organization):
+    def reserve(self, operation, trusted_source, organization, *, report_unavailable=False):
         try:
             granted = self._client.call("reserve", stage=operation, source=trusted_source, organization=organization)
         except VerificationUnavailable:
+            if report_unavailable:
+                raise
             granted = False
         if granted is not True:
             yield False

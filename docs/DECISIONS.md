@@ -212,7 +212,7 @@ Production MFA/step-up and recovery, protected administrator appointment, extern
 
 ## Step 47 implementation design
 
-**Management approved the scope.** This design is recorded for review before implementation. Use the existing protected FastAPI administrator app and its POST convention. Enable the new routes only when the isolated user-management worker is configured. Preserve the 23-table design, migration checksums, existing endpoints and database privilege boundaries.
+**Management approved the design for isolated development.** Step 47.1 implementation and focused checks passed. The isolated administrator app enables the new POST routes when the user-management worker is configured. The 23-table design, migration checksums and database privilege boundaries remain as approved.
 
 | POST path | JSON fields in addition to `organization` | Successful response |
 |---|---|---|
@@ -234,7 +234,7 @@ Validate a single email address, trim outer whitespace and normalize the domain 
 
 | Delivery | Acceptance |
 |---|---|
-| 47.1 Backend implementation | Add the typed routes and narrow worker wiring. Reuse the existing assignment endpoint and Step 46 routines. Verify representative successful and denied calls through the normal isolated app entry point. |
+| 47.1 Backend implementation | Implemented and verified through the isolated HTTPS app and disposable PostgreSQL 17.12. The existing assignment endpoint uses its Step 45 worker. A separate user-management IPC response limit accommodates a full page of Unicode profiles. [Focused evidence](../tests/database/README.md#step-471-tenant-user-management-https-smoke-check) |
 | 47.2 Consolidated API acceptance | Reuse Step 44–46 fixtures on disposable PostgreSQL. Exercise all routes over protected HTTPS, including strict validation, bounded pagination, tenant and worker isolation, current session and MFA boundaries, protected identities, stale and concurrent writes, encrypted contact set/remove/read and channel isolation, key/worker failures, audit rollback, redaction and compatibility. Submit results for management completion review. |
 
 ## Proposed administrator authentication and activation (O02, O10, O11)

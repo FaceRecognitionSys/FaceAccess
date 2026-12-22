@@ -13,6 +13,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .activation_browser import _denied, protected_auth_app
 from .activation_crypto import VerificationUnavailable
+from .user_management_api import Identifier, TenantRequest, USER_ROUTES
 
 _COOKIE = "__Host-fa-admin-refresh"
 _ISSUER = "faceaccess-admin"
@@ -20,19 +21,10 @@ _AUDIENCE = "faceaccess-admin-api"
 _TOKEN_TYPE = "faceaccess-admin+jwt"
 
 
-class TenantRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    organization: int = Field(strict=True, gt=0, lt=2**63)
-
-
 class LoginRequest(TenantRequest):
     username: str = Field(min_length=1, max_length=100)
     password: str = Field(min_length=1, max_length=128, repr=False)
     code: str = Field(pattern=r"^[0-9]{6}$", repr=False)
-
-
-Identifier = Annotated[int, Field(strict=True, gt=0, lt=2**63)]
 
 
 class RoleListRequest(TenantRequest):
@@ -119,7 +111,7 @@ def _cookie(response, token, age):
     response.set_cookie(_COOKIE, token, max_age=age, path="/", secure=True, httponly=True, samesite="strict")
 
 
-def create_administrator_app(origin, password, mfa, sessions, signing_key, *, administration=None):
+def create_administrator_app(origin, password, mfa, sessions, signing_key, *, administration=None, user_management=None):
     """Explicit isolated app. Accept browser IPC clients, never the proof channel."""
     app = protected_auth_app(origin)
     tokens = AdminTokens(signing_key)
@@ -195,7 +187,7 @@ def create_administrator_app(origin, password, mfa, sessions, signing_key, *, ad
         result = administration.call(operation, **parameters)
         return JSONResponse(result) if result is not None else _denied()
 
-    async def dispatch(request, model, action, *, max_body=2048):
+    async def dispatch(request, model, action, *, max_body=2048, invalid_body=403):
         if request.client.host != "127.0.0.1":
             return _denied()
         try:
@@ -204,7 +196,10 @@ def create_administrator_app(origin, password, mfa, sessions, signing_key, *, ad
                 if len(body) + len(part) > max_body:
                     return _denied(413)
                 body.extend(part)
-            data = model.model_validate_json(body)
+            try:
+                data = model.model_validate_json(body)
+            except ValueError:
+                return _denied(invalid_body)
             return await run_in_threadpool(action, request, data)
         except ValueError:
             return _denied()
@@ -251,5 +246,34 @@ def create_administrator_app(origin, password, mfa, sessions, signing_key, *, ad
         @app.post("/admin/roles/assign")
         async def role_assign(request: Request):
             return await dispatch(request, RoleAssignRequest, lambda r, d: role_action(r, d, "assign"))
+
+    if user_management is not None:
+        def user_route(operation, request_model, response_model, status):
+            def action(request, data):
+                headers = request.headers.getlist("authorization")
+                binding = tokens.validate(headers[0], data.organization, include_expiry=True) if len(headers) == 1 else None
+                if binding is None:
+                    return _denied()
+                sid, actor, expires = binding
+                result = user_management.call(operation, org=data.organization, sid=sid, actor=actor, expires=expires,
+                                              **data.model_dump(mode="json", exclude={"organization"}))
+                if result is None:
+                    return _denied()
+                if result == {"admitted": False}:
+                    return _denied(429)
+                try:
+                    response = response_model.model_validate(result)
+                except ValueError:
+                    return _denied(503)
+                return JSONResponse(response.model_dump(mode="json"), status_code=status)
+
+            async def endpoint(request: Request):
+                return await dispatch(request, request_model, action, max_body=8192, invalid_body=422)
+
+            return endpoint
+
+        for operation, request_model, response_model, status in USER_ROUTES:
+            app.add_api_route("/admin/users/" + operation, user_route(operation, request_model, response_model, status),
+                              methods=["POST"], name="admin_user_" + operation.replace("/", "_"))
 
     return app

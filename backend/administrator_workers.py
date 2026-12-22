@@ -18,8 +18,9 @@ from .activation_crypto import (
     totp_counter,
     verify_password,
 )
-from .activation_runtime import PrivateClient, RemoteAdmission, RemoteCustody, TrustedClock, serve
+from .activation_runtime import PrivateClient, RemoteAdmission, RemoteCustody, TrustedClock, USER_ADMIN_RESPONSE_LIMIT, serve
 from .initial_admin_activation import ActivationDatabase
+from .user_management_worker import UserManagement
 
 _ADMIN_REFRESH = b"FA_ADMIN_REFRESH_V1"
 _REFRESH_DOMAIN_ID = UUID("71b57326-8b0d-4e9e-bc81-344973ca3258")
@@ -195,6 +196,10 @@ def run_login_worker(role, connection, admission_channel, db_options, *, source,
             dispatch = _LoginSessions(db, admission, source)
         elif role == "role_admin" and proof_channel is None and custody_channel is None:
             dispatch = _RoleAdministration(db, admission, source)
+        elif role == "user_admin" and proof_channel is None and custody_channel is not None:
+            dispatch = UserManagement(db, admission, PrivateClient(custody_channel), source)
+            serve(connection, dispatch, response_limit=USER_ADMIN_RESPONSE_LIMIT)
+            return
         else:
             raise VerificationUnavailable("Invalid administrator worker configuration")
         serve(connection, dispatch)

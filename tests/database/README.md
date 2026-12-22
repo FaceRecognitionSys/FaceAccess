@@ -626,3 +626,18 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 | Atomicity and compatibility | Explicit rollback, injected audit failure and real lock timeout leave the profile, families and receipt unchanged. Protected receipt validation and no duplicate success, forgery, rewrite or deletion are checked against positive controls. Synthetic secret and personal-data canaries are checked in audit rows and PostgreSQL logs. Two real Step 43 activations and Step 44 database logins plus a Step 45 assignment exercise compatibility. Verify 23 forced-RLS tables and prior migration histories and reuse earlier regression evidence. |
 
 The database fixture verifies safety-related records and post-lock eligibility. Physical device dispatch, live provider delivery and verification, contact key custody, production retention and erasure, and user-management backend routes have separate acceptance requirements.
+
+## Step 47.1 tenant user management HTTPS smoke check
+
+**Passed on 2026-12-22** with PostgreSQL 17.12 and Python 3.11.9 on a disposable loopback cluster. Run with the isolated activation dependencies and the existing FastAPI HTTPS fixture.
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 13 -AdministratorLoginOnly -RoleAdministrationOnly -UserManagementOnly -UserManagementApiSmoke -ActivationPython (Get-Command python).Source
+```
+
+- The real administrator activated, logged in, assigned a role through the existing role worker and logged out. The user API exercised creation, exact lookup, literal search, profile changes, suspension, reactivation and terminal soft deletion. The full-width Unicode test paginated 51 rows over the bounded IPC channel.
+- Authenticated database identities denied direct contact reads, escalation to the routine owner and cross-service calls. HTTPS checked protected roles, cross-tenant access, strict input rejection, stale revisions, admission denial, expired sensitive MFA and revoked sessions.
+- A separate contact key process sealed a synthetic email destination under the expected tenant/user/channel AAD. The fixture independently verified the stored ciphertext, checked flag-only readback and explicit removal, and checked protected audit records and PostgreSQL logs for synthetic sensitive canaries.
+- Migration prefixes through 0013 applied and reran with unchanged recorded history. The harness stopped and removed the cluster and disposable credentials.
+
+Step 47.2 remains the consolidated API acceptance run, including both contact channels, fault and rollback coverage and concurrent requests. Production provider and release requirements remain open.

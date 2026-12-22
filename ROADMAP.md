@@ -13,7 +13,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 | Latest completed step | **Step 46 — Tenant User Management Database Routines** (development and isolated testing only) |
 | Overall completion | **45 of 180 steps (25%)** |
 | Next step | **Step 47 — Tenant User Management Backend API** |
-| Next task | Review the implementation design, then start 47.1 when authorized. |
+| Next task | Step 47.2 consolidated API acceptance when authorized. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–47 remain authoritative. The verified 40-step baseline plus Steps 42–46 gives 45 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
 
@@ -141,7 +141,7 @@ Management approved the scope. The historical Step 47 title differs; the approve
 
 | Substep | Deliverable | Status |
 |---|---|---|
-| 47.1 | Backend implementation with typed FastAPI routes, restricted worker access, encrypted contacts and focused checks. | Pending implementation authorization |
+| 47.1 | Backend implementation with typed FastAPI routes, restricted worker access, encrypted contacts and focused checks. | Implemented. [Focused HTTPS and PostgreSQL checks passed](tests/database/README.md#step-471-tenant-user-management-https-smoke-check). |
 | 47.2 | Consolidated API acceptance through isolated HTTPS and disposable PostgreSQL, with results submitted for completion approval. | Pending |
 
 ## Production release gates
@@ -183,3 +183,4 @@ Management approved the scope. The historical Step 47 title differs; the approve
 | 2026-12-22 | Management approved Step 46 and closed the planned database foundation phase for isolated development. | 45/180 completed. Functional backend development is current. Step 47 is proposed and production gates remain open. |
 | 2026-12-22 | Management approved Step 47 scope. Recorded the implementation design and the 47.1/47.2 delivery plan. | 45/180 completed. Implementation and acceptance remain pending. |
 | 2026-12-22 | Recovered and archived the original 180 numbered titles from the 2026-12-21 project roadmap, as authorized by the project owner. | Historical reference only. Active numbering, scopes, verification, completion count and production gates unchanged. |
+| 2026-12-22 | Management approved the isolated design. Step 47.1 delivered the authenticated user API and passed focused HTTPS and disposable database checks. | Step 47.2 consolidated acceptance pending. 45/180 completed. |

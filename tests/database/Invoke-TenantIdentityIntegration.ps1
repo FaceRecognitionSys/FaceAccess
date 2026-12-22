@@ -24,7 +24,8 @@ param(
     [switch]$RoleAdministrationOnly,
     [switch]$RoleAdministrationAcceptance,
     [switch]$UserManagementOnly,
-    [switch]$UserManagementAcceptance
+    [switch]$UserManagementAcceptance,
+    [switch]$UserManagementApiSmoke
 )
 
 $ErrorActionPreference = 'Stop'
@@ -32,6 +33,9 @@ $focusedSuites = @($CredentialConstraintsOnly, $FlowConstraintsOnly, $OriginalBi
 if ($AdministratorAcceptance -and -not $AdministratorLoginOnly) { throw 'Administrator acceptance requires -AdministratorLoginOnly.' }
 if ($RoleAdministrationAcceptance -and -not $RoleAdministrationOnly) { throw 'Role administration acceptance requires -RoleAdministrationOnly.' }
 if ($UserManagementAcceptance -and -not $UserManagementOnly) { throw 'User management acceptance requires -UserManagementOnly.' }
+if ($UserManagementApiSmoke -and (-not $UserManagementOnly -or $UserManagementAcceptance)) {
+    throw 'User management API smoke requires -UserManagementOnly and runs separately from database acceptance.'
+}
 if ([bool]$RoleAdministrationOnly -ne ($ThroughMigration -ge 12) -or
     ($RoleAdministrationOnly -and (-not $AdministratorLoginOnly -or $AdministratorAcceptance))) {
     throw 'Migrations 0012 and later require -AdministratorLoginOnly -RoleAdministrationOnly.'
@@ -532,7 +536,9 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                 New-ActivationTestLogins @{ role_admin = 'faceaccess_role_admin' }
                 if ($UserManagementOnly) {
                     New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin' }
-                    if ($UserManagementAcceptance) {
+                    if ($UserManagementApiSmoke) {
+                        & $ActivationPython -B tests/database/user_management_api_smoke.py $port $admin
+                    } elseif ($UserManagementAcceptance) {
                         & $ActivationPython -B tests/database/user_management_acceptance.py $port $admin
                     } else {
                         & $ActivationPython -B tests/database/user_management_smoke.py $port $admin
