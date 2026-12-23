@@ -10,12 +10,12 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 52 — Biometric Consent and Face-Template Management** (development and isolated testing only) |
-| Overall completion | **51 of 180 steps (28.33%)** |
-| Next step | **Step 53 — Alternative Password Authentication at Terminals** (scope and design approved) |
-| Next task | Management review of Step 53 completion for development and isolated testing. |
+| Latest completed step | **Step 53 — Alternative Password Authentication at Terminals** (development and isolated testing only) |
+| Overall completion | **52 of 180 steps (28.89%)** |
+| Next step | **Step 54 — Access Eligibility and Authorization Service** (proposed) |
+| Next task | Management review of the proposed Step 54 scope. |
 
-The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–52 remain authoritative. The verified 40-step baseline plus Steps 42–52 gives 51 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
+The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–53 remain authoritative. The verified 40-step baseline plus Steps 42–53 gives 52 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
 
 ## Existing phase summary
 
@@ -206,9 +206,13 @@ Actual capture, recognition, liveness and production key custody remain separate
 | Substep | Deliverable | Status |
 |---|---|---|
 | 53.1 | Restricted database routines and typed backend endpoints for subject-authorized password enrollment, revocation, mutual TLS terminal verification and a private one-use proof. Run focused isolated checks. | Implemented with bootstrap 15, migration 0019 and isolated subject and terminal workers. Management approved 53.1 for isolated development. [Focused acceptance passed](tests/database/README.md#step-531-terminal-password-smoke-check). |
-| 53.2 | Consolidated acceptance for subject and device binding, authorization, expiry and replay, concurrency, failures, audit and regression. | [Passed on disposable PostgreSQL 17.12](tests/database/README.md#step-532-consolidated-terminal-password-acceptance). Step 53 submitted for management completion approval. |
+| 53.2 | Consolidated acceptance for subject and device binding, authorization, expiry and replay, concurrency, failures, audit and regression. | [Passed on disposable PostgreSQL 17.12](tests/database/README.md#step-532-consolidated-terminal-password-acceptance). Management approved completion for development and isolated testing. |
 
 Live entry decisions, production recovery and physical terminal and gate operation retain separate acceptance.
+
+## Step 54 — Access Eligibility and Authorization Service
+
+**Proposed, pending management scope approval.** Historical Step 54 covered JWT authentication, already delivered in Step 44. Reuse current authentication, device trust and permission evaluation to advance the isolated FR18 access decision engine from historical Step 94. [Proposed scope](docs/DECISIONS.md#step-54-proposed-scope)
 
 ## Production release gates
 
@@ -275,3 +279,4 @@ Live entry decisions, production recovery and physical terminal and gate operati
 | 2026-12-23 | Management approved Step 53 scope. Documented independent credential setup, terminal proof boundaries and 53.1/53.2 delivery. | Design approval, implementation and testing pending. 51/180 completed. |
 | 2026-12-23 | Management approved the Step 53 design for isolated development. Implemented subject-authorized password setup, terminal mutual TLS verification and private proof consumption in 53.1. | Step 53.2 pending. 51/180 completed. |
 | 2026-12-23 | Management approved 53.1 for isolated development. Consolidated 53.2 passed using protected HTTPS, mutual TLS and disposable PostgreSQL. | Step 53 submitted for management completion approval. 51/180 completed. Production release gates remain open. |
+| 2026-12-23 | Management approved Step 53 completion for development and isolated testing. Reviewed the historical roadmap and current architecture and proposed Step 54. | 52/180 completed. Step 54 scope and production release gates remain pending. |
