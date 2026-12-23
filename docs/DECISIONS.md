@@ -597,7 +597,7 @@ Consolidated 53.2 acceptance passed on disposable PostgreSQL 17.12 and Python 3.
 
 ## Step 54 implementation design
 
-**Management approved the scope.** The design is submitted for implementation approval for isolated development. It advances FR18 and the isolated access decision engine from historical Step 94. Historical Step 54 covered JWT authentication, which Step 44 already delivered. Reuse Step 51 terminal trust, Step 53 password proofs, Step 50 permission evaluation and the existing 23 application tables.
+**Management approved the scope and implementation design for isolated development.** Bootstrap 16 and migration 0020 implement atomic proof consumption and terminal access decisions. It advances FR18 and the isolated access decision engine from historical Step 94. Historical Step 54 covered JWT authentication, which Step 44 already delivered. Reuse Step 51 terminal trust, Step 53 password proofs, Step 50 permission evaluation and the existing 23 application tables.
 
 ### Request and transaction
 
@@ -618,3 +618,5 @@ Consolidated 53.2 acceptance passed on disposable PostgreSQL 17.12 and Python 3.
 - Keep the shared evaluator method-independent after trusted identity validation. A later facial path must supply its own verified terminal, liveness, current template revision and consent and revalidate them under the same locks. Step 54 creates no gate command and performs no physical actuation. Preserve O14 dispatch revalidation, manual controls, physical safety, independent emergency egress and all production release gates.
 
 **54.1** implements the restricted database routines and typed backend route, with focused isolated PostgreSQL and mutual TLS checks. **54.2** consolidates proof binding and replay, additive direct and subscription eligibility, exact date and DST boundaries, observed race orderings, atomic decision and audit rollback, failure recovery, redaction and Steps 44–53 compatibility. Submit the isolated result for management completion approval.
+
+The isolated implementation uses the existing proof consumer's owner for the shared private claim and a separate restricted authorization worker for the full transaction. It records evaluated results in access_log and proof-linked decisions in protected audit. Invalid-zone denials have audit only. Unaccepted proofs receive a generic denial and produce no access decision. No command is created. Focused acceptance passed on disposable PostgreSQL 17.12. O14 and production release gates remain open. [Focused evidence](../tests/database/README.md#step-541-terminal-access-decision-smoke-check)

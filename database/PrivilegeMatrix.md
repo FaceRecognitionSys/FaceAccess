@@ -259,3 +259,7 @@ Definer owners run under forced tenant RLS and use column-level privileges for t
 ## 0019 isolated terminal password privileges
 
 The evidence group can execute `record_terminal_password_evidence` only. The lifecycle group can execute `apply_terminal_password` and has no hash read access. The verifier can execute `begin_terminal_password` and `finish_terminal_password` with access to scoped Step 53 password verifiers and attempt counters. The private consumer can execute `consume_terminal_password` with current receipt and state checks, without access to hashes. Dedicated non-login owners are constrained by forced tenant RLS and explicit column grants. The roles cannot issue sessions, authorize physical entry, mutate roles or dispatch gate commands. [Step 53 contract](../docs/DECISIONS.md#step-53-implementation-design)
+
+## 0020 isolated access decision privileges
+
+The `faceaccess_access_decision` service can execute `authorize_terminal_access` only. Its non-login owner gets minimum tenant-scoped eligibility columns and append-only decision and audit privileges. The private claim runs as the existing terminal proof owner and its signature is callable by the decision owner only. The existing Step 53 API wrapper retains its grants and response shape. The decision caller cannot access password verifiers, modify grants or create gate commands. [Decision contract](../docs/DECISIONS.md#step-54-implementation-design)

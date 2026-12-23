@@ -39,6 +39,7 @@ _ROLE_OPERATIONS = {
     "terminal_setup": {"terminal_enrollment", "terminal_revocation"},
     "terminal_verify": {"terminal_password"},
     "terminal_proof": set(),
+    "access_decision": {"access_decision"},
     "enrollment": {"initial_enrollment"},
     "mfa": {"totp_setup", "totp_verify"},
 }

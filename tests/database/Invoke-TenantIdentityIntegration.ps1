@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$PostgresBin,
-    [ValidateSet(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19)][int]$ThroughMigration = 2,
+    [ValidateSet(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20)][int]$ThroughMigration = 2,
     [string]$ActivationPython,
     [switch]$CredentialConstraintsOnly,
     [switch]$FlowConstraintsOnly,
@@ -38,7 +38,8 @@ param(
     [switch]$BiometricManagementOnly,
     [switch]$BiometricManagementAcceptance,
     [switch]$TerminalPasswordOnly,
-    [switch]$TerminalPasswordAcceptance
+    [switch]$TerminalPasswordAcceptance,
+    [switch]$AccessDecisionOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -94,6 +95,9 @@ if ([bool]$TerminalPasswordOnly -ne ($ThroughMigration -eq 19) -or ($TerminalPas
 }
 if ($TerminalPasswordAcceptance -and -not $TerminalPasswordOnly) {
     throw 'Terminal password acceptance requires -TerminalPasswordOnly.'
+}
+if ([bool]$AccessDecisionOnly -ne ($ThroughMigration -eq 20) -or ($AccessDecisionOnly -and $RoleAdministrationAcceptance)) {
+    throw 'Migration 0020 requires -AccessDecisionOnly and the isolated administrator harness.'
 }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
@@ -396,9 +400,13 @@ try {
         Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database",
             '-f', 'database/bootstrap/14_biometric_management_roles.sql'))
     }
-    if ($TerminalPasswordOnly) {
+    if ($ThroughMigration -ge 19) {
         Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database",
             '-f', 'database/bootstrap/15_terminal_password_roles.sql'))
+    }
+    if ($AccessDecisionOnly) {
+        Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database",
+            '-f', 'database/bootstrap/16_access_decision_roles.sql'))
     }
 
     # Send the generated secret on stdin only, with no query or error echo.
@@ -420,7 +428,7 @@ try {
         '0010_administrator_login.sql', '0011_administrator_login_live_expiry.sql', '0012_tenant_role_administration.sql',
         '0013_tenant_user_management.sql', '0014_tenant_facility_management.sql', '0015_tenant_subscription_management.sql',
         '0016_tenant_permission_management.sql', '0017_tenant_device_management.sql', '0018_tenant_biometric_management.sql',
-        '0019_terminal_password_authentication.sql')
+        '0019_terminal_password_authentication.sql', '0020_terminal_access_decisions.sql')
     $lastIndex = $ThroughMigration - 1
     if ($manifest.Count -lt $ThroughMigration -or
         ($manifest[0..$lastIndex] -join '|') -cne ($expectedNames[0..$lastIndex] -join '|')) {
@@ -612,7 +620,15 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
             New-ActivationOnboardingTestLogins
             if ($RoleAdministrationOnly) {
                 New-ActivationTestLogins @{ role_admin = 'faceaccess_role_admin' }
-                if ($TerminalPasswordOnly) {
+                if ($AccessDecisionOnly) {
+                    New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin'; facility_admin = 'faceaccess_facility_admin';
+                        subscription_admin = 'faceaccess_subscription_admin'; permission_admin = 'faceaccess_permission_admin';
+                        device_admin = 'faceaccess_device_admin'; device_identity = 'faceaccess_device_identity';
+                        terminal_evidence = 'faceaccess_terminal_evidence'; terminal_setup = 'faceaccess_terminal_setup';
+                        terminal_verify = 'faceaccess_terminal_verify'; terminal_proof = 'faceaccess_terminal_proof';
+                        access_decision = 'faceaccess_access_decision' }
+                    & $ActivationPython -B tests/database/access_decision_smoke.py $port $admin
+                } elseif ($TerminalPasswordOnly) {
                     New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin'; facility_admin = 'faceaccess_facility_admin';
                         device_admin = 'faceaccess_device_admin'; device_identity = 'faceaccess_device_identity';
                         terminal_evidence = 'faceaccess_terminal_evidence'; terminal_setup = 'faceaccess_terminal_setup';

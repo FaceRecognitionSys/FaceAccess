@@ -708,3 +708,7 @@ Separate protected audit actions record subject evidence and consumed evidence, 
 ## Isolated Step 53 terminal password implementation
 
 Migration 0019 keeps the 23 application tables and existing credential formats. It uses protected `audit_log` evidence for independent setup authorization, terminal credential provenance, attempt finalization and proof consumption. Unique indexes protect one-use evidence and receipt transitions. Enrollment, cooldown transitions, revocation and proof consumption share the established tenant and subject lock order. The terminal result and consumer are authentication-only. [Step 53 design](DECISIONS.md#step-53-implementation-design)
+
+## Isolated Step 54 terminal access decisions
+
+Migration 0020 keeps all 23 application tables and shares the Step 53 one-use proof receipt and lock order. An evaluated result persists in `access_log` with the verified user, terminal and point, validated location time zone and authoritative decision instant. The protected `step54_access_decision` audit action uniquely binds proof and decision. An invalid-zone denial records audit only. Proof consumption and records commit together. Dispatch and physical actuation remain separate. [Design](DECISIONS.md#step-54-implementation-design)

@@ -246,3 +246,9 @@ Apply bootstrap `15_terminal_password_roles.sql` before 0019 on an authorized is
 Enrollment is initial-only for synthetic Visitor accounts. A proof receipt confirms credential authentication under its original binding. Later entry authorization and dispatch retain separate transactional checks and acceptance. [Step 53 design](../docs/DECISIONS.md#step-53-implementation-design) [Focused harness](../tests/database/README.md#step-531-terminal-password-smoke-check)
 
 Consolidated acceptance covered bound enrollment evidence, shared resource admission, verified-device cooldown, proof deadlines during lock waits, one-winner consumption, and database or worker recovery. A retry uses a fresh request UUID after a failed or uncertain terminal attempt. No terminal authentication routine creates an access decision, session or gate command. [Step 53.2 evidence](../tests/database/README.md#step-532-consolidated-terminal-password-acceptance)
+
+## Isolated terminal access decisions (0020)
+
+Apply bootstrap `16_access_decision_roles.sql` before 0020 on an authorized isolated target. Use a distinct database login and private worker channel for `faceaccess_access_decision`. Supply the worker to the isolated Step 51 listener to expose `POST /device/access/authorize`. Only verified transport supplies organization, terminal and certificate binding. The request carries the Step 53 attempt UUID and its original request UUID. Retain the proof-only consumer separately for the isolated Step 53 harness.
+
+The authorization worker claims the proof, evaluates current eligibility and records the decision and protected audit in one transaction. Reconcile uncertain results through appropriately authorized evidence. Use a fresh proof for a new attempt when commit is uncertain. [Design](../docs/DECISIONS.md#step-54-implementation-design) [Focused harness](../tests/database/README.md#step-541-terminal-access-decision-smoke-check)

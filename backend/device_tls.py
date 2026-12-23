@@ -14,6 +14,7 @@ from fastapi.responses import JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
 from uvicorn.protocols.http.h11_impl import H11Protocol
 
+from .access_decision import AccessDecisionRecord, AccessDecisionRequest
 from .device_management_api import DeviceEnrollmentRequest, DeviceIdentity, DeviceIdentityRequest
 from .device_management_worker import enrollment_digest
 from .terminal_password import TerminalProofRecord, TerminalVerifyRequest
@@ -75,7 +76,7 @@ def _denied(status=403):
     return JSONResponse({"status": "denied"}, status_code=status, headers={"Cache-Control": "no-store"})
 
 
-def create_device_app(identity, *, terminal=None):
+def create_device_app(identity, *, terminal=None, access_decision=None):
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False)
 
     @app.middleware("http")
@@ -89,58 +90,60 @@ def create_device_app(identity, *, terminal=None):
         response.headers["Cache-Control"] = "no-store"
         return response
 
-    async def dispatch(request, operation, model):
+    async def dispatch(request, worker, operation, model, response_model=None, *, max_body=1024):
         peer = request.scope[_PEER]
         fields = dict(org=peer.organization, device=peer.device, fingerprint=peer.fingerprint,
                       certificate_expiry=peer.expires.isoformat())
         try:
             body = bytearray()
             async for part in request.stream():
-                limit = 4096 if operation == "terminal_password" else 1024
-                if len(body) + len(part) > limit:
+                if len(body) + len(part) > max_body:
                     return _denied(413)
                 body.extend(part)
             data = model.model_validate_json(body)
             if operation == "enroll":
                 fields["digest"] = enrollment_digest(data.enrollment_secret).hex()
-            elif operation == "terminal_password":
+            else:
                 fields.update(data.model_dump(mode="json"))
         except ValueError:
             return _denied(422)
         try:
-            worker = terminal if operation == "terminal_password" else identity
             result = await run_in_threadpool(worker.call, operation, **fields)
             if result == {"admitted": False}:
                 return _denied(429)
             if result is None:
                 return _denied()
-            if operation == "enroll":
+            if response_model is None:
                 return Response(status_code=204) if result == {"enrolled": True} else _denied(503)
-            if operation == "terminal_password":
-                return JSONResponse(TerminalProofRecord.model_validate(result).model_dump(mode="json"))
-            return JSONResponse(DeviceIdentity.model_validate(result).model_dump(mode="json"))
+            return JSONResponse(response_model.model_validate(result).model_dump(mode="json"))
         except Exception:
             return _denied(503)
 
     @app.post("/device/enroll")
     async def enroll(request: Request):
-        return await dispatch(request, "enroll", DeviceEnrollmentRequest)
+        return await dispatch(request, identity, "enroll", DeviceEnrollmentRequest)
 
     @app.post("/device/identity")
     async def verify(request: Request):
-        return await dispatch(request, "identity", DeviceIdentityRequest)
+        return await dispatch(request, identity, "identity", DeviceIdentityRequest, DeviceIdentity)
 
     if terminal is not None:
         @app.post("/device/password/verify")
         async def verify_password(request: Request):
-            return await dispatch(request, "terminal_password", TerminalVerifyRequest)
+            return await dispatch(request, terminal, "terminal_password", TerminalVerifyRequest, TerminalProofRecord, max_body=4096)
+
+    if access_decision is not None:
+        @app.post("/device/access/authorize")
+        async def authorize_access(request: Request):
+            return await dispatch(request, access_decision, "access_decision", AccessDecisionRequest, AccessDecisionRecord)
 
     return app
 
 
-def create_device_server(identity, *, port, certificate, private_key, client_ca, terminal=None):
+def create_device_server(identity, *, port, certificate, private_key, client_ca, terminal=None, access_decision=None):
     """Load only this listener's server key and dedicated client CA trust anchor."""
-    config = uvicorn.Config(create_device_app(identity, terminal=terminal), host="127.0.0.1", port=port, http=DeviceTLSProtocol,
+    app = create_device_app(identity, terminal=terminal, access_decision=access_decision)
+    config = uvicorn.Config(app, host="127.0.0.1", port=port, http=DeviceTLSProtocol,
                             ws="none", lifespan="off", proxy_headers=False, access_log=False, timeout_keep_alive=5,
                             limit_concurrency=32)
     config.load()

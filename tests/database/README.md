@@ -821,3 +821,11 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 | Safety and recovery | Audit rollback and fresh-request recovery, isolated PostgreSQL restart, independent provider and verifier channel failures, redacted errors and audit records, and compatibility checks through Steps 44–52. No dashboard session, access decision or gate command resulted. |
 
 Hardware, production credential recovery and settings, and all live entry and gate requirements remain separate.
+
+## Step 54.1 terminal access decision smoke check
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 20 -AdministratorLoginOnly -RoleAdministrationOnly -AccessDecisionOnly -ActivationPython $testPython
+```
+
+**Passed** on disposable PostgreSQL 17.12 and Python 3.11.9. The harness applied and safely reran the migration prefix through 0020, then stopped and removed the disposable cluster. It uses loopback mutual TLS and synthetic credentials. It covers proof binding and replay, default denial, direct and plan grants, post-lock revocation and expiry, audit rollback, invalid location time zones, unchanged Step 53 proof-only response and worker failure. No gate command or session resulted. Consolidated 54.2 acceptance remains separate.

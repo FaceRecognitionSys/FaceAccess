@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-23
 
-**Current phase:** Functional backend development | **Implementation status:** Terminal password authentication and private one-use proof passed consolidated acceptance through migration 0019 | **Production readiness:** Pending.
+**Current phase:** Functional backend development | **Implementation status:** Terminal access decisions implemented through migration 0020 | **Production readiness:** Pending.
 
 ## Verified roadmap checkpoint
 
@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 53 — Alternative Password Authentication at Terminals** (development and isolated testing only) |
 | Overall progress | **52/180 steps completed (28.89%); 128 remaining** |
-| Next step | **Step 54 — Access Eligibility and Authorization Service. Scope approved, design review pending.** |
+| Next step | **Step 54 — Access Eligibility and Authorization Service. 54.1 implemented, 54.2 consolidated acceptance pending.** |
 | Verification baseline | Fetched GitHub `development` at `d9a0043` with zero local divergence. Management approved Step 53 completion for development and isolated testing. |
 | Test evidence | [Step 43 test record](tests/database/README.md#planned-migration-0009-activation-acceptance), [Step 44.2](tests/database/README.md#step-442-consolidated-administrator-login-acceptance), [Step 45.2](tests/database/README.md#step-452-consolidated-tenant-role-administration-acceptance) and [Step 46.2](tests/database/README.md#step-462-consolidated-tenant-user-management-acceptance). Isolated PostgreSQL 17.12 and Python 3.11.9 with all 23 application tables and one additional private flow relation. |
 
@@ -53,10 +53,10 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 | Status | Current record |
 |---|---|
-| Implemented | Migrations 0001–0019, all 23 application tables, forced RLS, restricted onboarding, private activation and device enrollment flows, separate activation and administrator login worker boundaries, and isolated role, user, facility, plan, subscription and permission management HTTPS routes. |
+| Implemented | Migrations 0001–0020, all 23 application tables, forced RLS, restricted onboarding, private activation and device enrollment flows, separate activation and administrator login worker boundaries, and isolated role, user, facility, plan, subscription and permission management HTTPS routes. |
 | Tested | Initial environment and API as confirmed by the project manager. Disposable PostgreSQL 17.12 migration and privilege suites, isolated activation and consolidated 44.2, 45.2, 46.2 and [47.2](tests/database/README.md#step-472-consolidated-tenant-user-management-api-acceptance) passed. |
 | Approved | The 23-entity architecture, decisions D01–D15 and completion of the [Step 43 specification](docs/Step43ActivationSpecification.md) for development and isolated testing only. Management approved [Step 44 completion](docs/DECISIONS.md#step-44-implementation-design), [Step 45 completion](docs/DECISIONS.md#step-45-implementation-design) and [Step 46 completion](docs/DECISIONS.md#step-46-implementation-design) for isolated development. |
-| Proposed / pending approval | Implementation design for the approved Step 54 access eligibility and authorization scope. Production scheduling, O07 subscription semantics, O02/O10/O11 and deployment policies remain open. |
+| Proposed / pending approval | Step 54 completion after consolidated acceptance. Production scheduling, O07 subscription semantics, O02/O10/O11 and deployment policies remain open. |
 | Postponed | Passkeys and persistent pgvector similarity searching. General login/directory lookup, session issuance and recovery deferred from Step 43 by D15. |
 | Pending | External provider assurance and production deployment requirements, including live platform proof and delivery, approved KMS and trusted time, deployed ingress and workload isolation. Production session settings, recovery, future protected mutations and the remaining application and hardware work retain their existing status. [Open decisions](docs/DECISIONS.md#open-decisions). |
 
@@ -121,7 +121,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Step 54.1 database routines and backend implementation after design approval.** Implement the reviewed atomic proof and access decision flow, then run focused isolated checks. Step 54.2 consolidated acceptance remains pending. [Step 54 design](docs/DECISIONS.md#step-54-implementation-design) [53.2 evidence](tests/database/README.md#step-532-consolidated-terminal-password-acceptance) [Step 53 design](docs/DECISIONS.md#step-53-implementation-design) [52.2 acceptance evidence](tests/database/README.md#step-522-consolidated-biometric-consent-and-template-acceptance) [Step 52 design](docs/DECISIONS.md#step-52-implementation-design) [51.2 consolidated evidence](tests/database/README.md#step-512-consolidated-device-management-acceptance) Production credential infrastructure, live entry, dispatch revalidation and hardware acceptance remain open. [Step 51 design](docs/DECISIONS.md#step-51-implementation-design) [Step 50.2 acceptance record](tests/database/README.md#step-502-consolidated-access-permissions-and-schedules-api-acceptance)
+**Exact next task — Step 54.2 consolidated acceptance.** Verify the full proof, eligibility, schedule and DST boundaries, concurrency, audit rollback, dependency outage and compatibility matrix. [54.1 focused evidence](tests/database/README.md#step-541-terminal-access-decision-smoke-check) [Step 54 design](docs/DECISIONS.md#step-54-implementation-design) [53.2 evidence](tests/database/README.md#step-532-consolidated-terminal-password-acceptance) [Step 53 design](docs/DECISIONS.md#step-53-implementation-design) [52.2 acceptance evidence](tests/database/README.md#step-522-consolidated-biometric-consent-and-template-acceptance) [Step 52 design](docs/DECISIONS.md#step-52-implementation-design) [51.2 consolidated evidence](tests/database/README.md#step-512-consolidated-device-management-acceptance) Production credential infrastructure, live entry, dispatch revalidation and hardware acceptance remain open. [Step 51 design](docs/DECISIONS.md#step-51-implementation-design) [Step 50.2 acceptance record](tests/database/README.md#step-502-consolidated-access-permissions-and-schedules-api-acceptance)
 
 ## Change log
 
@@ -205,3 +205,4 @@ The approved plan originally estimated 8–13 engineer-days of isolated delivery
 | 2026-12-23 | Fetched development at 7989107 without divergence. Recorded management approval of 53.1 and ran 53.2 on disposable PostgreSQL 17.12 and Python 3.11.9. Verified strict endpoints, proof and terminal binding, concurrent cooldown and replay, lock-wait expiry, lifecycle invalidation, atomic audit, failure recovery, and Steps 44–52 compatibility. Corrected a missing test-helper import and reran successfully. The disposable cluster was removed. Step 53 submitted for completion approval. 51/180 confirmed. |
 | 2026-12-23 | Fetched development at d9a0043 without divergence. Recorded Step 53 completion approval against existing consolidated evidence. Reviewed the archived roadmap and authorization architecture and proposed Step 54. Documentation only. No tests rerun. 52/180 confirmed. |
 | 2026-12-23 | Fetched development at 3b2fd22 without divergence. Recorded Step 54 scope approval and documented the atomic proof, live grant, decision and audit contracts and isolated acceptance plan. Reviewed numbering, links and production gates. Documentation only. No tests run. 52/180 confirmed. |
+| 2026-12-23 | Fetched development at 86dfadc without divergence. Recorded management design approval and implemented the isolated terminal access decision with bootstrap 16 and migration 0020. Focused PostgreSQL 17.12 and Python 3.11.9 checks passed for mutual TLS, direct and plan grants, local schedules, observed waits for revocation and expiry, replay, audit rollback, worker loss and Step 53 compatibility. Corrected the subscription fixture to use the current-start contract and reran. The disposable clusters were removed. Step 54.2 pending. 52/180 confirmed. |

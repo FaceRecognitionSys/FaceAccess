@@ -73,7 +73,7 @@ def start_subjects(f, port, identities):
     return PrivateClient(control), partial(post, f, origin, context), server, setup
 
 
-def start_terminal(f, port):
+def start_terminal(f, port, *, access_decision=None):
     terminal, pid = start_worker(f.stack, port, "terminal_verify", f.limiter)
     consumer, consumer_pid = start_worker(f.stack, port, "terminal_proof", f.limiter)
     require(pid != consumer_pid, "Proof consumer and verifier shared a workload")
@@ -83,7 +83,8 @@ def start_terminal(f, port):
     sock.listen()
     device_port = sock.getsockname()[1]
     server = create_device_server(f.device_identity, port=device_port, certificate=certs.server,
-                                  private_key=certs.server_key, client_ca=str(certs.ca_path), terminal=PrivateClient(terminal))
+                                  private_key=certs.server_key, client_ca=str(certs.ca_path), terminal=PrivateClient(terminal),
+                                  access_decision=access_decision)
     thread = Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
     thread.start()
 
