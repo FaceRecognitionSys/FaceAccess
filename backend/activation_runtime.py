@@ -34,6 +34,8 @@ _ROLE_OPERATIONS = {
     "permission_admin": {"permission_admin"},
     "device_admin": {"device_admin"},
     "device_identity": {"device_identity"},
+    "bio_admin": {"bio_admin"},
+    "bio_consent": {"bio_consent"},
     "enrollment": {"initial_enrollment"},
     "mfa": {"totp_setup", "totp_verify"},
 }

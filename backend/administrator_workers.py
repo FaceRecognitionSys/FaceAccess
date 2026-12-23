@@ -23,6 +23,7 @@ from .facility_management_worker import FacilityManagement
 from .initial_admin_activation import ActivationDatabase
 from .permission_management_worker import PermissionManagement
 from .device_management_worker import DeviceAdministration, DeviceVerification
+from .biometric_management_worker import BiometricAdministration, BiometricConsent
 from .subscription_management_worker import SubscriptionManagement
 from .user_management_worker import UserManagement
 
@@ -222,6 +223,12 @@ def run_login_worker(role, connection, admission_channel, db_options, *, source,
             return
         elif role == "device_identity" and proof_channel is None and custody_channel is None:
             dispatch = DeviceVerification(db, admission, source)
+        elif role == "bio_admin" and proof_channel is None and custody_channel is not None:
+            dispatch = BiometricAdministration(db, admission, PrivateClient(custody_channel), source)
+            serve(connection, dispatch, response_limit=USER_ADMIN_RESPONSE_LIMIT)
+            return
+        elif role == "bio_consent" and proof_channel is None and custody_channel is None:
+            dispatch = BiometricConsent(db, admission, source)
         else:
             raise VerificationUnavailable("Invalid administrator worker configuration")
         serve(connection, dispatch)

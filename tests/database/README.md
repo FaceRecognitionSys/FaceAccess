@@ -779,3 +779,11 @@ A separate authenticated transaction staged enrollment while the real mutual TLS
 | Failure recovery | Injected audit failures, isolated database stop/restart, separately closed device worker channels, protected receipts and redaction. Run current administrator session, role, user, facility, plan and permission routes alongside the device feature, reusing earlier consolidated evidence. |
 
 Production CA and credential operations, hardware testing, live entry, actuation and independent emergency egress remain separate release requirements.
+
+## Step 52.1 biometric consent and template smoke check
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 18 -AdministratorLoginOnly -RoleAdministrationOnly -BiometricManagementOnly -ActivationPython $testPython
+```
+
+**Passed** on disposable PostgreSQL 17.12 and Python 3.11.9. The harness applied and safely reran the migration prefix through 0018, then stopped and removed the disposable cluster. It uses protected HTTPS and separate local provider, custody and worker channels. Test identities and embeddings are synthetic. The package exercises the seven routes, proof binding and replay, expiry and renewal, authenticated metadata binding, withdrawal and audit rollback, the observed enrollment wait on the tenant lock, scoped OPEN cancellation and the existing account deletion path. Consolidated 52.2 acceptance and production requirements remain separate.

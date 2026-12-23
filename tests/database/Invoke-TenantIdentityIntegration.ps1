@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$PostgresBin,
-    [ValidateSet(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17)][int]$ThroughMigration = 2,
+    [ValidateSet(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18)][int]$ThroughMigration = 2,
     [string]$ActivationPython,
     [switch]$CredentialConstraintsOnly,
     [switch]$FlowConstraintsOnly,
@@ -34,7 +34,8 @@ param(
     [switch]$PermissionManagementOnly,
     [switch]$PermissionManagementAcceptance,
     [switch]$DeviceManagementOnly,
-    [switch]$DeviceManagementAcceptance
+    [switch]$DeviceManagementAcceptance,
+    [switch]$BiometricManagementOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -78,6 +79,9 @@ if ([bool]$DeviceManagementOnly -ne ($ThroughMigration -eq 17) -or ($DeviceManag
 }
 if ($DeviceManagementAcceptance -and -not $DeviceManagementOnly) {
     throw 'Device management acceptance requires -DeviceManagementOnly.'
+}
+if ([bool]$BiometricManagementOnly -ne ($ThroughMigration -eq 18) -or ($BiometricManagementOnly -and $RoleAdministrationAcceptance)) {
+    throw 'Migration 0018 requires -BiometricManagementOnly and the isolated administrator harness.'
 }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
@@ -372,9 +376,13 @@ try {
         Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database",
             '-f', 'database/bootstrap/12_permission_management_roles.sql'))
     }
-    if ($DeviceManagementOnly) {
+    if ($ThroughMigration -ge 17) {
         Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database",
             '-f', 'database/bootstrap/13_device_management_roles.sql'))
+    }
+    if ($BiometricManagementOnly) {
+        Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database",
+            '-f', 'database/bootstrap/14_biometric_management_roles.sql'))
     }
 
     # Send the generated secret on stdin only, with no query or error echo.
@@ -395,7 +403,7 @@ try {
         '0008_initial_administrator_enrollment.sql', '0009_initial_administrator_activation.sql',
         '0010_administrator_login.sql', '0011_administrator_login_live_expiry.sql', '0012_tenant_role_administration.sql',
         '0013_tenant_user_management.sql', '0014_tenant_facility_management.sql', '0015_tenant_subscription_management.sql',
-        '0016_tenant_permission_management.sql', '0017_tenant_device_management.sql')
+        '0016_tenant_permission_management.sql', '0017_tenant_device_management.sql', '0018_tenant_biometric_management.sql')
     $lastIndex = $ThroughMigration - 1
     if ($manifest.Count -lt $ThroughMigration -or
         ($manifest[0..$lastIndex] -join '|') -cne ($expectedNames[0..$lastIndex] -join '|')) {
@@ -587,7 +595,11 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
             New-ActivationOnboardingTestLogins
             if ($RoleAdministrationOnly) {
                 New-ActivationTestLogins @{ role_admin = 'faceaccess_role_admin' }
-                if ($DeviceManagementOnly) {
+                if ($BiometricManagementOnly) {
+                    New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin'; facility_admin = 'faceaccess_facility_admin';
+                        bio_admin = 'faceaccess_bio_admin'; bio_evidence = 'faceaccess_bio_evidence'; bio_consent = 'faceaccess_bio_consent' }
+                    & $ActivationPython -B tests/database/biometric_management_smoke.py $port $admin
+                } elseif ($DeviceManagementOnly) {
                     New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin'; facility_admin = 'faceaccess_facility_admin';
                         subscription_admin = 'faceaccess_subscription_admin'; permission_admin = 'faceaccess_permission_admin';
                         device_admin = 'faceaccess_device_admin'; device_identity = 'faceaccess_device_identity' }

@@ -16,6 +16,7 @@ from .activation_crypto import VerificationUnavailable
 from .facility_management_api import FACILITY_ROUTES
 from .permission_management_api import PERMISSION_ROUTES
 from .device_management_api import DEVICE_ROUTES
+from .biometric_management_api import BIO_ADMIN_ROUTES
 from .subscription_management_api import SUBSCRIPTION_ROUTES
 from .user_management_api import Identifier, TenantRequest, USER_ROUTES
 
@@ -117,7 +118,7 @@ def _cookie(response, token, age):
 
 def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
                              administration=None, user_management=None, facility_management=None, subscription_management=None,
-                             permission_management=None, device_management=None):
+                             permission_management=None, device_management=None, biometric_management=None):
     """Explicit isolated app. Accept browser IPC clients, never the proof channel."""
     app = protected_auth_app(origin)
     tokens = AdminTokens(signing_key)
@@ -270,6 +271,8 @@ def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
                 response = response_model.model_validate(result)
             except ValueError:
                 return _denied(503)
+            if status == 204:
+                return Response(status_code=204)
             return JSONResponse(response.model_dump(mode="json"), status_code=status)
 
         async def endpoint(request: Request):
@@ -303,5 +306,11 @@ def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
             app.add_api_route("/admin/devices/" + operation,
                               service_route(device_management, operation, request_model, response_model, status),
                               methods=["POST"], name="admin_device_" + operation)
+
+    if biometric_management is not None:
+        for path, request_model, response_model, status in BIO_ADMIN_ROUTES:
+            app.add_api_route("/admin/biometrics/" + path,
+                              service_route(biometric_management, path, request_model, response_model, status),
+                              methods=["POST"], name="admin_biometric_" + path.replace("/", "_"))
 
     return app

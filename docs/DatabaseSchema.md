@@ -698,3 +698,9 @@ Before implementation is accepted, validate on a disposable supported PostgreSQL
 ## Isolated Step 51 device implementation
 
 Migration 0017 adds a positive `device.revision` and enforces immutable type and registration time alongside the original tenant and point bindings. A populated credential fingerprint remains immutable, including after terminal retirement. The private forced-RLS `faceaccess_auth_internal.device_enrollment` relation uses a tenant/device/point composite foreign key with RESTRICT and records one-use, expiring grant state. Its digest clears on consumption or cancellation. Keep the application table count at 23 and retain device records referenced by history. See the [Step 51 implementation design](DECISIONS.md#step-51-implementation-design) for isolation, enrollment, command cancellation and audit contracts.
+
+## Isolated Step 52 biometric implementation
+
+Migration 0018 reuses `biometric_consent`, `face_data` and `audit_log`. The unique immutable `face_data.template_binding_id` UUID is required for new isolated template inserts and participates in application AES-GCM associated data. Existing unbound rows remain structurally valid and ineligible in the isolated metadata projection. The bound-envelope constraint checks the SFace 2021dec profile, 128 dimensions, revision and envelope version 1 and 540-byte nonce/ciphertext/tag layout. Key custody and authentication of the ciphertext remain application duties.
+
+Separate protected audit actions record subject evidence and consumed evidence, with uniqueness for replay prevention. The transactional routines enforce current eligibility, purpose, dates, exact binding and scoped cancellation under the existing tenant and user locks. Step 46 account deletion continues to close consent and delete templates. [Step 52 implementation design](DECISIONS.md#step-52-implementation-design)

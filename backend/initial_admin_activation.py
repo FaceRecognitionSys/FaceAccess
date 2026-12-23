@@ -39,6 +39,9 @@ _ROUTINES = {
     "permission_admin": frozenset({"admin_permission_read", "admin_permission_change"}),
     "device_admin": frozenset({"admin_device_read", "admin_device_change"}),
     "device_identity": frozenset({"enroll_device", "verify_device"}),
+    "bio_evidence": frozenset({"record_biometric_evidence"}),
+    "bio_consent": frozenset({"apply_biometric_consent"}),
+    "bio_admin": frozenset({"admin_biometric_list", "admin_biometric_template"}),
     "user_admin": frozenset({
         "admin_user_create", "admin_user_list", "admin_user_get", "admin_user_profile",
         "admin_user_lifecycle", "admin_user_contact_read", "admin_user_contact_write",

@@ -26,11 +26,12 @@ from backend.activation_crypto import create_password_hash
 from backend.activation_runtime import PrivateClient, RemoteCustody, SharedAdmission, USER_ADMIN_RESPONSE_LIMIT
 from backend.administrator_auth import create_administrator_app
 from backend.contact_custody import contact_key_provider
+from backend.biometric_custody import biometric_key_provider
 from role_administration_smoke import permission_denied
 
 
 @contextmanager
-def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissions=False, devices=False):
+def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissions=False, devices=False, biometrics=False):
     verify_target_environment(port)
     require(admin.startswith("fa_test_"), "Unexpected disposable login")
     SERVICE_LOGINS.update({role: f"fa_step43_{role}" for role in ("login_password", "login_mfa", "login_session", "role_admin", "user_admin")})
@@ -78,12 +79,23 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissio
                 existing.add(pid)
                 channels[kind] = channel
                 clients[f"{kind}_management"] = PrivateClient(channel, response_limit=USER_ADMIN_RESPONSE_LIMIT)
-        identity = None
+        identity = identity_channel = None
         if devices:
             SERVICE_LOGINS["device_identity"] = "fa_step43_device_identity"
-            channel, pid = start_worker(stack, port, "device_identity", limiter)
+            identity_channel, pid = start_worker(stack, port, "device_identity", limiter)
             require(pid not in existing, "Device identity worker was not isolated")
-            identity = PrivateClient(channel)
+            identity = PrivateClient(identity_channel)
+        biometric_key = None
+        if biometrics:
+            SERVICE_LOGINS["bio_admin"] = "fa_step43_bio_admin"
+            biometric_key = AESGCM.generate_key(bit_length=256)
+            custody_client, custody_endpoint = mp.Pipe()
+            custody_process = stack.enter_context(process(biometric_key_provider,
+                (custody_endpoint, biometric_key, "isolated-biometric")))
+            custody_endpoint.close()
+            channel, pid = start_worker(stack, port, "bio_admin", limiter, key_channel=custody_client)
+            require(len({*existing, pid, custody_process.pid}) == len(existing)+2, "Biometric workloads overlap")
+            clients["biometric_management"] = PrivateClient(channel, response_limit=USER_ADMIN_RESPONSE_LIMIT)
         origin, context = stack.enter_context(tls_server(partial(create_administrator_app, **clients), root))
         request = partial(post, origin, context)
         issued, refresh = request("login", {"organization": org, "username": "admin", "password": phrase, "code": otp.now()}, status=200)
@@ -105,7 +117,8 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissio
             permission_channel=channels.get("permission"),
             device_identity=identity,
             device_admin_channel=channels.get("device"),
-            device_identity_channel=channel if devices else None,
+            device_identity_channel=identity_channel,
+            biometric_key=biometric_key,
         )
 
 

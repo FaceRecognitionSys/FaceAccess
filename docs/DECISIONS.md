@@ -521,7 +521,7 @@ Production CA and key custody, provisioning and rotation procedures, ingress and
 
 ## Step 52 implementation design
 
-**Management approved the scope.** The design below is submitted for implementation approval for isolated development. It reuses the existing consent and template tables, the Step 44 administrator session checks, and the Step 46 account-deletion workflow. Step 52 covers FR34 and the storage foundation for later recognition. Historical Step 52 covered business logic services. The original numbering and all release gates remain in force.
+**Management approved the scope and implementation design for isolated development.** Bootstrap 14 and migration 0018 implement the isolated subject, consent and administrator boundaries. It reuses the existing consent and template tables, the Step 44 administrator session checks, and the Step 46 account-deletion workflow. Step 52 covers FR34 and the storage foundation for later recognition. Historical Step 52 covered business logic services. The original numbering and all release gates remain in force.
 
 ### Consent and subject evidence
 
@@ -553,3 +553,5 @@ Reuse strict request schemas, bounded bodies, origin and CSRF protections, no-st
 Step 52 defers actual capture, recognition, liveness, device-driven entry, production key custody and live dispatch. Production consent assurance, retention and restore, model validation, and O14 hardware and entry checks remain open.
 
 **52.1** implements the routines and typed endpoints and runs focused disposable PostgreSQL and HTTPS checks with synthetic inputs. **52.2** consolidates proof binding and replay, policy and expiry boundaries, MFA and tenant/role denial, authenticated encryption and metadata redaction, observed competing enrollment and withdrawal, account-deletion compatibility, scoped cancellation, preserved safety/history, and outage and audit rollback. Submit results for management completion approval.
+
+The isolated policy is `FACE_ENTRY`, `isolated-v1`, 30 days from grant or renewal. The local provider requires independently provisioned synthetic subject credentials, a policy view and explicit confirmation, and validates the same subject session on the HTTPS request. Only the provider has the evidence writer channel. PostgreSQL owns proof expiry and replay protection. The isolated custody provider seals only server-owned synthetic fixtures and accepts a newly generated, dedicated key for each isolated run. Focused 52.1 acceptance passed on disposable PostgreSQL 17.12. Production identity, policy and custody assurance remain pending. [Focused evidence](../tests/database/README.md#step-521-biometric-consent-and-template-smoke-check)
