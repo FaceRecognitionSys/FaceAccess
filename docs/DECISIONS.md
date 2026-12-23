@@ -241,7 +241,7 @@ Management accepted the consolidated Step 47.2 evidence at `71f0e63` and approve
 
 ## Step 48 implementation design
 
-**Management approved the design for isolated development.** Step 48.1 is implemented and passed focused checks. Bootstrap 10 and migration 0014 add restricted routines and policies for location, zone and access-point administration using the existing tables and Step 44–47 administrator app. The recovered roadmap lists environment configuration at historical Step 48. The tested configuration is reused. Device enrollment, entitlement management and physical gate control remain in their corresponding delivery steps.
+**Management approved the design and Step 48.1 implementation for isolated development.** Bootstrap 10 and migration 0014 add restricted routines and policies for location, zone and access-point administration using the existing tables and Step 44–47 administrator app. The recovered roadmap lists environment configuration at historical Step 48. The tested configuration is reused. Device enrollment, entitlement management and physical gate control remain in their corresponding delivery steps.
 
 ### API contract
 
@@ -269,7 +269,9 @@ Use strict bounded models. Validate positive signed-bigint IDs, allow 0 only for
 | Delivery | Acceptance |
 |---|---|
 | 48.1 Database routines and backend implementation | Delivered scoped routines, grants, protected audit and typed routes over the existing worker design. Positive and denial checks passed on disposable PostgreSQL 17.12 and isolated HTTPS, including a late audit failure that rolled back retirement and entry cancellation. [Focused evidence](../tests/database/README.md#step-481-tenant-facilities-https-smoke-check) |
-| 48.2 Consolidated acceptance testing | Verify the full hierarchy, tenant and capability denial, time-zone and dependency constraints, stale and concurrent changes, inherited denial, pending-entry cancellation, egress and history preservation, audit rollback, and compatibility with Steps 44–47. Submit isolated results for management completion review. |
+| 48.2 Consolidated acceptance testing | Passed through protected HTTPS and disposable PostgreSQL 17.12. Verified all 15 operations, bounded lists, tenant and capability denial, time-zone dependencies, observed stale-write and expiry waits, inherited entry denial, scoped cancellation, history, audit rollback and outages. Reused Step 44–48.1 evidence and exercised current administrator, role and user interfaces. [Consolidated evidence](../tests/database/README.md#step-482-consolidated-tenant-facilities-api-acceptance) |
+
+Step 48 is submitted for management completion approval for development and isolated testing. Progress remains 46/180. Hardware acceptance must verify independent emergency egress and safe dispatch under deployed conditions. Production deployment and existing security gates remain open.
 
 ## Proposed administrator authentication and activation (O02, O10, O11)
 

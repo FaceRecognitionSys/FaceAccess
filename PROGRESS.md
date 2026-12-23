@@ -1,8 +1,8 @@
 # FaceAccess — Project Progress
 
-**Last updated:** 2026-12-22
+**Last updated:** 2026-12-23
 
-**Current phase:** Functional backend development | **Implementation status:** Step 48.1 facilities management implemented and smoke-tested over HTTPS on disposable PostgreSQL through migration 0014 | **Production readiness:** Pending.
+**Current phase:** Functional backend development | **Implementation status:** Facilities management passed consolidated HTTPS and disposable PostgreSQL acceptance through migration 0014 | **Production readiness:** Pending.
 
 ## Verified roadmap checkpoint
 
@@ -10,8 +10,8 @@
 |---|---|
 | Latest completed step | **Step 47 — Tenant User Management Backend API** (development and isolated testing only) |
 | Overall progress | **46/180 steps completed (25.56%); 134 remaining** |
-| Next step | **Step 48.2 — Consolidated Tenant Facilities API Acceptance**, pending authorization. |
-| Verification baseline | Fetched GitHub `development` at `68fe5ad` with zero local divergence. Management approved the Step 48 design for isolated development. |
+| Next step | **Management review of Step 48 completion for development and isolated testing.** |
+| Verification baseline | Fetched GitHub `development` at `56930c0` with zero local divergence before 48.2. Management approved 48.1 for isolated development. |
 | Test evidence | [Step 43 test record](tests/database/README.md#planned-migration-0009-activation-acceptance), [Step 44.2](tests/database/README.md#step-442-consolidated-administrator-login-acceptance), [Step 45.2](tests/database/README.md#step-452-consolidated-tenant-role-administration-acceptance) and [Step 46.2](tests/database/README.md#step-462-consolidated-tenant-user-management-acceptance). Isolated PostgreSQL 17.12 and Python 3.11.9 with all 23 application tables and one additional private flow relation. |
 
 The previous project-manager-verified checkpoint was Step 41, 40/180 completed. The requested Step 42 database enrollment implementation and its integration tests passed, adding one confirmed completion. The [original 180-step list](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as historical context. The evidence below and [ROADMAP.md](ROADMAP.md#verified-numbered-checkpoint) preserve confirmed work and the approved active scopes; individual earlier completion statuses cannot be inferred from the historical list.
@@ -56,7 +56,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 | Implemented | Migrations 0001–0014, all 23 application tables, forced RLS, restricted onboarding, one private activation flow, separate activation and administrator login worker boundaries, scoped tenant role administration and isolated tenant user and facility management HTTPS routes. |
 | Tested | Initial environment and API as confirmed by the project manager. Disposable PostgreSQL 17.12 migration and privilege suites, isolated activation and consolidated 44.2, 45.2, 46.2 and [47.2](tests/database/README.md#step-472-consolidated-tenant-user-management-api-acceptance) passed. |
 | Approved | The 23-entity architecture, decisions D01–D15 and completion of the [Step 43 specification](docs/Step43ActivationSpecification.md) for development and isolated testing only. Management approved [Step 44 completion](docs/DECISIONS.md#step-44-implementation-design), [Step 45 completion](docs/DECISIONS.md#step-45-implementation-design) and [Step 46 completion](docs/DECISIONS.md#step-46-implementation-design) for isolated development. |
-| Proposed / pending approval | Step 48 completion after consolidated 48.2 acceptance. O02/O10/O11 production settings and related identity, key, ingress, audit retention and deployment policies. |
+| Proposed / pending approval | Step 48 completion for development and isolated testing. O02/O10/O11 production settings and related identity, key, ingress, audit retention and deployment policies. |
 | Postponed | Passkeys and persistent pgvector similarity searching. General login/directory lookup, session issuance and recovery deferred from Step 43 by D15. |
 | Pending | External provider assurance and production deployment requirements, including live platform proof and delivery, approved KMS and trusted time, deployed ingress and workload isolation. Production session settings, recovery, future protected mutations and the remaining application and hardware work retain their existing status. [Open decisions](docs/DECISIONS.md#open-decisions). |
 
@@ -103,7 +103,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 | Administrator login | Step 44.1 implemented and [smoke-tested](tests/database/README.md#step-441-administrator-login-smoke-check). Step 44.2 [consolidated acceptance](tests/database/README.md#step-442-consolidated-administrator-login-acceptance) passed on disposable PostgreSQL 17.12 and loopback HTTPS. Fixed post-lock credential expiry in 0011 and inconsistent malformed-cookie denial/cleanup. Verified prior migration history, tenant and proof binding, actual transaction races, JWT and live deadlines, lifecycle revocation, rollback, audit/signing/custody/database faults and redaction. Management approved Step 44 development completion. |
 | Tenant role administration | Step 45.1 implemented with 0012, bootstrap 08 and isolated protected HTTPS/worker operations. [Focused checks passed](tests/database/README.md#step-451-tenant-role-administration-smoke-check) and [45.2 consolidated acceptance passed](tests/database/README.md#step-452-consolidated-tenant-role-administration-acceptance). Verified delegation and protected accounts, tenant and service restrictions, actual authorization lock races, MFA/session/JWT boundaries, retained multi-member session families, audit integrity, late revocation failure rollback, DB restart, redaction and Step 43–44 compatibility. Management approved Step 45 development completion. |
 | Tenant user management | Step 46 is complete for isolated development. [Step 47.2 consolidated acceptance passed](tests/database/README.md#step-472-consolidated-tenant-user-management-api-acceptance) on disposable PostgreSQL 17.12 and Python 3.11.9. Management approved Step 47 completion for development and isolated testing. |
-| Tenant facilities management | Step 48.1 adds bootstrap 10, migration 0014 and protected HTTPS routes. [Focused checks passed](tests/database/README.md#step-481-tenant-facilities-https-smoke-check) for hierarchy, MFA, time-zone dependencies, cancellation, retained history and audit rollback. Step 48.2 remains pending. |
+| Tenant facilities management | Step 48.1 implemented and management approved it for isolated development. [Step 48.2 consolidated acceptance passed](tests/database/README.md#step-482-consolidated-tenant-facilities-api-acceptance) on disposable PostgreSQL 17.12 and Python 3.11.9. Step 48 completion awaits management approval. |
 | Backend | Initial API endpoint successfully tested; feature implementation and verification pending |
 | Frontend, hardware, integration tests | Implementation and verification pending |
 
@@ -119,7 +119,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Step 48.2 consolidated acceptance when authorized.** Reuse the focused 48.1 results and Step 44–47 evidence. Verify remaining tenant, authorization, concurrency, dependency, safety and rollback cases through isolated HTTPS and disposable PostgreSQL, then submit Step 48 for review. Production requirements remain pending. [Step 48 implementation design](docs/DECISIONS.md#step-48-implementation-design)
+**Exact next task — management review of Step 48 isolated development completion.** Review and record the completion decision before counting the step. Production operation, hardware and provider acceptance remain pending. [Step 48.2 acceptance record](tests/database/README.md#step-482-consolidated-tenant-facilities-api-acceptance)
 
 ## Change log
 
@@ -180,3 +180,4 @@ The approved plan originally estimated 8–13 engineer-days of isolated delivery
 | 2026-12-22 | Fetched development at 71f0e63 without divergence and recorded management approval from the consolidated Step 47.2 results. Reviewed the historical roadmap and current architecture. Proposed Step 48 facilities APIs using existing admin infrastructure and scoped database routines. Documentation review only. 46/180 confirmed. |
 | 2026-12-22 | Fetched development at 9c02a73 without divergence. Recorded management approval of Step 48 scope. Reviewed the facility schema, parent keys, command relationships and prior administrator contracts. Documented the API and atomic deactivation design and two-substep acceptance plan. Documentation only. 46/180 confirmed. |
 | 2026-12-22 | Fetched development at 68fe5ad without divergence. Delivered Step 48.1 with bootstrap 10, migration 0014 and the dedicated facilities worker and routes. Fixed the new owner's audit validator grant after the first run revealed the dependency. Corrected the shared Step 47.1 test fixture reference and passed both focused HTTPS suites on separate disposable PostgreSQL 17.12 clusters with Python 3.11.9. Verified 23 forced-RLS tables, unchanged prior migration history and cluster cleanup. Step 48.2 remains pending. 46/180 confirmed. |
+| 2026-12-22 | Fetched development at 56930c0 without divergence. Ran 48.2 on disposable PostgreSQL 17.12 with Python 3.11.9. Covered all 15 facilities endpoints, scoped privileges, observed concurrency and expiry, time-zone dependencies, scoped cancellation, retained egress history, audit rollback, database recovery and worker channel failure. Reused Step 44–48.1 fixtures and evidence. Corrected a test fixture for a forbidden hardware-status field and reran the package successfully. Application and migrations unchanged. Submitted Step 48 for management review, 46/180 confirmed. |

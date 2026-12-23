@@ -14,7 +14,7 @@ from user_management_api_smoke import api_fixture
 from user_management_smoke import UserChecks
 
 
-def run(port, admin):
+def run(port, admin, *, acceptance=None):
     with api_fixture(port, admin, facilities=True) as f:
         org, db = f.org, f.observer
         claims = jwt.decode(f.token, options={"verify_signature": False})
@@ -125,13 +125,16 @@ def run(port, admin):
         require(audit == {"actor_user_id": f.subject.user_id, "metadata": {
             "fields": ["is_active"], "previous_active": True, "active": False, "opens_cancelled": 1}},
             "Protected facility audit receipt differs")
+        count = fixture.row("""SELECT count(*) AS n,bool_and(relrowsecurity AND relforcerowsecurity) AS forced
+            FROM pg_class WHERE relnamespace='faceaccess'::regnamespace AND relkind='r' AND relname<>'schema_migrations'""")
+        require(count == {"n": 23, "forced": True}, "Application relations or forced RLS changed")
+        if acceptance is not None:
+            acceptance(f, fixture)
+            return
         db.execute("""UPDATE faceaccess.auth_session SET created_at=clock_timestamp()-interval '6 minutes',
             mfa_verified_at=clock_timestamp()-interval '5 minutes 1 second' WHERE organization_id=%s AND session_id=%s""", (org, binding[1]))
         call("locations", "list")
         change("locations", "create", 403, name="MFA expired", address="Synthetic", time_zone="UTC")
-        count = fixture.row("""SELECT count(*) AS n,bool_and(relrowsecurity AND relforcerowsecurity) AS forced
-            FROM pg_class WHERE relnamespace='faceaccess'::regnamespace AND relkind='r' AND relname<>'schema_migrations'""")
-        require(count == {"n": 23, "forced": True}, "Application relations or forced RLS changed")
         print("48.1 passed: HTTPS facility hierarchy, live MFA, scoped privileges, schedules, safe retirement, atomic audit and egress history", flush=True)
 
 

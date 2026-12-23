@@ -673,4 +673,21 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 - Deactivating an ancestor left descendants locally active but effectively inactive and ineligible for entry. Verified pending central OPEN cancellation, retained CLOSE/STOP and acknowledged work, preserved emergency-egress history and the protected deactivation receipt. An injected late audit failure rolled back both facility state and command cancellation.
 - The first run identified the existing audit constraint's validator privilege requirement. The corrected migration grants only that validator to the facilities routine owner. The Step 47.1 regression fixture's foreign-tenant reference was also corrected. No previous migration file changed.
 
-Step 48.2 is reserved for consolidated acceptance. The fixture verifies database state and safety boundaries. Physical emergency egress and dispatch still require hardware acceptance.
+The consolidated package below reuses this facility workflow and the existing administrator fixtures.
+
+## Step 48.2 consolidated tenant facilities API acceptance
+
+**Passed on 2026-12-22** with PostgreSQL 17.12 and Python 3.11.9. The harness verified prior migration history and safe reruns through 0014, then stopped and removed the disposable cluster and credentials. The forbidden hardware-status request fixture was corrected before the final run. Application code, migration files and database grants were unchanged.
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 14 -AdministratorLoginOnly -RoleAdministrationOnly -FacilityManagementOnly -FacilityManagementAcceptance -ActivationPython (Get-Command python).Source
+```
+
+| Acceptance area | Isolated evidence |
+|---|---|
+| HTTPS and isolation | All 15 endpoints, strict malformed input, origin and request limits, literal prefixes, and 50+1 pagination for each resource. Real service identities could execute only the reviewed facility routines and had no general table privileges. Verified foreign parent and mismatched tenant/session denial and clean transaction-local context on a reused connection. |
+| Live authorization and concurrency | Separate authenticated transactions demonstrated stale-edit rejection and prevention of child creation when the parent retired during an observed lock wait. Verified five- and fifteen-minute MFA expiry and JWT expiry while waiting, then capability removal and durable session revocation. |
+| Schedules and safety | Invalid IANA inputs were rejected. Suspended and future overnight daily schedules prevented reinterpretation. Expired daily and current all-day grants allowed an otherwise valid edit. Confirmed inherited entry denial, cancellation of affected pending OPEN, and preservation of sibling commands, CLOSE/STOP, acknowledged commands, emergency-egress events, and historical time-zone snapshots. |
+| Faults, audit and compatibility | Explicit and injected audit rollback preserved facility and queue state. Verified typed audit validation, one successful receipt per correlation, redacted errors and logs, real database outage and recovery, and closed facilities worker channel. Reused the existing activation and administrator fixtures, live login/logout, role and user APIs, and verified 23 forced-RLS tables. |
+
+Management completion approval is pending. These checks cover database eligibility, queue state and history. Physical dispatch and independent egress under deployed conditions require hardware acceptance.

@@ -67,11 +67,12 @@ def api_fixture(port, admin, *, facilities=False):
                        administration=PrivateClient(administration),
                        user_management=PrivateClient(worker, response_limit=USER_ADMIN_RESPONSE_LIMIT),
                        signing_key=Ed25519PrivateKey.generate())
+        facility_channel = None
         if facilities:
             SERVICE_LOGINS["facility_admin"] = "fa_step43_facility_admin"
-            channel, fpid = start_worker(stack, port, "facility_admin", limiter)
+            facility_channel, fpid = start_worker(stack, port, "facility_admin", limiter)
             require(fpid not in {ppid, mpid, spid, apid, wpid, key_process.pid}, "Facilities worker not isolated")
-            clients["facility_management"] = PrivateClient(channel, response_limit=USER_ADMIN_RESPONSE_LIMIT)
+            clients["facility_management"] = PrivateClient(facility_channel, response_limit=USER_ADMIN_RESPONSE_LIMIT)
         origin, context = stack.enter_context(tls_server(partial(create_administrator_app, **clients), root))
         request = partial(post, origin, context)
         issued, refresh = request("login", {"organization": org, "username": "admin", "password": phrase, "code": otp.now()}, status=200)
@@ -89,7 +90,7 @@ def api_fixture(port, admin, *, facilities=False):
             observer=observer, stack=stack, root=root, directory=target["data"], org=org, subject=subject, foreign=foreign,
             roles=roles, phc=phc, phrase=phrase, key=key, key_ref=key_ref, key_process=key_process, worker=worker,
             clients=clients, origin=origin, context=context, request=request, call=call, token=token, refresh=refresh,
-            limiter=limiter, now=now,
+            limiter=limiter, now=now, facility_channel=facility_channel,
         )
 
 

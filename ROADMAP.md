@@ -13,7 +13,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 | Latest completed step | **Step 47 — Tenant User Management Backend API** (development and isolated testing only) |
 | Overall completion | **46 of 180 steps (25.56%)** |
 | Next step | **Step 48 — Tenant Facilities Management API** |
-| Next task | Run the 48.2 consolidated facilities API acceptance package when authorized. |
+| Next task | Management review of Step 48 completion for development and isolated testing. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–47 remain authoritative. The verified 40-step baseline plus Steps 42–47 gives 46 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
 
@@ -152,8 +152,8 @@ Device enrollment, entitlement and schedule management, physical gate control an
 
 | Substep | Deliverable | Status |
 |---|---|---|
-| 48.1 | Restricted database routines, protected audit, FastAPI endpoints and focused isolated checks. | Implemented with migration 0014 and bootstrap 10. [Focused checks passed](tests/database/README.md#step-481-tenant-facilities-https-smoke-check). |
-| 48.2 | Consolidated HTTPS and PostgreSQL acceptance with history and egress checks. | Pending |
+| 48.1 | Restricted database routines, protected audit, FastAPI endpoints and focused isolated checks. | Implemented with migration 0014 and bootstrap 10. Management approved isolated development. [Focused checks passed](tests/database/README.md#step-481-tenant-facilities-https-smoke-check). |
+| 48.2 | Consolidated HTTPS and PostgreSQL acceptance with history and egress checks. | [Passed on disposable PostgreSQL 17.12](tests/database/README.md#step-482-consolidated-tenant-facilities-api-acceptance). Step 48 submitted for management approval. |
 
 ## Production release gates
 
@@ -199,3 +199,4 @@ Device enrollment, entitlement and schedule management, physical gate control an
 | 2026-12-22 | Management approved Step 47 completion for development and isolated testing. Reviewed the recovered historical roadmap and proposed active Step 48 for tenant facilities management. | 46/180 completed. Step 48 scope and production gates remain pending. |
 | 2026-12-22 | Management approved Step 48 scope. Documented the facilities API, authorization and deactivation design and the 48.1/48.2 delivery plan. | 46/180 completed. Implementation and consolidated acceptance remain pending. |
 | 2026-12-22 | Management approved the design for isolated development. Delivered Step 48.1 and passed focused HTTPS checks on disposable PostgreSQL. | 48.2 consolidated acceptance pending. 46/180 completed. |
+| 2026-12-22 | Management approved 48.1 for isolated development. Consolidated 48.2 passed through protected HTTPS and disposable PostgreSQL. | Step 48 submitted for management completion approval. 46/180 completed. Production and hardware gates remain open. |
