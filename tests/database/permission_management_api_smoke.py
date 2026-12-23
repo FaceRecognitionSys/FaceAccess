@@ -50,7 +50,7 @@ def schedule_checks(port, admin, org):
         conn.rollback()
 
 
-def run(port, admin):
+def run(port, admin, *, acceptance=None):
     with api_fixture(port, admin, facilities=True, subscriptions=True, permissions=True) as f:
         org, db = f.org, f.observer
         claims = jwt.decode(f.token, options={"verify_signature": False})
@@ -175,14 +175,17 @@ def run(port, admin):
 
         change("facilities/zones/deactivate", zone_id=zid, expected_updated_at=zone["updated_at"])
         permission("create", 403, zone_id=zid, user_id=uid, **_UNBOUNDED)
+        tables = fixtures.row("""SELECT count(*) AS n,bool_and(relrowsecurity AND relforcerowsecurity) AS forced FROM pg_class
+            WHERE relnamespace='faceaccess'::regnamespace AND relkind='r' AND relname<>'schema_migrations'""")
+        require(tables == {"n": 23, "forced": True}, "Application relations or forced RLS changed")
+        if acceptance is not None:
+            acceptance(f, fixtures, uid)
+            return
         db.execute("""UPDATE faceaccess.auth_session SET created_at=clock_timestamp()-interval '6 minutes',
             mfa_verified_at=clock_timestamp()-interval '5 minutes 1 second' WHERE organization_id=%s AND session_id=%s""",
             (org, int(claims["sid"])))
         call("access-permissions/list")
         permission("revoke", 403, permission_id=plan_grant["permission_id"], expected_updated_at=plan_suspended["updated_at"])
-        tables = fixtures.row("""SELECT count(*) AS n,bool_and(relrowsecurity AND relforcerowsecurity) AS forced FROM pg_class
-            WHERE relnamespace='faceaccess'::regnamespace AND relkind='r' AND relname<>'schema_migrations'""")
-        require(tables == {"n": 23, "forced": True}, "Application relations or forced RLS changed")
         print("50.1 passed: protected HTTPS, schedules and DST, additive grants, scoped cancellation, safety, MFA and audit rollback", flush=True)
 
 

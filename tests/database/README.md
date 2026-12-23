@@ -736,4 +736,21 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 - Checked direct and plan grants, missing and valid subscriptions, additive eligibility, default denial, permanent and temporary periods, and read-time expiry. Evaluated exact half-open validity and same-day/overnight boundaries, repeated fall-back instants and a skipped spring-forward window through the internal permission evaluator.
 - Verified direct and plan-scope cancellation of affected unacknowledged automatic OPEN commands while preserving manual OPEN, CLOSE/STOP, acknowledged work, an unrelated command, historical access and an emergency-egress event. An injected late audit failure rolled back both grant and queue changes. The successful retry recorded a protected receipt.
 
-Step 50.2 remains the consolidated acceptance run. Device enrollment, the live entry path and physical dispatch and egress acceptance remain separate.
+The consolidated package below reuses the focused permission workflow, schedule checks and existing administrator fixtures.
+
+## Step 50.2 consolidated access permissions and schedules API acceptance
+
+**Passed on 2026-12-23** on disposable PostgreSQL 17.12 with Python 3.11.9. The harness verified 23 forced-RLS application tables and safe reruns with prior migration history preserved through 0016. The invalid-status test fixture was corrected before the successful run. The harness stopped and removed the cluster and generated credentials.
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 16 -AdministratorLoginOnly -RoleAdministrationOnly -PermissionManagementOnly -PermissionManagementAcceptance -ActivationPython (Get-Command python).Source
+```
+
+| Acceptance area | Verified isolated behavior |
+|---|---|
+| HTTPS, validation and tenant isolation | All six API operations, origin and payload checks, malformed timestamps and wall-clock times, exact user-or-plan filters and 50+1 pagination. Verified foreign-row denial, restricted routine grants, direct write denial and clean transaction context after connection reuse. |
+| Dependencies, schedules and live authority | Direct and plan grants, active subject, plan and facility requirements, absent and suspended terms, exact half-open subscription and permission intervals, runtime expiry without status changes, same-day and overnight windows, repeated fall-back and skipped spring-forward times, and denial for an invalid legacy zone name. Verified five- and fifteen-minute MFA and JWT expiry during observed advisory-lock waits and session revocation after capability removal. |
+| Concurrency, cancellation and history | A committed suspension made a queued HTTPS edit stale on an independent authenticated connection. A retained subscription matched a pending automatic OPEN immediately before its term end, while a command at the exact end and a command in a different zone remained pending. The existing fixture also verified direct-grant cancellation, preserved additive eligibility, manual override, CLOSE/STOP, acknowledged work, access history and an emergency-egress event. |
+| Rollback, outages and compatibility | Explicit rollback and injected late audit failure restored grant, command and receipt state. A controlled database stop/restart and closed worker channel produced redacted temporary errors. A safe retry committed once and replay was denied. Reused the existing login, role, user, facilities, plan and subscription workflows. |
+
+Step 50 completion awaits management approval. These checks verify administrative and database behavior. Physical dispatch, device enrollment, independent egress and production time-zone policy retain their separate acceptance gates.

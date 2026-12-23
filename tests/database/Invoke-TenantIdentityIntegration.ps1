@@ -31,7 +31,8 @@ param(
     [switch]$FacilityManagementAcceptance,
     [switch]$SubscriptionManagementOnly,
     [switch]$SubscriptionManagementAcceptance,
-    [switch]$PermissionManagementOnly
+    [switch]$PermissionManagementOnly,
+    [switch]$PermissionManagementAcceptance
 )
 
 $ErrorActionPreference = 'Stop'
@@ -66,6 +67,9 @@ if ($SubscriptionManagementAcceptance -and -not $SubscriptionManagementOnly) {
 }
 if ([bool]$PermissionManagementOnly -ne ($ThroughMigration -eq 16) -or ($PermissionManagementOnly -and $RoleAdministrationAcceptance)) {
     throw 'Migration 0016 requires -PermissionManagementOnly and the isolated administrator harness.'
+}
+if ($PermissionManagementAcceptance -and -not $PermissionManagementOnly) {
+    throw 'Permission management acceptance requires -PermissionManagementOnly.'
 }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
@@ -574,7 +578,11 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                 if ($PermissionManagementOnly) {
                     New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin'; facility_admin = 'faceaccess_facility_admin';
                         subscription_admin = 'faceaccess_subscription_admin'; permission_admin = 'faceaccess_permission_admin' }
-                    & $ActivationPython -B tests/database/permission_management_api_smoke.py $port $admin
+                    if ($PermissionManagementAcceptance) {
+                        & $ActivationPython -B tests/database/permission_management_api_acceptance.py $port $admin $PostgresBin
+                    } else {
+                        & $ActivationPython -B tests/database/permission_management_api_smoke.py $port $admin
+                    }
                 } elseif ($SubscriptionManagementOnly) {
                     New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin'; facility_admin = 'faceaccess_facility_admin'; subscription_admin = 'faceaccess_subscription_admin' }
                     if ($SubscriptionManagementAcceptance) {

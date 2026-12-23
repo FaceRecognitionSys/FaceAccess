@@ -13,7 +13,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 | Latest completed step | **Step 49 — Tenant Access Plans and Subscriptions API** (development and isolated testing only) |
 | Overall completion | **48 of 180 steps (26.67%)** |
 | Next step | **Step 50 — Tenant Access Permissions and Schedules API** |
-| Next task | Run the 50.2 consolidated permissions API acceptance package when authorized. |
+| Next task | Management review of Step 50 completion for development and isolated testing. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–49 remain authoritative. The verified 40-step baseline plus Steps 42–49 gives 48 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
 
@@ -174,8 +174,8 @@ Keep additive grants and default denial. Step 50 covers administrative configura
 
 | Substep | Deliverable | Status |
 |---|---|---|
-| 50.1 | Restricted database routines, typed FastAPI endpoints, protected audit and cancellation, and focused isolated checks. | Implemented with migration 0016 and bootstrap 12. [Focused checks passed](tests/database/README.md#step-501-access-permissions-and-schedules-https-smoke-check). |
-| 50.2 | Consolidated HTTPS and PostgreSQL acceptance including schedule boundaries, dependencies, concurrency and rollback. | Pending |
+| 50.1 | Restricted database routines, typed FastAPI endpoints, protected audit and cancellation, and focused isolated checks. | Implemented with migration 0016 and bootstrap 12. Management approved isolated development. [Focused checks passed](tests/database/README.md#step-501-access-permissions-and-schedules-https-smoke-check). |
+| 50.2 | Consolidated HTTPS and PostgreSQL acceptance including schedule boundaries, dependencies, concurrency and rollback. | [Passed on disposable PostgreSQL 17.12](tests/database/README.md#step-502-consolidated-access-permissions-and-schedules-api-acceptance). Step 50 submitted for management completion approval. |
 
 ## Production release gates
 
@@ -229,3 +229,4 @@ Keep additive grants and default denial. Step 50 covers administrative configura
 | 2026-12-23 | Management approved Step 49 completion for development and isolated testing. Proposed Step 50 permission and schedule management after reviewing the historical roadmap and current schema. | 48/180 completed. Step 50 scope and production release gates remain pending. |
 | 2026-12-23 | Management approved Step 50 scope. Documented grant operations, validity, dependencies, audit and cancellation, with two delivery substeps. | 48/180 completed. Implementation and acceptance remain pending. |
 | 2026-12-23 | Management approved the design for isolated development. Delivered Step 50.1 and passed focused HTTPS and PostgreSQL checks. | Step 50.2 consolidated acceptance pending. 48/180 completed. |
+| 2026-12-23 | Management approved 50.1 for isolated development. Consolidated 50.2 passed over protected HTTPS and disposable PostgreSQL. | Step 50 submitted for management completion approval. 48/180 completed. Production release gates remain open. |
