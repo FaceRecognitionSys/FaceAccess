@@ -12,8 +12,8 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 51 — Tenant Device Management and Secure Enrollment** (development and isolated testing only) |
 | Overall completion | **50 of 180 steps (27.78%)** |
-| Next step | **Step 52 — Biometric Consent and Face-Template Management** (proposed) |
-| Next task | Management review of the proposed Step 52 scope. |
+| Next step | **Step 52 — Biometric Consent and Face-Template Management** (scope approved) |
+| Next task | Management review of the Step 52 design before 52.1 implementation. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–51 remain authoritative. The verified 40-step baseline plus Steps 42–51 gives 50 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
 
@@ -190,7 +190,14 @@ Production credential infrastructure, physical hardware, live entry authorizatio
 
 ## Step 52 — Biometric Consent and Face-Template Management
 
-**Proposed, pending management scope approval.** Historical Step 52 covered business logic services. Bring forward the consent and secure storage work from historical Steps 78 and 80 using the existing tables and backend controls. [Proposed scope](docs/DECISIONS.md#step-52-proposed-scope)
+**Scope approved by management.** The implementation design awaits approval for isolated development. Historical Step 52 covered business logic services. Bring forward consent and secure storage work from historical Steps 78 and 80 using the existing tables and backend controls. [Implementation design](docs/DECISIONS.md#step-52-implementation-design)
+
+| Substep | Deliverable | Status |
+|---|---|---|
+| 52.1 | Restricted database routines and typed FastAPI endpoints for verified consent, encrypted synthetic templates, withdrawal and scoped cancellation. Run focused isolated checks. | Design documented. Implementation pending design approval. |
+| 52.2 | Consolidated HTTPS and PostgreSQL acceptance for subject evidence, privacy, authorization, concurrency, rollback, safety and account-deletion compatibility. | Pending 52.1. |
+
+Actual capture, recognition, liveness and production key custody remain separate.
 
 ## Production release gates
 
@@ -250,3 +257,4 @@ Production credential infrastructure, physical hardware, live entry authorizatio
 | 2026-12-23 | Management approved Step 51 design for isolated development. Implemented the device lifecycle and mTLS enrollment in 51.1. | Step 51.2 pending. 49/180 completed. |
 | 2026-12-23 | Management approved 51.1 for isolated development. Consolidated 51.2 passed over protected HTTPS, mutual TLS and disposable PostgreSQL. | Step 51 submitted for management completion approval. 49/180 completed. Production release gates remain open. |
 | 2026-12-23 | Management approved Step 51 completion for development and isolated testing. Reviewed the historical roadmap and biometric architecture and proposed Step 52. | 50/180 completed. Step 52 scope and production gates remain pending. |
+| 2026-12-23 | Management approved Step 52 scope. Documented the consent evidence, encrypted template lifecycle, isolation and 52.1/52.2 delivery. | Design approval, implementation and testing pending. 50/180 completed. |
