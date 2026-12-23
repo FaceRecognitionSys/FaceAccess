@@ -12,8 +12,8 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 53 — Alternative Password Authentication at Terminals** (development and isolated testing only) |
 | Overall completion | **52 of 180 steps (28.89%)** |
-| Next step | **Step 54 — Access Eligibility and Authorization Service** (proposed) |
-| Next task | Management review of the proposed Step 54 scope. |
+| Next step | **Step 54 — Access Eligibility and Authorization Service** (scope approved) |
+| Next task | Management review of the Step 54 design before 54.1 implementation. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–53 remain authoritative. The verified 40-step baseline plus Steps 42–53 gives 52 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
 
@@ -212,7 +212,14 @@ Live entry decisions, production recovery and physical terminal and gate operati
 
 ## Step 54 — Access Eligibility and Authorization Service
 
-**Proposed, pending management scope approval.** Historical Step 54 covered JWT authentication, already delivered in Step 44. Reuse current authentication, device trust and permission evaluation to advance the isolated FR18 access decision engine from historical Step 94. [Proposed scope](docs/DECISIONS.md#step-54-proposed-scope)
+**Scope approved by management.** The implementation design awaits approval for isolated development. Historical Step 54 covered JWT authentication, already delivered in Step 44. Reuse current authentication, device trust and permissions to advance the isolated FR18 access decision engine from historical Step 94. [Implementation design](docs/DECISIONS.md#step-54-implementation-design)
+
+| Substep | Deliverable | Status |
+|---|---|---|
+| 54.1 | Restricted database routines and typed terminal backend route for atomic proof consumption, live eligibility and audited decisions. Run focused isolated checks. | Design documented. Implementation pending design approval. |
+| 54.2 | Consolidated acceptance for proof binding, grant and time boundaries, concurrent lifecycle changes, replay, failure recovery and regression. | Pending 54.1. |
+
+Command creation, physical actuation, biometric recognition and production readiness retain separate acceptance.
 
 ## Production release gates
 
@@ -280,3 +287,4 @@ Live entry decisions, production recovery and physical terminal and gate operati
 | 2026-12-23 | Management approved the Step 53 design for isolated development. Implemented subject-authorized password setup, terminal mutual TLS verification and private proof consumption in 53.1. | Step 53.2 pending. 51/180 completed. |
 | 2026-12-23 | Management approved 53.1 for isolated development. Consolidated 53.2 passed using protected HTTPS, mutual TLS and disposable PostgreSQL. | Step 53 submitted for management completion approval. 51/180 completed. Production release gates remain open. |
 | 2026-12-23 | Management approved Step 53 completion for development and isolated testing. Reviewed the historical roadmap and current architecture and proposed Step 54. | 52/180 completed. Step 54 scope and production release gates remain pending. |
+| 2026-12-23 | Management approved Step 54 scope. Documented the terminal decision transaction, bounded results, revalidation and 54.1/54.2 delivery. | Design approval, implementation and testing pending. 52/180 completed. |
