@@ -309,7 +309,7 @@ Management accepted the consolidated Step 49.2 evidence at `e2c2fe1` and approve
 
 ## Step 50 implementation design
 
-**Management approved the scope.** Use the existing `permission` table for FR11–FR14 and reuse the Step 44–49 administrator infrastructure. Historical Step 50 covered API schemas and historical Step 66 listed the permission management API. This design covers administrative grants and schedule evaluation. Live entry authorization, device enrollment, physical gate control and production release gates retain separate acceptance.
+**Management approved the design for isolated development.** Step 50.1 is implemented and passed focused checks. Migration 0016 and bootstrap 12 reuse the existing `permission` table for FR11–FR14 and the Step 44–49 administrator infrastructure. Historical Step 50 covered API schemas and historical Step 66 listed the permission management API. This implementation covers administrative grants and schedule evaluation. Live entry authorization, device enrollment, physical gate control and production release gates retain separate acceptance.
 
 ### FastAPI contract
 
@@ -339,7 +339,7 @@ Validity fields are nullable `start_at`, `end_at`, `start_time`, and `end_time`.
 
 | Delivery | Acceptance |
 |---|---|
-| 50.1 Database routines and backend implementation | Add scoped routines, typed routes, schedule evaluation and atomic cancellation/audit. Run focused HTTPS and disposable PostgreSQL checks. |
+| 50.1 Database routines and backend implementation | Delivered scoped routines, typed routes, internal schedule evaluation and atomic cancellation/audit. [Focused HTTPS checks passed](../tests/database/README.md#step-501-access-permissions-and-schedules-https-smoke-check) on disposable PostgreSQL 17.12. |
 | 50.2 Consolidated acceptance testing | Verify tenant, MFA and capability boundaries, direct versus plan grants, exact validity, daily/overnight and DST boundaries, subscription/facility dependencies, concurrency, scoped cancellation, history, rollback and Steps 44–49 compatibility. Submit isolated results for management review. |
 
 ## Proposed administrator authentication and activation (O02, O10, O11)

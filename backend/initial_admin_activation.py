@@ -36,6 +36,7 @@ _ROUTINES = {
     "role_admin": frozenset({"admin_role_list", "admin_role_user", "admin_role_change"}),
     "facility_admin": frozenset({"admin_facility_read", "admin_facility_change"}),
     "subscription_admin": frozenset({"admin_entitlement_read", "admin_access_plan_change", "admin_subscription_change"}),
+    "permission_admin": frozenset({"admin_permission_read", "admin_permission_change"}),
     "user_admin": frozenset({
         "admin_user_create", "admin_user_list", "admin_user_get", "admin_user_profile",
         "admin_user_lifecycle", "admin_user_contact_read", "admin_user_contact_write",

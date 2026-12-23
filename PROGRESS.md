@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-23
 
-**Current phase:** Functional backend development | **Implementation status:** Access-plan and subscription management passed consolidated HTTPS and disposable PostgreSQL acceptance through migration 0015 | **Production readiness:** Pending.
+**Current phase:** Functional backend development | **Implementation status:** Access permissions and schedules implemented and smoke-tested over HTTPS on disposable PostgreSQL through migration 0016 | **Production readiness:** Pending.
 
 ## Verified roadmap checkpoint
 
@@ -10,8 +10,8 @@
 |---|---|
 | Latest completed step | **Step 49 — Tenant Access Plans and Subscriptions API** (development and isolated testing only) |
 | Overall progress | **48/180 steps completed (26.67%); 132 remaining** |
-| Next step | **Step 50.1 — Permission and Schedule Database Routines and Backend Implementation**, pending authorization. |
-| Verification baseline | Fetched GitHub `development` at `ce2f26b` with zero local divergence. Management approved the Step 50 scope. |
+| Next step | **Step 50.2 — Consolidated Access Permissions and Schedules API Acceptance**, pending authorization. |
+| Verification baseline | Fetched GitHub `development` at `31406f2` with zero local divergence. Management approved the Step 50 design for isolated development. |
 | Test evidence | [Step 43 test record](tests/database/README.md#planned-migration-0009-activation-acceptance), [Step 44.2](tests/database/README.md#step-442-consolidated-administrator-login-acceptance), [Step 45.2](tests/database/README.md#step-452-consolidated-tenant-role-administration-acceptance) and [Step 46.2](tests/database/README.md#step-462-consolidated-tenant-user-management-acceptance). Isolated PostgreSQL 17.12 and Python 3.11.9 with all 23 application tables and one additional private flow relation. |
 
 The previous project-manager-verified checkpoint was Step 41, 40/180 completed. The requested Step 42 database enrollment implementation and its integration tests passed, adding one confirmed completion. The [original 180-step list](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as historical context. The evidence below and [ROADMAP.md](ROADMAP.md#verified-numbered-checkpoint) preserve confirmed work and the approved active scopes; individual earlier completion statuses cannot be inferred from the historical list.
@@ -53,10 +53,10 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 | Status | Current record |
 |---|---|
-| Implemented | Migrations 0001–0015, all 23 application tables, forced RLS, restricted onboarding, one private activation flow, separate activation and administrator login worker boundaries, and isolated role, user, facility, plan and subscription management HTTPS routes. |
+| Implemented | Migrations 0001–0016, all 23 application tables, forced RLS, restricted onboarding, one private activation flow, separate activation and administrator login worker boundaries, and isolated role, user, facility, plan, subscription and permission management HTTPS routes. |
 | Tested | Initial environment and API as confirmed by the project manager. Disposable PostgreSQL 17.12 migration and privilege suites, isolated activation and consolidated 44.2, 45.2, 46.2 and [47.2](tests/database/README.md#step-472-consolidated-tenant-user-management-api-acceptance) passed. |
 | Approved | The 23-entity architecture, decisions D01–D15 and completion of the [Step 43 specification](docs/Step43ActivationSpecification.md) for development and isolated testing only. Management approved [Step 44 completion](docs/DECISIONS.md#step-44-implementation-design), [Step 45 completion](docs/DECISIONS.md#step-45-implementation-design) and [Step 46 completion](docs/DECISIONS.md#step-46-implementation-design) for isolated development. |
-| Proposed / pending approval | Step 50 implementation design and authorization to start 50.1. O07 production subscription semantics and outstanding O02/O10/O11 and deployment policies remain open. |
+| Proposed / pending approval | Step 50 completion after consolidated 50.2 acceptance. Production scheduling, O07 subscription semantics, O02/O10/O11 and deployment policies remain open. |
 | Postponed | Passkeys and persistent pgvector similarity searching. General login/directory lookup, session issuance and recovery deferred from Step 43 by D15. |
 | Pending | External provider assurance and production deployment requirements, including live platform proof and delivery, approved KMS and trusted time, deployed ingress and workload isolation. Production session settings, recovery, future protected mutations and the remaining application and hardware work retain their existing status. [Open decisions](docs/DECISIONS.md#open-decisions). |
 
@@ -105,6 +105,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 | Tenant user management | Step 46 is complete for isolated development. [Step 47.2 consolidated acceptance passed](tests/database/README.md#step-472-consolidated-tenant-user-management-api-acceptance) on disposable PostgreSQL 17.12 and Python 3.11.9. Management approved Step 47 completion for development and isolated testing. |
 | Tenant facilities management | Step 48.1 implemented and management approved it for isolated development. [Step 48.2 consolidated acceptance passed](tests/database/README.md#step-482-consolidated-tenant-facilities-api-acceptance) on disposable PostgreSQL 17.12 and Python 3.11.9. Management approved isolated completion. |
 | Access plans and subscriptions | Management approved the 49.1 implementation for isolated development. [49.2 consolidated acceptance passed](tests/database/README.md#step-492-consolidated-access-plans-and-subscriptions-api-acceptance) on disposable PostgreSQL 17.12 and Python 3.11.9. Management approved isolated completion. |
+| Access permissions and schedules | Step 50.1 implemented with bootstrap 12, migration 0016 and six protected HTTPS routes. [Focused checks passed](tests/database/README.md#step-501-access-permissions-and-schedules-https-smoke-check) on disposable PostgreSQL 17.12. Step 50.2 consolidated acceptance remains pending. |
 | Backend | Initial API endpoint successfully tested; feature implementation and verification pending |
 | Frontend, hardware, integration tests | Implementation and verification pending |
 
@@ -120,7 +121,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Step 50.1 implementation when authorized.** Add restricted permission routines, typed HTTPS routes, schedule evaluation and atomic cancellation/audit with focused isolated checks. Reserve consolidated acceptance for 50.2. [Step 50 implementation design](docs/DECISIONS.md#step-50-implementation-design)
+**Exact next task — Step 50.2 consolidated acceptance when authorized.** Reuse focused evidence and exercise remaining dependency, tenant, MFA, concurrency, scheduling, cancellation and rollback cases on isolated HTTPS and disposable PostgreSQL. [Step 50 implementation design](docs/DECISIONS.md#step-50-implementation-design)
 
 ## Change log
 
@@ -188,3 +189,4 @@ The approved plan originally estimated 8–13 engineer-days of isolated delivery
 | 2026-12-23 | Fetched development at 6381ef4 without divergence. Ran consolidated 49.2 on disposable PostgreSQL 17.12 with Python 3.11.9. Verified all 11 API operations, exact prices and validity boundaries, observed concurrent assignment and renewal, dependency-sensitive retirement, audit rollback, capability removal, database recovery and worker channel failure. Corrected the generated-column RLS probe and normalized SQL and HTTPS timestamps in the concurrency assertion before the successful rerun. Reused 49.1 and earlier fixtures and evidence. Submitted Step 49 for management completion approval. 47/180 confirmed. |
 | 2026-12-23 | Fetched development at e2c2fe1 without divergence. Recorded management approval based on the consolidated Step 49.2 evidence and proposed Step 50 permissions and schedules after reviewing the archive and existing access-control architecture. Documentation only. 48/180 confirmed. |
 | 2026-12-23 | Fetched development at ce2f26b without divergence. Recorded Step 50 scope approval and reviewed the permission, facility, subscription and command contracts. Documented API, expiry, DST, dependencies, cancellation and the 50.1/50.2 delivery plan. Documentation only. 48/180 confirmed. |
+| 2026-12-23 | Fetched development at 31406f2 without divergence. Implemented approved 50.1 with migration 0016, bootstrap 12 and the dedicated permission worker. Focused HTTPS checks passed on disposable PostgreSQL 17.12 and Python 3.11.9. Verified direct and plan grants, exact period and schedule boundaries including DST, tenant and MFA restrictions, additive eligibility, scoped cancellation, retained safety and history, and atomic audit rollback. Preserved prior checksums and all 23 forced-RLS tables. 50.2 pending. 48/180 confirmed. |

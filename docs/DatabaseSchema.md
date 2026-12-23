@@ -300,6 +300,8 @@ Passkey fields from the earlier proposal are deferred. Password support and encr
 
 **DB:** Statuses `ACTIVE`, `SUSPENDED`, `REVOKED`. XOR: `(user_id IS NOT NULL) <> (plan_id IS NOT NULL)`. If both absolute bounds present, end follows start. Both daily times null or both present and unequal; reject `24:00` in favor of midnight `00:00`. **APP:** Interpret daily hours in location time zone, support overnight intervals, and require current subscription for plan-derived grants. Check effective privileges when granting, changing or revoking permissions. Audit all changes. Expiry is derived at authorization time.
 
+**Isolated API through 0016.** Step 50.1 manages grants on the existing rows. The internal evaluator combines current same-tenant user, facility, plan and subscription eligibility with half-open periods and local schedules. Administrative reads derive period state without changing stored status. Grant reductions and validity edits cancel only matched unacknowledged automatic entry commands within the audited mutation. [Step 50 eligibility and cancellation contracts](DECISIONS.md#step-50-implementation-design)
+
 ### 17. `access_log`
 
 | Column | Type | Constraint/default |

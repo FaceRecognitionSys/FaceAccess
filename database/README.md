@@ -67,6 +67,7 @@ Run the first script once per cluster. Role name collisions abort its transactio
 7. For an authorized isolated Step 46 target, also apply `database/bootstrap/09_user_management_roles.sql` with the bootstrap superuser and the verified disposable database as `faceaccess_database`. Only a disposable fixture may receive user-management login membership at this stage.
 8. For an authorized isolated Step 48 target, apply `database/bootstrap/10_facility_management_roles.sql` using the same target check before applying 0014. Use a distinct facilities worker login in the disposable fixture.
 9. For an authorized isolated Step 49 target, apply `database/bootstrap/11_subscription_management_roles.sql` before applying 0015. Give the disposable subscription worker a distinct login.
+10. For an authorized isolated Step 50 target, apply `database/bootstrap/12_permission_management_roles.sql` before applying 0016. Give the disposable permission worker a distinct login.
 
 8. Switch to the distinct **migration login** connection profile. That login needs CONNECT through `faceaccess_migration` and a SET path through it to `faceaccess_owner`, per the [privilege matrix](PrivilegeMatrix.md). Run with PowerShell 7 and PostgreSQL 17+ client tools. If `psql` is off PATH, pass its executable path with `-Psql`.
 
@@ -208,3 +209,14 @@ Supply the optional `subscription_management` private client to the existing adm
 The worker supplies nulls for unused fields. Reads return an exact record or an ID-ordered page. Completed writes return a record; denied routines return SQL NULL. Calculate finite terms from elapsed UTC days for fixed-duration plans. Reads derive expiry from the half-open interval and preserve stored status. Renewal appends terms, retaining historical references and using the existing overlap constraint for non-revoked terms. After an uncertain response, read current authorized state before retrying a mutation. [API and period contracts](../docs/DECISIONS.md#step-49-implementation-design)
 
 Consolidated acceptance verified the half-open validity boundaries, rejection of conflicting assignments and stale renewals, protected audit rollback and redacted temporary failures. [Step 49.2 evidence](../tests/database/README.md#step-492-consolidated-access-plans-and-subscriptions-api-acceptance)
+
+## Isolated tenant permission management (0016)
+
+Supply the optional `permission_management` private client to the administrator app and launch `run_login_worker("permission_admin", ...)` with its own authenticated database pool and admission channel. Use the existing bounded administrator page response limit. The two API routines take the common tenant, session, actor and JWT-expiry binding first.
+
+| Routine | Additional parameters in order |
+|---|---|
+| `admin_permission_read` | Target ID, cursor, zone ID, user ID, plan ID, stored status, derived period state |
+| `admin_permission_change` | Operation, request UUID, permission ID, expected revision, zone ID, user ID, plan ID, absolute start/end and local daily start/end |
+
+Unused arguments are null. The routes expose one record or a bounded page and return generic denials for inaccessible or stale records. Creation and update require all four validity fields. Use explicit null bounds for an unbounded period or an all-day schedule. Daily times accept `HH:MM` or `HH:MM:SS[.ffffff]`, without an offset. The internal permission evaluator is available to the routine owner for isolated verification. It covers the permission component only. A later entry path must check the point, device, proof and dispatch authorization under the tenant lock. [API, eligibility and cancellation contracts](../docs/DECISIONS.md#step-50-implementation-design)

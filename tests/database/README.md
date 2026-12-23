@@ -723,3 +723,17 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 | Faults, audit and compatibility | Explicit retirement rollback, injected mandatory renewal-audit failure, unique successful correlation and generic replay denial. Verified no partial mutation or success receipt after a controlled database stop/restart, safe retry, and a redacted worker-channel failure while the facilities worker remained available. Checked audit and PostgreSQL logs for synthetic canaries and exercised the existing activation, login, role, user and facilities paths. |
 
 Step 49 management completion approval is pending. O07 production semantics and release gates remain open. Permission schedules, device enrollment, entry authorization and physical gate control remain separate.
+
+## Step 50.1 access permissions and schedules HTTPS smoke check
+
+**Passed on 2026-12-23** on a disposable PostgreSQL 17.12 cluster with Python 3.11.9. The harness verified prior migration history and safely reran through 0016, checked all 23 forced-RLS application tables, then stopped and removed the cluster and generated credentials.
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 16 -AdministratorLoginOnly -RoleAdministrationOnly -PermissionManagementOnly -ActivationPython (Get-Command python).Source
+```
+
+- Exercised all six protected HTTPS routes and existing role, user, facility, plan and subscription endpoints. Verified foreign-zone denial, subject exclusivity, worker privilege denial, malformed schedules and stale write MFA.
+- Checked direct and plan grants, missing and valid subscriptions, additive eligibility, default denial, permanent and temporary periods, and read-time expiry. Evaluated exact half-open validity and same-day/overnight boundaries, repeated fall-back instants and a skipped spring-forward window through the internal permission evaluator.
+- Verified direct and plan-scope cancellation of affected unacknowledged automatic OPEN commands while preserving manual OPEN, CLOSE/STOP, acknowledged work, an unrelated command, historical access and an emergency-egress event. An injected late audit failure rolled back both grant and queue changes. The successful retry recorded a protected receipt.
+
+Step 50.2 remains the consolidated acceptance run. Device enrollment, the live entry path and physical dispatch and egress acceptance remain separate.
