@@ -273,9 +273,37 @@ Use strict bounded models. Validate positive signed-bigint IDs, allow 0 only for
 
 Management accepted the consolidated Step 48.2 evidence at `437a84d` and approved Step 48 completion for development and isolated testing. Progress is 47/180. Hardware acceptance must verify independent emergency egress and safe dispatch under deployed conditions. Production deployment and existing security gates remain open.
 
-## Proposed Step 49 scope
+## Step 49 implementation design
 
-Use the existing access-plan and subscription tables to deliver the next functional backend feature. Historical Step 49 covered database models, while Steps 64–65 listed plan and subscription APIs. Require existing `manage_access_plans` or `manage_subscriptions` authority for the corresponding operations, preserve tenant isolation, active-term non-overlap and history, and reuse the established session, MFA and atomic audit controls. Permission policies and entry authorization retain separate delivery and verification. Management scope approval is pending. [Roadmap proposal](../ROADMAP.md#proposed-step-49--tenant-access-plans-and-subscriptions-api)
+**Management approved the scope.** Reuse `access_plan`, `user_access_plan` and the Step 44–48 administrator app for FR08–FR10. Historical Step 49 covered database models, and historical Steps 64–65 listed these APIs. The proposed isolated defaults below carry O07 forward for production review. Payment processing, permission schedules, device enrollment, entry authorization and physical gate control remain separate.
+
+### FastAPI contract
+
+Use fixed JSON POST routes under `/admin/access-plans/` and `/admin/subscriptions/`. All bodies include `organization`. All writes require a nonzero `request_id`, and writes to existing records require `expected_updated_at`.
+
+| Route suffix | Additional request fields | Successful response |
+|---|---|---|
+| `access-plans/create`, `access-plans/update` | `name`, nullable `description`, nullable `duration_days`, nullable `price` and `currency_code`. Update also takes `plan_id` and revision. | 201 or 200 with plan |
+| `access-plans/get`, `access-plans/list` | Get uses `plan_id`. List accepts optional `after` (default 0), literal name `prefix` and active filter. | 200 with plan or bounded page |
+| `access-plans/retire` | `plan_id` and revision. | 200 with retired plan |
+| `subscriptions/create` | `user_id`, `plan_id`, optional `start_at` and optional `end_at`, subject to the duration rules below. This route also implements plan assignment. | 201 with term |
+| `subscriptions/renew` | `user_access_plan_id` and revision of the predecessor. Optional `end_at` for a plan without a fixed duration and explicit `close_open_term` (default false). | 201 with successor term |
+| `subscriptions/get`, `subscriptions/list` | Get uses `user_access_plan_id`. List accepts optional `after`, `user_id`, `plan_id` and derived-state filter. | 200 with term or bounded page |
+| `subscriptions/suspend`, `subscriptions/revoke` | `user_access_plan_id` and revision. Suspend a current or scheduled active term. Revoke a non-expired active or suspended term. | 200 with updated term |
+
+Plan responses include ID, descriptive and pricing fields, active/retired state and revision. Term responses include ID, user and plan IDs, start/end, stored status, derived state, assigning actor, assignment time and revision. Pages use ID order, up to 50 `items` and nullable `next_after`. Apply strict typed bounds, reject unknown fields, validate positive bigint IDs (cursor 0 allowed), trim and bound names and descriptions to 100 and 255 characters, and preserve microsecond precision in offset-aware timestamps. Validate nullable positive integer duration. Encode money as an exact decimal string within `NUMERIC(10,2)`, paired with an uppercase three-letter currency code. Use redacted 422/413 for input failures, 403 for authorization, dependency, stale or overlap denials, 429 for admission limits and 503 for temporary failures.
+
+### Periods, history and authorization
+
+- Sample database time after locking and use it for validity. A start defaults to that instant. Reject backdated creation, non-finite timestamps and explicit ends at or before start. For this isolated design, fixed plan days mean elapsed 24-hour units from start, computed in UTC. The database derives the end and rejects a caller-supplied end on fixed plans. A null-duration plan permits a caller-supplied finite end or a null (unbounded) end. Evaluate `[start_at,end_at)` at reads. Inactive stored states take precedence. Otherwise derive `SCHEDULED`, `CURRENT` or `EXPIRED`. Expiry requires neither a background job nor a rewrite of historical status.
+- Renew the latest eligible active term for the same tenant/user/plan after checking its revision. A finite predecessor keeps its dates and the successor begins at the later of its end or database time. An already-started indefinite predecessor requires explicit `close_open_term` and a finite successor. Close it at the successor's start in the same transaction, with a strictly positive predecessor interval and an audit record of the closure. Reject stale, suspended, revoked or non-latest predecessors, invalid time arithmetic and overlap. The existing `btree_gist` constraint rejects overlapping **non-revoked** ranges for the same tenant/user/plan, including suspended ranges, while permitting adjacent terms and independent plans.
+- Plan edits apply duration and price to future assignments and renewals. Existing dates and historical references are retained. Retire by marking the plan inactive and setting its retirement timestamp. Deny retirement while a current or future non-revoked term still depends on it, including suspended terms. Preserve plan IDs, expired/revoked terms and permission references. Ordinary routes have no hard-delete or reactivation authority. Subscription mutations require an active, undeleted same-tenant user and plan for creation or renewal. Suspend/revoke may reduce rights without restoring users or plans. Term history survives these mutations and existing retention policy still applies.
+- Require `manage_access_plans` or `manage_subscriptions` for the corresponding reads and writes, using live authority, the existing fifteen-minute read MFA window and five-minute write freshness. Reuse protected HTTPS, bearer validation, origin/CSRF controls and private IPC. Use a dedicated restricted worker and scoped non-login routine ownership with forced RLS. Grant only reviewed read/write columns and routine execution. Use the tenant advisory lock before relevant user, plan and term locks, validate composite references and dependencies, and recheck authorization before commit. Atomically audit actor, IDs, action, change and request correlation, with one success per tenant/request. Roll back term, plan and receipt changes on any failure. Preserve prior migration checksums.
+
+| Delivery | Acceptance |
+|---|---|
+| 49.1 Database routines and backend implementation | Add scoped routines, protected audit and typed FastAPI routes using the existing tables. Run focused HTTPS and disposable PostgreSQL checks. |
+| 49.2 Consolidated acceptance testing | Verify tenant and capability denial, live MFA, CRUD and assignment, validity and expiry boundaries, finite and indefinite renewal, non-revoked overlap and real concurrent writes, dependency-sensitive retirement, history, rollback and Steps 44–48 compatibility. Submit isolated results for management completion review. |
 
 ## Proposed administrator authentication and activation (O02, O10, O11)
 
