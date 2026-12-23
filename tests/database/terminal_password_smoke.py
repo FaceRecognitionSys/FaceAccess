@@ -12,6 +12,7 @@ from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
+from types import SimpleNamespace
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from uuid import uuid4
@@ -54,15 +55,13 @@ def post(f, origin, context, path, body, expected, *, token=None):
         return data
 
 
-def start_subjects(f, port, uid, subject_pass):
+def start_subjects(f, port, identities):
     provider, peer = mp.Pipe()
     control, control_peer = mp.Pipe()
     f.stack.callback(provider.close)
     f.stack.callback(control.close)
-    accounts = {
-        "visitor": (f.org, uid, create_password_hash(subject_pass)),
-        "protected": (f.org, f.subject.user_id, create_password_hash("Synthetic admin " + new_token())),
-    }
+    accounts = {name: (f.org, record["user_id"], create_password_hash(password))
+                for name, (record, password) in identities.items()}
     server = f.stack.enter_context(process(run_terminal_subject_provider,
         (peer, control_peer, worker_options(port, "terminal_evidence", "531"), accounts)))
     peer.close()
@@ -71,7 +70,7 @@ def start_subjects(f, port, uid, subject_pass):
     require(server.pid != pid, "Subject and setup authorities shared a workload")
     origin, context = f.stack.enter_context(tls_server(partial(create_terminal_subject_app,
         provider=PrivateClient(provider), lifecycle=PrivateClient(setup)), f.root))
-    return PrivateClient(control), partial(post, f, origin, context)
+    return PrivateClient(control), partial(post, f, origin, context), server, setup
 
 
 def start_terminal(f, port):
@@ -98,7 +97,17 @@ def start_terminal(f, port):
     while not server.started and thread.is_alive() and time.monotonic()<deadline:
         time.sleep(.05)
     require(server.started, "Terminal TLS server unavailable")
-    return certs, f"https://127.0.0.1:{device_port}", PrivateClient(consumer)
+    return certs, f"https://127.0.0.1:{device_port}", PrivateClient(consumer), terminal, consumer
+
+
+def enroll_terminal(f, certs, origin, point, kind="TERMINAL"):
+    terminal = change(f, "devices/register", 201, access_point_id=point, device_type=kind, name="Synthetic terminal")
+    did = terminal["device_id"]
+    context, fingerprint, cert_until = certs.client(f.org, did, include_expiry=True)
+    grant = change(f, "devices/authorize-enrollment", 201, device_id=did, expected_revision=terminal["revision"], fingerprint=fingerprint)
+    device_call(f, origin, context, "enroll", 204, {"enrollment_secret": grant["enrollment_secret"]})
+    return SimpleNamespace(id=did, point=point, context=context, fingerprint=fingerprint, until=cert_until,
+                           enrollment_secret=grant["enrollment_secret"])
 
 
 def counts(f):
@@ -108,16 +117,24 @@ def counts(f):
         (SELECT count(*) FROM faceaccess.access_log WHERE organization_id=%s) AS access_decisions""", f.org, f.org, f.org)[0]
 
 
-def run(port, admin):
+def run(port, admin, *, acceptance=None):
     for role in ("terminal_setup", "terminal_evidence", "terminal_verify", "terminal_proof"):
         SERVICE_LOGINS[role] = "fa_step43_" + role
-    with api_fixture(port, admin, facilities=True, devices=True) as f:
+    with api_fixture(port, admin, facilities=True, devices=True, subscriptions=acceptance is not None,
+                     permissions=acceptance is not None, biometrics=acceptance is not None) as f:
         visitor = change(f, "users/create", 201, role_id=f.roles["Visitor"], first_name="Synthetic",
                          last_name="Terminal", username="terminal-visitor")
         uid = visitor["user_id"]
         subject_pass, password, wrong = ("Synthetic test " + new_token() for _ in range(3))
-        control, subject_http = start_subjects(f, port, uid, subject_pass)
-        certs, origin, consumer = start_terminal(f, port)
+        identities = {"visitor": (visitor, subject_pass)}
+        if acceptance is not None:
+            identities["protected"] = ({"user_id": f.subject.user_id}, "Synthetic admin " + new_token())
+            for name in ("visitor-next", "visitor-standby"):
+                record = change(f, "users/create", 201, role_id=f.roles["Visitor"], first_name="Synthetic",
+                                last_name=name, username=name)
+                identities[name] = (record, "Synthetic independent " + new_token())
+        control, subject_http, provider, setup_channel = start_subjects(f, port, identities)
+        certs, origin, consumer, verify_channel, proof_channel = start_terminal(f, port)
         before = counts(f)
 
         for role, statement in (
@@ -158,11 +175,8 @@ def run(port, admin):
         site = change(f, "facilities/locations/create", 201, name="Terminal fixture", address="Synthetic", time_zone="UTC")
         zone = change(f, "facilities/zones/create", 201, location_id=site["location_id"], name="Zone", description=None)
         point = change(f, "facilities/access-points/create", 201, zone_id=zone["zone_id"], name="Point", type="GATE")["access_point_id"]
-        terminal = change(f, "devices/register", 201, access_point_id=point, device_type="TERMINAL", name="Synthetic terminal")
-        did = terminal["device_id"]
-        context, fingerprint, cert_until = certs.client(f.org, did, include_expiry=True)
-        grant = change(f, "devices/authorize-enrollment", 201, device_id=did, expected_revision=terminal["revision"], fingerprint=fingerprint)
-        device_call(f, origin, context, "enroll", 204, {"enrollment_secret": grant["enrollment_secret"]})
+        terminal = enroll_terminal(f, certs, origin, point)
+        did, context, fingerprint, cert_until = terminal.id, terminal.context, terminal.fingerprint, terminal.until
         require(device_call(f, origin, context, "identity", 200, {})["access_point_id"] == point, "Step 51 binding regressed")
 
         def verify(status, phrase=password, username="terminal-visitor", **extra):
@@ -233,10 +247,16 @@ def run(port, admin):
             FROM pg_class WHERE relnamespace='faceaccess'::regnamespace AND relkind='r' AND relname<>'schema_migrations'""")
             == [{"n": 23,"rls": True}], "Application table or RLS baseline changed")
         evidence_rows = rows(f, "SELECT action,metadata FROM faceaccess.audit_log WHERE organization_id=%s", f.org)
-        absent((subject_token, subject_pass, password, wrong, credential["secret_hash"], grant["enrollment_secret"]),
+        absent((subject_token, subject_pass, password, wrong, credential["secret_hash"], terminal.enrollment_secret),
                json.dumps(evidence_rows)+(f.root / "postgres.log").read_text(encoding="utf-8", errors="replace"))
         print("53.1 passed: subject enrollment, Argon2id, mutual TLS, cooldown, replay, private proof, "
               "observed revocation wait, separate roles, rollback and redaction", flush=True)
+        if acceptance is not None:
+            acceptance(f, SimpleNamespace(
+                identities=identities, control=control, subject_http=subject_http, certs=certs, origin=origin,
+                consumer=consumer, provider=provider, setup_channel=setup_channel, verify_channel=verify_channel,
+                proof_channel=proof_channel, zone=zone, point=point, before=before, terminal=terminal,
+            ))
 
 
 if __name__ == "__main__":

@@ -37,7 +37,8 @@ param(
     [switch]$DeviceManagementAcceptance,
     [switch]$BiometricManagementOnly,
     [switch]$BiometricManagementAcceptance,
-    [switch]$TerminalPasswordOnly
+    [switch]$TerminalPasswordOnly,
+    [switch]$TerminalPasswordAcceptance
 )
 
 $ErrorActionPreference = 'Stop'
@@ -90,6 +91,9 @@ if ($BiometricManagementAcceptance -and -not $BiometricManagementOnly) {
 }
 if ([bool]$TerminalPasswordOnly -ne ($ThroughMigration -eq 19) -or ($TerminalPasswordOnly -and $RoleAdministrationAcceptance)) {
     throw 'Migration 0019 requires -TerminalPasswordOnly and the isolated administrator harness.'
+}
+if ($TerminalPasswordAcceptance -and -not $TerminalPasswordOnly) {
+    throw 'Terminal password acceptance requires -TerminalPasswordOnly.'
 }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
@@ -613,7 +617,13 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                         device_admin = 'faceaccess_device_admin'; device_identity = 'faceaccess_device_identity';
                         terminal_evidence = 'faceaccess_terminal_evidence'; terminal_setup = 'faceaccess_terminal_setup';
                         terminal_verify = 'faceaccess_terminal_verify'; terminal_proof = 'faceaccess_terminal_proof' }
-                    & $ActivationPython -B tests/database/terminal_password_smoke.py $port $admin
+                    if ($TerminalPasswordAcceptance) {
+                        New-ActivationTestLogins @{ subscription_admin = 'faceaccess_subscription_admin'; permission_admin = 'faceaccess_permission_admin';
+                            bio_admin = 'faceaccess_bio_admin'; bio_evidence = 'faceaccess_bio_evidence'; bio_consent = 'faceaccess_bio_consent' }
+                        & $ActivationPython -B tests/database/terminal_password_acceptance.py $port $admin $PostgresBin
+                    } else {
+                        & $ActivationPython -B tests/database/terminal_password_smoke.py $port $admin
+                    }
                 } elseif ($BiometricManagementOnly) {
                     New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin'; facility_admin = 'faceaccess_facility_admin';
                         bio_admin = 'faceaccess_bio_admin'; bio_evidence = 'faceaccess_bio_evidence'; bio_consent = 'faceaccess_bio_consent' }

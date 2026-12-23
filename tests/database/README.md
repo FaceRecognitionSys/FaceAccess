@@ -808,3 +808,16 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 ```
 
 **Passed** on disposable PostgreSQL 17.12 and Python 3.11.9. The harness applied and safely reran the migration prefix through 0019, then stopped and removed the cluster. It provisions synthetic subject and terminal credentials only for disposable PostgreSQL and loopback HTTPS/mutual TLS. It exercises the three HTTPS routes, independent confirmation, bounded verification, cooldown, one-use proof, audit rollback and terminal/credential concurrency. A terminal verification committed while subject revocation waited on its tenant lock, then the revocation invalidated the unused proof. The focused run verified no session, gate command or access decision was created. Step 52.1 also passed on a separate disposable cluster after the shared subject-provider change. Consolidated 53.2 and deployment acceptance remain separate.
+
+## Step 53.2 consolidated terminal password acceptance
+
+**Passed** on disposable PostgreSQL 17.12 and Python 3.11.9. Add `-TerminalPasswordAcceptance` to the 53.1 command. This runs one package with the shared 53.1 fixture, protected HTTPS, real terminal mutual TLS and independent PostgreSQL logins. The harness applied and safely reran the prefix through 0019. It stopped and removed the disposable cluster and generated credentials.
+
+| Area | Observed result |
+|---|---|
+| Typed routes and authority | All three routes, strict input and redacted response checks, independent subject confirmation, setup evidence expiry and single use, subject/session/operation substitution denial, cross-tenant denial, Argon2id storage, protected administrator credential preservation and exact routine grants. |
+| Terminal trust and admission | TLS certificate and type checks, substituted leaf and tenant denial, Visitor role checks, point binding, two-slot shared KDF exhaustion before lookup, concurrent failed results, one-use failure receipts, cooldown and per-device attempt budget. |
+| Deadlines and lifecycle | Attempt and proof expiry while waiting on real tenant advisory locks, 30-second proof lifetime and clipping at credential expiry, concurrent one-winner consumption, revocation during verification, and denial of stale proofs after account reactivation. |
+| Safety and recovery | Audit rollback and fresh-request recovery, isolated PostgreSQL restart, independent provider and verifier channel failures, redacted errors and audit records, and compatibility checks through Steps 44–52. No dashboard session, access decision or gate command resulted. |
+
+Hardware, production credential recovery and settings, and all live entry and gate requirements remain separate.

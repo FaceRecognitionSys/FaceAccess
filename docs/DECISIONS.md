@@ -560,7 +560,7 @@ Consolidated 52.2 passed on disposable PostgreSQL 17.12 and Python 3.11.9. Verif
 
 ## Step 53 implementation design
 
-**Management approved the scope and design for isolated development.** Bootstrap 15 and migration 0019 implement the isolated subject, terminal verification and private consumption boundaries. It advances FR33 from historical Step 98 and reuses the Argon2id work covered by historical Step 53. It preserves the existing 23 application tables, prior migration checksums, and administrator authentication and activation contracts.
+**Management approved the scope, design and Step 53.1 implementation for isolated development.** Bootstrap 15 and migration 0019 implement the isolated subject, terminal verification and private consumption boundaries. It advances FR33 from historical Step 98 and reuses the Argon2id work covered by historical Step 53. It preserves the existing 23 application tables, prior migration checksums, and administrator authentication and activation contracts.
 
 ### Ordinary-user credential lifecycle
 
@@ -592,3 +592,5 @@ Use dedicated workers with separate authenticated pools and non-login routine ow
 Physical terminal integration, production credential recovery, calibration and provider assurance, live entry decisions, physical gate operation and independent emergency-egress acceptance remain under their existing release gates.
 
 The isolated implementation uses existing protected audit receipts and the Visitor-only credential scope. It limits admitted database attempts to 12 per device per minute in addition to the shared admission coordinator. The five-failure cooldown and 30-second upper proof lifetime remain isolated settings. Pending proofs bind current credential and device/facility state, and the private consumer uses a separate inherited channel and database pool. Production settings and use by an entry decision service retain separate approval.
+
+Consolidated 53.2 acceptance passed on disposable PostgreSQL 17.12 and Python 3.11.9. Step 53 is submitted for management completion approval for development and isolated testing. Progress remains 51/180. Production subject assurance, recovery, admission calibration, physical terminals and live entry and gate operation remain open. [Consolidated evidence](../tests/database/README.md#step-532-consolidated-terminal-password-acceptance)
