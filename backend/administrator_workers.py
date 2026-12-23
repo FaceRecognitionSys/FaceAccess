@@ -21,6 +21,7 @@ from .activation_crypto import (
 from .activation_runtime import PrivateClient, RemoteAdmission, RemoteCustody, TrustedClock, USER_ADMIN_RESPONSE_LIMIT, serve
 from .facility_management_worker import FacilityManagement
 from .initial_admin_activation import ActivationDatabase
+from .subscription_management_worker import SubscriptionManagement
 from .user_management_worker import UserManagement
 
 _ADMIN_REFRESH = b"FA_ADMIN_REFRESH_V1"
@@ -203,6 +204,10 @@ def run_login_worker(role, connection, admission_channel, db_options, *, source,
             return
         elif role == "facility_admin" and proof_channel is None and custody_channel is None:
             dispatch = FacilityManagement(db, admission, source)
+            serve(connection, dispatch, response_limit=USER_ADMIN_RESPONSE_LIMIT)
+            return
+        elif role == "subscription_admin" and proof_channel is None and custody_channel is None:
+            dispatch = SubscriptionManagement(db, admission, source)
             serve(connection, dispatch, response_limit=USER_ADMIN_RESPONSE_LIMIT)
             return
         else:

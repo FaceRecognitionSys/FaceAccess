@@ -12,5 +12,6 @@
   "0011_administrator_login_live_expiry.sql",
   "0012_tenant_role_administration.sql",
   "0013_tenant_user_management.sql",
-  "0014_tenant_facility_management.sql"
+  "0014_tenant_facility_management.sql",
+  "0015_tenant_subscription_management.sql"
 ]

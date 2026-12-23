@@ -275,7 +275,7 @@ Management accepted the consolidated Step 48.2 evidence at `437a84d` and approve
 
 ## Step 49 implementation design
 
-**Management approved the scope.** Reuse `access_plan`, `user_access_plan` and the Step 44–48 administrator app for FR08–FR10. Historical Step 49 covered database models, and historical Steps 64–65 listed these APIs. The proposed isolated defaults below carry O07 forward for production review. Payment processing, permission schedules, device enrollment, entry authorization and physical gate control remain separate.
+**Management approved the design for isolated development.** Step 49.1 is implemented and passed focused checks. Migration 0015 and bootstrap 11 reuse `access_plan`, `user_access_plan` and the Step 44–48 administrator app for FR08–FR10. Historical Step 49 covered database models, and historical Steps 64–65 listed these APIs. The implemented isolated defaults carry O07 forward for production review. Payment processing, permission schedules, device enrollment, entry authorization and physical gate control remain separate.
 
 ### FastAPI contract
 
@@ -302,7 +302,7 @@ Plan responses include ID, descriptive and pricing fields, active/retired state 
 
 | Delivery | Acceptance |
 |---|---|
-| 49.1 Database routines and backend implementation | Add scoped routines, protected audit and typed FastAPI routes using the existing tables. Run focused HTTPS and disposable PostgreSQL checks. |
+| 49.1 Database routines and backend implementation | Delivered scoped routines, protected audit and typed FastAPI routes using the existing tables. Verified finite and indefinite renewal, overlap denial, expiry, price checks, retirement, privileges and atomic rollback through isolated HTTPS and disposable PostgreSQL 17.12. [Focused evidence](../tests/database/README.md#step-491-access-plans-and-subscriptions-https-smoke-check) |
 | 49.2 Consolidated acceptance testing | Verify tenant and capability denial, live MFA, CRUD and assignment, validity and expiry boundaries, finite and indefinite renewal, non-revoked overlap and real concurrent writes, dependency-sensitive retirement, history, rollback and Steps 44–48 compatibility. Submit isolated results for management completion review. |
 
 ## Proposed administrator authentication and activation (O02, O10, O11)

@@ -30,6 +30,7 @@ _ROLE_OPERATIONS = {
     "role_admin": {"role_admin"},
     "user_admin": {"user_admin"},
     "facility_admin": {"facility_admin"},
+    "subscription_admin": {"subscription_admin"},
     "enrollment": {"initial_enrollment"},
     "mfa": {"totp_setup", "totp_verify"},
 }

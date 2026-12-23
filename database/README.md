@@ -66,6 +66,7 @@ Run the first script once per cluster. Role name collisions abort its transactio
 
 7. For an authorized isolated Step 46 target, also apply `database/bootstrap/09_user_management_roles.sql` with the bootstrap superuser and the verified disposable database as `faceaccess_database`. Only a disposable fixture may receive user-management login membership at this stage.
 8. For an authorized isolated Step 48 target, apply `database/bootstrap/10_facility_management_roles.sql` using the same target check before applying 0014. Use a distinct facilities worker login in the disposable fixture.
+9. For an authorized isolated Step 49 target, apply `database/bootstrap/11_subscription_management_roles.sql` before applying 0015. Give the disposable subscription worker a distinct login.
 
 8. Switch to the distinct **migration login** connection profile. That login needs CONNECT through `faceaccess_migration` and a SET path through it to `faceaccess_owner`, per the [privilege matrix](PrivilegeMatrix.md). Run with PowerShell 7 and PostgreSQL 17+ client tools. If `psql` is off PATH, pass its executable path with `-Psql`.
 
@@ -193,3 +194,15 @@ Connect the optional `facility_management` private client to `run_login_worker("
 Resource kinds are `location`, `zone` and `access_point`. A read with a target ID returns one facility record. A read with cursor 0 or higher returns a page. Write operations are `create`, `update` and `deactivate`. The HTTP models and worker supply only fields relevant to the operation. Authorized calls commit results before returning them. Restricted routines return SQL NULL on business denial. Delete, reactivation, reparenting, device enrollment and physical command dispatch have no facility endpoints. [API and transaction contracts](../docs/DECISIONS.md#step-48-implementation-design)
 
 The consolidated API run observed real tenant-lock ordering and verified rollback, safe retry and redacted temporary failures during a disposable database stop/restart and worker channel loss. Reconcile current state using an authorized read when the outcome of a write is uncertain. [Step 48.2 evidence](../tests/database/README.md#step-482-consolidated-tenant-facilities-api-acceptance)
+
+## Isolated tenant access plans and subscriptions (0015)
+
+Supply the optional `subscription_management` private client to the existing administrator app. Start `run_login_worker("subscription_admin", ...)` with its own authenticated database pool and admission channel. Use the established bounded admin page response limit. The worker can call only the following routines. They take the common tenant, session, actor and JWT-expiry binding before the listed parameters.
+
+| Routine | Additional parameters in order |
+|---|---|
+| `admin_entitlement_read` | Kind (`access_plan` or `user_access_plan`), target ID, cursor, prefix, active filter, user filter, plan filter, derived-state filter |
+| `admin_access_plan_change` | Operation (`create`, `update` or `retire`), request UUID, plan ID, expected revision, name, description, duration days, decimal price string, currency code |
+| `admin_subscription_change` | Operation (`create`, `renew`, `suspend` or `revoke`), request UUID, term ID, expected revision, user ID, plan ID, start, end, explicit open-term closure flag |
+
+The worker supplies nulls for unused fields. Reads return an exact record or an ID-ordered page. Completed writes return a record; denied routines return SQL NULL. Calculate finite terms from elapsed UTC days for fixed-duration plans. Reads derive expiry from the half-open interval and preserve stored status. Renewal appends terms, retaining historical references and using the existing overlap constraint for non-revoked terms. After an uncertain response, read current authorized state before retrying a mutation. [API and period contracts](../docs/DECISIONS.md#step-49-implementation-design)

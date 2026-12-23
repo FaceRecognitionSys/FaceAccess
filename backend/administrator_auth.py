@@ -14,6 +14,7 @@ from starlette.concurrency import run_in_threadpool
 from .activation_browser import _denied, protected_auth_app
 from .activation_crypto import VerificationUnavailable
 from .facility_management_api import FACILITY_ROUTES
+from .subscription_management_api import SUBSCRIPTION_ROUTES
 from .user_management_api import Identifier, TenantRequest, USER_ROUTES
 
 _COOKIE = "__Host-fa-admin-refresh"
@@ -113,7 +114,7 @@ def _cookie(response, token, age):
 
 
 def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
-                             administration=None, user_management=None, facility_management=None):
+                             administration=None, user_management=None, facility_management=None, subscription_management=None):
     """Explicit isolated app. Accept browser IPC clients, never the proof channel."""
     app = protected_auth_app(origin)
     tokens = AdminTokens(signing_key)
@@ -283,5 +284,10 @@ def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
             app.add_api_route("/admin/facilities/" + path,
                               service_route(facility_management, operation, request_model, response_model, status),
                               methods=["POST"], name="admin_facility_" + operation.replace(":", "_"))
+    if subscription_management is not None:
+        for path, operation, request_model, response_model, status in SUBSCRIPTION_ROUTES:
+            app.add_api_route("/admin/" + path,
+                              service_route(subscription_management, operation, request_model, response_model, status),
+                              methods=["POST"], name="admin_entitlement_" + operation.replace(":", "_"))
 
     return app

@@ -278,6 +278,8 @@ Passkey fields from the earlier proposal are deferred. Password support and encr
 
 **DB:** Statuses `ACTIVE`, `SUSPENDED`, `REVOKED`. `end_at IS NULL OR end_at > start_at`. Exclusion constraint using `btree_gist`: organization, user, plan equal and `tstzrange(start_at,end_at,'[)')` overlapping, restricted to non-revoked rows, is prohibited. Null end is an unbounded range. **APP:** Validate finite-duration assignment and plan/tenant/user eligibility. Renewal appends a new nonoverlapping term, shortening/revoking a prior indefinite term transactionally where authorized. Scheduled/expired states derived by time. Current plan permissions apply to active assignments (subject to O07).
 
+**Isolated API through 0015.** Step 49.1 uses the existing plan and term rows and the existing exclusion constraint. It computes fixed periods in elapsed UTC days, derives term state at read time, and protects explicit indefinite closure, successor insertion and audit in one transaction. Derived term state describes the subscription interval and stored status. Future entry authorization also checks the user, active plan, facility hierarchy, device and current grants. [Step 49 period and authorization contracts](DECISIONS.md#step-49-implementation-design)
+
 ### 16. `permission`
 
 | Column | Type | Constraint/default |

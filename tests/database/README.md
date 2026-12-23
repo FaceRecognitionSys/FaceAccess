@@ -691,3 +691,18 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 | Faults, audit and compatibility | Explicit and injected audit rollback preserved facility and queue state. Verified typed audit validation, one successful receipt per correlation, redacted errors and logs, real database outage and recovery, and closed facilities worker channel. Reused the existing activation and administrator fixtures, live login/logout, role and user APIs, and verified 23 forced-RLS tables. |
 
 Management completion approval is pending. These checks cover database eligibility, queue state and history. Physical dispatch and independent egress under deployed conditions require hardware acceptance.
+
+## Step 49.1 access plans and subscriptions HTTPS smoke check
+
+**Passed on 2026-12-23** using Python 3.11.9 and PostgreSQL 17.12 on a disposable loopback cluster. The harness verified safe reruns through 0015, all prior migration history and 23 forced-RLS application tables. It stopped and removed the cluster and generated credentials.
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 15 -AdministratorLoginOnly -RoleAdministrationOnly -SubscriptionManagementOnly -ActivationPython (Get-Command python).Source
+```
+
+- Exercised plan creation, exact lookup, literal search, edit and retirement over protected HTTPS. Rejected invalid money and currency inputs, including an invalid-scale value through the authenticated SQL routine, and verified exact decimal round-trip.
+- Verified fixed and indefinite assignment, finite successor boundaries, current/scheduled/expired projection without status rewrites, suspension and revocation. Overlapping active and suspended terms were denied. Revoked ranges were retained as history and no longer blocked replacement. Plan edits preserved existing term dates and retirement preserved references.
+- An injected late renewal audit failure rolled back both closure of an open predecessor and insertion of its successor. A safe retry produced one success receipt bound to predecessor and successor.
+- Checked authenticated cross-service and direct table denials, foreign plan denial, current session and write MFA freshness, and exercised existing login, role, user and facility endpoints. The first run's audit validator function mismatch was corrected in the new migration and the focused suite reran successfully.
+
+Step 49.2 remains the consolidated acceptance run, including concurrent renewals and exact boundary coverage. Payment processing, permission schedules, entry authorization and physical hardware are outside this run.

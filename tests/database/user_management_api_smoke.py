@@ -30,7 +30,7 @@ from role_administration_smoke import permission_denied
 
 
 @contextmanager
-def api_fixture(port, admin, *, facilities=False):
+def api_fixture(port, admin, *, facilities=False, subscriptions=False):
     verify_target_environment(port)
     require(admin.startswith("fa_test_"), "Unexpected disposable login")
     SERVICE_LOGINS.update({role: f"fa_step43_{role}" for role in ("login_password", "login_mfa", "login_session", "role_admin", "user_admin")})
@@ -73,6 +73,14 @@ def api_fixture(port, admin, *, facilities=False):
             facility_channel, fpid = start_worker(stack, port, "facility_admin", limiter)
             require(fpid not in {ppid, mpid, spid, apid, wpid, key_process.pid}, "Facilities worker not isolated")
             clients["facility_management"] = PrivateClient(facility_channel, response_limit=USER_ADMIN_RESPONSE_LIMIT)
+        if subscriptions:
+            SERVICE_LOGINS["subscription_admin"] = "fa_step43_subscription_admin"
+            channel, subscription_pid = start_worker(stack, port, "subscription_admin", limiter)
+            existing = {ppid, mpid, spid, apid, wpid, key_process.pid}
+            if facilities:
+                existing.add(fpid)
+            require(subscription_pid not in existing, "Subscription worker not isolated")
+            clients["subscription_management"] = PrivateClient(channel, response_limit=USER_ADMIN_RESPONSE_LIMIT)
         origin, context = stack.enter_context(tls_server(partial(create_administrator_app, **clients), root))
         request = partial(post, origin, context)
         issued, refresh = request("login", {"organization": org, "username": "admin", "password": phrase, "code": otp.now()}, status=200)
