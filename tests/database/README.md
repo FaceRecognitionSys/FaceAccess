@@ -766,3 +766,16 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 Passed on disposable PostgreSQL 17.12 and Python 3.11.9. The harness applied and safely reran the migration prefix through 0017, then stopped and removed the cluster. The focused fixture exercised all six administrator routes and both device routes over real TLS. It verified required client certificates, exact leaf binding, expired and superseded grants, one-time redemption, stale revisions, inherited facility denial, fresh write MFA, restricted service connections and the 23 forced-RLS application tables.
 
 A separate authenticated transaction staged enrollment while the real mutual TLS request waited on its tenant lock. After rollback the waiting request completed, and a replay failed. Injected audit failures rolled back enrollment and retirement. Retirement revoked the device, retained its historical row and cancelled only the matched pending automatic OPEN in the fixture while preserving CLOSE and STOP. The audit and PostgreSQL log scans found no synthetic secret canaries. This focused result leaves the wider 51.2 matrix, including concurrent successful-commit races and controller-specific manual OPEN cancellation, pending.
+
+## Step 51.2 consolidated device management acceptance
+
+**Passed** on disposable PostgreSQL 17.12 and Python 3.11.9. Use the 51.1 harness command with `-DeviceManagementAcceptance`. Migration history through 0017 and safe reruns verified. The harness stopped and removed the disposable cluster and credentials. The package includes the shared focused workflow and adds acceptance cases using the same disposable PostgreSQL 17.12 target, synthetic client CA, isolated TLS listeners and authenticated database workers.
+
+| Area | Checks |
+|---|---|
+| API and database boundaries | All six administrator routes and both mutual TLS routes, strict models, point/type/lifecycle filters, 50-row cursor with no duplicates, immutable tenant/point/type, exact service grants, foreign-tenant denial and forced RLS on all 23 application tables. |
+| Credentials and authorization | Required client cert and proof of possession, untrusted and expired chains, wrong purpose, malformed and ambiguous identities, fingerprint substitution, live capability and revocation checks, write MFA freshness, and grant expiry during an observed advisory-lock wait. |
+| Races and safety | A committed enrollment defeats the waiting replay and a stale retirement. A committed retirement defeats a waiting enrollment. Verify exactly one durable enrollment receipt, denial on the same TLS connection after retirement, originating-device and destination controller cancellation, and retained safety, acknowledged commands and egress history. |
+| Failure recovery | Injected audit failures, isolated database stop/restart, separately closed device worker channels, protected receipts and redaction. Run current administrator session, role, user, facility, plan and permission routes alongside the device feature, reusing earlier consolidated evidence. |
+
+Production CA and credential operations, hardware testing, live entry, actuation and independent emergency egress remain separate release requirements.

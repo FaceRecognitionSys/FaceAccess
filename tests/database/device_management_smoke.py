@@ -62,17 +62,26 @@ class LocalCertificates:
         ).add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=True).sign(server_key, hashes.SHA256())
         self.server, self.server_key = write_pem(self.directory / "server.pem", server_key, server)
 
-    def client(self, org, device):
+    def client(self, org, device, *, names=None, purpose=ExtendedKeyUsageOID.CLIENT_AUTH, trusted=True, expired=False):
         key = ec.generate_private_key(ec.SECP256R1())
         # The isolated CA assigns the identity after examining the generated request.
         csr = x509.CertificateSigningRequestBuilder().subject_name(x509.Name([
             x509.NameAttribute(NameOID.COMMON_NAME, "Synthetic device")
         ])).sign(key, hashes.SHA256())
         require(csr.is_signature_valid, "CSR proof failed")
-        cert = certificate("Synthetic device", key, self.ca).add_extension(x509.SubjectAlternativeName([
-            x509.UniformResourceIdentifier(f"urn:faceaccess:device:{org}:{device}")
-        ]), critical=False).add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.CLIENT_AUTH]), critical=True).sign(
-            self.ca_key, hashes.SHA256())
+        builder = certificate("Synthetic device", key, self.ca if trusted else None)
+        if expired:
+            now = datetime.now(timezone.utc)
+            # Generate an expired leaf from scratch so validity fields are assigned only once.
+            builder = (x509.CertificateBuilder().subject_name(csr.subject).issuer_name(self.ca.subject)
+                       .public_key(key.public_key()).serial_number(x509.random_serial_number())
+                       .not_valid_before(now-timedelta(minutes=10)).not_valid_after(now-timedelta(minutes=1)))
+        if names is None:
+            names = [f"urn:faceaccess:device:{org}:{device}"]
+        cert = builder.add_extension(x509.SubjectAlternativeName([
+            x509.UniformResourceIdentifier(name) for name in names
+        ]), critical=False).add_extension(x509.ExtendedKeyUsage([purpose]), critical=True).sign(
+            self.ca_key if trusted else key, hashes.SHA256())
         paths = write_pem(self.directory / (uuid4().hex + ".pem"), key, cert)
         context = self.context()
         context.load_cert_chain(*paths)
@@ -115,8 +124,9 @@ def queue_fixture(f, point, terminal):
     return commands
 
 
-def run(port, admin):
-    with api_fixture(port, admin, facilities=True, devices=True) as f, TemporaryDirectory(dir=f.root) as directory:
+def run(port, admin, *, acceptance=None):
+    with api_fixture(port, admin, facilities=True, devices=True, subscriptions=acceptance is not None,
+                     permissions=acceptance is not None) as f, TemporaryDirectory(dir=f.root) as directory:
         certs = LocalCertificates(directory)
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
@@ -133,6 +143,8 @@ def run(port, admin):
                     time.sleep(.05)
                 require(server.started, "Device TLS listener unavailable")
                 exercise(f, port, origin, certs)
+                if acceptance is not None:
+                    acceptance(f, port, origin, certs)
             finally:
                 server.should_exit = True
                 thread.join(timeout=10)
@@ -237,10 +249,14 @@ def exercise(f, port, origin, certs):
         WHERE organization_id=%s AND access_point_id=%s""", (f.org, pid)).fetchall()
     require({item["gate_command_id"]: item["status"] for item in rows} == commands, "Unsafe command cancellation scope")
     sid = int(jwt.decode(f.token, options={"verify_signature": False})["sid"])
+    session_times = f.observer.execute("""SELECT created_at,mfa_verified_at FROM faceaccess.auth_session
+        WHERE organization_id=%s AND session_id=%s""", (f.org, sid)).fetchone()
     f.observer.execute("""UPDATE faceaccess.auth_session SET created_at=clock_timestamp()-interval '6 minutes',
         mfa_verified_at=clock_timestamp()-interval '5 minutes 1 second' WHERE organization_id=%s AND session_id=%s""", (f.org, sid))
     f.call("devices/list")
     mutate("devices/register", 403, access_point_id=pid, device_type="TERMINAL", **metadata)
+    f.observer.execute("""UPDATE faceaccess.auth_session SET created_at=%s,mfa_verified_at=%s
+        WHERE organization_id=%s AND session_id=%s""", (*session_times.values(), f.org, sid))
     audits = f.observer.execute("SELECT action,metadata FROM faceaccess.audit_log WHERE organization_id=%s", (f.org,)).fetchall()
     absent((secret, old_secret, f.phrase, f.token), json.dumps(audits) +
            (f.root / "postgres.log").read_text(encoding="utf-8", errors="replace"))

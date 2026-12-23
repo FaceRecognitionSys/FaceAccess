@@ -104,6 +104,8 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissio
             limiter=limiter, now=now, facility_channel=channels.get("facility"), subscription_channel=channels.get("subscription"),
             permission_channel=channels.get("permission"),
             device_identity=identity,
+            device_admin_channel=channels.get("device"),
+            device_identity_channel=channel if devices else None,
         )
 
 

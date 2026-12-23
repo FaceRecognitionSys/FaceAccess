@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-23
 
-**Current phase:** Functional backend development | **Implementation status:** Device management and isolated mTLS enrollment implemented through migration 0017 | **Production readiness:** Pending.
+**Current phase:** Functional backend development | **Implementation status:** Device management and isolated mTLS enrollment passed consolidated acceptance through migration 0017 | **Production readiness:** Pending.
 
 ## Verified roadmap checkpoint
 
@@ -10,8 +10,8 @@
 |---|---|
 | Latest completed step | **Step 50 — Tenant Access Permissions and Schedules API** (development and isolated testing only) |
 | Overall progress | **49/180 steps completed (27.22%); 131 remaining** |
-| Next step | **Step 51 — Tenant Device Management and Secure Enrollment. 51.1 implemented, 51.2 consolidated acceptance pending.** |
-| Verification baseline | Fetched GitHub `development` at `1a3b6e8` with zero local divergence. Management approved Step 50 completion for development and isolated testing. |
+| Next step | **Step 51 — Tenant Device Management and Secure Enrollment. 51.2 passed, management completion approval pending.** |
+| Verification baseline | Fetched GitHub `development` at `babd36f` with zero local divergence. Management approved Step 51.1 for isolated development. |
 | Test evidence | [Step 43 test record](tests/database/README.md#planned-migration-0009-activation-acceptance), [Step 44.2](tests/database/README.md#step-442-consolidated-administrator-login-acceptance), [Step 45.2](tests/database/README.md#step-452-consolidated-tenant-role-administration-acceptance) and [Step 46.2](tests/database/README.md#step-462-consolidated-tenant-user-management-acceptance). Isolated PostgreSQL 17.12 and Python 3.11.9 with all 23 application tables and one additional private flow relation. |
 
 The previous project-manager-verified checkpoint was Step 41, 40/180 completed. The requested Step 42 database enrollment implementation and its integration tests passed, adding one confirmed completion. The [original 180-step list](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as historical context. The evidence below and [ROADMAP.md](ROADMAP.md#verified-numbered-checkpoint) preserve confirmed work and the approved active scopes; individual earlier completion statuses cannot be inferred from the historical list.
@@ -56,7 +56,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 | Implemented | Migrations 0001–0017, all 23 application tables, forced RLS, restricted onboarding, private activation and device enrollment flows, separate activation and administrator login worker boundaries, and isolated role, user, facility, plan, subscription and permission management HTTPS routes. |
 | Tested | Initial environment and API as confirmed by the project manager. Disposable PostgreSQL 17.12 migration and privilege suites, isolated activation and consolidated 44.2, 45.2, 46.2 and [47.2](tests/database/README.md#step-472-consolidated-tenant-user-management-api-acceptance) passed. |
 | Approved | The 23-entity architecture, decisions D01–D15 and completion of the [Step 43 specification](docs/Step43ActivationSpecification.md) for development and isolated testing only. Management approved [Step 44 completion](docs/DECISIONS.md#step-44-implementation-design), [Step 45 completion](docs/DECISIONS.md#step-45-implementation-design) and [Step 46 completion](docs/DECISIONS.md#step-46-implementation-design) for isolated development. |
-| Proposed / pending approval | Step 51 completion after consolidated acceptance. Production scheduling, O07 subscription semantics, O02/O10/O11 and deployment policies remain open. |
+| Proposed / pending approval | Management approval of Step 51 completion. Consolidated acceptance passed. Production scheduling, O07 subscription semantics, O02/O10/O11 and deployment policies remain open. |
 | Postponed | Passkeys and persistent pgvector similarity searching. General login/directory lookup, session issuance and recovery deferred from Step 43 by D15. |
 | Pending | External provider assurance and production deployment requirements, including live platform proof and delivery, approved KMS and trusted time, deployed ingress and workload isolation. Production session settings, recovery, future protected mutations and the remaining application and hardware work retain their existing status. [Open decisions](docs/DECISIONS.md#open-decisions). |
 
@@ -121,7 +121,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Step 51.2 consolidated acceptance.** Cover all device routes, exact authorization and enrollment boundaries, observed concurrent enrollment and revocation, role and RLS boundaries, queue and historical safety, rollback, failure redaction and Steps 44–50 compatibility. [51.1 focused evidence](tests/database/README.md#step-511-device-lifecycle-and-enrollment-smoke-check) Production credential infrastructure, live entry, dispatch revalidation and hardware acceptance remain open. [Step 51 design](docs/DECISIONS.md#step-51-implementation-design) [Step 50.2 acceptance record](tests/database/README.md#step-502-consolidated-access-permissions-and-schedules-api-acceptance)
+**Exact next task — management review of Step 51 isolated completion.** Review the results and record the approval decision before counting the parent step. [51.2 consolidated evidence](tests/database/README.md#step-512-consolidated-device-management-acceptance) Production credential infrastructure, live entry, dispatch revalidation and hardware acceptance remain open. [Step 51 design](docs/DECISIONS.md#step-51-implementation-design) [Step 50.2 acceptance record](tests/database/README.md#step-502-consolidated-access-permissions-and-schedules-api-acceptance)
 
 ## Change log
 
@@ -194,3 +194,4 @@ The approved plan originally estimated 8–13 engineer-days of isolated delivery
 | 2026-12-23 | Fetched development at 1a3b6e8 without divergence. Recorded Step 50 completion approval from existing acceptance evidence. Reviewed the historical roadmap and device architecture, reconciled tracking documents and proposed Step 51. Documentation only. No tests rerun. 49/180 confirmed. |
 | 2026-12-23 | Fetched development at b316218 without divergence. Recorded management approval of Step 51 scope and documented the lifecycle, isolated credential enrollment, privilege, cancellation and acceptance contracts. Checked roadmap numbering, scope and links. Documentation only. No tests run. 49/180 confirmed. |
 | 2026-12-23 | Fetched development at b3bc760 without divergence. Recorded management design approval and implemented isolated device administration, mutual TLS enrollment and verification, terminal retirement, scoped cancellation and protected audit with bootstrap 13 and migration 0017. Focused PostgreSQL 17.12 and Python 3.11.9 acceptance passed, including real mutual TLS, observed tenant lock wait, expiry, replay, scoped cancellation, MFA and audit rollback. The disposable cluster was removed. Step 51.2 pending. 49/180 confirmed. |
+| 2026-12-23 | Fetched development at babd36f without divergence. Ran 51.2 on disposable PostgreSQL 17.12 and Python 3.11.9. Verified all eight routes, real mutual TLS, grant expiry during observed lock waits, both enrollment and retirement ordering, live revocation on the same connection, scoped cancellation, recovery, redaction and Steps 44–50 compatibility. Corrected the persistent connection fixture and reran. Submitted Step 51 for management completion approval. 49/180 confirmed. |

@@ -13,7 +13,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 | Latest completed step | **Step 50 — Tenant Access Permissions and Schedules API** (development and isolated testing only) |
 | Overall completion | **49 of 180 steps (27.22%)** |
 | Next step | **Step 51 — Tenant Device Management and Secure Enrollment** (scope and design approved) |
-| Next task | Step 51.2 consolidated isolated acceptance. |
+| Next task | Management review of Step 51 completion for development and isolated testing. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–50 remain authoritative. The verified 40-step baseline plus Steps 42–50 gives 49 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
 
@@ -183,8 +183,8 @@ Keep additive grants and default denial. Step 50 covers administrative configura
 
 | Substep | Deliverable | Status |
 |---|---|---|
-| 51.1 | Restricted database routines and typed FastAPI endpoints for device lifecycle, single-use enrollment with mutual TLS proof, revocation, scoped cancellation and audit. Run focused isolated checks. | Implemented in bootstrap 13, migration 0017 and the isolated FastAPI services. [Focused acceptance passed](tests/database/README.md#step-511-device-lifecycle-and-enrollment-smoke-check). |
-| 51.2 | Consolidated HTTPS, mutual TLS and PostgreSQL acceptance for tenant isolation, authorization, concurrency, revocation, history and failure recovery. | Pending consolidated verification. |
+| 51.1 | Restricted database routines and typed FastAPI endpoints for device lifecycle, single-use enrollment with mutual TLS proof, revocation, scoped cancellation and audit. Run focused isolated checks. | Implemented in bootstrap 13, migration 0017 and the isolated FastAPI services. Management approved 51.1 for isolated development. [Focused acceptance passed](tests/database/README.md#step-511-device-lifecycle-and-enrollment-smoke-check). |
+| 51.2 | Consolidated HTTPS, mutual TLS and PostgreSQL acceptance for tenant isolation, authorization, concurrency, revocation, history and failure recovery. | [Passed on disposable PostgreSQL 17.12](tests/database/README.md#step-512-consolidated-device-management-acceptance). Step 51 submitted for management completion approval. |
 
 Production credential infrastructure, physical hardware, live entry authorization and actuation retain separate acceptance.
 
@@ -244,3 +244,4 @@ Production credential infrastructure, physical hardware, live entry authorizatio
 | 2026-12-23 | Recorded management approval of Step 50 based on the existing consolidated acceptance at 1a3b6e8. Reviewed the historical roadmap and approved device architecture and proposed Step 51. | 49/180 completed. Scope approval and production release gates remain pending. |
 | 2026-12-23 | Management approved Step 51 scope. Defined the device lifecycle, isolated mutual TLS enrollment, restricted permissions and 51.1/51.2 delivery. | Design approval, implementation and testing pending. 49/180 completed. |
 | 2026-12-23 | Management approved Step 51 design for isolated development. Implemented the device lifecycle and mTLS enrollment in 51.1. | Step 51.2 pending. 49/180 completed. |
+| 2026-12-23 | Management approved 51.1 for isolated development. Consolidated 51.2 passed over protected HTTPS, mutual TLS and disposable PostgreSQL. | Step 51 submitted for management completion approval. 49/180 completed. Production release gates remain open. |

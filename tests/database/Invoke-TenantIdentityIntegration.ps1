@@ -33,7 +33,8 @@ param(
     [switch]$SubscriptionManagementAcceptance,
     [switch]$PermissionManagementOnly,
     [switch]$PermissionManagementAcceptance,
-    [switch]$DeviceManagementOnly
+    [switch]$DeviceManagementOnly,
+    [switch]$DeviceManagementAcceptance
 )
 
 $ErrorActionPreference = 'Stop'
@@ -74,6 +75,9 @@ if ($PermissionManagementAcceptance -and -not $PermissionManagementOnly) {
 }
 if ([bool]$DeviceManagementOnly -ne ($ThroughMigration -eq 17) -or ($DeviceManagementOnly -and $RoleAdministrationAcceptance)) {
     throw 'Migration 0017 requires -DeviceManagementOnly and the isolated administrator harness.'
+}
+if ($DeviceManagementAcceptance -and -not $DeviceManagementOnly) {
+    throw 'Device management acceptance requires -DeviceManagementOnly.'
 }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
@@ -587,7 +591,11 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                     New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin'; facility_admin = 'faceaccess_facility_admin';
                         subscription_admin = 'faceaccess_subscription_admin'; permission_admin = 'faceaccess_permission_admin';
                         device_admin = 'faceaccess_device_admin'; device_identity = 'faceaccess_device_identity' }
-                    & $ActivationPython -B tests/database/device_management_smoke.py $port $admin
+                    if ($DeviceManagementAcceptance) {
+                        & $ActivationPython -B tests/database/device_management_acceptance.py $port $admin $PostgresBin
+                    } else {
+                        & $ActivationPython -B tests/database/device_management_smoke.py $port $admin
+                    }
                 } elseif ($PermissionManagementOnly) {
                     New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin'; facility_admin = 'faceaccess_facility_admin';
                         subscription_admin = 'faceaccess_subscription_admin'; permission_admin = 'faceaccess_permission_admin' }
