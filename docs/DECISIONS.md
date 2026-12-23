@@ -271,7 +271,11 @@ Use strict bounded models. Validate positive signed-bigint IDs, allow 0 only for
 | 48.1 Database routines and backend implementation | Delivered scoped routines, grants, protected audit and typed routes over the existing worker design. Positive and denial checks passed on disposable PostgreSQL 17.12 and isolated HTTPS, including a late audit failure that rolled back retirement and entry cancellation. [Focused evidence](../tests/database/README.md#step-481-tenant-facilities-https-smoke-check) |
 | 48.2 Consolidated acceptance testing | Passed through protected HTTPS and disposable PostgreSQL 17.12. Verified all 15 operations, bounded lists, tenant and capability denial, time-zone dependencies, observed stale-write and expiry waits, inherited entry denial, scoped cancellation, history, audit rollback and outages. Reused Step 44–48.1 evidence and exercised current administrator, role and user interfaces. [Consolidated evidence](../tests/database/README.md#step-482-consolidated-tenant-facilities-api-acceptance) |
 
-Step 48 is submitted for management completion approval for development and isolated testing. Progress remains 46/180. Hardware acceptance must verify independent emergency egress and safe dispatch under deployed conditions. Production deployment and existing security gates remain open.
+Management accepted the consolidated Step 48.2 evidence at `437a84d` and approved Step 48 completion for development and isolated testing. Progress is 47/180. Hardware acceptance must verify independent emergency egress and safe dispatch under deployed conditions. Production deployment and existing security gates remain open.
+
+## Proposed Step 49 scope
+
+Use the existing access-plan and subscription tables to deliver the next functional backend feature. Historical Step 49 covered database models, while Steps 64–65 listed plan and subscription APIs. Require existing `manage_access_plans` or `manage_subscriptions` authority for the corresponding operations, preserve tenant isolation, active-term non-overlap and history, and reuse the established session, MFA and atomic audit controls. Permission policies and entry authorization retain separate delivery and verification. Management scope approval is pending. [Roadmap proposal](../ROADMAP.md#proposed-step-49--tenant-access-plans-and-subscriptions-api)
 
 ## Proposed administrator authentication and activation (O02, O10, O11)
 

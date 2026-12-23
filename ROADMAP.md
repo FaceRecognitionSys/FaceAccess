@@ -10,12 +10,12 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 47 — Tenant User Management Backend API** (development and isolated testing only) |
-| Overall completion | **46 of 180 steps (25.56%)** |
-| Next step | **Step 48 — Tenant Facilities Management API** |
-| Next task | Management review of Step 48 completion for development and isolated testing. |
+| Latest completed step | **Step 48 — Tenant Facilities Management API** (development and isolated testing only) |
+| Overall completion | **47 of 180 steps (26.11%)** |
+| Next step | **Proposed Step 49 — Tenant Access Plans and Subscriptions API** |
+| Next task | Management review of the proposed Step 49 scope. |
 
-The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–47 remain authoritative. The verified 40-step baseline plus Steps 42–47 gives 46 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
+The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–48 remain authoritative. The verified 40-step baseline plus Steps 42–48 gives 47 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
 
 ## Existing phase summary
 
@@ -153,7 +153,13 @@ Device enrollment, entitlement and schedule management, physical gate control an
 | Substep | Deliverable | Status |
 |---|---|---|
 | 48.1 | Restricted database routines, protected audit, FastAPI endpoints and focused isolated checks. | Implemented with migration 0014 and bootstrap 10. Management approved isolated development. [Focused checks passed](tests/database/README.md#step-481-tenant-facilities-https-smoke-check). |
-| 48.2 | Consolidated HTTPS and PostgreSQL acceptance with history and egress checks. | [Passed on disposable PostgreSQL 17.12](tests/database/README.md#step-482-consolidated-tenant-facilities-api-acceptance). Step 48 submitted for management approval. |
+| 48.2 | Consolidated HTTPS and PostgreSQL acceptance with history and egress checks. | [Passed on disposable PostgreSQL 17.12](tests/database/README.md#step-482-consolidated-tenant-facilities-api-acceptance). Management approved Step 48 completion for development and isolated testing. |
+
+## Proposed Step 49 — Tenant Access Plans and Subscriptions API
+
+Pending management scope approval. Historical Step 49 was Database models. Reuse the implemented schema and advance the access-plan and subscription APIs from historical Steps 64–65. Deliver tenant-scoped plan creation, listing, editing and safe retirement, plus plan assignment and subscription creation and renewal (FR08–FR10). Use the existing tables, prevent overlapping active terms, preserve subscription history and apply validity boundaries without relying on a background expiry job. Reuse the established administrator HTTPS, session and MFA controls, scoped service routines and atomic audit logging.
+
+Permission grants and schedules, device enrollment, entry decisions and physical gate control retain their own requirements. Existing user and facility APIs supply the references for later permission and entry work.
 
 ## Production release gates
 
@@ -200,3 +206,4 @@ Device enrollment, entitlement and schedule management, physical gate control an
 | 2026-12-22 | Management approved Step 48 scope. Documented the facilities API, authorization and deactivation design and the 48.1/48.2 delivery plan. | 46/180 completed. Implementation and consolidated acceptance remain pending. |
 | 2026-12-22 | Management approved the design for isolated development. Delivered Step 48.1 and passed focused HTTPS checks on disposable PostgreSQL. | 48.2 consolidated acceptance pending. 46/180 completed. |
 | 2026-12-22 | Management approved 48.1 for isolated development. Consolidated 48.2 passed through protected HTTPS and disposable PostgreSQL. | Step 48 submitted for management completion approval. 46/180 completed. Production and hardware gates remain open. |
+| 2026-12-23 | Management approved Step 48 completion for development and isolated testing. Proposed Step 49 access-plan and subscription APIs using the recovered roadmap and existing schema. | 47/180 completed. Step 49 scope and production gates remain pending. |
