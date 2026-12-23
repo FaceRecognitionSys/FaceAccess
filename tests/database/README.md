@@ -754,3 +754,15 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 | Rollback, outages and compatibility | Explicit rollback and injected late audit failure restored grant, command and receipt state. A controlled database stop/restart and closed worker channel produced redacted temporary errors. A safe retry committed once and replay was denied. Reused the existing login, role, user, facilities, plan and subscription workflows. |
 
 Step 50 completion awaits management approval. These checks verify administrative and database behavior. Physical dispatch, device enrollment, independent egress and production time-zone policy retain their separate acceptance gates.
+
+## Step 51.1 device lifecycle and enrollment smoke check
+
+Run from the repository root with the existing pinned backend and activation dependencies installed in the isolated Python environment.
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 17 -AdministratorLoginOnly -RoleAdministrationOnly -DeviceManagementOnly -ActivationPython $testPython
+```
+
+Passed on disposable PostgreSQL 17.12 and Python 3.11.9. The harness applied and safely reran the migration prefix through 0017, then stopped and removed the cluster. The focused fixture exercised all six administrator routes and both device routes over real TLS. It verified required client certificates, exact leaf binding, expired and superseded grants, one-time redemption, stale revisions, inherited facility denial, fresh write MFA, restricted service connections and the 23 forced-RLS application tables.
+
+A separate authenticated transaction staged enrollment while the real mutual TLS request waited on its tenant lock. After rollback the waiting request completed, and a replay failed. Injected audit failures rolled back enrollment and retirement. Retirement revoked the device, retained its historical row and cancelled only the matched pending automatic OPEN in the fixture while preserving CLOSE and STOP. The audit and PostgreSQL log scans found no synthetic secret canaries. This focused result leaves the wider 51.2 matrix, including concurrent successful-commit races and controller-specific manual OPEN cancellation, pending.

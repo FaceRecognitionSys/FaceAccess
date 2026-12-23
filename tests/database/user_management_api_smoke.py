@@ -30,7 +30,7 @@ from role_administration_smoke import permission_denied
 
 
 @contextmanager
-def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissions=False):
+def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissions=False, devices=False):
     verify_target_environment(port)
     require(admin.startswith("fa_test_"), "Unexpected disposable login")
     SERVICE_LOGINS.update({role: f"fa_step43_{role}" for role in ("login_password", "login_mfa", "login_session", "role_admin", "user_admin")})
@@ -69,7 +69,7 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissio
                        signing_key=Ed25519PrivateKey.generate())
         channels = {}
         existing = {ppid, mpid, spid, apid, wpid, key_process.pid}
-        for enabled, kind in ((facilities, "facility"), (subscriptions, "subscription"), (permissions, "permission")):
+        for enabled, kind in ((facilities, "facility"), (subscriptions, "subscription"), (permissions, "permission"), (devices, "device")):
             if enabled:
                 role = f"{kind}_admin"
                 SERVICE_LOGINS[role] = f"fa_step43_{role}"
@@ -78,6 +78,12 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissio
                 existing.add(pid)
                 channels[kind] = channel
                 clients[f"{kind}_management"] = PrivateClient(channel, response_limit=USER_ADMIN_RESPONSE_LIMIT)
+        identity = None
+        if devices:
+            SERVICE_LOGINS["device_identity"] = "fa_step43_device_identity"
+            channel, pid = start_worker(stack, port, "device_identity", limiter)
+            require(pid not in existing, "Device identity worker was not isolated")
+            identity = PrivateClient(channel)
         origin, context = stack.enter_context(tls_server(partial(create_administrator_app, **clients), root))
         request = partial(post, origin, context)
         issued, refresh = request("login", {"organization": org, "username": "admin", "password": phrase, "code": otp.now()}, status=200)
@@ -97,6 +103,7 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissio
             clients=clients, origin=origin, context=context, request=request, call=call, token=token, refresh=refresh,
             limiter=limiter, now=now, facility_channel=channels.get("facility"), subscription_channel=channels.get("subscription"),
             permission_channel=channels.get("permission"),
+            device_identity=identity,
         )
 
 

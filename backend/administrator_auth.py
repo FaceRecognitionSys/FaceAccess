@@ -15,6 +15,7 @@ from .activation_browser import _denied, protected_auth_app
 from .activation_crypto import VerificationUnavailable
 from .facility_management_api import FACILITY_ROUTES
 from .permission_management_api import PERMISSION_ROUTES
+from .device_management_api import DEVICE_ROUTES
 from .subscription_management_api import SUBSCRIPTION_ROUTES
 from .user_management_api import Identifier, TenantRequest, USER_ROUTES
 
@@ -116,7 +117,7 @@ def _cookie(response, token, age):
 
 def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
                              administration=None, user_management=None, facility_management=None, subscription_management=None,
-                             permission_management=None):
+                             permission_management=None, device_management=None):
     """Explicit isolated app. Accept browser IPC clients, never the proof channel."""
     app = protected_auth_app(origin)
     tokens = AdminTokens(signing_key)
@@ -296,5 +297,11 @@ def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
             app.add_api_route("/admin/access-permissions/" + operation,
                               service_route(permission_management, operation, request_model, response_model, status),
                               methods=["POST"], name="admin_permission_" + operation)
+
+    if device_management is not None:
+        for operation, request_model, response_model, status in DEVICE_ROUTES:
+            app.add_api_route("/admin/devices/" + operation,
+                              service_route(device_management, operation, request_model, response_model, status),
+                              methods=["POST"], name="admin_device_" + operation)
 
     return app

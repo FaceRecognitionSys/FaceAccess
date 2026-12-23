@@ -14,5 +14,6 @@
   "0013_tenant_user_management.sql",
   "0014_tenant_facility_management.sql",
   "0015_tenant_subscription_management.sql",
-  "0016_tenant_permission_management.sql"
+  "0016_tenant_permission_management.sql",
+  "0017_tenant_device_management.sql"
 ]

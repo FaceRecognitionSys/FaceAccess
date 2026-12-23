@@ -484,7 +484,7 @@ All tests below are planned and must use synthetic users, factors, approval reco
 
 ## Step 51 implementation design
 
-**Management approved the scope.** This design is submitted for implementation approval for isolated development and testing. Complete 51.1 implementation and 51.2 consolidated acceptance using the existing administrator API, workers, tenant locks and 23 application tables. Historical Step 51 covered database repositories. This feature reuses the implemented repositories and advances the device identity foundation for historical Step 137.
+**Management approved the scope and implementation design for isolated development.** Bootstrap 13 and migration 0017 implement the dedicated device management and identity boundaries. Complete 51.1 implementation and 51.2 consolidated acceptance using the existing administrator API, workers, tenant locks and 23 application tables. Historical Step 51 covered database repositories. This feature reuses the implemented repositories and advances the device identity foundation for historical Step 137.
 
 ### Device lifecycle and API
 

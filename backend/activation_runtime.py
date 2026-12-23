@@ -32,6 +32,8 @@ _ROLE_OPERATIONS = {
     "facility_admin": {"facility_admin"},
     "subscription_admin": {"subscription_admin"},
     "permission_admin": {"permission_admin"},
+    "device_admin": {"device_admin"},
+    "device_identity": {"device_identity"},
     "enrollment": {"initial_enrollment"},
     "mfa": {"totp_setup", "totp_verify"},
 }
