@@ -18,7 +18,7 @@ _MAX_MESSAGE = 8192
 USER_ADMIN_RESPONSE_LIMIT = 128 * 1024
 _SOURCE_WINDOW = 300
 _TENANT_WINDOW = 60
-_KDF_OPERATIONS = {"password", "initial_enrollment"}
+_KDF_OPERATIONS = {"password", "initial_enrollment", "terminal_password", "terminal_enrollment"}
 _KEY_REF = "faceaccess-local-totp-v1"
 _AAD_PREFIX = b"FA_TOTP_V1"
 _ROLE_OPERATIONS = {
@@ -36,6 +36,9 @@ _ROLE_OPERATIONS = {
     "device_identity": {"device_identity"},
     "bio_admin": {"bio_admin"},
     "bio_consent": {"bio_consent"},
+    "terminal_setup": {"terminal_enrollment", "terminal_revocation"},
+    "terminal_verify": {"terminal_password"},
+    "terminal_proof": set(),
     "enrollment": {"initial_enrollment"},
     "mfa": {"totp_setup", "totp_verify"},
 }

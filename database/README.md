@@ -238,3 +238,9 @@ Apply bootstrap `14_biometric_management_roles.sql` before 0018 on the authorize
 Use subject evidence once. On an uncertain outcome reconcile by reading consent and template metadata through an authorized administrator. For a new attempt, require fresh explicit confirmation or a fresh template request UUID as applicable. Review the [routine and API contracts](../docs/DECISIONS.md#step-52-implementation-design) and [disposable harness](../tests/database/README.md#step-521-biometric-consent-and-template-smoke-check).
 
 Consolidated acceptance verified subject, consent and template boundaries, live MFA and capability checks after lock waits, committed withdrawal and deletion races, scoped cancellation and failure recovery. After an uncertain operation, reconcile through authorized metadata reads before deciding whether to retry. [Step 52.2 evidence](../tests/database/README.md#step-522-consolidated-biometric-consent-and-template-acceptance)
+
+## Isolated terminal password authentication (0019)
+
+Apply bootstrap `15_terminal_password_roles.sql` before 0019 on an authorized isolated target. Give the subject evidence provider, credential lifecycle worker, terminal verifier and proof consumer distinct environment-specific database logins. Assemble the local subject HTTPS app with the provider's resolve-only channel and setup worker. Enable `/device/password/verify` on the isolated Step 51 listener by supplying the terminal verifier. Keep the proof-consumer channel private and supply the verified terminal context and original request binding.
+
+Enrollment is initial-only for synthetic Visitor accounts. A proof receipt confirms credential authentication under its original binding. Later entry authorization and dispatch retain separate transactional checks and acceptance. [Step 53 design](../docs/DECISIONS.md#step-53-implementation-design) [Focused harness](../tests/database/README.md#step-531-terminal-password-smoke-check)

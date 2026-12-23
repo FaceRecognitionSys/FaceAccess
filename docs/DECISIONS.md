@@ -560,7 +560,7 @@ Consolidated 52.2 passed on disposable PostgreSQL 17.12 and Python 3.11.9. Verif
 
 ## Step 53 implementation design
 
-**Management approved the scope.** The design is submitted for implementation approval for isolated development. It advances FR33 from historical Step 98 and reuses the Argon2id work covered by historical Step 53. It preserves the existing 23 application tables, prior migration checksums, and administrator authentication and activation contracts.
+**Management approved the scope and design for isolated development.** Bootstrap 15 and migration 0019 implement the isolated subject, terminal verification and private consumption boundaries. It advances FR33 from historical Step 98 and reuses the Argon2id work covered by historical Step 53. It preserves the existing 23 application tables, prior migration checksums, and administrator authentication and activation contracts.
 
 ### Ordinary-user credential lifecycle
 
@@ -590,3 +590,5 @@ Use dedicated workers with separate authenticated pools and non-login routine ow
 **53.1** delivers the database routines, typed endpoints and private proof handoff, with focused isolated HTTPS, mutual TLS and PostgreSQL checks. **53.2** consolidates subject and proof binding, expiry and replay, cross-tenant and role denials, lockout and KDF admission, concurrent verification and lifecycle changes, restricted grants, atomic audit and failure recovery, and Steps 44–52 compatibility. Verify that no new session, JWT, access grant or gate command results.
 
 Physical terminal integration, production credential recovery, calibration and provider assurance, live entry decisions, physical gate operation and independent emergency-egress acceptance remain under their existing release gates.
+
+The isolated implementation uses existing protected audit receipts and the Visitor-only credential scope. It limits admitted database attempts to 12 per device per minute in addition to the shared admission coordinator. The five-failure cooldown and 30-second upper proof lifetime remain isolated settings. Pending proofs bind current credential and device/facility state, and the private consumer uses a separate inherited channel and database pool. Production settings and use by an entry decision service retain separate approval.

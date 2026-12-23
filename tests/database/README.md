@@ -800,3 +800,11 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 | Failures and compatibility | Mandatory audit rollback, one successful retry followed by duplicate denial, database restart, custody process loss, subject provider loss with consent worker still available, administrator worker channel loss, live capability revocation during a lock wait and log/audit redaction. Reused earlier evidence and exercised current administrator session, role, user, facility, plan, permission and device routes. |
 
 Production consent assurance, real capture and recognition, liveness, key custody and rotation, retention, and physical entry and egress acceptance remain separate.
+
+## Step 53.1 terminal password smoke check
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 19 -AdministratorLoginOnly -RoleAdministrationOnly -TerminalPasswordOnly -ActivationPython $testPython
+```
+
+**Passed** on disposable PostgreSQL 17.12 and Python 3.11.9. The harness applied and safely reran the migration prefix through 0019, then stopped and removed the cluster. It provisions synthetic subject and terminal credentials only for disposable PostgreSQL and loopback HTTPS/mutual TLS. It exercises the three HTTPS routes, independent confirmation, bounded verification, cooldown, one-use proof, audit rollback and terminal/credential concurrency. A terminal verification committed while subject revocation waited on its tenant lock, then the revocation invalidated the unused proof. The focused run verified no session, gate command or access decision was created. Step 52.1 also passed on a separate disposable cluster after the shared subject-provider change. Consolidated 53.2 and deployment acceptance remain separate.

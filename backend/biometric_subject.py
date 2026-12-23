@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from threading import Lock, Thread
 from uuid import uuid4
 
-from fastapi import Request
+from fastapi import Request, Response
 from fastapi.responses import JSONResponse
 from psycopg_pool import ConnectionPool
 from starlette.concurrency import run_in_threadpool
@@ -55,6 +55,19 @@ class SubjectProvider:
         self.attempts = deque()
         self.dummy_verifier = dummy_password_hash()
 
+    intent = staticmethod(_confirmation)
+
+    def presentation(self, intent):
+        return {"policy_version": intent.policy_version,
+                "policy": _POLICY if intent.policy_version is not None else "Withdraw face-entry consent.",
+                "purpose": "FACE_ENTRY", "term_days": _TERM_DAYS if intent.policy_version is not None else None}
+
+    def record_evidence(self, org, user, evidence, intent, session_until):
+        digest = hashlib.sha256(_POLICY.encode()).digest() if intent.policy_version is not None else None
+        term = _TERM_DAYS if digest is not None else None
+        return self.db.call("record_biometric_evidence", org, user, evidence, intent.operation, intent.consent_id,
+                            intent.policy_version, digest, term)
+
     def control(self, operation, *, token=None, account=None, password=None, action=None, consent_id=None,
                 policy_version=None, challenge=None, confirmed=False):
         with self.lock:
@@ -65,24 +78,19 @@ class SubjectProvider:
             if not isinstance(token, str) or token not in self.sessions:
                 return None
             session = self.sessions[token]
-            intent = _confirmation(action, consent_id, policy_version)
+            intent = self.intent(action, consent_id, policy_version)
             if intent is None:
                 return None
             if operation == "view":
                 nonce = str(uuid4())
                 session["view"] = (nonce, intent)
-                return {"challenge": nonce, "policy_version": intent.policy_version,
-                        "policy": _POLICY if intent.policy_version is not None else "Withdraw face-entry consent.",
-                        "purpose": "FACE_ENTRY", "term_days": _TERM_DAYS if intent.policy_version is not None else None}
+                return {"challenge": nonce, **self.presentation(intent)}
             if operation != "confirm" or confirmed is not True or session.get("view") != (challenge, intent):
                 return None
             del session["view"]
             evidence = uuid4()
             org, user = session["identity"]
-            digest = hashlib.sha256(_POLICY.encode()).digest() if intent.policy_version is not None else None
-            term = _TERM_DAYS if digest is not None else None
-            if self.db.call("record_biometric_evidence", org, user, evidence, action, consent_id,
-                            intent.policy_version, digest, term) != {"recorded": True}:
+            if self.record_evidence(org, user, evidence, intent, session["until"]) != {"recorded": True}:
                 return None
             # Keep only the most recent confirmation for this short-lived subject session.
             session["evidence"] = (str(evidence), intent)
@@ -106,7 +114,7 @@ class SubjectProvider:
     def resolve(self, operation, *, token, evidence_id, action, consent_id=None, policy_version=None):
         if operation != "resolve" or _TOKEN.fullmatch(token) is None:
             return None
-        intent = _confirmation(action, consent_id, policy_version)
+        intent = self.intent(action, consent_id, policy_version)
         with self.lock:
             session = self.sessions.get(token)
             if (intent is None or session is None or time.monotonic() >= session["until"]
@@ -116,17 +124,22 @@ class SubjectProvider:
             return {"org": org, "user": user}
 
 
-def run_subject_provider(browser_channel, control_channel, db_options, accounts):
+def run_subject_provider(browser_channel, control_channel, db_options, accounts, *,
+                         provider_type=SubjectProvider, authority="bio_evidence"):
     """The gateway gets resolve only. The isolated provider UI gets the control channel."""
     with ConnectionPool(kwargs=db_options, min_size=0, max_size=1, timeout=2, num_workers=1, open=True,
                         check=ConnectionPool.check_connection) as pool:
-        provider = SubjectProvider(accounts, ActivationDatabase(pool.connection, "bio_evidence", scalar=True))
+        provider = provider_type(accounts, ActivationDatabase(pool.connection, authority, scalar=True))
         control = Thread(target=serve, args=(control_channel, provider.control), daemon=True)
         control.start()
         serve(browser_channel, provider.resolve)
 
 
 def create_subject_consent_app(origin, provider, consent):
+    return create_subject_action_app(origin, provider, consent, "/biometrics/consents/", BIO_SUBJECT_ROUTES, ConsentRecord)
+
+
+def create_subject_action_app(origin, provider, worker, path, routes, response_model):
     app = protected_auth_app(origin)
 
     def endpoint(operation, model, status):
@@ -145,18 +158,20 @@ def create_subject_consent_app(origin, provider, consent):
             except ValueError:
                 return _denied(422)
             parameters = data.model_dump(mode="json")
-            evidence = {name: value for name, value in parameters.items() if name != "request_id"}
+            evidence = {name: parameters[name] for name in ("evidence_id", "consent_id", "policy_version") if name in parameters}
 
             def consume():
                 subject = provider.call("resolve", token=authorization[0][7:], action=operation, **evidence)
                 if subject is None:
                     return _denied()
-                result = consent.call(operation, **subject, **parameters)
+                result = worker.call(operation, **subject, **parameters)
                 if result == {"admitted": False}:
                     return _denied(429)
                 if result is None:
                     return _denied()
-                return JSONResponse(ConsentRecord.model_validate(result).model_dump(mode="json"), status_code=status)
+                if status == 204:
+                    return Response(status_code=204) if result == {"changed": True} else _denied(503)
+                return JSONResponse(response_model.model_validate(result).model_dump(mode="json"), status_code=status)
 
             try:
                 return await run_in_threadpool(consume)
@@ -164,7 +179,6 @@ def create_subject_consent_app(origin, provider, consent):
                 return _denied(503)
         return route
 
-    for operation, model, status in BIO_SUBJECT_ROUTES:
-        app.add_api_route("/biometrics/consents/" + operation, endpoint(operation, model, status),
-                          methods=["POST"], name="subject_consent_" + operation)
+    for operation, model, status in routes:
+        app.add_api_route(path + operation, endpoint(operation, model, status), methods=["POST"], name="subject_" + operation)
     return app

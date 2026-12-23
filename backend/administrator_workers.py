@@ -24,6 +24,7 @@ from .initial_admin_activation import ActivationDatabase
 from .permission_management_worker import PermissionManagement
 from .device_management_worker import DeviceAdministration, DeviceVerification
 from .biometric_management_worker import BiometricAdministration, BiometricConsent
+from .terminal_password import TerminalCredentialSetup, TerminalPasswordVerifier, TerminalProofConsumer
 from .subscription_management_worker import SubscriptionManagement
 from .user_management_worker import UserManagement
 
@@ -229,6 +230,12 @@ def run_login_worker(role, connection, admission_channel, db_options, *, source,
             return
         elif role == "bio_consent" and proof_channel is None and custody_channel is None:
             dispatch = BiometricConsent(db, admission, source)
+        elif role == "terminal_setup" and proof_channel is None and custody_channel is None:
+            dispatch = TerminalCredentialSetup(db, admission, source)
+        elif role == "terminal_verify" and proof_channel is None and custody_channel is None:
+            dispatch = TerminalPasswordVerifier(db, admission, source)
+        elif role == "terminal_proof" and proof_channel is None and custody_channel is None:
+            dispatch = TerminalProofConsumer(db)
         else:
             raise VerificationUnavailable("Invalid administrator worker configuration")
         serve(connection, dispatch)

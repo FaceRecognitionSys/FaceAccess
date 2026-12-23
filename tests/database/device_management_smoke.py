@@ -62,7 +62,8 @@ class LocalCertificates:
         ).add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=True).sign(server_key, hashes.SHA256())
         self.server, self.server_key = write_pem(self.directory / "server.pem", server_key, server)
 
-    def client(self, org, device, *, names=None, purpose=ExtendedKeyUsageOID.CLIENT_AUTH, trusted=True, expired=False):
+    def client(self, org, device, *, names=None, purpose=ExtendedKeyUsageOID.CLIENT_AUTH, trusted=True, expired=False,
+               include_expiry=False):
         key = ec.generate_private_key(ec.SECP256R1())
         # The isolated CA assigns the identity after examining the generated request.
         csr = x509.CertificateSigningRequestBuilder().subject_name(x509.Name([
@@ -85,7 +86,8 @@ class LocalCertificates:
         paths = write_pem(self.directory / (uuid4().hex + ".pem"), key, cert)
         context = self.context()
         context.load_cert_chain(*paths)
-        return context, cert.fingerprint(hashes.SHA256()).hex()
+        pair = (context, cert.fingerprint(hashes.SHA256()).hex())
+        return (*pair, cert.not_valid_after_utc.isoformat()) if include_expiry else pair
 
     def context(self):
         context = ssl.create_default_context(cafile=self.server)
