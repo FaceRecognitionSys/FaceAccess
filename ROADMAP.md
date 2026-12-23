@@ -13,7 +13,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 | Latest completed step | **Step 51 — Tenant Device Management and Secure Enrollment** (development and isolated testing only) |
 | Overall completion | **50 of 180 steps (27.78%)** |
 | Next step | **Step 52 — Biometric Consent and Face-Template Management** (scope and design approved) |
-| Next task | Step 52.2 consolidated isolated acceptance. |
+| Next task | Management review of Step 52 completion for development and isolated testing. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–51 remain authoritative. The verified 40-step baseline plus Steps 42–51 gives 50 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
 
@@ -194,8 +194,8 @@ Production credential infrastructure, physical hardware, live entry authorizatio
 
 | Substep | Deliverable | Status |
 |---|---|---|
-| 52.1 | Restricted database routines and typed FastAPI endpoints for verified consent, encrypted synthetic templates, withdrawal and scoped cancellation. Run focused isolated checks. | Implemented with bootstrap 14, migration 0018 and isolated subject and administrator services. [Focused acceptance passed](tests/database/README.md#step-521-biometric-consent-and-template-smoke-check). |
-| 52.2 | Consolidated HTTPS and PostgreSQL acceptance for subject evidence, privacy, authorization, concurrency, rollback, safety and account-deletion compatibility. | Pending consolidated verification. |
+| 52.1 | Restricted database routines and typed FastAPI endpoints for verified consent, encrypted synthetic templates, withdrawal and scoped cancellation. Run focused isolated checks. | Implemented with bootstrap 14, migration 0018 and isolated subject and administrator services. Management approved 52.1 for isolated development. [Focused acceptance passed](tests/database/README.md#step-521-biometric-consent-and-template-smoke-check). |
+| 52.2 | Consolidated HTTPS and PostgreSQL acceptance for subject evidence, privacy, authorization, concurrency, rollback, safety and account-deletion compatibility. | [Passed on disposable PostgreSQL 17.12](tests/database/README.md#step-522-consolidated-biometric-consent-and-template-acceptance). Step 52 submitted for management completion approval. |
 
 Actual capture, recognition, liveness and production key custody remain separate.
 
@@ -259,3 +259,4 @@ Actual capture, recognition, liveness and production key custody remain separate
 | 2026-12-23 | Management approved Step 51 completion for development and isolated testing. Reviewed the historical roadmap and biometric architecture and proposed Step 52. | 50/180 completed. Step 52 scope and production gates remain pending. |
 | 2026-12-23 | Management approved Step 52 scope. Documented the consent evidence, encrypted template lifecycle, isolation and 52.1/52.2 delivery. | Design approval, implementation and testing pending. 50/180 completed. |
 | 2026-12-23 | Management approved Step 52 design for isolated development. Implemented biometric consent and synthetic template management in 52.1. | Step 52.2 pending. 50/180 completed. |
+| 2026-12-23 | Management approved 52.1 for isolated development. Consolidated 52.2 passed using synthetic identities and fixtures over protected HTTPS and disposable PostgreSQL. | Step 52 submitted for management completion approval. 50/180 completed. Production release gates remain open. |

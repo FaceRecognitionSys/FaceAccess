@@ -7,6 +7,7 @@ import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
+from types import SimpleNamespace
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from uuid import UUID, uuid4
@@ -111,16 +112,27 @@ def subject_provider(f, port, identities):
     control_peer.close()
     consent, child = start_worker(f.stack, port, "bio_consent", f.limiter)
     require(child != process_handle.pid, "Subject verification and consent mutation shared a process")
-    return PrivateClient(browser), PrivateClient(control), PrivateClient(consent)
+    return PrivateClient(browser), PrivateClient(control), PrivateClient(consent), process_handle
 
 
-def run(port, admin):
-    with api_fixture(port, admin, facilities=True, biometrics=True) as f:
+def run(port, admin, *, acceptance=None):
+    consolidated = acceptance is not None
+    with api_fixture(port, admin, facilities=True, biometrics=True, subscriptions=consolidated,
+                     permissions=consolidated, devices=consolidated) as f:
         first, second = [change(f, "users/create", 201, role_id=f.roles["Visitor"], first_name="Synthetic",
                          last_name=name, username=name) for name in ("consent-one", "consent-two")]
         uid, other = first["user_id"], second["user_id"]
         phrase, other_phrase = "Synthetic subject " + new_token(), "Synthetic second subject " + new_token()
-        browser, control, consent = subject_provider(f, port, {"first": (uid, phrase), "second": (other, other_phrase)})
+        accounts = {"first": (uid, phrase), "second": (other, other_phrase)}
+        additional = {}
+        if consolidated:
+            for name in ("race-one", "race-two"):
+                subject = change(f, "users/create", 201, role_id=f.roles["Visitor"], first_name="Synthetic",
+                                 last_name=name, username=name)
+                password = "Synthetic race subject " + new_token()
+                accounts[name] = (subject["user_id"], password)
+                additional[name] = subject
+        browser, control, consent, provider_process = subject_provider(f, port, accounts)
         origin, context = f.stack.enter_context(tls_server(partial(create_subject_consent_app, provider=browser, consent=consent), f.root))
         request = partial(subject_post, f, origin, context)
         require(control.call("authenticate", account="first", password=other_phrase) is None, "Wrong subject credential verified")
@@ -226,6 +238,8 @@ def run(port, admin):
         request("grant", expired, token, 403)
         fresh_consent = request("grant", evidence("grant"), token, 201)["consent_id"]
         sid = int(jwt.decode(f.token, options={"verify_signature": False})["sid"])
+        original = rows(f, """SELECT created_at,mfa_verified_at FROM faceaccess.auth_session
+            WHERE organization_id=%s AND session_id=%s""", f.org, sid)[0]
         f.observer.execute("""UPDATE faceaccess.auth_session SET created_at=clock_timestamp()-interval '6 minutes',
             mfa_verified_at=clock_timestamp()-interval '5 minutes 1 second' WHERE organization_id=%s AND session_id=%s""", (f.org, sid))
         f.call("biometrics/consents/list", user_id=uid)
@@ -238,6 +252,14 @@ def run(port, admin):
                (f.root / "postgres.log").read_text(encoding="utf-8", errors="replace"))
         print("52.1 passed: seven protected routes, independent subject proof, consent expiry and renewal, authenticated templates, "
               "withdrawal race, cancellation, account deletion, atomic audit and worker isolation", flush=True)
+        if consolidated:
+            f.observer.execute("""UPDATE faceaccess.auth_session SET created_at=%s,mfa_verified_at=%s
+                WHERE organization_id=%s AND session_id=%s""", (*original.values(), f.org, sid))
+            acceptance(f, SimpleNamespace(
+                uid=uid, first=first, consent_id=fresh_consent, token=token, credentials=accounts, other_token=other_token,
+                additional=additional, request=request, evidence=evidence, control=control,
+                provider_process=provider_process,
+            ))
 
 
 if __name__ == "__main__":

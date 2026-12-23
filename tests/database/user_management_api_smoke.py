@@ -85,17 +85,17 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissio
             identity_channel, pid = start_worker(stack, port, "device_identity", limiter)
             require(pid not in existing, "Device identity worker was not isolated")
             identity = PrivateClient(identity_channel)
-        biometric_key = None
+        biometric_key = biometric_custody_process = biometric_admin_channel = None
         if biometrics:
             SERVICE_LOGINS["bio_admin"] = "fa_step43_bio_admin"
             biometric_key = AESGCM.generate_key(bit_length=256)
             custody_client, custody_endpoint = mp.Pipe()
-            custody_process = stack.enter_context(process(biometric_key_provider,
+            biometric_custody_process = stack.enter_context(process(biometric_key_provider,
                 (custody_endpoint, biometric_key, "isolated-biometric")))
             custody_endpoint.close()
-            channel, pid = start_worker(stack, port, "bio_admin", limiter, key_channel=custody_client)
-            require(len({*existing, pid, custody_process.pid}) == len(existing)+2, "Biometric workloads overlap")
-            clients["biometric_management"] = PrivateClient(channel, response_limit=USER_ADMIN_RESPONSE_LIMIT)
+            biometric_admin_channel, pid = start_worker(stack, port, "bio_admin", limiter, key_channel=custody_client)
+            require(len({*existing, pid, biometric_custody_process.pid}) == len(existing)+2, "Biometric workloads overlap")
+            clients["biometric_management"] = PrivateClient(biometric_admin_channel, response_limit=USER_ADMIN_RESPONSE_LIMIT)
         origin, context = stack.enter_context(tls_server(partial(create_administrator_app, **clients), root))
         request = partial(post, origin, context)
         issued, refresh = request("login", {"organization": org, "username": "admin", "password": phrase, "code": otp.now()}, status=200)
@@ -119,6 +119,8 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissio
             device_admin_channel=channels.get("device"),
             device_identity_channel=identity_channel,
             biometric_key=biometric_key,
+            biometric_custody_process=biometric_custody_process,
+            biometric_admin_channel=biometric_admin_channel,
         )
 
 

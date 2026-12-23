@@ -787,3 +787,16 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 ```
 
 **Passed** on disposable PostgreSQL 17.12 and Python 3.11.9. The harness applied and safely reran the migration prefix through 0018, then stopped and removed the disposable cluster. It uses protected HTTPS and separate local provider, custody and worker channels. Test identities and embeddings are synthetic. The package exercises the seven routes, proof binding and replay, expiry and renewal, authenticated metadata binding, withdrawal and audit rollback, the observed enrollment wait on the tenant lock, scoped OPEN cancellation and the existing account deletion path. Consolidated 52.2 acceptance and production requirements remain separate.
+
+## Step 52.2 consolidated biometric consent and template acceptance
+
+**Passed** on disposable PostgreSQL 17.12 and Python 3.11.9. Add `-BiometricManagementAcceptance` to the 52.1 command. This package runs the shared focused fixture with isolated synthetic subject authentication, dedicated worker and custody channels, and protected HTTPS. Migration history through 0018 and safe reruns passed. The harness stopped and removed the disposable cluster and its generated credentials.
+
+| Area | Verified |
+|---|---|
+| HTTPS and authorization | All seven endpoints, strict models, stable 50-item cursors, isolated subject sessions, explicit policy confirmation, wrong proof and session denial, exact restricted service routine grants, foreign tenant denial and 23 forced-RLS application tables. |
+| Boundary and storage | Policy bytes and term persisted as accepted. Consent and template state at expiry-minus-one-microsecond and at expiry. Proof, consent and five-/15-minute MFA deadlines crossed during observed lock waits. Independent AES-256-GCM decryption verified 128 synthetic values and rejected altered associated fields. Metadata excluded ciphertext, key references and proof details. |
+| Concurrent transactions and preservation | Both committed enrollment/withdrawal and enrollment/deletion orderings across the package. Exact template and consent cancellation, legacy FACE fallback, preservation of password and manual commands, CLOSE/STOP, acknowledged and completed history, and emergency egress records. |
+| Failures and compatibility | Mandatory audit rollback, one successful retry followed by duplicate denial, database restart, custody process loss, subject provider loss with consent worker still available, administrator worker channel loss, live capability revocation during a lock wait and log/audit redaction. Reused earlier evidence and exercised current administrator session, role, user, facility, plan, permission and device routes. |
+
+Production consent assurance, real capture and recognition, liveness, key custody and rotation, retention, and physical entry and egress acceptance remain separate.

@@ -35,7 +35,8 @@ param(
     [switch]$PermissionManagementAcceptance,
     [switch]$DeviceManagementOnly,
     [switch]$DeviceManagementAcceptance,
-    [switch]$BiometricManagementOnly
+    [switch]$BiometricManagementOnly,
+    [switch]$BiometricManagementAcceptance
 )
 
 $ErrorActionPreference = 'Stop'
@@ -82,6 +83,9 @@ if ($DeviceManagementAcceptance -and -not $DeviceManagementOnly) {
 }
 if ([bool]$BiometricManagementOnly -ne ($ThroughMigration -eq 18) -or ($BiometricManagementOnly -and $RoleAdministrationAcceptance)) {
     throw 'Migration 0018 requires -BiometricManagementOnly and the isolated administrator harness.'
+}
+if ($BiometricManagementAcceptance -and -not $BiometricManagementOnly) {
+    throw 'Biometric management acceptance requires -BiometricManagementOnly.'
 }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
@@ -598,7 +602,13 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                 if ($BiometricManagementOnly) {
                     New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin'; facility_admin = 'faceaccess_facility_admin';
                         bio_admin = 'faceaccess_bio_admin'; bio_evidence = 'faceaccess_bio_evidence'; bio_consent = 'faceaccess_bio_consent' }
-                    & $ActivationPython -B tests/database/biometric_management_smoke.py $port $admin
+                    if ($BiometricManagementAcceptance) {
+                        New-ActivationTestLogins @{ subscription_admin = 'faceaccess_subscription_admin'; permission_admin = 'faceaccess_permission_admin';
+                            device_admin = 'faceaccess_device_admin'; device_identity = 'faceaccess_device_identity' }
+                        & $ActivationPython -B tests/database/biometric_management_acceptance.py $port $admin $PostgresBin
+                    } else {
+                        & $ActivationPython -B tests/database/biometric_management_smoke.py $port $admin
+                    }
                 } elseif ($DeviceManagementOnly) {
                     New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin'; facility_admin = 'faceaccess_facility_admin';
                         subscription_admin = 'faceaccess_subscription_admin'; permission_admin = 'faceaccess_permission_admin';
