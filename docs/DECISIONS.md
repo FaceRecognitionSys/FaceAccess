@@ -342,7 +342,7 @@ Validity fields are nullable `start_at`, `end_at`, `start_time`, and `end_time`.
 | 50.1 Database routines and backend implementation | Delivered scoped routines, typed routes, internal schedule evaluation and atomic cancellation/audit. [Focused HTTPS checks passed](../tests/database/README.md#step-501-access-permissions-and-schedules-https-smoke-check) on disposable PostgreSQL 17.12. |
 | 50.2 Consolidated acceptance testing | Passed through protected HTTPS and disposable PostgreSQL 17.12. Verified all six routes, strict validation and bounded lists, authorization at observed lock waits, schedule and dependency boundaries, stale-write denial, retained-term cancellation scope, history, audit rollback, outages and Step 44–49 compatibility. [Consolidated evidence](../tests/database/README.md#step-502-consolidated-access-permissions-and-schedules-api-acceptance) |
 
-Step 50 is submitted for management completion approval for development and isolated testing. Progress remains 48/180. Production DST policy, O14 dispatch revalidation, controller operation and independent hardware egress retain separate acceptance.
+Management accepted the consolidated Step 50.2 evidence at `1a3b6e8` and approved Step 50 completion for development and isolated testing only. The run verified all six endpoints, authorization and schedule boundaries, scoped cancellation, preserved safety and history, audit rollback and failure recovery. Progress is 49/180. Production DST policy, O14 dispatch revalidation, controller operation and independent hardware egress retain separate acceptance.
 
 ## Proposed administrator authentication and activation (O02, O10, O11)
 
@@ -481,3 +481,11 @@ All tests below are planned and must use synthetic users, factors, approval reco
 - [PostgreSQL constraints](https://www.postgresql.org/docs/17/ddl-constraints.html), [row security](https://www.postgresql.org/docs/17/ddl-rowsecurity.html), [explicit locking](https://www.postgresql.org/docs/17/explicit-locking.html) and [configuration settings](https://www.postgresql.org/docs/17/functions-admin.html#FUNCTIONS-ADMIN-SET).
 - [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), [Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html), [Multifactor Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html) and [Cryptographic Storage](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html).
 - [pgvector](https://github.com/pgvector/pgvector) and [OpenCV face detection and recognition](https://docs.opencv.org/4.x/d0/dd4/tutorial_dnn_face.html).
+
+## Step 51 proposed scope
+
+**Pending management scope approval.** Reuse the existing `device` table, tenant-aware access-point bindings, `manage_devices`, live administrator authorization, MFA freshness, forced RLS and tenant locks. Cover registration, listing, retrieval, metadata updates, retirement and credential revocation. Retire and register anew when reassigning a device so historical point bindings remain stable.
+
+Define short-lived, single-use enrollment authorization bound to the tenant, device, point and function. Verify credential proof of possession through a trusted channel, derive tenant context from verified registration and recheck inherited facility activity. Keep private keys outside PostgreSQL and record redacted audit evidence atomically. Verify cross-tenant denial, wrong-point and replay rejection, concurrent enrollment and revocation, and audit rollback with local test credentials.
+
+Production credential issuance and custody, trusted ingress, rotation and revocation operations, O14 dispatch revalidation, live entry, gate actuation and independent emergency egress retain separate acceptance.

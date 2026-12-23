@@ -10,12 +10,12 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 49 — Tenant Access Plans and Subscriptions API** (development and isolated testing only) |
-| Overall completion | **48 of 180 steps (26.67%)** |
-| Next step | **Step 50 — Tenant Access Permissions and Schedules API** |
-| Next task | Management review of Step 50 completion for development and isolated testing. |
+| Latest completed step | **Step 50 — Tenant Access Permissions and Schedules API** (development and isolated testing only) |
+| Overall completion | **49 of 180 steps (27.22%)** |
+| Next step | **Step 51 — Tenant Device Management and Secure Enrollment** (proposed) |
+| Next task | Management review of the proposed Step 51 scope. |
 
-The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–49 remain authoritative. The verified 40-step baseline plus Steps 42–49 gives 48 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
+The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–50 remain authoritative. The verified 40-step baseline plus Steps 42–50 gives 49 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
 
 ## Existing phase summary
 
@@ -175,7 +175,13 @@ Keep additive grants and default denial. Step 50 covers administrative configura
 | Substep | Deliverable | Status |
 |---|---|---|
 | 50.1 | Restricted database routines, typed FastAPI endpoints, protected audit and cancellation, and focused isolated checks. | Implemented with migration 0016 and bootstrap 12. Management approved isolated development. [Focused checks passed](tests/database/README.md#step-501-access-permissions-and-schedules-https-smoke-check). |
-| 50.2 | Consolidated HTTPS and PostgreSQL acceptance including schedule boundaries, dependencies, concurrency and rollback. | [Passed on disposable PostgreSQL 17.12](tests/database/README.md#step-502-consolidated-access-permissions-and-schedules-api-acceptance). Step 50 submitted for management completion approval. |
+| 50.2 | Consolidated HTTPS and PostgreSQL acceptance including schedule boundaries, dependencies, concurrency and rollback. | [Passed on disposable PostgreSQL 17.12](tests/database/README.md#step-502-consolidated-access-permissions-and-schedules-api-acceptance). Management approved completion for development and isolated testing. |
+
+## Step 51 — Tenant Device Management and Secure Enrollment
+
+**Proposed, pending management scope approval.** Historical Step 51 was Database repositories. Reuse the existing restricted database integration and advance the enrollment foundation for historical Step 137, Secure device authentication. Preserve the original 180-step numbering. [Proposed scope](docs/DECISIONS.md#step-51-proposed-scope)
+
+Manage tenant devices and enroll their credentials against existing access points. Verify proof of possession and scoped revocation with isolated fixtures. Physical entry and hardware acceptance remain separate.
 
 ## Production release gates
 
@@ -230,3 +236,4 @@ Keep additive grants and default denial. Step 50 covers administrative configura
 | 2026-12-23 | Management approved Step 50 scope. Documented grant operations, validity, dependencies, audit and cancellation, with two delivery substeps. | 48/180 completed. Implementation and acceptance remain pending. |
 | 2026-12-23 | Management approved the design for isolated development. Delivered Step 50.1 and passed focused HTTPS and PostgreSQL checks. | Step 50.2 consolidated acceptance pending. 48/180 completed. |
 | 2026-12-23 | Management approved 50.1 for isolated development. Consolidated 50.2 passed over protected HTTPS and disposable PostgreSQL. | Step 50 submitted for management completion approval. 48/180 completed. Production release gates remain open. |
+| 2026-12-23 | Recorded management approval of Step 50 based on the existing consolidated acceptance at 1a3b6e8. Reviewed the historical roadmap and approved device architecture and proposed Step 51. | 49/180 completed. Scope approval and production release gates remain pending. |
