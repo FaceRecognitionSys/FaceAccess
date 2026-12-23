@@ -12,8 +12,8 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 49 — Tenant Access Plans and Subscriptions API** (development and isolated testing only) |
 | Overall completion | **48 of 180 steps (26.67%)** |
-| Next step | **Proposed Step 50 — Tenant Access Permissions and Schedules API** |
-| Next task | Management review of the proposed Step 50 scope. |
+| Next step | **Step 50 — Tenant Access Permissions and Schedules API** |
+| Next task | Review the Step 50 design and begin 50.1 when authorized. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–49 remain authoritative. The verified 40-step baseline plus Steps 42–49 gives 48 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
 
@@ -166,11 +166,16 @@ Permission grants and schedules, device enrollment, entry decisions and physical
 | 49.1 | Restricted database routines, protected audit, typed FastAPI endpoints and focused isolated checks. | Implemented with migration 0015 and bootstrap 11. Management approved isolated development. [Focused checks passed](tests/database/README.md#step-491-access-plans-and-subscriptions-https-smoke-check). |
 | 49.2 | Consolidated HTTPS and PostgreSQL acceptance, including validity boundaries, concurrent renewals, retirement and rollback. | [Passed on disposable PostgreSQL 17.12](tests/database/README.md#step-492-consolidated-access-plans-and-subscriptions-api-acceptance). Management approved Step 49 completion for development and isolated testing. |
 
-## Proposed Step 50 — Tenant Access Permissions and Schedules API
+## Step 50 — Tenant Access Permissions and Schedules API
 
-Pending management scope approval. Historical Step 50 covered request and response schemas. Reuse existing API conventions and advance the permission management feature from historical Step 66. Cover FR11–FR14 with tenant-scoped listing, grants, edits, suspension and revocation for either a user or a plan in a zone. Support temporary and permanent grants, half-open validity periods, and optional daily windows in the location's IANA time zone, including overnight windows. Derive expiry without requiring a background job. Reuse the existing permission table, hierarchy, subscription terms and administrative authorization and audit controls.
+Management approved the scope. Historical Step 50 covered request and response schemas. Reuse existing API conventions and advance the permission management feature from historical Step 66. Cover FR11–FR14 with direct and plan-based grants, temporary and permanent schedules, and protected lifecycle operations on the existing tables. [Step 50 implementation design](docs/DECISIONS.md#step-50-implementation-design)
 
 Keep additive grants and default denial. Step 50 covers administrative configuration and isolated schedule verification. Live entry authorization, device enrollment, physical gate control and emergency-egress hardware acceptance retain their existing requirements.
+
+| Substep | Deliverable | Status |
+|---|---|---|
+| 50.1 | Restricted database routines, typed FastAPI endpoints, protected audit and cancellation, and focused isolated checks. | Pending implementation authorization |
+| 50.2 | Consolidated HTTPS and PostgreSQL acceptance including schedule boundaries, dependencies, concurrency and rollback. | Pending |
 
 ## Production release gates
 
@@ -222,3 +227,4 @@ Keep additive grants and default denial. Step 50 covers administrative configura
 | 2026-12-23 | Management approved the design for isolated development. Delivered 49.1 and passed focused HTTPS and PostgreSQL checks. | 49.2 consolidated acceptance pending. 47/180 completed. |
 | 2026-12-23 | Management approved 49.1 for isolated development. Consolidated 49.2 passed over protected HTTPS and disposable PostgreSQL. | Step 49 submitted for management completion approval. 47/180 completed. Production release requirements remain open. |
 | 2026-12-23 | Management approved Step 49 completion for development and isolated testing. Proposed Step 50 permission and schedule management after reviewing the historical roadmap and current schema. | 48/180 completed. Step 50 scope and production release gates remain pending. |
+| 2026-12-23 | Management approved Step 50 scope. Documented grant operations, validity, dependencies, audit and cancellation, with two delivery substeps. | 48/180 completed. Implementation and acceptance remain pending. |

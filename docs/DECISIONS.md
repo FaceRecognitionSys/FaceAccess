@@ -307,9 +307,40 @@ Plan responses include ID, descriptive and pricing fields, active/retired state 
 
 Management accepted the consolidated Step 49.2 evidence at `e2c2fe1` and approved Step 49 completion for development and isolated testing. Progress is 48/180. O07 production subscription semantics, production release gates, permission scheduling, device enrollment and physical entry authorization remain separate.
 
-## Proposed Step 50 scope
+## Step 50 implementation design
 
-Use the existing permission table and its user-or-plan constraint to configure tenant-scoped access grants and schedules. Historical Step 50 covered API schemas, and Step 66 listed the permission management API. Reuse the Step 44–49 administrator infrastructure and the existing user, plan, subscription and zone records. Require live `manage_access_permissions`, fresh MFA for changes, tenant-bound routines and atomic audit. Preserve history through suspension and revocation. Verify isolated schedule evaluation for temporary and permanent grants, exact expiry and overnight windows using the location's IANA zone. Production time-zone and daylight-saving policy, plan eligibility and physical entry checks retain separate requirements. Management scope approval is pending. [Roadmap proposal](../ROADMAP.md#proposed-step-50--tenant-access-permissions-and-schedules-api)
+**Management approved the scope.** Use the existing `permission` table for FR11–FR14 and reuse the Step 44–49 administrator infrastructure. Historical Step 50 covered API schemas and historical Step 66 listed the permission management API. This design covers administrative grants and schedule evaluation. Live entry authorization, device enrollment, physical gate control and production release gates retain separate acceptance.
+
+### FastAPI contract
+
+Use protected JSON POST routes under `/admin/access-permissions/`. Every body includes `organization`. Writes require a nonzero `request_id`. Existing-row writes also require `permission_id` and `expected_updated_at`.
+
+| Route suffix | Request fields beyond the common fields | Success |
+|---|---|---|
+| `create` | `zone_id`, exactly one of `user_id` or `plan_id`, and validity fields | 201 with grant |
+| `list` | Optional cursor `after` (default 0), `zone_id`, `user_id`, `plan_id`, stored `status` and derived period-state filters | 200 with up to 50 ID-ordered `items` and nullable `next_after` |
+| `get` | `permission_id` | 200 with grant, including retained inactive or expired rows |
+| `update` | Full replacement of validity fields. Grant scope, zone and stored status are fixed here. | 200 with updated grant |
+| `suspend`, `revoke` | Existing-row write fields only | 200 with updated grant |
+
+Validity fields are nullable `start_at`, `end_at`, `start_time`, and `end_time`. Require offset-aware RFC 3339 absolute times and paired local wall-clock times from midnight through the last representable instant before `24:00`. Preserve microseconds, require increasing finite absolute bounds when both are present, and reject equal daily bounds. Validate strict positive bigint IDs (cursor 0 allowed), nonzero UUIDs and known enums. Reject unknown fields and the simultaneous use of both subject filters. Return grant and subject IDs, zone, validity fields, stored status, derived period state, effective zone time zone, grant actor, and creation and revision timestamps. Reuse bounded bodies and redacted 422/413, 403 for authorization, dependency and stale-state denial, 429 for admission and 503 for temporary failures.
+
+### Validity and dependencies
+
+- At one database instant after locking, apply `[start_at,end_at)` with null bounds unbounded. A null end supports permanent access. Derive `SCHEDULED`, `CURRENT` or `EXPIRED` for active rows and preserve `SUSPENDED` or `REVOKED` as overriding states. These are administrative period states. Expiry requires no job or stored-status rewrite.
+- Null daily bounds mean all day. Convert an authoritative instant to wall-clock time using the zone's current location IANA name from the accepted facility contract. A same-day window includes its start and excludes its end. An overnight window matches at or after its start or before its end. For isolated testing use actual local wall-clock time: repeated fall-back instants each match the same local rule, and skipped spring-forward times never occur. Invalid zone data fails closed for schedule evaluation. Production DST policy remains open.
+- Validate the live tenant, zone and ancestor location, and the active, undeleted user or plan for creation and edits. Plan grants may be configured before assignment. For an isolated subject eligibility check, a plan grant applies only with a current active same-tenant subscription to the active plan. Grants are additive. One valid direct or plan grant suffices for the permission portion of an access decision. When no valid grant exists or dependencies cannot be verified, deny. The later entry path also checks point, device and proof before issuing or dispatching a command.
+- Edits preserve subject and zone and record changes in the audit trail. Suspend an active grant and revoke an active or suspended grant. These reductions remain available for inactive dependencies. Preserve revoked rows and existing references and provide no hard-delete or reactivation route in this slice.
+
+### Restricted writes, cancellation and audit
+
+- Reuse protected HTTPS, bearer, origin/CSRF and admission controls. A dedicated worker executes fixed permission routines with a non-login owner, minimal column grants and forced RLS. Require live `manage_access_permissions`, the fifteen-minute read MFA window and five-minute write freshness. Reuse the tenant advisory lock before user, plan, facility and dependent row locks. Compare the expected revision, recheck authorization before commit, and write protected audit with actor, scope IDs, changed fields, state and cancellation count. Allow one successful mutation per tenant/request and roll back grant, queue and receipt changes together.
+- A change to the validity of a previously active grant, its suspension or its revocation invalidates potentially affected **unacknowledged pending automatic entry OPEN** commands. Under the same lock, match the tenant and zone through the point, and match the access-log subject to the direct user or to a user with a retained term for the plan whose interval covers the command's request time. Use the existing tenant-aware references. The queue has no permission ID, so treat those matched commands conservatively and require a fresh decision under the later dispatcher. An alternate valid grant remains available for that decision. Commands with missing proof fail closed at dispatch. Preserve manual overrides, CLOSE/STOP, acknowledged and finalized outcomes, other tenants and zones, and independent local emergency egress. Automatic expiry is enforced by future dispatch revalidation and its command deadlines, alongside O14 hardware acceptance.
+
+| Delivery | Acceptance |
+|---|---|
+| 50.1 Database routines and backend implementation | Add scoped routines, typed routes, schedule evaluation and atomic cancellation/audit. Run focused HTTPS and disposable PostgreSQL checks. |
+| 50.2 Consolidated acceptance testing | Verify tenant, MFA and capability boundaries, direct versus plan grants, exact validity, daily/overnight and DST boundaries, subscription/facility dependencies, concurrency, scoped cancellation, history, rollback and Steps 44–49 compatibility. Submit isolated results for management review. |
 
 ## Proposed administrator authentication and activation (O02, O10, O11)
 
