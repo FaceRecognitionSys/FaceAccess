@@ -10,12 +10,12 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 50 — Tenant Access Permissions and Schedules API** (development and isolated testing only) |
-| Overall completion | **49 of 180 steps (27.22%)** |
-| Next step | **Step 51 — Tenant Device Management and Secure Enrollment** (scope and design approved) |
-| Next task | Management review of Step 51 completion for development and isolated testing. |
+| Latest completed step | **Step 51 — Tenant Device Management and Secure Enrollment** (development and isolated testing only) |
+| Overall completion | **50 of 180 steps (27.78%)** |
+| Next step | **Step 52 — Biometric Consent and Face-Template Management** (proposed) |
+| Next task | Management review of the proposed Step 52 scope. |
 
-The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–50 remain authoritative. The verified 40-step baseline plus Steps 42–50 gives 49 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
+The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–51 remain authoritative. The verified 40-step baseline plus Steps 42–51 gives 50 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
 
 ## Existing phase summary
 
@@ -184,9 +184,13 @@ Keep additive grants and default denial. Step 50 covers administrative configura
 | Substep | Deliverable | Status |
 |---|---|---|
 | 51.1 | Restricted database routines and typed FastAPI endpoints for device lifecycle, single-use enrollment with mutual TLS proof, revocation, scoped cancellation and audit. Run focused isolated checks. | Implemented in bootstrap 13, migration 0017 and the isolated FastAPI services. Management approved 51.1 for isolated development. [Focused acceptance passed](tests/database/README.md#step-511-device-lifecycle-and-enrollment-smoke-check). |
-| 51.2 | Consolidated HTTPS, mutual TLS and PostgreSQL acceptance for tenant isolation, authorization, concurrency, revocation, history and failure recovery. | [Passed on disposable PostgreSQL 17.12](tests/database/README.md#step-512-consolidated-device-management-acceptance). Step 51 submitted for management completion approval. |
+| 51.2 | Consolidated HTTPS, mutual TLS and PostgreSQL acceptance for tenant isolation, authorization, concurrency, revocation, history and failure recovery. | [Passed on disposable PostgreSQL 17.12](tests/database/README.md#step-512-consolidated-device-management-acceptance). Management approved completion for development and isolated testing. |
 
 Production credential infrastructure, physical hardware, live entry authorization and actuation retain separate acceptance.
+
+## Step 52 — Biometric Consent and Face-Template Management
+
+**Proposed, pending management scope approval.** Historical Step 52 covered business logic services. Bring forward the consent and secure storage work from historical Steps 78 and 80 using the existing tables and backend controls. [Proposed scope](docs/DECISIONS.md#step-52-proposed-scope)
 
 ## Production release gates
 
@@ -245,3 +249,4 @@ Production credential infrastructure, physical hardware, live entry authorizatio
 | 2026-12-23 | Management approved Step 51 scope. Defined the device lifecycle, isolated mutual TLS enrollment, restricted permissions and 51.1/51.2 delivery. | Design approval, implementation and testing pending. 49/180 completed. |
 | 2026-12-23 | Management approved Step 51 design for isolated development. Implemented the device lifecycle and mTLS enrollment in 51.1. | Step 51.2 pending. 49/180 completed. |
 | 2026-12-23 | Management approved 51.1 for isolated development. Consolidated 51.2 passed over protected HTTPS, mutual TLS and disposable PostgreSQL. | Step 51 submitted for management completion approval. 49/180 completed. Production release gates remain open. |
+| 2026-12-23 | Management approved Step 51 completion for development and isolated testing. Reviewed the historical roadmap and biometric architecture and proposed Step 52. | 50/180 completed. Step 52 scope and production gates remain pending. |
