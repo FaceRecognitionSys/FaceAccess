@@ -29,7 +29,8 @@ param(
     [switch]$UserManagementApiAcceptance,
     [switch]$FacilityManagementOnly,
     [switch]$FacilityManagementAcceptance,
-    [switch]$SubscriptionManagementOnly
+    [switch]$SubscriptionManagementOnly,
+    [switch]$SubscriptionManagementAcceptance
 )
 
 $ErrorActionPreference = 'Stop'
@@ -58,6 +59,9 @@ if ($FacilityManagementAcceptance -and -not $FacilityManagementOnly) {
 }
 if ([bool]$SubscriptionManagementOnly -ne ($ThroughMigration -eq 15) -or ($SubscriptionManagementOnly -and $RoleAdministrationAcceptance)) {
     throw 'Migration 0015 requires -SubscriptionManagementOnly and the isolated administrator harness.'
+}
+if ($SubscriptionManagementAcceptance -and -not $SubscriptionManagementOnly) {
+    throw 'Subscription management acceptance requires -SubscriptionManagementOnly.'
 }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
@@ -560,7 +564,11 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                 New-ActivationTestLogins @{ role_admin = 'faceaccess_role_admin' }
                 if ($SubscriptionManagementOnly) {
                     New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin'; facility_admin = 'faceaccess_facility_admin'; subscription_admin = 'faceaccess_subscription_admin' }
-                    & $ActivationPython -B tests/database/subscription_management_api_smoke.py $port $admin
+                    if ($SubscriptionManagementAcceptance) {
+                        & $ActivationPython -B tests/database/subscription_management_api_acceptance.py $port $admin $PostgresBin
+                    } else {
+                        & $ActivationPython -B tests/database/subscription_management_api_smoke.py $port $admin
+                    }
                 } elseif ($FacilityManagementOnly) {
                     New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin'; facility_admin = 'faceaccess_facility_admin' }
                     if ($FacilityManagementAcceptance) {

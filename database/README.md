@@ -206,3 +206,5 @@ Supply the optional `subscription_management` private client to the existing adm
 | `admin_subscription_change` | Operation (`create`, `renew`, `suspend` or `revoke`), request UUID, term ID, expected revision, user ID, plan ID, start, end, explicit open-term closure flag |
 
 The worker supplies nulls for unused fields. Reads return an exact record or an ID-ordered page. Completed writes return a record; denied routines return SQL NULL. Calculate finite terms from elapsed UTC days for fixed-duration plans. Reads derive expiry from the half-open interval and preserve stored status. Renewal appends terms, retaining historical references and using the existing overlap constraint for non-revoked terms. After an uncertain response, read current authorized state before retrying a mutation. [API and period contracts](../docs/DECISIONS.md#step-49-implementation-design)
+
+Consolidated acceptance verified the half-open validity boundaries, rejection of conflicting assignments and stale renewals, protected audit rollback and redacted temporary failures. [Step 49.2 evidence](../tests/database/README.md#step-492-consolidated-access-plans-and-subscriptions-api-acceptance)

@@ -14,7 +14,7 @@ from role_administration_smoke import permission_denied
 from user_management_api_smoke import api_fixture
 
 
-def run(port, admin):
+def run(port, admin, *, acceptance=None):
     with api_fixture(port, admin, facilities=True, subscriptions=True) as f:
         org, db = f.org, f.observer
         claims = jwt.decode(f.token, options={"verify_signature": False})
@@ -123,15 +123,18 @@ def run(port, admin):
         require(expired_view["status"] == "ACTIVE" and expired_view["derived_state"] == "EXPIRED"
                 and [item["user_access_plan_id"] for item in expired_items] == [old_id, expired],
                 "Expiry required a status rewrite or returned incorrect history")
+        tables = db.execute("""SELECT count(*) AS n,bool_and(relrowsecurity AND relforcerowsecurity) AS forced FROM pg_class
+            WHERE relnamespace='faceaccess'::regnamespace AND relkind='r' AND relname<>'schema_migrations'""").fetchone()
+        require(tables == {"n": 23, "forced": True}, "Application relations or forced RLS changed")
+        if acceptance is not None:
+            acceptance(f, binding, uid)
+            return
         db.execute("""UPDATE faceaccess.auth_session SET created_at=clock_timestamp()-interval '6 minutes',
             mfa_verified_at=clock_timestamp()-interval '5 minutes 1 second' WHERE organization_id=%s AND session_id=%s""",
             (org, binding[1]))
         call("access-plans/list")
         change("subscriptions/create", 403, user_id=uid, plan_id=open_pid)
         change("access-plans/create", 403, **dict(fields, name="Too late"))
-        tables = db.execute("""SELECT count(*) AS n,bool_and(relrowsecurity AND relforcerowsecurity) AS forced FROM pg_class
-            WHERE relnamespace='faceaccess'::regnamespace AND relkind='r' AND relname<>'schema_migrations'""").fetchone()
-        require(tables == {"n": 23, "forced": True}, "Application relations or forced RLS changed")
         print("49.1 passed: protected HTTPS plans, assignments and term lifecycle, exact prices, expiry, tenant isolation, MFA and atomic audit", flush=True)
 
 

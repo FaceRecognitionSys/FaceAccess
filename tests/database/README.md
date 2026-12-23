@@ -705,4 +705,21 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 - An injected late renewal audit failure rolled back both closure of an open predecessor and insertion of its successor. A safe retry produced one success receipt bound to predecessor and successor.
 - Checked authenticated cross-service and direct table denials, foreign plan denial, current session and write MFA freshness, and exercised existing login, role, user and facility endpoints. The first run's audit validator function mismatch was corrected in the new migration and the focused suite reran successfully.
 
-Step 49.2 remains the consolidated acceptance run, including concurrent renewals and exact boundary coverage. Payment processing, permission schedules, entry authorization and physical hardware are outside this run.
+The consolidated package below reuses the focused plan and subscription workflow and the existing administrator fixtures.
+
+## Step 49.2 consolidated access plans and subscriptions API acceptance
+
+**Passed on 2026-12-23** with Python 3.11.9 and PostgreSQL 17.12 on a disposable loopback cluster. The harness verified 23 forced-RLS application tables and unchanged prior migration history on reruns through 0015. It stopped and removed the cluster and generated credentials. The RLS probe and the comparison of SQL and HTTPS timestamp representations were corrected before the final run. Application code, grants and migration files were unchanged.
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 15 -AdministratorLoginOnly -RoleAdministrationOnly -SubscriptionManagementOnly -SubscriptionManagementAcceptance -ActivationPython (Get-Command python).Source
+```
+
+| Acceptance area | Isolated evidence |
+|---|---|
+| API, pricing and tenant isolation | Exercised all 11 HTTPS endpoints, strict validation, bounded plan and term pagination, literal search, exact decimal bounds and currency format. Verified foreign records, mismatched sessions, narrow routine grants, isolated context on a reused connection and the user-lock policy's write denial. |
+| Validity and live authority | Verified the instant at each half-open validity boundary and its adjacent microsecond with the same database evaluator. Observed actual HTTPS transitions from scheduled to current to expired without a stored status rewrite, plus renewal after expiry. Observed five- and fifteen-minute MFA expiry and JWT expiry during real advisory-lock waits. Capability removal revoked the original session. An isolated session fixture then showed plan authority remained distinct from subscription authority. |
+| Renewal, overlap and history | Separate authenticated database transactions held the tenant lock while HTTPS assignment and renewal queued. Losers were denied and the resulting term boundaries and history were preserved. Reused the finite renewal, indefinite closure, active and suspended overlap, and late renewal-audit rollback checks. Confirmed a suspended future dependency blocked retirement until revoked. |
+| Faults, audit and compatibility | Explicit retirement rollback, injected mandatory renewal-audit failure, unique successful correlation and generic replay denial. Verified no partial mutation or success receipt after a controlled database stop/restart, safe retry, and a redacted worker-channel failure while the facilities worker remained available. Checked audit and PostgreSQL logs for synthetic canaries and exercised the existing activation, login, role, user and facilities paths. |
+
+Step 49 management completion approval is pending. O07 production semantics and release gates remain open. Permission schedules, device enrollment, entry authorization and physical gate control remain separate.

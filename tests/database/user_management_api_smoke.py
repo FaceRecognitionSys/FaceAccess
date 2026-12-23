@@ -73,14 +73,15 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False):
             facility_channel, fpid = start_worker(stack, port, "facility_admin", limiter)
             require(fpid not in {ppid, mpid, spid, apid, wpid, key_process.pid}, "Facilities worker not isolated")
             clients["facility_management"] = PrivateClient(facility_channel, response_limit=USER_ADMIN_RESPONSE_LIMIT)
+        subscription_channel = None
         if subscriptions:
             SERVICE_LOGINS["subscription_admin"] = "fa_step43_subscription_admin"
-            channel, subscription_pid = start_worker(stack, port, "subscription_admin", limiter)
+            subscription_channel, subscription_pid = start_worker(stack, port, "subscription_admin", limiter)
             existing = {ppid, mpid, spid, apid, wpid, key_process.pid}
             if facilities:
                 existing.add(fpid)
             require(subscription_pid not in existing, "Subscription worker not isolated")
-            clients["subscription_management"] = PrivateClient(channel, response_limit=USER_ADMIN_RESPONSE_LIMIT)
+            clients["subscription_management"] = PrivateClient(subscription_channel, response_limit=USER_ADMIN_RESPONSE_LIMIT)
         origin, context = stack.enter_context(tls_server(partial(create_administrator_app, **clients), root))
         request = partial(post, origin, context)
         issued, refresh = request("login", {"organization": org, "username": "admin", "password": phrase, "code": otp.now()}, status=200)
@@ -98,7 +99,7 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False):
             observer=observer, stack=stack, root=root, directory=target["data"], org=org, subject=subject, foreign=foreign,
             roles=roles, phc=phc, phrase=phrase, key=key, key_ref=key_ref, key_process=key_process, worker=worker,
             clients=clients, origin=origin, context=context, request=request, call=call, token=token, refresh=refresh,
-            limiter=limiter, now=now, facility_channel=facility_channel,
+            limiter=limiter, now=now, facility_channel=facility_channel, subscription_channel=subscription_channel,
         )
 
 

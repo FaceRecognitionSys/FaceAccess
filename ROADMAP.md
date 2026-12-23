@@ -13,7 +13,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 | Latest completed step | **Step 48 — Tenant Facilities Management API** (development and isolated testing only) |
 | Overall completion | **47 of 180 steps (26.11%)** |
 | Next step | **Step 49 — Tenant Access Plans and Subscriptions API** |
-| Next task | Run the 49.2 consolidated access-plan and subscription API acceptance package when authorized. |
+| Next task | Management review of Step 49 completion for development and isolated testing. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–48 remain authoritative. The verified 40-step baseline plus Steps 42–48 gives 47 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
 
@@ -163,8 +163,8 @@ Permission grants and schedules, device enrollment, entry decisions and physical
 
 | Substep | Deliverable | Status |
 |---|---|---|
-| 49.1 | Restricted database routines, protected audit, typed FastAPI endpoints and focused isolated checks. | Implemented with migration 0015 and bootstrap 11. [Focused checks passed](tests/database/README.md#step-491-access-plans-and-subscriptions-https-smoke-check). |
-| 49.2 | Consolidated HTTPS and PostgreSQL acceptance, including validity boundaries, concurrent renewals, retirement and rollback. | Pending |
+| 49.1 | Restricted database routines, protected audit, typed FastAPI endpoints and focused isolated checks. | Implemented with migration 0015 and bootstrap 11. Management approved isolated development. [Focused checks passed](tests/database/README.md#step-491-access-plans-and-subscriptions-https-smoke-check). |
+| 49.2 | Consolidated HTTPS and PostgreSQL acceptance, including validity boundaries, concurrent renewals, retirement and rollback. | [Passed on disposable PostgreSQL 17.12](tests/database/README.md#step-492-consolidated-access-plans-and-subscriptions-api-acceptance). Step 49 submitted for management approval. |
 
 ## Production release gates
 
@@ -214,3 +214,4 @@ Permission grants and schedules, device enrollment, entry decisions and physical
 | 2026-12-23 | Management approved Step 48 completion for development and isolated testing. Proposed Step 49 access-plan and subscription APIs using the recovered roadmap and existing schema. | 47/180 completed. Step 49 scope and production gates remain pending. |
 | 2026-12-23 | Management approved Step 49 scope. Documented API, renewal, validity, retirement and authorization contracts and the 49.1/49.2 delivery plan. | 47/180 completed. Implementation and consolidated acceptance remain pending. |
 | 2026-12-23 | Management approved the design for isolated development. Delivered 49.1 and passed focused HTTPS and PostgreSQL checks. | 49.2 consolidated acceptance pending. 47/180 completed. |
+| 2026-12-23 | Management approved 49.1 for isolated development. Consolidated 49.2 passed over protected HTTPS and disposable PostgreSQL. | Step 49 submitted for management completion approval. 47/180 completed. Production release requirements remain open. |

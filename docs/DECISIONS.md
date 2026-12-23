@@ -275,7 +275,7 @@ Management accepted the consolidated Step 48.2 evidence at `437a84d` and approve
 
 ## Step 49 implementation design
 
-**Management approved the design for isolated development.** Step 49.1 is implemented and passed focused checks. Migration 0015 and bootstrap 11 reuse `access_plan`, `user_access_plan` and the Step 44–48 administrator app for FR08–FR10. Historical Step 49 covered database models, and historical Steps 64–65 listed these APIs. The implemented isolated defaults carry O07 forward for production review. Payment processing, permission schedules, device enrollment, entry authorization and physical gate control remain separate.
+**Management approved the design and Step 49.1 implementation for isolated development.** Migration 0015 and bootstrap 11 reuse `access_plan`, `user_access_plan` and the Step 44–48 administrator app for FR08–FR10. Historical Step 49 covered database models, and historical Steps 64–65 listed these APIs. The implemented isolated defaults carry O07 forward for production review. Payment processing, permission schedules, device enrollment, entry authorization and physical gate control remain separate.
 
 ### FastAPI contract
 
@@ -303,7 +303,9 @@ Plan responses include ID, descriptive and pricing fields, active/retired state 
 | Delivery | Acceptance |
 |---|---|
 | 49.1 Database routines and backend implementation | Delivered scoped routines, protected audit and typed FastAPI routes using the existing tables. Verified finite and indefinite renewal, overlap denial, expiry, price checks, retirement, privileges and atomic rollback through isolated HTTPS and disposable PostgreSQL 17.12. [Focused evidence](../tests/database/README.md#step-491-access-plans-and-subscriptions-https-smoke-check) |
-| 49.2 Consolidated acceptance testing | Verify tenant and capability denial, live MFA, CRUD and assignment, validity and expiry boundaries, finite and indefinite renewal, non-revoked overlap and real concurrent writes, dependency-sensitive retirement, history, rollback and Steps 44–48 compatibility. Submit isolated results for management completion review. |
+| 49.2 Consolidated acceptance testing | Passed through protected HTTPS and disposable PostgreSQL 17.12. Verified all 11 routes, exact price and validity boundaries, both renewal paths, non-revoked overlap and observed concurrent writes, dependency-sensitive retirement, live MFA and privilege denial, fault recovery and protected audit, and Step 44–48 compatibility. [Consolidated evidence](../tests/database/README.md#step-492-consolidated-access-plans-and-subscriptions-api-acceptance) |
+
+Step 49 is submitted for management completion approval for development and isolated testing. Progress remains 47/180. O07 production subscription semantics, production release gates, permission scheduling, device enrollment and physical entry authorization remain separate.
 
 ## Proposed administrator authentication and activation (O02, O10, O11)
 
