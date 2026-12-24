@@ -13,16 +13,17 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
 from unittest.mock import patch
+from uuid import uuid4
 
 from backend.activation_crypto import VerificationUnavailable
 from backend.capture_supervisor import CaptureOutcome, CaptureSupervisor
-from backend.frame_capture import LocalCameraSource, SyntheticFrameSource
+from backend.frame_capture import LocalCameraSource, SyntheticChallengeSource, SyntheticFrameSource
 from backend.recognition_pipeline import _PreinitializedCapture
 
 import cv2
 import numpy as np
 
-from synthetic_faces import portrait
+from synthetic_faces import portrait, turned_portrait
 
 
 def blank():
@@ -82,6 +83,27 @@ class SourceFactory:
         return ObservedSource(self.frames)
 
 
+@dataclass(frozen=True)
+class ObservedChallengeFactory:
+    closed: object
+    reads: object
+
+    def __call__(self):
+        fixture = self
+
+        class ObservedChallenge(SyntheticChallengeSource):
+            def read(self):
+                with fixture.reads.get_lock():
+                    fixture.reads.value += 1
+                return super().read()
+
+            def close(self):
+                super().close()
+                fixture.closed.set()
+
+        return ObservedChallenge(portrait, turned_portrait, portrait)
+
+
 class CameraAdapterTests(unittest.TestCase):
     def test_physical_camera_is_disabled_by_default(self):
         with patch("backend.frame_capture.cv2.VideoCapture") as camera:
@@ -131,7 +153,7 @@ class CaptureTests(unittest.TestCase):
 
     def test_preinitialized_capture_uses_a_fresh_source_and_frame_budget_each_time(self):
         closed, reads = self.context.Event(), self.context.Value("i", 0)
-        source = SourceFactory((blank, blurred, blank, portrait), closed=closed, reads=reads)
+        source = ObservedChallengeFactory(closed, reads)
         capture = _PreinitializedCapture(source, self.models)
         self.addCleanup(capture.worker.close)
         self.assertEqual(capture.worker.call("ready", time.monotonic()+8, None), {"ready": True})
@@ -140,9 +162,9 @@ class CaptureTests(unittest.TestCase):
         pid = capture.worker._process.pid
         for attempt in range(1, 3):
             closed.clear()
-            result = capture.capture(None, deadline=time.monotonic()+5)
-            self.assertIs(result.outcome, CaptureOutcome.NO_FACE)
-            self.assertIsNone(result.payload)
+            result = capture.capture(None, deadline=time.monotonic()+5, attempt=uuid4().hex, binding="1"*64)
+            self.assertIs(result.outcome, CaptureOutcome.CHALLENGE_PASSED)
+            self.assertEqual(len(result.payload), 512)
             self.assertTrue(closed.is_set())
             self.assertEqual(reads.value, 3*attempt)
             self.assertEqual(capture.worker._process.pid, pid)

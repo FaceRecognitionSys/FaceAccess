@@ -47,6 +47,7 @@ class FaceOutcome(str, Enum):
 class AlignmentResult:
     outcome: FaceOutcome
     crop: np.ndarray | None = field(default=None, repr=False, compare=False)
+    geometry: np.ndarray | None = field(default=None, repr=False, compare=False)
 
 
 @dataclass(frozen=True)
@@ -152,10 +153,10 @@ class FaceAlignment:
             return AlignmentResult(FaceOutcome.INVALID_INPUT)
         return self._align(encoded, size)
 
-    def align_frame(self, frame: np.ndarray) -> AlignmentResult:
+    def align_frame(self, frame: np.ndarray, *, include_geometry: bool = False) -> AlignmentResult:
         if not _valid_frame(frame):
             return AlignmentResult(FaceOutcome.INVALID_INPUT)
-        return self._align(frame)
+        return self._align(frame, include_geometry=include_geometry)
 
     def embed(self, alignment: AlignmentResult) -> EmbeddingResult:
         if (not isinstance(alignment, AlignmentResult) or not isinstance(alignment.outcome, FaceOutcome)
@@ -176,7 +177,8 @@ class FaceAlignment:
         finally:
             _CPU_SLOT.release()
 
-    def _align(self, source: bytes | np.ndarray, png_size: tuple[int, int] | None = None) -> AlignmentResult:
+    def _align(self, source: bytes | np.ndarray, png_size: tuple[int, int] | None = None, *,
+               include_geometry: bool = False) -> AlignmentResult:
         if self._detector is None or self._aligner is None or not _CPU_SLOT.acquire(blocking=False):
             return AlignmentResult(FaceOutcome.UNAVAILABLE)
         try:
@@ -211,7 +213,7 @@ class FaceAlignment:
             gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
             if cv2.Laplacian(gray, cv2.CV_64F).var() < 50:
                 return AlignmentResult(FaceOutcome.POOR_QUALITY)
-            return AlignmentResult(FaceOutcome.ALIGNED, crop)
+            return AlignmentResult(FaceOutcome.ALIGNED, crop, face[:14] if include_geometry else None)
         except cv2.error:
             return AlignmentResult(FaceOutcome.UNAVAILABLE)
         finally:

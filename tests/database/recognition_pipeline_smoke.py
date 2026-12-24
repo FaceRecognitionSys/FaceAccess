@@ -25,7 +25,7 @@ from biometric_management_smoke import change, rows
 from device_management_smoke import device_call
 from facial_recognition_smoke import camera_listener, grant_consent
 from terminal_password_smoke import enroll_terminal
-from tests.vision.synthetic_faces import portrait
+from tests.vision.synthetic_faces import challenge_frames, portrait, turned_portrait
 from user_management_api_smoke import api_fixture
 
 
@@ -178,6 +178,32 @@ def blocked_pipe_cleanup():
         worker.close()
 
 
+def static_turn(_direction):
+    return portrait()
+
+
+def reversed_turn(direction):
+    return turned_portrait("LEFT" if direction == "RIGHT" else "RIGHT")
+
+
+def missing_return():
+    return None
+
+
+def challenge_denials(f, models, camera, options, key):
+    fixtures = (
+        (challenge_frames(turn=static_turn), "INCONCLUSIVE"),
+        (challenge_frames(turn=reversed_turn), "SUSPECTED_PRESENTATION_ATTACK"),
+        (challenge_frames(recenter=missing_return), "INCONCLUSIVE"),
+    )
+    for frames, outcome in fixtures:
+        with isolated_recognition(models, frames, db_options=options, keys={(f.org, "recognition-fixture"): key}) as pipeline:
+            with patch.object(pipeline._custody, "call") as match:
+                result = pipeline.recognize(camera)
+                require(result == RecognitionResult(outcome), "Rejected challenge returned the wrong status")
+                match.assert_not_called()
+
+
 def run(port, admin):
     blocked_pipe_cleanup()
     SERVICE_LOGINS["recognition_reader"] = "fa_step43_recognition_reader"
@@ -194,7 +220,7 @@ def run(port, admin):
         options = worker_options(port, "recognition_reader", "592")
         spawn = mp.get_context("spawn")
         entered, hold = spawn.Event(), spawn.RawValue("b", False)
-        sources = (partial(controlled_frame, entered, hold),)
+        sources = challenge_frames(baseline=partial(controlled_frame, entered, hold))
         bound_insert = [partial(insert_template, f, key, subject, consent, reference.payload)
                         for subject, consent in zip(subjects, consents)]
         expected = RecognitionResult("MATCH", (f.org, subjects[0]))
@@ -219,6 +245,7 @@ def run(port, admin):
             with isolated_recognition(models, sources, db_options=options, keys={}) as unavailable:
                 require(unavailable.recognize(camera) == RecognitionResult("UNAVAILABLE"),
                         "Custody failure released a recognition result")
+            challenge_denials(f, models, camera, options, key)
 
         require(rows(f, "SELECT count(*) AS n FROM faceaccess.gate_command") == [{"n": 0}]
                 and rows(f, "SELECT count(*) AS n FROM faceaccess.access_log") == [{"n": 0}],

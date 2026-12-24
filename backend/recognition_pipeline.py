@@ -1,19 +1,23 @@
 """Private synthetic recognition composition with a single attempt deadline."""
 
 import base64
+import json
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from functools import partial
+from hashlib import sha256
 from multiprocessing import get_context
 from threading import Lock
 from time import monotonic
+from uuid import uuid4
 
 from .activation_crypto import VerificationUnavailable
 from .activation_runtime import PrivateClient
 from .capture_supervisor import CaptureOutcome, CaptureResult, run_preinitialized_capture
 from .device_tls import DevicePeer
-from .frame_capture import SyntheticFrameSource
+from .frame_capture import SyntheticChallengeSource
+from .head_turn import HEAD_TURN_POLICY
 from .recognition_custody import RECOGNITION_REQUEST_LIMIT, recognition_custody_provider
 from .recognition_reader import RECOGNITION_SNAPSHOT_LIMIT, run_recognition_reader
 
@@ -150,8 +154,11 @@ class _RecognitionPipeline:
         if snapshot is None or snapshot["status"] != "READY":
             return RecognitionResult("UNAVAILABLE")
 
-        captured = self._capture.capture(cancel, deadline=deadline)
-        if captured.outcome is not CaptureOutcome.CAPTURED:
+        attempt = uuid4().hex
+        binding = sha256(json.dumps((attempt, verified, snapshot["point_id"], snapshot["snapshot"],
+                                     HEAD_TURN_POLICY, deadline), separators=(",", ":")).encode()).hexdigest()
+        captured = self._capture.capture(cancel, deadline=deadline, attempt=attempt, binding=binding)
+        if captured.outcome is not CaptureOutcome.CHALLENGE_PASSED:
             return RecognitionResult(captured.outcome.value)
         try:
             matched = self._custody.call("match", deadline, cancel, org=peer.organization,
@@ -178,13 +185,22 @@ class _PreinitializedCapture:
         self.worker = _RecognitionWorker(run_preinitialized_capture, (source_factory, models),
                                          request_limit=256, response_limit=1024)
 
-    def capture(self, cancel, *, deadline):
-        result = self.worker.call("capture", deadline, cancel, deadline=deadline)
-        outcome = CaptureOutcome(result["outcome"])
-        if outcome is CaptureOutcome.CAPTURED:
-            payload = base64.b64decode(result["embedding"], validate=True)
-            if len(payload) == 512:
+    def capture(self, cancel, *, deadline, attempt, binding):
+        result = self.worker.call("challenge", deadline, cancel, deadline=deadline, attempt=attempt, binding=binding)
+        try:
+            if result["attempt"] != attempt or result["binding"] != binding:
+                raise ValueError("Unbound capture reply")
+            outcome = CaptureOutcome(result["outcome"])
+            if outcome is CaptureOutcome.CHALLENGE_PASSED:
+                payload = base64.b64decode(result["embedding"], validate=True)
+                if len(payload) != 512 or set(result) != {"outcome", "attempt", "binding", "embedding"}:
+                    raise ValueError("Invalid challenge output")
                 return CaptureResult(outcome, payload)
+            if (outcome not in {CaptureOutcome.INCONCLUSIVE, CaptureOutcome.SUSPECTED_PRESENTATION_ATTACK,
+                                CaptureOutcome.UNAVAILABLE, CaptureOutcome.TIMED_OUT}
+                    or set(result) != {"outcome", "attempt", "binding"}):
+                raise ValueError("Invalid challenge outcome")
+        except (KeyError, TypeError, ValueError):
             outcome = CaptureOutcome.UNAVAILABLE
         if outcome in {CaptureOutcome.UNAVAILABLE, CaptureOutcome.TIMED_OUT}:
             self.worker.close()
@@ -196,7 +212,7 @@ def isolated_recognition(models, frames, *, db_options, keys):
     """Run trusted synthetic sources with separate reader and custody processes."""
     reader = _RecognitionWorker(run_recognition_reader, db_options, response_limit=RECOGNITION_SNAPSHOT_LIMIT)
     custody = _RecognitionWorker(recognition_custody_provider, keys, request_limit=RECOGNITION_REQUEST_LIMIT)
-    capture = _PreinitializedCapture(partial(SyntheticFrameSource, tuple(frames)), models)
+    capture = _PreinitializedCapture(partial(SyntheticChallengeSource, *frames), models)
     try:
         startup_deadline = monotonic()+8
         reader.start()

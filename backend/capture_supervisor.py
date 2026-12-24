@@ -1,28 +1,37 @@
 """Run bounded, process-isolated capture for enrollment and recognition."""
 
 import base64
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
+from math import isfinite
 from multiprocessing import get_context
 from multiprocessing.connection import Connection, wait
 from pathlib import Path
+from secrets import choice
 from threading import Event, Lock
 from time import monotonic
 
 from .activation_runtime import serve
 from .face_alignment import FaceAlignment, FaceOutcome, _verified_models
 from .frame_capture import FrameSource
+from .head_turn import HeadObservation, has_neutral_return, turn_status
 
 _CAPTURE_SECONDS = 5.0
 _FRAME_LIMIT = 3
 _PAYLOAD_BYTES = 512
 _MESSAGE_BYTES = _PAYLOAD_BYTES + 32
 _CAPTURE_SLOT = Lock()
+_ATTEMPT_ID = re.compile(r"[a-f0-9]{32}")
+_ATTEMPT_BINDING = re.compile(r"[a-f0-9]{64}")
 
 
 class CaptureOutcome(str, Enum):
     CAPTURED = "CAPTURED"
+    CHALLENGE_PASSED = "CHALLENGE_PASSED"
+    SUSPECTED_PRESENTATION_ATTACK = "SUSPECTED_PRESENTATION_ATTACK"
+    INCONCLUSIVE = "INCONCLUSIVE"
     INVALID_INPUT = "INVALID_INPUT"
     UNAVAILABLE = "UNAVAILABLE"
     NO_FRAME = "NO_FRAME"
@@ -78,11 +87,62 @@ def _capture(source: FrameSource, load_pipeline: Callable[[], FaceAlignment], de
     return CaptureResult(last)
 
 
-def _capture_attempt(source_factory, load_pipeline, deadline):
+def _capture_challenge(source, load_pipeline, deadline):
+    if monotonic() >= deadline:
+        return CaptureResult(CaptureOutcome.TIMED_OUT)
+    source.open()
+    pipeline = load_pipeline()
+    observations = []
+    sampled_at = -1.0
+    direction = None
+    for position in range(_FRAME_LIMIT):
+        if monotonic() >= deadline:
+            return CaptureResult(CaptureOutcome.TIMED_OUT)
+        frame = source.read()
+        now = monotonic()
+        if frame is None or now <= sampled_at:
+            return CaptureResult(CaptureOutcome.INCONCLUSIVE)
+        if now >= deadline:
+            return CaptureResult(CaptureOutcome.TIMED_OUT)
+        sampled_at = now
+        aligned = pipeline.align_frame(frame, include_geometry=True)
+        del frame
+        if aligned.outcome is not FaceOutcome.ALIGNED:
+            outcome = CaptureOutcome.UNAVAILABLE if aligned.outcome is FaceOutcome.UNAVAILABLE else CaptureOutcome.INCONCLUSIVE
+            return CaptureResult(outcome)
+        observation = HeadObservation.from_face(aligned.geometry)
+        if observation is None:
+            return CaptureResult(CaptureOutcome.INCONCLUSIVE)
+        observations.append(observation)
+        if position == 0:
+            if not observation.neutral:
+                return CaptureResult(CaptureOutcome.INCONCLUSIVE)
+            if monotonic() >= deadline:
+                return CaptureResult(CaptureOutcome.TIMED_OUT)
+            direction = choice(("LEFT", "RIGHT"))
+            source.prompt(direction)
+        elif position == 1:
+            status = turn_status(observations[0], observation, direction)
+            if status != "DIRECTED":
+                return CaptureResult(CaptureOutcome(status))
+        else:
+            if not has_neutral_return(*observations):
+                return CaptureResult(CaptureOutcome.INCONCLUSIVE)
+            if monotonic() >= deadline:
+                return CaptureResult(CaptureOutcome.TIMED_OUT)
+            feature = pipeline.embed(aligned)
+            if feature.outcome is FaceOutcome.EMBEDDED:
+                return CaptureResult(CaptureOutcome.CHALLENGE_PASSED, feature.payload)
+            return CaptureResult(CaptureOutcome.UNAVAILABLE)
+        del aligned
+    return CaptureResult(CaptureOutcome.INCONCLUSIVE)
+
+
+def _capture_attempt(source_factory, load_pipeline, deadline, capture=_capture):
     try:
         source = source_factory()
         try:
-            result = _capture(source, load_pipeline, deadline)
+            result = capture(source, load_pipeline, deadline)
         finally:
             source.close()
     except Exception:
@@ -118,13 +178,15 @@ def run_preinitialized_capture(connection, options):
             return pipeline
         return FaceAlignment._from_verified_models(*artifacts)
 
-    def dispatch(operation, *, deadline=None):
-        if operation == "ready" and deadline is None:
+    def dispatch(operation, *, deadline=None, attempt=None, binding=None):
+        if operation == "ready" and deadline is None and attempt is None and binding is None:
             return {"ready": True}
-        if operation != "capture" or deadline is None:
+        if (operation != "challenge" or type(deadline) not in (float, int) or not isfinite(deadline)
+                or not isinstance(attempt, str) or not _ATTEMPT_ID.fullmatch(attempt)
+                or not isinstance(binding, str) or not _ATTEMPT_BINDING.fullmatch(binding)):
             return None
-        result = _capture_attempt(source_factory, load_pipeline, deadline)
-        response = {"outcome": result.outcome.value}
+        result = _capture_attempt(source_factory, load_pipeline, deadline, _capture_challenge)
+        response = {"outcome": result.outcome.value, "attempt": attempt, "binding": binding}
         if result.payload is not None:
             response["embedding"] = base64.b64encode(result.payload).decode("ascii")
         return response

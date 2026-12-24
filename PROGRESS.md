@@ -1,8 +1,8 @@
 # FaceAccess — Project Progress
 
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-25
 
-**Current phase:** Functional backend development | **Implementation status:** Tenant-scoped recognition approved for isolated development through Step 59 | **Production readiness:** Pending.
+**Current phase:** Functional backend development | **Implementation status:** Isolated head-turn challenge implemented in Step 60.1 | **Production readiness:** Pending.
 
 ## Verified roadmap checkpoint
 
@@ -10,8 +10,9 @@
 |---|---|
 | Latest completed step | **Step 59 — Tenant-Scoped Facial Recognition** (development and isolated testing only) |
 | Overall progress | **58/180 steps completed (32.22%), 122 remaining** |
-| Next step | **Step 60 — Isolated Liveness and Presentation-Attack Detection. Scope approved and design awaiting management review.** |
-| Verification baseline | Fetched GitHub `development` at `4f08c9e` with zero divergence. Management approved Step 59 completion for isolated development and testing only. |
+| Next step | **Step 60 — Isolated Liveness and Presentation-Attack Detection. Step 60.2 next.** |
+| Verification baseline | Fetched GitHub `development` at `4595282` with zero divergence. Management approved the isolated Step 60 implementation design at that commit. |
+| Step 60.1 evidence | [Focused head-turn checks](tests/database/README.md#step-601-focused-isolated-head-turn-checks) passed on disposable PostgreSQL 17.12, with 28 vision checks and enrollment and terminal password authorization regressions. |
 | Step 59.1 evidence | [Focused reader and custody checks](tests/database/README.md#step-591-recognition-reader-and-custody-smoke-check) passed on disposable PostgreSQL 17.12 and Python 3.11.9. The Step 58.2 enrollment smoke regression also passed. |
 | Step 59.2 evidence | [Focused pipeline checks](tests/database/README.md#step-592-recognition-pipeline-smoke-check) passed on disposable PostgreSQL 17.12, along with the Step 58.2 and Step 54.1 regressions and all 23 vision checks. |
 | Step 59.3 evidence | [Consolidated functional checks](tests/database/README.md#step-593-consolidated-recognition-acceptance) passed. [Optimized serial benchmark](tests/vision/README.md#preinitialized-capture-worker-rerun) delivered p95 of 401.892, 345.291 and 489.273 ms for 1, 100 and 1,000 templates. All 300 timed attempts matched and all 25 vision tests passed. Each benchmark group met the isolated two-second NFR01 target. |
@@ -59,7 +60,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 | Implemented | Migrations 0001–0023, all 23 application tables, forced RLS, isolated facial enrollment, restricted onboarding, private activation and device enrollment flows, separate activation and administrator login worker boundaries, and isolated role, user, facility, plan, subscription and permission management HTTPS routes. |
 | Tested | Initial environment and API as confirmed by the project manager. Disposable PostgreSQL 17.12 migration and privilege suites, isolated activation and consolidated 44.2, 45.2, 46.2 and [47.2](tests/database/README.md#step-472-consolidated-tenant-user-management-api-acceptance) passed. |
 | Approved | The 23-entity architecture, decisions D01–D15 and completion of the [Step 43 specification](docs/Step43ActivationSpecification.md) for development and isolated testing only. Management approved [Step 44 completion](docs/DECISIONS.md#step-44-implementation-design), [Step 45 completion](docs/DECISIONS.md#step-45-implementation-design) and [Step 46 completion](docs/DECISIONS.md#step-46-implementation-design) for isolated development. |
-| Proposed / pending approval | Step 60 implementation design awaits management approval. O01 liveness, O04 recognition calibration and capacity, production scheduling, O07 subscription semantics, O02/O10/O11, O14 dispatch revalidation and deployment policies remain open. |
+| Proposed / pending approval | Step 60.2 consolidated isolated acceptance and timing remain pending. O01 production liveness, O04 recognition calibration and capacity, production scheduling, O07 subscription semantics, O02/O10/O11, O14 dispatch revalidation and deployment policies remain open. |
 | Postponed | Passkeys and persistent pgvector similarity searching. General login/directory lookup, session issuance and recovery deferred from Step 43 by D15. |
 | Pending | External provider assurance and production deployment requirements, including live platform proof and delivery, approved KMS and trusted time, deployed ingress and workload isolation. Production session settings, recovery, future protected mutations and the remaining application and hardware work retain their existing status. [Open decisions](docs/DECISIONS.md#open-decisions). |
 
@@ -124,7 +125,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Management review of the Step 60 implementation design.** After approval, begin 60.1 private challenge and fail-closed integration. 60.2 consolidates isolated testing and timing. Production custody, deployed capture, liveness, calibration, live biometric authorization, dispatch revalidation and physical gate acceptance remain open. [Step 60 design](docs/DECISIONS.md#step-60-implementation-design)
+**Exact next task — Step 60.2 consolidated isolated liveness acceptance and benchmarking.** Reuse focused results and run the remaining challenge, privacy and concurrency checks. Repeat the full path benchmark at 1, 100 and 1,000 encrypted templates against NFR01. Production custody, deployed capture, liveness assurance, calibration, live biometric authorization, dispatch revalidation and physical gate acceptance remain open. [Step 60 design](docs/DECISIONS.md#step-60-implementation-design)
 
 ## Change log
 
@@ -236,3 +237,4 @@ The approved plan originally estimated 8–13 engineer-days of isolated delivery
 | 2026-12-24 | Fetched development at 4113472 and recorded management acceptance of the functional evidence. Preinitialized isolated capture with pinned model verification and fresh native inference state per attempt. All 25 vision checks, focused and consolidated recognition checks, Step 58.2 enrollment and Step 54.1 password authorization passed. The complete 300-attempt serial benchmark met the isolated two-second p95 target in all three groups. Disposable database clusters were removed. Step 59 remains pending management approval. 57/180 confirmed. |
 | 2026-12-24 | Fetched development at `4f08c9e`. Recorded isolated Step 59 completion from prior functional acceptance, 25 vision passes and 300/300 timed matches below the two-second p95 target in all groups. Proposed Step 60 after reviewing FR19 and the historical roadmap. Documentation checked. No tests rerun. 58/180 confirmed. |
 | 2026-12-24 | Fetched development at `3a41b3b` with zero divergence and recorded isolated Step 60 scope approval. Compared active RGB, passive RGB and additional sensors. Documented attempt binding, fail-closed behavior, synthetic checks and latency criteria. Documentation checked. No implementation or tests run. 58/180 confirmed. |
+| 2026-12-25 | Fetched development at `4595282` and recorded Step 60 design approval. Implemented the private challenge and verified focused recognition, snapshot revalidation, enrollment and password authorization with disposal of all test clusters. Two legacy capture checks timed out during parallel testing and all 28 vision checks passed in the serial rerun with the same deadlines. Step 60.2 next. 58/180 confirmed. |

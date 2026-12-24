@@ -972,3 +972,18 @@ The benchmark exposed a cleanup defect after a large custody exchange timed out.
 The latency follow-up reran `-RecognitionPipelineOnly` and `-RecognitionConsolidated acceptance` using the preinitialized capture worker. The focused checks observed capture and database cancellation, fail-closed dependencies, and a stalled source competing with database lock time for the same five-second budget. A timed-out or cancelled capture worker was reaped and replaced before a fresh attempt succeeded. Consolidated acceptance again passed all eight lifecycle orderings, restart and history preservation. The shortened expiry fixture verified the revalidation query was still waiting when consent expired, before releasing the tenant lock. All 25 vision checks passed, including unverified artifact rejection before source opening and a fresh source, three-read limit and cleanup on consecutive jobs. [Capture design and timings](../vision/README.md#preinitialized-capture-worker-rerun)
 
 The existing Step 58.2 enrollment smoke check through 0023 and Step 54.1 terminal password/access decision smoke check through 0020 also passed on separate disposable PostgreSQL 17.12 clusters. All test clusters were removed.
+
+## Step 60.1 focused isolated head-turn checks
+
+Use the pinned Python and synthetic vision environment. The focused database harness reuses the authenticated test camera, restricted reader and disposable key custody.
+
+```powershell
+& $visionPython -B -m unittest discover -s tests/vision -v
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 24 -AdministratorLoginOnly -RoleAdministrationOnly -FacialRecognitionOnly -RecognitionPipelineOnly -ActivationPython $visionPython
+```
+
+The focused PostgreSQL 17.12 run passed with the pinned YuNet and SFace models. The procedural neutral, prompted turn and neutral return reached matching. Static, wrong-direction and missing-return fixtures suppressed custody calls and returned bounded failures. Snapshot revalidation, timeout, cancellation, outage recovery and non-queuing admission passed through the challenge-integrated entry point. No access decision or gate command was created. Consolidated presentation-attack acceptance and performance measurement belong to 60.2.
+
+The Step 58.2 enrollment and Step 54.1 terminal password authorization smoke checks passed on separate disposable PostgreSQL clusters. Production liveness accuracy, accessibility and latency with human response remain open.
+
+All 28 vision checks passed in the serial run. Two legacy capture checks hit their deadline during the initial overlapping run. The serial rerun kept the original deadlines and verified both synthetic turn directions, provisional geometry boundaries, continuity, three reads per passing challenge and rejection of stale or substituted private replies. All disposable clusters were removed.

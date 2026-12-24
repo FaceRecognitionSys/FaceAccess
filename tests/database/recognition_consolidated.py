@@ -33,7 +33,7 @@ from biometric_management_smoke import change, rows, subject_provider
 from facial_enrollment_smoke import confirm
 from facial_recognition_smoke import grant_consent
 from recognition_pipeline_smoke import assert_stale, controlled_frame, enroll_camera, insert_template, wait_for_query
-from tests.vision.synthetic_faces import portrait
+from tests.vision.synthetic_faces import challenge_frames, portrait
 from user_management_api_smoke import api_fixture
 
 
@@ -86,7 +86,7 @@ def benchmark(f, port, models, key, payload, counts):
         with patch.dict(os.environ), patch("backend.recognition_pipeline.recognition_custody_provider", timed_custody):
             os.environ.pop("PGPASSFILE", None)
             start = time.perf_counter()
-            with isolated_recognition(models, (portrait,), db_options=options, keys=keys) as pipeline:
+            with isolated_recognition(models, challenge_frames(), db_options=options, keys=keys) as pipeline:
                 startup = (time.perf_counter()-start)*1000
                 samples = defaultdict(list)
                 for component, method, label in ((pipeline._reader, "call", None),
@@ -179,7 +179,8 @@ def acceptance(f, port, models, camera, key, payload, admin, pg_bin):
         location_time_zone,result,authentication_method,liveness_result,request_id)
         SELECT organization_id,access_point_id,clock_timestamp(),'UTC','GRANTED','PASSWORD','NOT_APPLICABLE',%s
         FROM faceaccess.device WHERE organization_id=%s AND device_id=%s RETURNING *""", uuid4(), f.org, camera.device)
-    with isolated_recognition(models, (partial(controlled_frame, entered, hold),), db_options=options, keys=keys) as pipeline:
+    frames = challenge_frames(baseline=partial(controlled_frame, entered, hold))
+    with isolated_recognition(models, frames, db_options=options, keys=keys) as pipeline:
         for (action, first), (user, phrase) in fixtures.items():
             uid = user["user_id"]
             token = control.call("authenticate", account=user["username"], password=phrase)["token"]

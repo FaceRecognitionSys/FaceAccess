@@ -71,3 +71,26 @@ class SyntheticFrameSource:
 
     def close(self) -> None:
         self._pending = None
+
+
+class SyntheticChallengeSource(SyntheticFrameSource):
+    """Deliver an isolated prompt only to the trusted procedural turn fixture."""
+
+    def __init__(self, baseline, turn, recenter):
+        super().__init__((baseline, self._turn_frame, recenter))
+        self._respond = turn
+        self._direction = None
+
+    def prompt(self, direction: str) -> None:
+        if self._direction is not None or direction not in {"LEFT", "RIGHT"}:
+            raise ValueError("Invalid synthetic challenge prompt")
+        self._direction = direction
+
+    def _turn_frame(self) -> np.ndarray:
+        if self._direction is None:
+            raise OSError("Synthetic challenge prompt unavailable")
+        return self._respond(self._direction)
+
+    def close(self) -> None:
+        self._direction = None
+        super().close()

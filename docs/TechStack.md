@@ -87,7 +87,7 @@ Step 58.2 connects synthetic capture to independent subject verification and a s
 
 ## Step 60 isolated liveness design
 
-The proposed active RGB challenge uses the pinned YuNet five-point landmarks, OpenCV, NumPy and standard-library randomness in the existing supervised capture worker. The isolated design requires no additional model, paid service, GPU or depth/IR hardware. Preserve existing model hashes and licenses. The prompt adapter is private and uses synthetic fixtures. A passive RGB model remains an option subject to exact weight licensing, provenance, independent evaluation and measured CPU cost. [Step 60 implementation design](DECISIONS.md#step-60-implementation-design)
+The isolated active RGB challenge uses the pinned YuNet five-point landmarks, OpenCV, NumPy and standard-library randomness in the existing supervised capture worker. It requires no additional model, paid service, GPU or depth/IR hardware. Existing model hashes and licenses apply. The private prompt adapter delivers a direction to a procedural fixture after a neutral baseline. This geometry check belongs to isolated development. A passive RGB model remains an option subject to exact weight licensing, provenance, independent evaluation and measured CPU cost. [Step 60 implementation design](DECISIONS.md#step-60-implementation-design)
 
 ## Pending Decisions
 

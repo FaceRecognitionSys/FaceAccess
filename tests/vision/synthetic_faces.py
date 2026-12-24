@@ -51,3 +51,16 @@ def portrait() -> np.ndarray:
     cv2.polylines(frame, [np.array([(294, 318), (306, 320), (320, 321), (335, 320), (346, 318)])],
                   False, (74, 84, 132), 2, cv2.LINE_AA)
     return frame
+
+
+def turned_portrait(direction: str) -> np.ndarray:
+    """Deform the procedural fixture to exercise the signed landmark contract."""
+    frame = portrait()
+    x, y = np.meshgrid(np.arange(frame.shape[1], dtype=np.float32), np.arange(frame.shape[0], dtype=np.float32))
+    sign = 1 if direction == "RIGHT" else -1
+    shift = sign*65*np.exp(-((x-320)/73)**2-((y-265)/56)**2)
+    return cv2.remap(frame, x-shift, y, cv2.INTER_LINEAR)
+
+
+def challenge_frames(baseline=portrait, turn=turned_portrait, recenter=portrait):
+    return baseline, turn, recenter
