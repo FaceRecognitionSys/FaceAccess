@@ -655,4 +655,10 @@ Statistics, exports, retention changes and gate history are outside Step 55. Pro
 
 The isolated 55.1 implementation uses bootstrap 17 and migration 0021. The two routines preserve the existing log tables and use independent capabilities. The protected read receipts contain no filter values, cursors or returned records. Management approved 55.1 for isolated development. [Focused checks](../tests/database/README.md#step-551-administrator-history-smoke-check)
 
-Consolidated 55.2 passed, including independent viewing capabilities, substituted cursors, post-lock MFA expiry, typed response rejection, bounded indexed queries, receipt rollback, logout and database and worker recovery. Step 55 is submitted for management completion approval. Existing production release gates remain open. [Consolidated acceptance](../tests/database/README.md#step-552-consolidated-administrator-history-acceptance)
+Consolidated 55.2 passed, including independent viewing capabilities, substituted cursors, post-lock MFA expiry, typed response rejection, bounded indexed queries, receipt rollback, logout and database and worker recovery. Management accepted the evidence at `b65c175` and approved Step 55 completion for development and isolated testing only. Progress is 54/180. Existing production release gates remain open. [Consolidated acceptance](../tests/database/README.md#step-552-consolidated-administrator-history-acceptance)
+
+## Proposed Step 56 scope
+
+**Pending management scope approval.** Historical Step 56 role-based authorization was delivered in Step 45. Advance the Statistics API from historical Step 68 for FR28 and the future FR31 dashboard. Propose tenant-scoped, read-only totals and time series of granted and denied authorization decisions over bounded date ranges. Allow a bounded breakdown by access point or authentication method. Preserve anonymized attempts in aggregate counts and define bucket time zones and exact interval boundaries in the design.
+
+Reuse `access_log`, tenant RLS, live administrator sessions and `view_access_logs`. Return aggregates without individual identities or audit metadata. Keep authorization decision counts distinct from physical passage or gate outcomes. The Step 55 history routes, dashboard UI, exports and production release gates retain their existing scope.
