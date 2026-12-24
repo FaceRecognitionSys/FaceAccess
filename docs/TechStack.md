@@ -69,6 +69,8 @@ Pin the two full-precision ONNX files to OpenCV Zoo revision `48b10fa505aeb51fbd
 
 Provision actual LFS objects from the pinned revision outside the source tree. Check the full local files against the expected byte counts and hashes before loading them from a trusted read-only directory. Reject pointer text or unexpected bytes. Keep normal inference local without network fetching. Step 57.1 verified the upstream notices, downloaded the full artifacts, matched both local file sizes and checksums, and loaded both models on CPU. [Step 57 implementation design](DECISIONS.md#step-57-implementation-design)
 
+Step 57.2 verified native SFace feature extraction on the same CPU slot and NumPy cosine scoring of bounded tenant-scoped synthetic candidates. The normalized 512-byte little-endian embedding payload fits the existing Step 52 encrypted template contract. The compatibility tests reuse the activation dependencies and encrypt-only fixture custody. This introduces no additional runtime vision dependencies. [Focused vision checks](../tests/vision/README.md#focused-step-572-results)
+
 ## Notification Integration
 
 - Use one notification service with email and WhatsApp delivery adapters. A PostgreSQL-backed job table and background worker are proposed for durable asynchronous processing; the worker must not block physical access decisions.

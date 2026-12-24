@@ -1,4 +1,4 @@
-"""Offline CPU face detection and alignment on synthetic fixtures."""
+"""Offline CPU face detection, alignment and feature extraction on synthetic fixtures."""
 
 import os
 from dataclasses import dataclass, field
@@ -14,6 +14,8 @@ os.environ["OPENCV_IO_MAX_IMAGE_PIXELS"] = str(_MAX_PIXELS)
 
 import cv2
 import numpy as np
+
+from .face_matching import encode_embedding
 
 _MAX_PNG_BYTES = 2 * 1024 * 1024
 _PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -33,6 +35,7 @@ _SFACE = (
 
 class FaceOutcome(str, Enum):
     ALIGNED = "ALIGNED"
+    EMBEDDED = "EMBEDDED"
     INVALID_INPUT = "INVALID_INPUT"
     UNAVAILABLE = "UNAVAILABLE"
     NO_FACE = "NO_FACE"
@@ -44,6 +47,12 @@ class FaceOutcome(str, Enum):
 class AlignmentResult:
     outcome: FaceOutcome
     crop: np.ndarray | None = field(default=None, repr=False, compare=False)
+
+
+@dataclass(frozen=True)
+class EmbeddingResult:
+    outcome: FaceOutcome
+    payload: bytes | None = field(default=None, repr=False, compare=False)
 
 
 def _verified_model(directory: Path, artifact: tuple[str, int, str]) -> np.ndarray:
@@ -105,7 +114,7 @@ def _usable_face(face: np.ndarray, width: int, height: int) -> bool:
 
 
 class FaceAlignment:
-    """Owns the verified CPU models and returns crops only to local callers."""
+    """Owns the verified CPU models and returns biometric material only to local callers."""
 
     def __init__(self, detector: cv2.FaceDetectorYN | None, aligner: cv2.FaceRecognizerSF | None):
         self._detector = detector
@@ -141,6 +150,25 @@ class FaceAlignment:
         if not _valid_frame(frame):
             return AlignmentResult(FaceOutcome.INVALID_INPUT)
         return self._align(frame)
+
+    def embed(self, alignment: AlignmentResult) -> EmbeddingResult:
+        if (not isinstance(alignment, AlignmentResult) or not isinstance(alignment.outcome, FaceOutcome)
+                or alignment.outcome is FaceOutcome.EMBEDDED):
+            return EmbeddingResult(FaceOutcome.INVALID_INPUT)
+        if alignment.outcome is not FaceOutcome.ALIGNED:
+            return EmbeddingResult(alignment.outcome)
+        crop = alignment.crop
+        if not _valid_frame(crop) or crop.shape[:2] != (_CROP_SIZE, _CROP_SIZE):
+            return EmbeddingResult(FaceOutcome.INVALID_INPUT)
+        if self._aligner is None or not _CPU_SLOT.acquire(blocking=False):
+            return EmbeddingResult(FaceOutcome.UNAVAILABLE)
+        try:
+            feature = self._aligner.feature(np.ascontiguousarray(crop))
+            return EmbeddingResult(FaceOutcome.EMBEDDED, encode_embedding(feature))
+        except (cv2.error, ValueError):
+            return EmbeddingResult(FaceOutcome.UNAVAILABLE)
+        finally:
+            _CPU_SLOT.release()
 
     def _align(self, source: bytes | np.ndarray, png_size: tuple[int, int] | None = None) -> AlignmentResult:
         if self._detector is None or self._aligner is None or not _CPU_SLOT.acquire(blocking=False):
