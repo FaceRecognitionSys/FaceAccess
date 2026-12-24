@@ -917,3 +917,16 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 | Backward compatibility | Rerun the Step 52 consolidated biometric suite and the existing vision tests. Use real terminal mutual TLS to obtain password-based authorization for the same subject before and after biometric lifecycle changes. Compare prior decision rows and check that no dashboard session or gate command is created. |
 
 Two test-fixture corrections were required. The timed-out source no longer waits on a shared condition that could wait for acknowledgement from a terminated child. The redaction check treats the Step 53 setup evidence UUID as an authorized protected audit reference and still checks the subject token and password as secrets. Both corrections were verified on a fresh disposable cluster.
+
+## Step 59.3 planned recognition acceptance
+
+Use the existing disposable PostgreSQL harness, synthetic users and enrolled test cameras in independent tenants, disposable tenant keys and the pinned vision fixtures. These checks are pending implementation.
+
+| Area | Required evidence |
+|---|---|
+| Identity and database access | Verify certificate-derived tenant and camera identity, wrong device type, expired or retired identity, inactive parent facilities, cross-tenant substitution, exact routine grants, forced RLS and cleared context after connection reuse. |
+| Eligible set and custody | Cover empty, single, 1,000 and 1,001 eligible templates and verify overflow returns no partial set. Exercise legacy unbound rows, wrong purpose, affected policy, expired consent, corrupted envelopes and substitutions of tenant, subject, consent, binding UUID, profile and key reference. |
+| Concurrency | With separate authenticated transactions, observe the tenant-lock wait in both orderings against withdrawal, renewal, removal and account deletion. Check consent expiry immediately before and at the deadline and after a lock wait. Exercise competitor insertion and removal, including an unchanged best subject. |
+| Failures and boundaries | Test cancellation, bounded admission, timeouts and database or custody restart; verify no result is released from stale work. Inspect bounded internal responses and diagnostics for data disclosure. Verify password fallback and existing history and confirm that recognition issues no sessions, authorization proofs, decisions or gate commands. |
+
+Reuse verified Step 52, Step 57 and Step 58 evidence where the contracts are unchanged. [Implementation design](../../docs/DECISIONS.md#step-59-implementation-design), [performance plan](../vision/README.md#step-593-planned-recognition-performance-check)

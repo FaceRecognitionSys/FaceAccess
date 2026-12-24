@@ -35,6 +35,8 @@ See the [approved development specification](../docs/Step43ActivationSpecificati
 
 ## Implementation and review
 
+Step 59.1 plans an additive bootstrap and migration for private recognition reads under forced RLS. Reuse the existing tables, tenant locks and authenticated device boundary. Register only the implemented and tested migration in the manifest and preserve prior checksums. [Step 59 design](../docs/DECISIONS.md#step-59-implementation-design), [planned grants](PrivilegeMatrix.md#planned-step-59-recognition-privileges)
+
 - Use contiguous four-digit numbers and descriptive names. Append completed files to the manifest in order. Preserve applied filenames and contents and append a new migration for corrections. Checksums cover UTF-8 SQL with line endings normalized to LF so Windows checkouts are consistent.
 - Put table-local foreign keys, checks and indexes in the table's migration when their dependencies are available. Keep pre-security tables inaccessible to runtime roles. The runner batches pending transactional SQL and writes history atomically. Any nontransactional operations require a separately reviewed deployment step.
 - Keep the migration history table as owner-only infrastructure, outside the 23 application tables. Preserve it in backups and avoid manual history edits.
