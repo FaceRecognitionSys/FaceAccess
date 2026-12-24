@@ -73,7 +73,7 @@ Step 57.2 verified native SFace feature extraction on the same CPU slot and NumP
 
 Step 57.3 verified the isolated synthetic pipeline on the pinned Windows CPU stack. The benchmark records per-stage latency, cold model loading and end-to-end p50 and p95 for 1, 100 and 1,000 templates. The highest warmed end-to-end p95 was 108.428 ms. Production model calibration and deployment capacity remain open. [Consolidated benchmark](../tests/vision/README.md#step-573-consolidated-acceptance-and-cpu-benchmark)
 
-The Step 58 design reuses the pinned vision stack behind a supervised, single-slot capture worker. Automated acceptance uses deterministic synthetic frame sources and exercises failure and cleanup without requiring physical camera access. Production camera backend qualification and capture validation remain open. [Step 58 implementation design](DECISIONS.md#step-58-implementation-design)
+Step 58.1 reuses the pinned vision stack behind a supervised, single-slot capture worker. Its OpenCV local camera adapter is disabled by default. Deterministic synthetic sources exercise the pipeline, failure and cleanup without opening a physical device. Production camera backend qualification and capture validation remain open. [Step 58 implementation design](DECISIONS.md#step-58-implementation-design)
 
 ## Notification Integration
 

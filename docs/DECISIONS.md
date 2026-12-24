@@ -717,7 +717,7 @@ Consolidated 57.3 passed with synthetic fixtures. The serial CPU benchmark measu
 
 ## Step 58 implementation design
 
-**Management approved the Step 58 scope.** This design is submitted for implementation approval. It advances FR03 and historical Steps 73 and 79 by connecting bounded local capture to the Step 57 vision pipeline and the Step 52 consent and encrypted template lifecycle. Historical Step 58 login rate limiting is already implemented for isolated authentication.
+**Management approved the Step 58 scope and implementation design for isolated development.** It advances FR03 and historical Steps 73 and 79 by connecting bounded local capture to the Step 57 vision pipeline and the Step 52 consent and encrypted template lifecycle. Historical Step 58 login rate limiting is already implemented for isolated authentication.
 
 ### Bounded capture and vision
 
@@ -740,3 +740,5 @@ Consolidated 57.3 passed with synthetic fixtures. The serial CPU benchmark measu
 - **58.3 Consolidated acceptance testing.** Verify proof expiry, one-use behavior, tenant and session substitution, both committed orderings against withdrawal and account deletion, atomic audit failure and rollback, retry and uncertain outcomes, data disposal, restricted privileges and Step 52/57 compatibility. Use deterministic synthetic sources and disposable keys and PostgreSQL.
 
 Real subject enrollment, deployed camera operation, liveness detection, live biometric authorization and physical gate operation remain outside Step 58. Preserve recognition calibration, password fallback, independent emergency egress and all existing production release gates.
+
+Step 58.1 spawns one child per attempt and keeps the admission slot held until that child is joined. On normal and error returns, the child closes its source before sending a bounded result. On timeout or cancellation, the supervisor discards the result and reaps a blocked child so the OS releases its handles. Its private pipe carries only a bounded outcome and, on success, the normalized 512-byte embedding. The physical adapter requires explicit trusted configuration. Step 58.2 owns authorization, sealing and persistence. [Focused evidence](../tests/vision/README.md#focused-step-581-capture-results)

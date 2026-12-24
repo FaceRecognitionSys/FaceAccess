@@ -13,7 +13,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 | Latest completed step | **Step 57 — Isolated Face Detection and Recognition Pipeline** (development and isolated testing only) |
 | Overall completion | **56 of 180 steps (31.11%)** |
 | Next step | **Step 58 — Camera Capture and Consent-Authorized Facial Enrollment** (scope approved) |
-| Next task | Management review of the Step 58 implementation design before 58.1. |
+| Next task | Step 58.2 consent-authorized enrollment and encrypted persistence. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–57 remain authoritative. The verified 40-step baseline plus Steps 42–57 gives 56 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
 
@@ -251,12 +251,12 @@ Management approved the scope and design for isolated development. Historical St
 
 ## Step 58 — Camera Capture and Consent-Authorized Facial Enrollment
 
-Management approved the scope. Historical Step 58 covered login rate limiting, already implemented for isolated authentication. Advance historical Steps 73 and 79 for FR03 by connecting bounded capture to the verified facial pipeline and the existing consent and template lifecycle. [Implementation design](docs/DECISIONS.md#step-58-implementation-design)
+Management approved the scope and implementation design for isolated development. Historical Step 58 covered login rate limiting, already implemented for isolated authentication. Advance historical Steps 73 and 79 for FR03 by connecting bounded capture to the verified facial pipeline and the existing consent and template lifecycle. [Implementation design](docs/DECISIONS.md#step-58-implementation-design)
 
 | Substep | Deliverable | Status |
 |---|---|---|
-| 58.1 | Bounded camera capture and pipeline integration. | Design submitted for approval. |
-| 58.2 | Consent-authorized enrollment and encrypted persistence. | Pending 58.1. |
+| 58.1 | Bounded camera capture and pipeline integration. | Implemented and tested with deterministic synthetic sources. [Focused evidence](tests/vision/README.md#focused-step-581-capture-results). |
+| 58.2 | Consent-authorized enrollment and encrypted persistence. | Next implementation task. |
 | 58.3 | Consolidated acceptance testing. | Pending 58.2. |
 
 ## Production release gates
@@ -343,3 +343,4 @@ Management approved the scope. Historical Step 58 covered login rate limiting, a
 | 2026-12-24 | Management approved 57.2 for isolated development. The consolidated synthetic acceptance and CPU benchmark passed. | Step 57 completion approval pending. 55/180 completed. |
 | 2026-12-24 | Management approved Step 57 completion for development and isolated testing. Proposed Step 58 after reviewing camera integration and facial registration requirements. | 56/180 completed. Step 58 scope approval pending. |
 | 2026-12-24 | Management approved Step 58 scope. Documented bounded capture, subject-authorized persistence and the delivery plan for 58.1–58.3. | Design approval pending. 56/180 completed. |
+| 2026-12-24 | Management approved the Step 58 design. Implemented and tested supervised local capture and the private embedding handoff in 58.1. | Step 58.2 next. 56/180 completed. |

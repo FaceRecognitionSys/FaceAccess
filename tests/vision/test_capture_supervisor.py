@@ -1,0 +1,183 @@
+"""Focused Step 58.1 checks using synthetic sources and actual spawn supervision."""
+
+import os
+import struct
+import time
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from functools import partial
+from math import hypot
+from multiprocessing import active_children, get_context
+from pathlib import Path
+from threading import Event
+from unittest.mock import patch
+
+from backend.capture_supervisor import CaptureOutcome, CaptureSupervisor
+from backend.frame_capture import LocalCameraSource, SyntheticFrameSource
+
+import cv2
+import numpy as np
+
+from synthetic_faces import portrait
+
+
+def blank():
+    return np.full((480, 640, 3), 140, dtype=np.uint8)
+
+
+def blurred():
+    return cv2.GaussianBlur(portrait(), (0, 0), sigmaX=3.0)
+
+
+def paired():
+    frame = portrait()
+    return np.concatenate((frame, frame[:, ::-1]), axis=1)
+
+
+def invalid():
+    return np.zeros((32, 32, 3), dtype=np.uint8)
+
+
+def failure():
+    raise OSError("Synthetic frame unavailable")
+
+
+@dataclass(frozen=True)
+class SourceFactory:
+    frames: tuple = ()
+    stall: str | None = None
+    entered: object = None
+    resume: object = None
+    closed: object = None
+    reads: object = None
+
+    def __call__(self):
+        config = self
+
+        class ObservedSource(SyntheticFrameSource):
+            def open(self):
+                if config.stall == "open":
+                    config.entered.set()
+                    config.resume.wait()
+                super().open()
+
+            def read(self):
+                if config.reads is not None:
+                    with config.reads.get_lock():
+                        config.reads.value += 1
+                if config.stall == "read":
+                    config.entered.set()
+                    config.resume.wait()
+                return super().read()
+
+            def close(self):
+                super().close()
+                if config.closed is not None:
+                    config.closed.set()
+
+        return ObservedSource(self.frames)
+
+
+class CameraAdapterTests(unittest.TestCase):
+    def test_physical_camera_is_disabled_by_default(self):
+        with patch("backend.frame_capture.cv2.VideoCapture") as camera:
+            with self.assertRaises(OSError):
+                LocalCameraSource().open()
+            camera.assert_not_called()
+
+    def test_local_adapter_uses_one_handle_and_releases_it(self):
+        with patch("backend.frame_capture.cv2.VideoCapture") as camera:
+            handle = camera.return_value
+            handle.open.return_value = True
+            handle.get.side_effect = (640.0, 480.0)
+            handle.read.return_value = (True, blank())
+            source = LocalCameraSource(1, enabled=True)
+            try:
+                source.open()
+                self.assertEqual(source.read().shape, (480, 640, 3))
+            finally:
+                source.close()
+            source.close()
+            handle.open.assert_called_once_with(1)
+            handle.release.assert_called_once()
+
+
+class CaptureTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.models = Path(os.environ["FACEACCESS_VISION_MODELS"])
+        cls.context = get_context("spawn")
+
+    def check_capture(self, frames, expected, expected_reads):
+        closed, reads = self.context.Event(), self.context.Value("i", 0)
+        source = SourceFactory(frames, closed=closed, reads=reads)
+        result = CaptureSupervisor(source, self.models).capture()
+        self.assertIs(result.outcome, expected)
+        self.assertTrue(closed.is_set())
+        self.assertEqual(reads.value, expected_reads)
+        if expected is not CaptureOutcome.CAPTURED:
+            self.assertIsNone(result.payload)
+        return result
+
+    def test_retries_then_hands_off_only_the_normalized_embedding(self):
+        result = self.check_capture((blank, blurred, portrait), CaptureOutcome.CAPTURED, 3)
+        self.assertEqual(len(result.payload), 512)
+        self.assertAlmostEqual(hypot(*struct.unpack("<128f", result.payload)), 1.0, places=6)
+        self.assertNotIn("payload", repr(result))
+
+    def test_third_frame_exhausts_budget_without_reading_a_fourth(self):
+        self.check_capture((blank, blurred, blank, portrait), CaptureOutcome.NO_FACE, 3)
+
+    def test_multiple_faces_stop_before_second_read(self):
+        self.check_capture((paired, portrait), CaptureOutcome.MULTIPLE_FACES, 1)
+
+    def test_invalid_empty_and_failed_sources_close(self):
+        for frames, expected, count in (
+            ((invalid, portrait), CaptureOutcome.INVALID_INPUT, 1),
+            ((), CaptureOutcome.NO_FRAME, 1),
+            ((failure, portrait), CaptureOutcome.UNAVAILABLE, 1),
+        ):
+            with self.subTest(outcome=expected):
+                self.check_capture(frames, expected, count)
+
+    def test_open_and_read_stalls_time_out_and_reap_the_child(self):
+        initial = {child.pid for child in active_children()}
+        for stall in ("open", "read"):
+            with self.subTest(stall=stall):
+                entered, resume = self.context.Event(), self.context.Event()
+                source = SourceFactory((portrait,), stall, entered, resume)
+                start = time.monotonic()
+                result = CaptureSupervisor(source, self.models).capture()
+                elapsed = time.monotonic() - start
+                self.assertTrue(entered.is_set())
+                self.assertIs(result.outcome, CaptureOutcome.TIMED_OUT)
+                self.assertIsNone(result.payload)
+                self.assertGreaterEqual(elapsed, 5.0)
+                self.assertLess(elapsed, 7.0)
+                self.assertEqual({child.pid for child in active_children()}, initial)
+        self.check_capture((portrait,), CaptureOutcome.CAPTURED, 1)
+
+    def test_cancel_discards_inflight_result_and_second_attempt_is_busy(self):
+        entered, resume = self.context.Event(), self.context.Event()
+        source = SourceFactory((portrait,), "read", entered, resume)
+        supervisor = CaptureSupervisor(source, self.models)
+        other = CaptureSupervisor(partial(SyntheticFrameSource, (portrait,)), self.models)
+        cancel = Event()
+        initial = {child.pid for child in active_children()}
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            pending = executor.submit(supervisor.capture, cancel)
+            try:
+                self.assertTrue(entered.wait(timeout=4))
+                self.assertIs(other.capture().outcome, CaptureOutcome.BUSY)
+                cancel.set()
+                resume.set()
+                result = pending.result(timeout=2)
+                self.assertIs(result.outcome, CaptureOutcome.CANCELLED)
+                self.assertIsNone(result.payload)
+            finally:
+                cancel.set()
+                resume.set()
+        self.assertEqual({child.pid for child in active_children()}, initial)
+        self.assertIs(other.capture(cancel).outcome, CaptureOutcome.CANCELLED)
+        self.assertIs(other.capture().outcome, CaptureOutcome.CAPTURED)

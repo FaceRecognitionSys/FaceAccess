@@ -64,3 +64,13 @@ Each latency cell shows **p50 / p95 in milliseconds**.
 The largest measured local end-to-end p95 was **108.428 ms**, below the **2,000 ms** NFR01 target. These measurements cover the synthetic CPU pipeline from encoded frame to match outcome. Production recognition accuracy, representative deployment capacity and sequence timing with external dependencies remain open. [NFR01](../../docs/Requirements.md#3-non-functional-requirements)
 
 Submitted for Step 57 completion approval for development and isolated testing. Live biometric authorization, real enrollment, liveness and gate operation retain their separate release requirements.
+
+## Focused Step 58.1 capture results
+
+**23 tests passed** using the same pinned Python and CPU model environment. Run the suite with the existing `unittest discover` command above. Eight capture checks cover the new behavior alongside the 15 Step 57 regression tests.
+
+- The adapter defaults to disabled. A mocked OpenCV handle verified local device selection, bounded resolution negotiation, frame reading and one release. The suite did not open a physical camera.
+- Child-local fixtures reused the procedural portrait, a blank frame, a blurred portrait and the paired portrait. The real YuNet and SFace models retried the first two unsuitable frames and produced a normalized 512-byte embedding on the third. Tests verified the three-frame cap, immediate multiple-face rejection, and cleanup after invalid input, fixture exhaustion and a source error.
+- Actual spawned children blocked separately during source open and frame read. Each timed out at the five-second budget, was reaped, and left the supervisor ready for another attempt. Cancellation discarded the in-flight result while a concurrent attempt received `BUSY`. A subsequent attempt succeeded.
+
+The supervisor takes a trusted, spawn-compatible source factory and the verified model directory. Each attempt owns a new private pipe and a new child, with the process-wide admission slot held through reaping. A normal child closes its source before reporting. A forced stop relies on OS process teardown for handle cleanup. The child keeps frames and crops in memory and transmits only a bounded outcome and the embedding on success. The caller is a private Python harness. Subject authorization, sealing and persistence belong to 58.2.
