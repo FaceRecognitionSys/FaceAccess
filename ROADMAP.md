@@ -13,7 +13,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 | Latest completed step | **Step 57 — Isolated Face Detection and Recognition Pipeline** (development and isolated testing only) |
 | Overall completion | **56 of 180 steps (31.11%)** |
 | Next step | **Step 58 — Camera Capture and Consent-Authorized Facial Enrollment** (scope approved) |
-| Next task | Step 58.3 consolidated isolated enrollment acceptance. |
+| Next task | Management review of Step 58 for isolated development completion. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–57 remain authoritative. The verified 40-step baseline plus Steps 42–57 gives 56 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
 
@@ -256,8 +256,8 @@ Management approved the scope and implementation design for isolated development
 | Substep | Deliverable | Status |
 |---|---|---|
 | 58.1 | Bounded camera capture and pipeline integration. | Implemented and tested with deterministic synthetic sources. [Focused evidence](tests/vision/README.md#focused-step-581-capture-results). |
-| 58.2 | Consent-authorized enrollment and encrypted persistence. | Implemented and tested with synthetic HTTPS capture and disposable PostgreSQL. [Focused evidence](tests/database/README.md#step-582-facial-enrollment-smoke-check). |
-| 58.3 | Consolidated acceptance testing. | Pending consolidated verification. |
+| 58.2 | Consent-authorized enrollment and encrypted persistence. | Implemented, tested and approved for isolated development. [Focused evidence](tests/database/README.md#step-582-facial-enrollment-smoke-check). |
+| 58.3 | Consolidated acceptance testing. | Passed in isolation. Step 58 completion approval pending. [Consolidated evidence](tests/database/README.md#step-583-consolidated-facial-enrollment-acceptance). |
 
 ## Production release gates
 
@@ -345,3 +345,4 @@ Management approved the scope and implementation design for isolated development
 | 2026-12-24 | Management approved Step 58 scope. Documented bounded capture, subject-authorized persistence and the delivery plan for 58.1–58.3. | Design approval pending. 56/180 completed. |
 | 2026-12-24 | Management approved the Step 58 design. Implemented and tested supervised local capture and the private embedding handoff in 58.1. | Step 58.2 next. 56/180 completed. |
 | 2026-12-24 | Management approved 58.1 for isolated development. Implemented protected synthetic subject enrollment and encrypted template persistence in 58.2. | Focused isolated checks passed. Step 58.3 next. 56/180 completed. |
+| 2026-12-24 | Management approved 58.2 for isolated development. Consolidated 58.3 verified expiry, transactional lifecycle races, recovery, privacy and password fallback. | Step 58 submitted for isolated completion approval. 56/180 completed. |

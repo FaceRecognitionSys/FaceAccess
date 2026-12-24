@@ -69,9 +69,9 @@ def start_enrollment(f, port, accounts, key, fixture):
     resolver.close()
     sealer.close()
     require(len({provider.pid, custody.pid, enrollment.pid}) == 3, "Enrollment authorities shared a process")
-    origin, context = f.stack.enter_context(tls_server(
-        partial(create_subject_enrollment_app, enrollment=PrivateClient(worker)), f.root))
-    return PrivateClient(control), partial(enroll_post, origin, context), custody
+    client = PrivateClient(worker)
+    origin, context = f.stack.enter_context(tls_server(partial(create_subject_enrollment_app, enrollment=client), f.root))
+    return PrivateClient(control), partial(enroll_post, origin, context), custody, client
 
 
 def enroll_post(origin, context, token, fields, expected):
@@ -119,6 +119,7 @@ def verify_template(f, key, user, consent, template):
         pass
     else:
         raise AssertionError("The captured envelope decrypted under another tenant")
+    return plaintext, envelope
 
 
 def run(port, admin):
@@ -144,7 +145,7 @@ def run(port, admin):
         resume.set()
         key = AESGCM.generate_key(bit_length=256)
         accounts = {name: (f.org, user, create_password_hash(phrase)) for name, (user, phrase) in identities.items()}
-        control, enroll, custody = start_enrollment(f, port, accounts, key, partial(synthetic_capture, reads, entered, resume))
+        control, enroll, custody, _ = start_enrollment(f, port, accounts, key, partial(synthetic_capture, reads, entered, resume))
         token = control.call("authenticate", account="one", password=phrases[0])["token"]
         peer_token = control.call("authenticate", account="two", password=phrases[1])["token"]
         second_session = control.call("authenticate", account="one", password=phrases[0])["token"]

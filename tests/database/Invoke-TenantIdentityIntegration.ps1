@@ -45,7 +45,8 @@ param(
     [switch]$HistoryAcceptance,
     [switch]$AccessStatisticsOnly,
     [switch]$AccessStatisticsAcceptance,
-    [switch]$FacialEnrollmentOnly
+    [switch]$FacialEnrollmentOnly,
+    [switch]$FacialEnrollmentAcceptance
 )
 
 $ErrorActionPreference = 'Stop'
@@ -122,6 +123,9 @@ if ($AccessStatisticsAcceptance -and -not $AccessStatisticsOnly) {
 }
 if ([bool]$FacialEnrollmentOnly -ne ($ThroughMigration -eq 23) -or ($FacialEnrollmentOnly -and $RoleAdministrationAcceptance)) {
     throw 'Migration 0023 requires -FacialEnrollmentOnly and the isolated administrator harness.'
+}
+if ($FacialEnrollmentAcceptance -and -not $FacialEnrollmentOnly) {
+    throw 'Facial enrollment acceptance requires -FacialEnrollmentOnly.'
 }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
@@ -663,7 +667,16 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                     New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin'; bio_admin = 'faceaccess_bio_admin';
                         bio_evidence = 'faceaccess_bio_evidence'; bio_consent = 'faceaccess_bio_consent';
                         face_enrollment_evidence = 'faceaccess_face_enrollment_evidence'; face_enrollment = 'faceaccess_face_enrollment' }
-                    & $ActivationPython -B tests/database/facial_enrollment_smoke.py $port $admin
+                    if ($FacialEnrollmentAcceptance) {
+                        New-ActivationTestLogins @{ facility_admin = 'faceaccess_facility_admin'; permission_admin = 'faceaccess_permission_admin';
+                            device_admin = 'faceaccess_device_admin'; device_identity = 'faceaccess_device_identity';
+                            terminal_evidence = 'faceaccess_terminal_evidence'; terminal_setup = 'faceaccess_terminal_setup';
+                            terminal_verify = 'faceaccess_terminal_verify'; terminal_proof = 'faceaccess_terminal_proof';
+                            access_decision = 'faceaccess_access_decision' }
+                        & $ActivationPython -B tests/database/facial_enrollment_acceptance.py $port $admin $PostgresBin
+                    } else {
+                        & $ActivationPython -B tests/database/facial_enrollment_smoke.py $port $admin
+                    }
                 } elseif ($AccessStatisticsOnly) {
                     New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin'; facility_admin = 'faceaccess_facility_admin';
                         history_reader = 'faceaccess_history_reader' }
