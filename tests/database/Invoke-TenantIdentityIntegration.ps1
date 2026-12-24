@@ -47,7 +47,8 @@ param(
     [switch]$AccessStatisticsAcceptance,
     [switch]$FacialEnrollmentOnly,
     [switch]$FacialEnrollmentAcceptance,
-    [switch]$FacialRecognitionOnly
+    [switch]$FacialRecognitionOnly,
+    [switch]$RecognitionPipelineOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -130,6 +131,9 @@ if ($FacialEnrollmentAcceptance -and -not $FacialEnrollmentOnly) {
 }
 if ([bool]$FacialRecognitionOnly -ne ($ThroughMigration -eq 24) -or ($FacialRecognitionOnly -and $RoleAdministrationAcceptance)) {
     throw 'Migration 0024 requires -FacialRecognitionOnly and the isolated administrator harness.'
+}
+if ($RecognitionPipelineOnly -and -not $FacialRecognitionOnly) {
+    throw 'Recognition pipeline testing requires -FacialRecognitionOnly.'
 }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
@@ -678,7 +682,11 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                         bio_evidence = 'faceaccess_bio_evidence'; bio_consent = 'faceaccess_bio_consent';
                         facility_admin = 'faceaccess_facility_admin'; device_admin = 'faceaccess_device_admin';
                         device_identity = 'faceaccess_device_identity'; recognition_reader = 'faceaccess_recognition_reader' }
-                    & $ActivationPython -B tests/database/facial_recognition_smoke.py $port $admin
+                    if ($RecognitionPipelineOnly) {
+                        & $ActivationPython -B tests/database/recognition_pipeline_smoke.py $port $admin
+                    } else {
+                        & $ActivationPython -B tests/database/facial_recognition_smoke.py $port $admin
+                    }
                 } elseif ($FacialEnrollmentOnly) {
                     New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin'; bio_admin = 'faceaccess_bio_admin';
                         bio_evidence = 'faceaccess_bio_evidence'; bio_consent = 'faceaccess_bio_consent';

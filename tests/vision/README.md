@@ -75,6 +75,10 @@ Submitted for Step 57 completion approval for development and isolated testing. 
 
 The supervisor takes a trusted, spawn-compatible source factory and the verified model directory. Each attempt owns a new private pipe and a new child, with the process-wide admission slot held through reaping. A normal child closes its source before reporting. A forced stop relies on OS process teardown for handle cleanup. The child keeps frames and crops in memory and transmits only a bounded outcome and the embedding on success. The caller is a private Python harness. Subject authorization, sealing and persistence belong to 58.2.
 
+## Step 59.2 recognition capture budget
+
+The private recognition pipeline passes an absolute monotonic deadline into the existing three-frame capture supervisor. Enrollment uses the supervisor's original five-second capture budget. The recognition smoke check combines a database lock wait with a stalled synthetic frame to verify that capture uses the remaining time, and tests that a second recognition attempt receives `BUSY`. [Focused pipeline evidence](../database/README.md#step-592-recognition-pipeline-smoke-check)
+
 ## Step 59.3 planned recognition performance check
 
 Reuse the procedural frames, pinned models and existing Step 57 threshold and ambiguity cases. Check distinct-subject ranking, capture rejection, timeout and cleanup through the integrated private entry point. These checks are pending implementation.

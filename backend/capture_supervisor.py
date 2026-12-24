@@ -119,14 +119,15 @@ class CaptureSupervisor:
         self._source_factory = source_factory
         self._models = model_directory
 
-    def capture(self, cancel: Event | None = None) -> CaptureResult:
+    def capture(self, cancel: Event | None = None, *, deadline: float | None = None) -> CaptureResult:
         if not _CAPTURE_SLOT.acquire(blocking=False):
             return CaptureResult(CaptureOutcome.BUSY)
-        deadline = monotonic() + _CAPTURE_SECONDS
+        capture_deadline = monotonic() + _CAPTURE_SECONDS
+        deadline = capture_deadline if deadline is None else min(deadline, capture_deadline)
         child = None
         try:
-            if cancel is not None and cancel.is_set():
-                return CaptureResult(CaptureOutcome.CANCELLED)
+            if (reason := _stop_reason(deadline, cancel)) is not None:
+                return CaptureResult(reason)
 
             context = get_context("spawn")
             receiver, sender = context.Pipe(duplex=False)

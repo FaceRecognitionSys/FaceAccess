@@ -92,7 +92,7 @@ class ActivationDatabase:
         self._allowed = _ROUTINES[authority]
         self._scalar = scalar
 
-    def call(self, routine: str, *arguments):
+    def call(self, routine: str, *arguments, statement_timeout_ms: int | None = None):
         if routine not in self._allowed:
             raise ValueError("Routine outside this worker's authority")
         query = sql.SQL("SELECT * FROM {}.{}({})").format(
@@ -109,8 +109,13 @@ class ActivationDatabase:
                     raise ActivationTransactionError("Activation requires a fresh transaction")
                 with conn.transaction():
                     conn.execute("SET TRANSACTION ISOLATION LEVEL READ COMMITTED")
-                    if self.authority in {"history_reader", "recognition_reader"}:
+                    if self.authority == "history_reader":
                         conn.execute("SET LOCAL statement_timeout = '2s'")
+                    if self.authority == "recognition_reader":
+                        timeout = 2000 if statement_timeout_ms is None else min(2000, statement_timeout_ms)
+                        if timeout <= 0:
+                            raise ActivationTransactionError("Recognition deadline expired")
+                        conn.execute("SELECT set_config('statement_timeout', %s, true)", (f"{timeout}ms",))
                     with conn.cursor(row_factory=dict_row) as cur:
                         result = cur.execute(query, arguments).fetchone()
                         if result is None:

@@ -932,6 +932,20 @@ The suite checked empty, 1,000-row and 1,001-row eligible sets, legacy template 
 
 The harness reapplied the full prefix through 0024 and verified a safe rerun. The migration grants the existing device verifier while acting as that routine's owner. The separate [Step 58.2 enrollment smoke check](#step-582-facial-enrollment-smoke-check) also passed. Both disposable clusters and temporary credentials were removed.
 
+## Step 59.2 recognition pipeline smoke check
+
+Use the [pinned vision environment and model setup](../vision/README.md) and disposable PostgreSQL.
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 24 -AdministratorLoginOnly -RoleAdministrationOnly -FacialRecognitionOnly -RecognitionPipelineOnly -ActivationPython $visionPython
+```
+
+**Passed on 2026-12-24** on disposable PostgreSQL 17.12 and Python 3.11.9. The focused package used a mutual TLS test camera, actual YuNet and SFace inference on a procedural frame and disposable tenant keys. It verified all three scored outcomes and observed the final SQL advisory lock wait before committing a first candidate, a competing candidate, or expired consent. Each change caused the original result to be discarded.
+
+The checks also combined database contention with a stalled capture to verify the five-second total deadline, non-queuing admission, cancellation during a database wait, private reader loss and recovery, and unavailable custody keys. The first runs hit the deadline during cold worker imports. Starting the private reader and custody processes before admission resolved that failure while leaving the full deadline in force on each attempt. No decisions or gate commands were generated. The migration prefix reapplied safely and the disposable cluster was removed.
+
+The Step 58.2 enrollment and Step 54.1 terminal password/access decision smoke suites also passed on separate disposable clusters. All 23 vision checks passed, including the three-frame cap, capture cancellation and cleanup. Step 59.3 retains consolidated lifecycle coverage and performance benchmarking.
+
 ## Step 59.3 planned recognition acceptance
 
 Use the existing disposable PostgreSQL harness, synthetic users and enrolled test cameras in independent tenants, disposable tenant keys and the pinned vision fixtures. These checks are pending implementation.
