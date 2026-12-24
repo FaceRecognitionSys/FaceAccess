@@ -850,3 +850,16 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 ```
 
 **Passed** on PostgreSQL 17.12 and Python 3.11.9. The disposable harness applies and safely reruns the prefix through 0021, runs protected HTTPS with authenticated workers, and removes the cluster and temporary credentials. It checks strict input, foreign tenant denial, both directions of capability independence, stale MFA, 50+1 keyset paging across identical timestamps, exact half-open time bounds, anonymized rows, audit allowlists, scoped worker grants, receipt rollback, fail-closed worker loss, and 23 forced-RLS application tables. No gate commands were created. Consolidated acceptance is reserved for 55.2.
+
+## Step 55.2 consolidated administrator history acceptance
+
+**Passed** on disposable PostgreSQL 17.12 and Python 3.11.9. Add `-HistoryAcceptance` to the 55.1 command. The package reuses the HTTPS smoke fixture and runs with separate authenticated worker logins. The harness applied and safely reran the prefix through 0021, then stopped and removed the disposable cluster and credentials.
+
+| Area | Observed result |
+|---|---|
+| Contracts and tenant scope | Both HTTPS routes rejected invalid requests and malformed worker responses. Verified capability independence, foreign tenant denial, foreign cursor substitution as an untrusted local boundary and rejection of a cursor outside the query window. |
+| Filters, history and privacy | Both routes paged across 51 equal timestamps, honored half-open time boundaries and exact filters, and excluded internal fields. Verified anonymized subjects and unknown subjects or actors. Existing access and audit rows matched their pre-run snapshots, and no gate command resulted. |
+| Live authority and resource bounds | Observed a real tenant advisory lock wait across the five-minute MFA deadline. Verified logout, the 31-day maximum window, the 4 KiB body limit, 50-row responses, admission exhaustion and lock and statement timeouts. Representative forced-RLS seek plans over 10,000 rows per log used the corresponding history indexes and fetched 51 rows under a Limit node. |
+| Atomicity, recovery and compatibility | The injected audit failure and timeouts produced no successful read receipt. Verified database restart, history worker replacement, exact service grants, distinct history and management logins and redaction of synthetic canaries. Existing administrator login, logout, role, user and facility routes remained usable. All 23 application tables retained forced RLS and prior migration checksums were preserved. |
+
+Submitted for Step 55 completion approval for isolated development. O14 dispatch revalidation, biometric authorization, retention decisions and other production release gates remain open.

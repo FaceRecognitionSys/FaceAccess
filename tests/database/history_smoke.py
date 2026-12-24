@@ -20,7 +20,7 @@ def window():
     return dict(from_at=(now-timedelta(hours=1)).isoformat(), to_at=(now+timedelta(hours=1)).isoformat())
 
 
-def run(port, admin):
+def run(port, admin, *, acceptance=None):
     scope = window()
     with api_fixture(port, admin, facilities=True, history=True) as f:
         access, audit = "access-history/list", "audit-history/list"
@@ -75,13 +75,16 @@ def run(port, admin):
                 AND has_function_privilege(current_user,oid,'EXECUTE') ORDER BY proname""").fetchall()
             require(grants == [{"proname": "admin_access_history"}, {"proname": "admin_audit_history"}],
                     "History worker gained unrelated routines")
-        f.observer.execute("""UPDATE faceaccess.auth_session
-            SET created_at=statement_timestamp()-interval '5 minutes',mfa_verified_at=statement_timestamp()-interval '5 minutes'
-            WHERE organization_id=%s AND user_id=%s""", (f.org, f.subject.user_id))
-        f.call(access, 403, **scope)
-        f.call(audit, 403, **scope)
-        f.history_channel.close()
-        f.call(access, 503, **scope)
+        if acceptance is None:
+            f.observer.execute("""UPDATE faceaccess.auth_session
+                SET created_at=statement_timestamp()-interval '5 minutes',mfa_verified_at=statement_timestamp()-interval '5 minutes'
+                WHERE organization_id=%s AND user_id=%s""", (f.org, f.subject.user_id))
+            f.call(access, 403, **scope)
+            f.call(audit, 403, **scope)
+            f.history_channel.close()
+            f.call(access, 503, **scope)
+        else:
+            acceptance(f, port, admin, scope, point, first["next_cursor"], receipts)
 
         require(rows(f, """SELECT count(*) AS n,bool_and(relrowsecurity AND relforcerowsecurity) AS rls
             FROM pg_class WHERE relnamespace='faceaccess'::regnamespace AND relkind='r'
