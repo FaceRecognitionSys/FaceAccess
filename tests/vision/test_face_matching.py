@@ -143,6 +143,37 @@ class InferenceTests(unittest.TestCase):
 
 
 class PinnedSFaceTests(unittest.TestCase):
+    def test_complete_cpu_pipeline_reports_isolated_outcomes(self):
+        worker = FaceAlignment.from_directory(Path(os.environ["FACEACCESS_VISION_MODELS"]))
+        scene = portrait()
+        extracted = worker.embed(worker.align_frame(scene))
+        self.assertIs(extracted.outcome, FaceOutcome.EMBEDDED)
+        payload = extracted.payload
+        stored = (TemplateCandidate(1, 17, payload),)
+        self.assertIs(match_templates(1, payload, stored).outcome, MatchOutcome.MATCH)
+        self.assertIs(match_templates(1, payload, stored + (TemplateCandidate(1, 29, payload),)).outcome,
+                      MatchOutcome.AMBIGUOUS)
+        self.assertIs(match_templates(1, payload, stored + (TemplateCandidate(2, 29, payload),)).outcome,
+                      MatchOutcome.INVALID_INPUT)
+
+        distinct = np.zeros(128, dtype=np.float32)
+        distinct[np.abs(np.frombuffer(payload, dtype="<f4")).argmin()] = 1.0
+        self.assertIs(match_templates(1, payload, (TemplateCandidate(1, 29, encode_embedding(distinct)),)).outcome,
+                      MatchOutcome.UNKNOWN)
+
+        blurred = cv2.GaussianBlur(scene, (0, 0), sigmaX=3.0)
+        paired = np.concatenate((scene, scene[:, ::-1]), axis=1)
+        cases = (
+            (worker.align_frame(blurred), FaceOutcome.POOR_QUALITY),
+            (worker.align_frame(paired), FaceOutcome.MULTIPLE_FACES),
+            (worker.align_frame(np.full_like(scene, 140)), FaceOutcome.NO_FACE),
+            (worker.align_png(b"not a PNG"), FaceOutcome.INVALID_INPUT),
+        )
+        for alignment, expected in cases:
+            result = worker.embed(alignment)
+            self.assertIs(result.outcome, expected)
+            self.assertIsNone(result.payload)
+
     def test_actual_sface_embedding_and_step52_envelope_compatibility(self):
         worker = FaceAlignment.from_directory(Path(os.environ["FACEACCESS_VISION_MODELS"]))
         synthetic_scene = portrait()

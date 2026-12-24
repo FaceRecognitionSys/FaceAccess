@@ -71,6 +71,8 @@ Provision actual LFS objects from the pinned revision outside the source tree. C
 
 Step 57.2 verified native SFace feature extraction on the same CPU slot and NumPy cosine scoring of bounded tenant-scoped synthetic candidates. The normalized 512-byte little-endian embedding payload fits the existing Step 52 encrypted template contract. The compatibility tests reuse the activation dependencies and encrypt-only fixture custody. This introduces no additional runtime vision dependencies. [Focused vision checks](../tests/vision/README.md#focused-step-572-results)
 
+Step 57.3 verified the isolated synthetic pipeline on the pinned Windows CPU stack. The benchmark records per-stage latency, cold model loading and end-to-end p50 and p95 for 1, 100 and 1,000 templates. The highest warmed end-to-end p95 was 108.428 ms. Production model calibration and deployment capacity remain open. [Consolidated benchmark](../tests/vision/README.md#step-573-consolidated-acceptance-and-cpu-benchmark)
+
 ## Notification Integration
 
 - Use one notification service with email and WhatsApp delivery adapters. A PostgreSQL-backed job table and background worker are proposed for durable asynchronous processing; the worker must not block physical access decisions.

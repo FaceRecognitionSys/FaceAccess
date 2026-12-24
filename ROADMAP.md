@@ -13,7 +13,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 | Latest completed step | **Step 56 — Dashboard Statistics and Access Analytics APIs** (development and isolated testing only) |
 | Overall completion | **55 of 180 steps (30.56%)** |
 | Next step | **Step 57 — Isolated Face Detection and Recognition Pipeline** (scope approved) |
-| Next task | Step 57.3 consolidated isolated acceptance and performance testing. |
+| Next task | Management review of the Step 57.3 acceptance and performance evidence. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–56 remain authoritative. The verified 40-step baseline plus Steps 42–56 gives 55 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
 
@@ -247,7 +247,7 @@ Management approved the scope and design for isolated development. Historical St
 |---|---|---|
 | 57.1 | Model setup, face detection and alignment. | Implemented and tested on CPU with pinned local artifacts. [Focused evidence](tests/vision/README.md#focused-step-571-results). |
 | 57.2 | Embedding generation and similarity matching. | Implemented and tested with synthetic SFace extraction, Step 52 envelope compatibility and tenant-scoped matching. [Focused evidence](tests/vision/README.md#focused-step-572-results). |
-| 57.3 | Consolidated acceptance and performance testing. | Pending consolidated verification. |
+| 57.3 | Consolidated acceptance and performance testing. | [Passed for isolated development](tests/vision/README.md#step-573-consolidated-acceptance-and-cpu-benchmark). Submitted for management completion approval. |
 
 ## Production release gates
 
@@ -330,3 +330,4 @@ Management approved the scope and design for isolated development. Historical St
 | 2026-12-24 | Management approved Step 57 scope. Documented the isolated vision design and the delivery plan for 57.1–57.3. | Design approval pending. 55/180 completed. |
 | 2026-12-24 | Management approved the Step 57 design. Provisioned the verified local models and implemented bounded CPU face detection and alignment in 57.1. | Six focused synthetic checks passed. Step 57.2 next. 55/180 completed. |
 | 2026-12-24 | Management approved 57.1 for isolated development. Implemented normalized SFace embedding extraction and bounded tenant-scoped matching in 57.2. | Fourteen focused vision checks passed. Step 57.3 pending. 55/180 completed. |
+| 2026-12-24 | Management approved 57.2 for isolated development. The consolidated synthetic acceptance and CPU benchmark passed. | Step 57 completion approval pending. 55/180 completed. |

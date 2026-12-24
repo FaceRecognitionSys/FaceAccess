@@ -36,4 +36,31 @@ Run the isolated module before importing OpenCV elsewhere in the same process so
 - Synthetic candidates checked exact and adjacent score and margin values, distinct-subject ranking with duplicate templates, empty and over-cap sets, and malformed, incompatible and mixed-tenant sets. Successful results expose only the outcome and the isolated match subject. The test logs exclude scores, vectors and keys.
 - The unchanged Step 52 encrypt-only provider sealed its existing basis-vector fixture with a disposable key. The test recovered the 512-byte payload from the 540-byte envelope and accepted it as a candidate. It also round-tripped an actual SFace payload from the procedural portrait through the same AES-256-GCM framing and authenticated metadata builder in the test harness. Changing the bound tenant failed authentication. No data was persisted and no decrypt operation was added to the provider.
 
-Step 57.3 remains the consolidated acceptance and performance run.
+Step 57.3 consolidates the evidence below.
+
+## Step 57.3 consolidated acceptance and CPU benchmark
+
+**Fifteen tests passed** on the pinned CPU environment. The suite reused the model, payload, Step 52 custody, tenant, admission and failure fixtures. The added complete-pipeline test used the real models for match, unknown and ambiguous outcomes and verified that invalid PNG input, a blank frame, a blurred face and multiple faces produced no embedding. Model loading checked both pinned ONNX sizes and SHA-256 digests. The environment passed `pip check`.
+
+Run the benchmark in a fresh process after the setup above.
+
+```powershell
+& $visionPython -B -m tests.vision.benchmark_face_pipeline
+```
+
+- **Host** — AMD Ryzen 7 5800H, 8 cores and 16 logical processors, with 16,542,158,848 bytes of OS-reported RAM. Windows 11 Home x64, version 10.0.26300, build 26300.
+- **Versions** — Python 3.11.9, OpenCV 4.13.0 from `opencv-python-headless` 4.13.0.92, NumPy 2.2.6, and Cryptography 46.0.7 for the custody test. Models were YuNet 2023mar and SFace 2021dec from the pinned OpenCV Zoo revision. [Model hashes and package pins](../../docs/TechStack.md#step-57-isolated-vision-baseline)
+- **Inputs and timing** — The procedural portrait was encoded as a 640 × 480 PNG of 32,358 bytes. The candidate sets used one reference derived from that portrait and seeded in-memory synthetic distractors. Each size ran 10 warm-ups then 100 serial timed iterations with one inference slot and one OpenCV thread. The benchmark set OpenBLAS and OpenMP thread limits to one. Decode includes validation, detect includes letterboxing and coordinate and landmark checks, align includes crop quality checks, and match includes candidate validation and ranking. Candidate preparation stays outside the measured request. Each end-to-end percentile is computed from whole-run timings.
+- **Cold model verification and loading** — **124.033 ms** for the first load in the benchmark process, including file reads and SHA-256 verification. Interpreter startup and OS cache flushing are outside this measurement.
+
+Each latency cell shows **p50 / p95 in milliseconds**.
+
+| Templates | Decode | Detect | Align | Embed | Match | End to end |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 3.295 / 4.897 | 33.833 / 51.369 | 0.398 / 0.598 | 35.093 / 52.228 | 0.063 / 0.127 | 73.372 / 108.428 |
+| 100 | 3.025 / 3.955 | 29.435 / 41.913 | 0.354 / 0.550 | 32.915 / 42.828 | 0.951 / 1.950 | 66.672 / 94.053 |
+| 1000 | 3.024 / 3.866 | 29.751 / 41.333 | 0.340 / 0.537 | 32.642 / 43.540 | 8.791 / 18.311 | 74.598 / 106.034 |
+
+The largest measured local end-to-end p95 was **108.428 ms**, below the **2,000 ms** NFR01 target. These measurements cover the synthetic CPU pipeline from encoded frame to match outcome. Production recognition accuracy, representative deployment capacity and sequence timing with external dependencies remain open. [NFR01](../../docs/Requirements.md#3-non-functional-requirements)
+
+Submitted for Step 57 completion approval for development and isolated testing. Live biometric authorization, real enrollment, liveness and gate operation retain their separate release requirements.
