@@ -12,8 +12,8 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 56 — Dashboard Statistics and Access Analytics APIs** (development and isolated testing only) |
 | Overall completion | **55 of 180 steps (30.56%)** |
-| Next step | **Step 57 — Isolated Face Detection and Recognition Pipeline** (scope proposed) |
-| Next task | Management review of the proposed Step 57 scope before implementation design. |
+| Next step | **Step 57 — Isolated Face Detection and Recognition Pipeline** (scope approved) |
+| Next task | Management review of the Step 57 implementation design before 57.1. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–56 remain authoritative. The verified 40-step baseline plus Steps 42–56 gives 55 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
 
@@ -239,9 +239,15 @@ Management approved the scope and design for isolated development. Historical St
 | 56.1 | Database routines and backend implementation with focused isolated checks. | Implemented with bootstrap 18 and migration 0022. [Focused checks passed](tests/database/README.md#step-561-access-statistics-smoke-check). |
 | 56.2 | Consolidated acceptance testing for aggregates, calendar boundaries, tenant authorization, performance and recovery. | [Passed on disposable PostgreSQL 17.12](tests/database/README.md#step-562-consolidated-access-statistics-acceptance). Management approved completion for development and isolated testing. |
 
-## Step 57 — Isolated Face Detection and Recognition Pipeline (proposed)
+## Step 57 — Isolated Face Detection and Recognition Pipeline
 
-Historical Step 57 covered organization authorization, already available through the tenant-aware database and administrator session infrastructure. Advance the core facial pipeline from historical Steps 71–77 and 81–84 using local synthetic fixtures. [Proposed scope](docs/DECISIONS.md#proposed-step-57-scope)
+Management approved the scope. Historical Step 57 covered organization authorization, available through the tenant-aware database and administrator session infrastructure. Advance the facial pipeline from historical Steps 71–77 and 81–84 using local synthetic fixtures. [Implementation design](docs/DECISIONS.md#step-57-implementation-design)
+
+| Substep | Deliverable | Status |
+|---|---|---|
+| 57.1 | Model setup, face detection and alignment. | Design submitted for approval. |
+| 57.2 | Embedding generation and similarity matching. | Pending 57.1. |
+| 57.3 | Consolidated acceptance and performance testing. | Pending 57.2. |
 
 ## Production release gates
 
@@ -321,3 +327,4 @@ Historical Step 57 covered organization authorization, already available through
 | 2026-12-24 | Management approved the Step 56 design for isolated development. Implemented the statistics route and restricted aggregate routine in 56.1. | Focused isolated checks passed. Step 56.2 pending. 54/180 completed. |
 | 2026-12-24 | Management approved 56.1 for isolated development. The consolidated 56.2 package passed. | Step 56 completion approval pending. 54/180 completed. |
 | 2026-12-24 | Management approved Step 56 completion for development and isolated testing. Proposed Step 57 after reviewing the remaining facial recognition requirements and the historical roadmap. | 55/180 completed. Step 57 scope approval pending. |
+| 2026-12-24 | Management approved Step 57 scope. Documented the isolated vision design and the delivery plan for 57.1–57.3. | Design approval pending. 55/180 completed. |
