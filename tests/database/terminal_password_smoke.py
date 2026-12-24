@@ -73,11 +73,12 @@ def start_subjects(f, port, identities):
     return PrivateClient(control), partial(post, f, origin, context), server, setup
 
 
-def start_terminal(f, port, *, access_decision=None):
+def start_terminal(f, port, *, access_decision=None, certs=None):
     terminal, pid = start_worker(f.stack, port, "terminal_verify", f.limiter)
     consumer, consumer_pid = start_worker(f.stack, port, "terminal_proof", f.limiter)
     require(pid != consumer_pid, "Proof consumer and verifier shared a workload")
-    certs = LocalCertificates(Path(f.stack.enter_context(TemporaryDirectory(dir=f.root))))
+    if certs is None:
+        certs = LocalCertificates(Path(f.stack.enter_context(TemporaryDirectory(dir=f.root))))
     sock = f.stack.enter_context(socket.socket())
     sock.bind(("127.0.0.1", 0))
     sock.listen()

@@ -6,6 +6,7 @@ import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from types import SimpleNamespace
 from urllib.error import URLError
 from uuid import uuid4
 
@@ -65,10 +66,11 @@ def assert_decision(f, response, proof, uid, did, point, expected, *, zone="Amer
         "Decision did not consume exactly its original proof")
 
 
-def run(port, admin):
+def run(port, admin, *, acceptance=None):
     for role in ("terminal_setup", "terminal_evidence", "terminal_verify", "terminal_proof", "access_decision"):
         SERVICE_LOGINS[role] = "fa_step43_" + role
-    with api_fixture(port, admin, facilities=True, devices=True, subscriptions=True, permissions=True) as f:
+    with api_fixture(port, admin, facilities=True, devices=True, subscriptions=True, permissions=True,
+                     biometrics=acceptance is not None) as f:
         user, password, canaries = enrollment(f, port)
         uid = user["user_id"]
         channel, _ = start_worker(f.stack, port, "access_decision", f.limiter)
@@ -148,14 +150,16 @@ def run(port, admin):
 
         at_boundary = proof()
         end = rows(f, "SELECT clock_timestamp()+interval '3 seconds' AS end_at")[0]["end_at"]
-        change(f, "access-permissions/create", 201, zone_id=zid, user_id=uid,
-               **dict(_UNBOUNDED, end_at=end.isoformat()))
+        expired_grant = change(f, "access-permissions/create", 201, zone_id=zid, user_id=uid,
+                               **dict(_UNBOUNDED, end_at=end.isoformat()))
         def cross_expiry():
             require(rows(f, "SELECT clock_timestamp()<%s AS active", end)[0]["active"], "Grant expired before the observed wait")
             wait_for_clock(f.observer, end)
         result = Fixture(port, f.observer, None).race(f.org, lambda: authorize(at_boundary),
             before_release=cross_expiry, application_pattern="runtime_access_decision_%")[0]
         assert_decision(f, result, at_boundary, uid, did, point, "DENIED")
+        change(f, "access-permissions/revoke", permission_id=expired_grant["permission_id"],
+               expected_updated_at=expired_grant["updated_at"])
 
         schedule = rows(f, """SELECT timezone('America/New_York',clock_timestamp()-interval '1 hour')::time AS begins,
             timezone('America/New_York',clock_timestamp()+interval '1 hour')::time AS ends""")[0]
@@ -187,11 +191,17 @@ def run(port, admin):
                 "Step 53 proof-only result changed")
         authorize(replay, 403)
 
-        stale = proof()
-        change(f, "users/suspend", user_id=uid, expected_updated_at=user["updated_at"])
-        authorize(stale, 403)
-        channel.close()
-        authorize(stale, 503)
+        if acceptance is not None:
+            f.observer.execute("UPDATE faceaccess.location SET time_zone='America/New_York' WHERE organization_id=%s AND location_id=%s",
+                               (f.org, site["location_id"]))
+            acceptance(f, SimpleNamespace(user=user, password=password, canaries=canaries, certs=certs,
+                       origin=origin, point=point, zone=zid, channel=channel))
+        else:
+            stale = proof()
+            change(f, "users/suspend", user_id=uid, expected_updated_at=user["updated_at"])
+            authorize(stale, 403)
+            channel.close()
+            authorize(stale, 503)
         current = counts(f)
         require(current["sessions"] == baseline["sessions"] and current["commands"] == baseline["commands"],
                 "Decision path created a session or gate command")

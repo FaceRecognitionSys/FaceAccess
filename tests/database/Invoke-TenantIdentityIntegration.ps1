@@ -39,7 +39,8 @@ param(
     [switch]$BiometricManagementAcceptance,
     [switch]$TerminalPasswordOnly,
     [switch]$TerminalPasswordAcceptance,
-    [switch]$AccessDecisionOnly
+    [switch]$AccessDecisionOnly,
+    [switch]$AccessDecisionAcceptance
 )
 
 $ErrorActionPreference = 'Stop'
@@ -98,6 +99,9 @@ if ($TerminalPasswordAcceptance -and -not $TerminalPasswordOnly) {
 }
 if ([bool]$AccessDecisionOnly -ne ($ThroughMigration -eq 20) -or ($AccessDecisionOnly -and $RoleAdministrationAcceptance)) {
     throw 'Migration 0020 requires -AccessDecisionOnly and the isolated administrator harness.'
+}
+if ($AccessDecisionAcceptance -and -not $AccessDecisionOnly) {
+    throw 'Access decision acceptance requires -AccessDecisionOnly.'
 }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
@@ -627,7 +631,12 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                         terminal_evidence = 'faceaccess_terminal_evidence'; terminal_setup = 'faceaccess_terminal_setup';
                         terminal_verify = 'faceaccess_terminal_verify'; terminal_proof = 'faceaccess_terminal_proof';
                         access_decision = 'faceaccess_access_decision' }
-                    & $ActivationPython -B tests/database/access_decision_smoke.py $port $admin
+                    if ($AccessDecisionAcceptance) {
+                        New-ActivationTestLogins @{ bio_admin = 'faceaccess_bio_admin' }
+                        & $ActivationPython -B tests/database/access_decision_acceptance.py $port $admin $PostgresBin
+                    } else {
+                        & $ActivationPython -B tests/database/access_decision_smoke.py $port $admin
+                    }
                 } elseif ($TerminalPasswordOnly) {
                     New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin'; facility_admin = 'faceaccess_facility_admin';
                         device_admin = 'faceaccess_device_admin'; device_identity = 'faceaccess_device_identity';
