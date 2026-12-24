@@ -12,8 +12,8 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 59 — Tenant-Scoped Facial Recognition** (development and isolated testing only) |
 | Overall completion | **58 of 180 steps (32.22%), 122 remaining** |
-| Next step | **Step 60 — Isolated Liveness and Presentation-Attack Detection** (scope proposed) |
-| Next task | Management review of the proposed Step 60 scope. |
+| Next step | **Step 60 — Isolated Liveness and Presentation-Attack Detection** (isolated scope approved) |
+| Next task | Management review of the Step 60 implementation design. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–59 remain authoritative. The verified 40-step baseline plus Steps 42–59 gives 58 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
 
@@ -271,7 +271,12 @@ Management approved the scope for isolated development and testing. Advance FR15
 
 ## Step 60 — Isolated Liveness and Presentation-Attack Detection
 
-Proposed for management approval. Advance FR19 and historical Steps 85 and 154 through isolated liveness evaluation using bounded capture and synthetic fixtures. Historical Step 60 covered the location management API, delivered in active Step 48. [Proposed scope](docs/DECISIONS.md#step-60-proposed-scope)
+Management approved the isolated scope at 3a41b3b. The design proposes an active RGB challenge within existing capture bounds. It advances FR19 and historical Steps 85 and 154. Historical Step 60 covered the location management API, delivered in active Step 48. [Implementation design](docs/DECISIONS.md#step-60-implementation-design)
+
+| Substep | Deliverable | Status |
+|---|---|---|
+| 60.1 | Implement the private, per-attempt liveness challenge and fail-closed pipeline integration. | Design approval pending. |
+| 60.2 | Verify behavior and latency in isolation using synthetic cases and the Step 59 benchmark protocol. | Pending 60.1. |
 
 ## Production release gates
 
@@ -367,3 +372,4 @@ Proposed for management approval. Advance FR19 and historical Steps 85 and 154 t
 | 2026-12-24 | Management approved 59.2 at `0e68311`. Ran 59.3 functional acceptance and measured full recognition latency. | Functional acceptance passed. NFR01 shortfall submitted for review. 57/180 completed. |
 | 2026-12-24 | Management accepted functional evidence at `4113472` and kept Step 59 open for NFR01. Preinitialized isolated capture and repeated the full serial benchmark. | All three groups met the isolated NFR01 target. Management completion approval pending. 57/180 completed. |
 | 2026-12-24 | Management approved isolated Step 59 completion at `4f08c9e`. Proposed isolated liveness and presentation-attack detection for Step 60. | 58/180 completed. Step 60 scope pending. |
+| 2026-12-24 | Management approved isolated Step 60 scope at `3a41b3b`. Documented the active RGB design and the 60.1 implementation and 60.2 verification packages. | Design approval pending. 58/180 completed. |
