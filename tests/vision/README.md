@@ -81,6 +81,8 @@ The private recognition pipeline passes an absolute monotonic deadline into the 
 
 ## Step 59.3 recognition performance check
 
+### Original per-attempt process baseline
+
 Use the procedural portrait, pinned models and the integrated private entry point. Start a fresh reader and custody composition for each template count. Report readiness time and the first attempt separately. Each attempt includes a new supervised capture process and its model initialization. The benchmark times the unchanged custody dispatcher and scores with fixture-only instrumentation.
 
 Use one recognition slot and one OpenCV thread. Seed 1, 100 and 1,000 eligible encrypted templates outside the measured interval. For each size run 10 warm-ups and 100 serial timed attempts. Measure p50 and p95 for capture and inference, database snapshot, custody decryption, matching, final database revalidation and complete requests. Include process and IPC costs incurred per attempt and record cold startup separately. Record hardware, OS, dependency and model versions, failures and busy outcomes. Compare the end-to-end p95 with the two-second NFR01 target. The isolated synthetic benchmark leaves calibration and representative production capacity pending. [Database acceptance](../database/README.md#step-593-consolidated-recognition-acceptance)
@@ -108,3 +110,25 @@ The p95 exceeded the 2,000 ms NFR01 target by 230 ms, 377 ms and 587 ms, respect
 An initial overlapping run produced 99 matches and one timeout at one template and stopped at that group. Running acceptance separately resolved its transient failure. The first serial attempt completed the 1- and 100-template groups. At 1,000 templates it recorded 43 matches, five timeouts and 52 unavailable outcomes as the shared ten-minute camera certificate expired. That row is excluded from the valid-camera comparison. The harness now enrolls a fresh camera per size, and `-RecognitionConsolidated benchmark-1000` reproduces the individual rerun.
 
 The first fresh-certificate rerun exposed a second failure. A timed-out custody exchange closed a process handle but left the closed worker registered, causing 100 unavailable timed attempts and a teardown error. Cleanup now detaches the worker before disposal and lets the stopped peer unblock the pending exchange before closing the local pipe. A later run with that correction reached 54 matches and two timeouts before 44 unavailable outcomes during a host interruption that advanced the clock past the short-lived certificate. The final 1,000-template rerun uses a one-day certificate issued by the disposable test CA. Existing fixture defaults remain ten minutes.
+
+### Preinitialized capture worker rerun
+
+Repeat `-FacialRecognitionOnly -RecognitionConsolidated benchmark` through migration 0024. Use the same procedural portrait, candidate sizes, single slot, one OpenCV/OpenBLAS/OpenMP thread, 10 warm-ups and 100 serial timed attempts per size. Cold startup covers spawning all private workers, verifying the pinned artifact bytes and initializing the first native model pair. A capture attempt uses a fresh source and an unused native model pair. It discards both after use. Subsequent attempts initialize a fresh native pair from verified bytes already in the worker. The timed capture stage includes that initialization. The run holds no database lock during capture or scoring.
+
+The serial rerun used the same AMD Ryzen 7 5800H host (8 cores, 16 logical processors, 16,154,452 KiB OS-visible RAM), Windows 11 Home build 26300, PostgreSQL 17.12, Python 3.11.9, OpenCV 4.13.0, NumPy 2.2.6, psycopg 3.3.3 and pinned YuNet 2023mar and SFace 2021dec models.
+
+Each latency pair is **p50 / p95 in milliseconds**. All 100 timed attempts per size contribute to the totals.
+
+| Templates | Snapshot | Capture and inference | Custody IPC and work | Decrypt and validate | Score | Revalidate | End to end |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 5.514 / 10.101 | 280.950 / 389.182 | 1.043 / 1.445 | 0.127 / 0.206 | 0.115 / 0.186 | 5.748 / 8.472 | 293.098 / 401.892 |
+| 100 | 11.146 / 38.105 | 200.568 / 297.005 | 4.291 / 6.537 | 1.521 / 2.470 | 0.968 / 1.512 | 7.921 / 34.598 | 226.601 / 345.291 |
+| 1,000 | 80.138 / 107.056 | 230.563 / 311.593 | 35.270 / 47.264 | 14.062 / 18.059 | 9.431 / 12.960 | 39.813 / 51.001 | 388.065 / 489.273 |
+
+| Templates | Cold worker readiness (ms) | First attempt (ms) | Timed matches | Timed failures |
+|---:|---:|---:|---:|---:|
+| 1 | 2454.110 | 211.275 | 100 | 0 |
+| 100 | 7741.600 | 323.016 | 100 | 0 |
+| 1,000 | 1874.055 | 331.718 | 100 | 0 |
+
+All three groups met the isolated two-second p95 target. The largest p95 was 489.273 ms, compared with 2,586.842 ms in the original run. The 100-template group had the slowest one-off cold readiness at 7.742 s, within the eight-second startup bound. Cold startup is outside the admitted-attempt timings. Isolated measurements leave production calibration and capacity open. [NFR01](../../docs/Requirements.md#3-non-functional-requirements)

@@ -64,6 +64,10 @@ def _verified_model(directory: Path, artifact: tuple[str, int, str]) -> np.ndarr
     return np.frombuffer(payload, dtype=np.uint8)
 
 
+def _verified_models(directory: Path) -> tuple[np.ndarray, np.ndarray]:
+    return _verified_model(directory, _YUNET), _verified_model(directory, _SFACE)
+
+
 def _bounded_size(width: int, height: int) -> bool:
     return 64 <= width <= 1280 and 64 <= height <= 1280 and width * height <= _MAX_PIXELS
 
@@ -125,20 +129,22 @@ class FaceAlignment:
         if not _CPU_SLOT.acquire(blocking=False):
             return cls(None, None)
         try:
-            detector_model = _verified_model(directory, _YUNET)
-            aligner_model = _verified_model(directory, _SFACE)
-            cv2.setNumThreads(1)
-            backend, target = cv2.dnn.DNN_BACKEND_OPENCV, cv2.dnn.DNN_TARGET_CPU
-            config = np.empty(0, dtype=np.uint8)
-            detector = cv2.FaceDetectorYN.create(
-                "onnx", detector_model, config, (_INPUT_SIZE, _INPUT_SIZE), 0.90, 0.30, 5000, backend, target,
-            )
-            aligner = cv2.FaceRecognizerSF.create("onnx", aligner_model, config, backend, target)
-            return cls(detector, aligner)
+            return cls._from_verified_models(*_verified_models(directory))
         except (OSError, ValueError, cv2.error):
             return cls(None, None)
         finally:
             _CPU_SLOT.release()
+
+    @classmethod
+    def _from_verified_models(cls, detector_model: np.ndarray, aligner_model: np.ndarray) -> "FaceAlignment":
+        cv2.setNumThreads(1)
+        backend, target = cv2.dnn.DNN_BACKEND_OPENCV, cv2.dnn.DNN_TARGET_CPU
+        config = np.empty(0, dtype=np.uint8)
+        detector = cv2.FaceDetectorYN.create(
+            "onnx", detector_model, config, (_INPUT_SIZE, _INPUT_SIZE), 0.90, 0.30, 5000, backend, target,
+        )
+        aligner = cv2.FaceRecognizerSF.create("onnx", aligner_model, config, backend, target)
+        return cls(detector, aligner)
 
     def align_png(self, encoded: bytes) -> AlignmentResult:
         size = _png_size(encoded)

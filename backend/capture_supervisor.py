@@ -1,5 +1,6 @@
-"""Supervise one private, bounded capture attempt in a disposable process."""
+"""Run bounded, process-isolated capture for enrollment and recognition."""
 
+import base64
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
@@ -9,7 +10,8 @@ from pathlib import Path
 from threading import Event, Lock
 from time import monotonic
 
-from .face_alignment import FaceAlignment, FaceOutcome
+from .activation_runtime import serve
+from .face_alignment import FaceAlignment, FaceOutcome, _verified_models
 from .frame_capture import FrameSource
 
 _CAPTURE_SECONDS = 5.0
@@ -38,13 +40,13 @@ class CaptureResult:
     payload: bytes | None = field(default=None, repr=False, compare=False)
 
 
-def _capture(source: FrameSource, models: Path, deadline: float) -> CaptureResult:
+def _capture(source: FrameSource, load_pipeline: Callable[[], FaceAlignment], deadline: float) -> CaptureResult:
     if monotonic() >= deadline:
         return CaptureResult(CaptureOutcome.TIMED_OUT)
     source.open()
     if monotonic() >= deadline:
         return CaptureResult(CaptureOutcome.TIMED_OUT)
-    pipeline = FaceAlignment.from_directory(models)
+    pipeline = load_pipeline()
     last = CaptureOutcome.NO_FRAME
     for _ in range(_FRAME_LIMIT):
         if monotonic() >= deadline:
@@ -76,24 +78,58 @@ def _capture(source: FrameSource, models: Path, deadline: float) -> CaptureResul
     return CaptureResult(last)
 
 
+def _capture_attempt(source_factory, load_pipeline, deadline):
+    try:
+        source = source_factory()
+        try:
+            result = _capture(source, load_pipeline, deadline)
+        finally:
+            source.close()
+    except Exception:
+        result = CaptureResult(CaptureOutcome.UNAVAILABLE)
+    return CaptureResult(CaptureOutcome.TIMED_OUT) if monotonic() >= deadline else result
+
+
 def _capture_child(source_factory: Callable[[], FrameSource], models: Path, deadline: float,
                    sender: Connection) -> None:
     with sender:
-        try:
-            source = source_factory()
-            try:
-                result = _capture(source, models, deadline)
-            finally:
-                source.close()
-        except Exception:
-            result = CaptureResult(CaptureOutcome.UNAVAILABLE)
-        if monotonic() >= deadline:
-            result = CaptureResult(CaptureOutcome.TIMED_OUT)
+        result = _capture_attempt(source_factory, lambda: FaceAlignment.from_directory(models), deadline)
         try:
             sender.send_bytes(result.outcome.value.encode("ascii") + b"\0" + (result.payload or b""))
         except OSError:
             # The supervisor may already have closed its end of the attempt.
             pass
+
+
+def run_preinitialized_capture(connection, options):
+    """Retain verified model bytes only. Never reuse a native graph after it sees a frame."""
+    source_factory, models = options
+    try:
+        artifacts = _verified_models(models)
+        first = FaceAlignment._from_verified_models(*artifacts)
+    except Exception:
+        connection.close()
+        return
+
+    def load_pipeline():
+        nonlocal first
+        if first is not None:
+            pipeline, first = first, None
+            return pipeline
+        return FaceAlignment._from_verified_models(*artifacts)
+
+    def dispatch(operation, *, deadline=None):
+        if operation == "ready" and deadline is None:
+            return {"ready": True}
+        if operation != "capture" or deadline is None:
+            return None
+        result = _capture_attempt(source_factory, load_pipeline, deadline)
+        response = {"outcome": result.outcome.value}
+        if result.payload is not None:
+            response["embedding"] = base64.b64encode(result.payload).decode("ascii")
+        return response
+
+    serve(connection, dispatch, request_limit=256, response_limit=1024)
 
 
 def _receive_result(receiver: Connection) -> CaptureResult:

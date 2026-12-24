@@ -11,7 +11,7 @@ from time import monotonic
 
 from .activation_crypto import VerificationUnavailable
 from .activation_runtime import PrivateClient
-from .capture_supervisor import CaptureOutcome, CaptureSupervisor
+from .capture_supervisor import CaptureOutcome, CaptureResult, run_preinitialized_capture
 from .device_tls import DevicePeer
 from .frame_capture import SyntheticFrameSource
 from .recognition_custody import RECOGNITION_REQUEST_LIMIT, recognition_custody_provider
@@ -173,21 +173,45 @@ class _RecognitionPipeline:
         return RecognitionResult(outcome, (peer.organization, subject) if outcome == "MATCH" else None)
 
 
+class _PreinitializedCapture:
+    def __init__(self, source_factory, models):
+        self.worker = _RecognitionWorker(run_preinitialized_capture, (source_factory, models),
+                                         request_limit=256, response_limit=1024)
+
+    def capture(self, cancel, *, deadline):
+        result = self.worker.call("capture", deadline, cancel, deadline=deadline)
+        outcome = CaptureOutcome(result["outcome"])
+        if outcome is CaptureOutcome.CAPTURED:
+            payload = base64.b64decode(result["embedding"], validate=True)
+            if len(payload) == 512:
+                return CaptureResult(outcome, payload)
+            outcome = CaptureOutcome.UNAVAILABLE
+        if outcome in {CaptureOutcome.UNAVAILABLE, CaptureOutcome.TIMED_OUT}:
+            self.worker.close()
+        return CaptureResult(outcome)
+
+
 @contextmanager
 def isolated_recognition(models, frames, *, db_options, keys):
     """Run trusted synthetic sources with separate reader and custody processes."""
     reader = _RecognitionWorker(run_recognition_reader, db_options, response_limit=RECOGNITION_SNAPSHOT_LIMIT)
     custody = _RecognitionWorker(recognition_custody_provider, keys, request_limit=RECOGNITION_REQUEST_LIMIT)
-    capture = CaptureSupervisor(partial(SyntheticFrameSource, tuple(frames)), models)
+    capture = _PreinitializedCapture(partial(SyntheticFrameSource, tuple(frames)), models)
     try:
         startup_deadline = monotonic()+8
         reader.start()
         custody.start()
+        capture.worker.start()
         reader.wait_started(startup_deadline)
         custody.wait_started(startup_deadline)
+        if capture.worker.call("ready", startup_deadline, None) != {"ready": True}:
+            raise VerificationUnavailable("Recognition capture startup failed")
         yield _RecognitionPipeline(reader, capture, custody)
     finally:
         try:
             reader.close()
         finally:
-            custody.close()
+            try:
+                custody.close()
+            finally:
+                capture.worker.close()

@@ -10,11 +10,14 @@ from functools import partial
 from math import hypot
 from multiprocessing import active_children, get_context
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from threading import Event
 from unittest.mock import patch
 
+from backend.activation_crypto import VerificationUnavailable
 from backend.capture_supervisor import CaptureOutcome, CaptureSupervisor
 from backend.frame_capture import LocalCameraSource, SyntheticFrameSource
+from backend.recognition_pipeline import _PreinitializedCapture
 
 import cv2
 import numpy as np
@@ -125,6 +128,38 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(len(result.payload), 512)
         self.assertAlmostEqual(hypot(*struct.unpack("<128f", result.payload)), 1.0, places=6)
         self.assertNotIn("payload", repr(result))
+
+    def test_preinitialized_capture_uses_a_fresh_source_and_frame_budget_each_time(self):
+        closed, reads = self.context.Event(), self.context.Value("i", 0)
+        source = SourceFactory((blank, blurred, blank, portrait), closed=closed, reads=reads)
+        capture = _PreinitializedCapture(source, self.models)
+        self.addCleanup(capture.worker.close)
+        self.assertEqual(capture.worker.call("ready", time.monotonic()+8, None), {"ready": True})
+        self.assertFalse(closed.is_set())
+        self.assertEqual(reads.value, 0)
+        pid = capture.worker._process.pid
+        for attempt in range(1, 3):
+            closed.clear()
+            result = capture.capture(None, deadline=time.monotonic()+5)
+            self.assertIs(result.outcome, CaptureOutcome.NO_FACE)
+            self.assertIsNone(result.payload)
+            self.assertTrue(closed.is_set())
+            self.assertEqual(reads.value, 3*attempt)
+            self.assertEqual(capture.worker._process.pid, pid)
+
+    def test_preinitialized_capture_rejects_unverified_artifacts_before_opening_source(self):
+        closed, reads = self.context.Event(), self.context.Value("i", 0)
+        with TemporaryDirectory() as directory:
+            models = Path(directory)
+            (models / "face_detection_yunet_2023mar.onnx").write_bytes(bytes(232_589))
+            capture = _PreinitializedCapture(SourceFactory((portrait,), closed=closed, reads=reads), models)
+            try:
+                with self.assertRaises(VerificationUnavailable):
+                    capture.worker.call("ready", time.monotonic()+8, None)
+            finally:
+                capture.worker.close()
+            self.assertFalse(closed.is_set())
+            self.assertEqual(reads.value, 0)
 
     def test_third_frame_exhausts_budget_without_reading_a_fourth(self):
         self.check_capture((blank, blurred, blank, portrait), CaptureOutcome.NO_FACE, 3)

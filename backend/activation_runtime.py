@@ -94,7 +94,10 @@ def serve(connection, dispatch, *, request_limit=_MAX_MESSAGE, response_limit=_M
                     response = {"ok": False}
                 finally:
                     del request
-                send(connection, response, response_limit)
+                try:
+                    send(connection, response, response_limit)
+                finally:
+                    del response
             except (EOFError, OSError, ValueError):
                 return
 

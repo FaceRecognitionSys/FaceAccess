@@ -213,7 +213,7 @@ def acceptance(f, port, models, camera, key, payload, admin, pg_bin):
         opposite = struct.pack("<128f", *(-v for v in struct.unpack("<128f",payload)))
         assert_stale(f, pipeline, camera, entered, hold, partial(insert_template,f,key,other,other_consent,opposite))
         require(pipeline.recognize(camera) == RecognitionResult("MATCH",(f.org,uid)), "Candidate change altered the expected winning subject")
-        cutoff = rows(f, """UPDATE faceaccess.biometric_consent SET expires_at=clock_timestamp()+interval '3 seconds'
+        cutoff = rows(f, """UPDATE faceaccess.biometric_consent SET expires_at=clock_timestamp()+interval '1.5 seconds'
             WHERE organization_id=%s AND consent_id=%s RETURNING expires_at""",f.org,consent)[0]["expires_at"]
         with connect(port, admin, "recognition_expiry_593") as conn:
             conn.execute("SELECT faceaccess.set_tenant_context(%s)",(f.org,))
@@ -235,6 +235,7 @@ def acceptance(f, port, models, camera, key, payload, admin, pg_bin):
                     require(rows(f,"SELECT clock_timestamp()<%s AS fresh",cutoff)[0]["fresh"], "Expiry passed before lock wait")
                     while rows(f,"SELECT clock_timestamp()<%s AS fresh",cutoff)[0]["fresh"]:
                         time.sleep(.01)
+                    wait_for_query(f, "revalidate_facial_recognition")
             finally:
                 hold.value = False
             require(pending.result(timeout=5) == RecognitionResult("UNAVAILABLE"), "Consent expired during lock wait but result escaped")

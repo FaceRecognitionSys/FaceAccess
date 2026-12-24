@@ -92,6 +92,7 @@ def assert_stale(f, pipeline, camera, entered, hold, mutate):
 def deadline_and_recovery(f, pipeline, camera, entered, hold, expected):
     entered.clear()
     hold.value = True
+    capture_pid = pipeline._capture.worker._process.pid
     try:
         with ThreadPoolExecutor(max_workers=1) as executor:
             start = time.monotonic()
@@ -108,7 +109,23 @@ def deadline_and_recovery(f, pipeline, camera, entered, hold, expected):
             require(4.9 <= elapsed < 5.75, "Capture did not inherit the five-second total deadline")
     finally:
         hold.value = False
+    require(pipeline._capture.worker._process is None, "Timed-out capture worker was not reaped")
     require(pipeline.recognize(camera) == expected, "Capture timeout did not permit a fresh attempt")
+    require(pipeline._capture.worker._process.pid != capture_pid, "Recovery reused the terminated capture worker")
+
+    cancel = Event()
+    entered.clear()
+    hold.value = True
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        pending = executor.submit(pipeline.recognize, camera, cancel)
+        try:
+            require(entered.wait(3), "Capture cancellation fixture did not enter the source")
+            cancel.set()
+            require(pending.result(timeout=2) == RecognitionResult("CANCELLED")
+                    and pipeline._capture.worker._process is None, "Cancelled capture process was not reaped")
+        finally:
+            hold.value = False
+    require(pipeline.recognize(camera) == expected, "Cancelled capture did not permit a fresh attempt")
 
     cancel = Event()
     entered.clear()
