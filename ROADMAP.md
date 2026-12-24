@@ -13,7 +13,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 | Latest completed step | **Step 58 — Camera Capture and Consent-Authorized Facial Enrollment** (development and isolated testing only) |
 | Overall completion | **57 of 180 steps (31.67%), 123 remaining** |
 | Next step | **Step 59 — Tenant-Scoped Facial Recognition** (scope approved for isolated development and testing) |
-| Next task | Review the implementation design, then begin 59.1 once authorized. |
+| Next task | Step 59.2 recognition pipeline integration and lifecycle revalidation. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–58 remain authoritative. The verified 40-step baseline plus Steps 42–58 gives 57 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
 
@@ -265,8 +265,8 @@ Management approved the scope for isolated development and testing. Advance FR15
 
 | Substep | Deliverable | Status |
 |---|---|---|
-| 59.1 | Eligible template retrieval and restricted decryption. Verify device-derived context, exact grants and AES-GCM binding. | Design documented. Implementation and verification pending. |
-| 59.2 | Recognition pipeline integration and lifecycle revalidation. Check the full candidate set under the existing tenant lock before releasing an internal outcome. | Pending 59.1. |
+| 59.1 | Eligible template retrieval and restricted decryption. Verify device-derived context, exact grants and AES-GCM binding. | Implemented. [Focused isolated checks](tests/database/README.md#step-591-recognition-reader-and-custody-smoke-check) passed. |
+| 59.2 | Recognition pipeline integration and lifecycle revalidation. Check the full candidate set under the existing tenant lock before releasing an internal outcome. | Pending implementation. Next task. |
 | 59.3 | Consolidated acceptance and performance testing. Verify concurrency, failure recovery, privacy and end-to-end latency. | Pending 59.2. |
 
 ## Production release gates
@@ -358,3 +358,4 @@ Management approved the scope for isolated development and testing. Advance FR15
 | 2026-12-24 | Management approved 58.2 for isolated development. Consolidated 58.3 verified expiry, transactional lifecycle races, recovery, privacy and password fallback. | Step 58 submitted for isolated completion approval. 56/180 completed. |
 | 2026-12-24 | Management approved Step 58 completion for development and isolated testing. Proposed Step 59 to integrate historical similarity search and unknown-person detection with eligible encrypted templates. | 57/180 completed. Step 59 scope approval pending. |
 | 2026-12-24 | Management approved the isolated Step 59 scope. Defined 59.1 retrieval and custody, 59.2 integration and live revalidation, and 59.3 consolidated acceptance and timing. | Design review and implementation pending. 57/180 completed. |
+| 2026-12-24 | Management approved the Step 59 design at `5822d3b`. Implemented and tested the private read and custody boundaries in 59.1. | Step 59.2 next. 57/180 completed. |

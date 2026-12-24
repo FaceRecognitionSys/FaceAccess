@@ -21,5 +21,6 @@
   "0020_terminal_access_decisions.sql",
   "0021_administrator_history.sql",
   "0022_access_statistics.sql",
-  "0023_facial_enrollment.sql"
+  "0023_facial_enrollment.sql",
+  "0024_facial_recognition_reads.sql"
 ]

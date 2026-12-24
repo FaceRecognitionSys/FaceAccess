@@ -30,12 +30,11 @@ The [role/bootstrap procedure](README.md#bootstrap-procedure-for-a-future-author
 | `0021_administrator_history.sql` | Scoped access and audit history reads with keyset indexes and protected receipts. Requires bootstrap `17_history_reader_roles.sql`. [Step 55 design](../docs/DECISIONS.md#step-55-implementation-design). |
 | `0022_access_statistics.sql` | Scoped access-decision aggregates using the existing access log indexes and protected read receipts. Requires bootstrap `18_access_statistics_owner.sql`. [Step 56 design](../docs/DECISIONS.md#step-56-implementation-design). |
 | `0023_facial_enrollment.sql` | Independent subject evidence, capture preflight and atomic encrypted template persistence using the existing consent, template and audit tables. Requires bootstrap `19_facial_enrollment_roles.sql`. [Step 58 design](../docs/DECISIONS.md#step-58-implementation-design). |
+| `0024_facial_recognition_reads.sql` | Private camera-bound candidate snapshot and revalidation under forced RLS. Requires bootstrap `20_facial_recognition_roles.sql`. Reuses existing device verification and consent checks, with no new tables. [Privileges](PrivilegeMatrix.md#0024-isolated-step-591-recognition-privileges). |
 
 See the [approved development specification](../docs/Step43ActivationSpecification.md), [privilege matrix](PrivilegeMatrix.md#0009-activation-privilege-specification-pending-implementation-approval) and [acceptance record](../tests/database/README.md#planned-migration-0009-activation-acceptance). The activation path has no general directory, login, session issuance or recovery. Production activation and the remaining business routines need separate approval and validation.
 
 ## Implementation and review
-
-Step 59.1 plans an additive bootstrap and migration for private recognition reads under forced RLS. Reuse the existing tables, tenant locks and authenticated device boundary. Register only the implemented and tested migration in the manifest and preserve prior checksums. [Step 59 design](../docs/DECISIONS.md#step-59-implementation-design), [planned grants](PrivilegeMatrix.md#planned-step-59-recognition-privileges)
 
 - Use contiguous four-digit numbers and descriptive names. Append completed files to the manifest in order. Preserve applied filenames and contents and append a new migration for corrections. Checksums cover UTF-8 SQL with line endings normalized to LF so Windows checkouts are consistent.
 - Put table-local foreign keys, checks and indexes in the table's migration when their dependencies are available. Keep pre-security tables inaccessible to runtime roles. The runner batches pending transactional SQL and writes history atomically. Any nontransactional operations require a separately reviewed deployment step.

@@ -44,6 +44,7 @@ _ROUTINES = {
     "bio_admin": frozenset({"admin_biometric_list", "admin_biometric_template"}),
     "face_enrollment_evidence": frozenset({"record_facial_enrollment_evidence"}),
     "face_enrollment": frozenset({"preflight_facial_enrollment", "persist_facial_enrollment"}),
+    "recognition_reader": frozenset({"snapshot_facial_recognition", "revalidate_facial_recognition"}),
     "terminal_evidence": frozenset({"record_terminal_password_evidence"}),
     "terminal_setup": frozenset({"apply_terminal_password"}),
     "terminal_verify": frozenset({"begin_terminal_password", "finish_terminal_password"}),
@@ -108,7 +109,7 @@ class ActivationDatabase:
                     raise ActivationTransactionError("Activation requires a fresh transaction")
                 with conn.transaction():
                     conn.execute("SET TRANSACTION ISOLATION LEVEL READ COMMITTED")
-                    if self.authority == "history_reader":
+                    if self.authority in {"history_reader", "recognition_reader"}:
                         conn.execute("SET LOCAL statement_timeout = '2s'")
                     with conn.cursor(row_factory=dict_row) as cur:
                         result = cur.execute(query, arguments).fetchone()

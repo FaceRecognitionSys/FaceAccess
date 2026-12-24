@@ -918,6 +918,20 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 
 Two test-fixture corrections were required. The timed-out source no longer waits on a shared condition that could wait for acknowledgement from a terminated child. The redaction check treats the Step 53 setup evidence UUID as an authorized protected audit reference and still checks the subject token and password as secrets. Both corrections were verified on a fresh disposable cluster.
 
+## Step 59.1 recognition reader and custody smoke check
+
+Use the existing supported Python environment and a disposable PostgreSQL target. This package exercises privately scoped candidate reads and custody with synthetic vectors.
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 24 -AdministratorLoginOnly -RoleAdministrationOnly -FacialRecognitionOnly -ActivationPython $visionPython
+```
+
+**Passed on 2026-12-24** on disposable PostgreSQL 17.12 and Python 3.11.9. A loopback mutual TLS fixture established camera identity. The reader rejected terminal identity, cross-tenant substitution, a wrong fingerprint, expiry, retirement and an inactive point. Exact routine grants, forced RLS on all 23 tables and connection context cleanup passed.
+
+The suite checked empty, 1,000-row and 1,001-row eligible sets, legacy template exclusion, consent expiry and policy mismatch, account inactivity and rejection of stale snapshots after candidate or ciphertext changes. The separate custody process matched a real encrypted synthetic fixture and accepted a bounded 1,000-template job. It rejected metadata, key and envelope substitutions, invalid normalization, non-finite components, excess candidates and unsupported operations. Its reply contained only the outcome and optional subject reference. No access decision or gate command was created.
+
+The harness reapplied the full prefix through 0024 and verified a safe rerun. The migration grants the existing device verifier while acting as that routine's owner. The separate [Step 58.2 enrollment smoke check](#step-582-facial-enrollment-smoke-check) also passed. Both disposable clusters and temporary credentials were removed.
+
 ## Step 59.3 planned recognition acceptance
 
 Use the existing disposable PostgreSQL harness, synthetic users and enrolled test cameras in independent tenants, disposable tenant keys and the pinned vision fixtures. These checks are pending implementation.

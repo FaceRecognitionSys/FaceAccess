@@ -61,15 +61,16 @@ def receive(connection, limit=_MAX_MESSAGE):
 class PrivateClient:
     """One inherited OS channel, one in-flight request and no pickle on the wire."""
 
-    def __init__(self, connection, *, response_limit=_MAX_MESSAGE):
+    def __init__(self, connection, *, request_limit=_MAX_MESSAGE, response_limit=_MAX_MESSAGE):
         self._connection = connection
         self._lock = Lock()
+        self._request_limit = request_limit
         self._response_limit = response_limit
 
     def call(self, operation, **parameters):
         with self._lock:
             try:
-                send(self._connection, {"operation": operation, **parameters})
+                send(self._connection, {"operation": operation, **parameters}, self._request_limit)
                 if not self._connection.poll(8):
                     raise TimeoutError
                 response = receive(self._connection, self._response_limit)
@@ -81,16 +82,18 @@ class PrivateClient:
                 raise VerificationUnavailable("Local provider unavailable") from None
 
 
-def serve(connection, dispatch, *, response_limit=_MAX_MESSAGE):
+def serve(connection, dispatch, *, request_limit=_MAX_MESSAGE, response_limit=_MAX_MESSAGE):
     """The supervisor gives each separately spawned peer only its scoped endpoints."""
     with connection:
         while True:
             try:
-                request = receive(connection)
+                request = receive(connection, request_limit)
                 try:
                     response = {"ok": True, "result": dispatch(**request)}
                 except Exception:
                     response = {"ok": False}
+                finally:
+                    del request
                 send(connection, response, response_limit)
             except (EOFError, OSError, ValueError):
                 return

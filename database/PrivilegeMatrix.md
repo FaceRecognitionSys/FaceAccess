@@ -276,12 +276,12 @@ The `faceaccess_access_decision` service can execute `authorize_terminal_access`
 
 `faceaccess_face_enrollment_evidence` executes only `record_facial_enrollment_evidence`. Its non-login owner reads current tenant, subject and consent eligibility and appends the reserved enrollment evidence. `faceaccess_face_enrollment` executes only `preflight_facial_enrollment` and `persist_facial_enrollment`. Its non-login owner reads the protected evidence and required metadata, locks the subject, inserts bound ciphertext, and appends the reserved success receipt. It cannot read stored ciphertext, access credentials, change consent, or write gate commands. Existing forced RLS and the shared tenant lock apply. [Step 58 design](../docs/DECISIONS.md#step-58-implementation-design)
 
-## Planned Step 59 recognition privileges
+## 0024 isolated Step 59.1 recognition privileges
 
 | Principal | Intended authority |
 |---|---|
-| Recognition reader login | Execute only the private candidate snapshot and revalidation routines. Use the verified camera binding for each call. |
-| Non-login recognition routine owner | Read only the tenant, device, facility, user, consent, protected consent receipt and template columns needed for eligibility and authenticated ciphertext projection. Enforce forced RLS with transaction-local tenant context and no bypass. |
+| `faceaccess_recognition_reader` | Execute only `snapshot_facial_recognition` and `revalidate_facial_recognition` with the verified camera binding. |
+| `faceaccess_recognition_owner` | Reuse the Step 51 device verifier for live camera and facility eligibility and tenant context. Read the required tenant, user, consent, protected consent receipt and encrypted template columns under forced RLS. The owner is non-login and has no RLS bypass. |
 | Recognition custody and matcher | Accept bounded jobs over the dedicated private channel. Use only tenant-scoped recognition decryption keys and return internal outcomes. Operate without a database login. |
 
-Keep direct table access, owner assumption, raw context setters, credential access and application writes outside the reader's grants. Keep ciphertext projection outside existing enrollment, administrator and device service grants. [Step 59 design](../docs/DECISIONS.md#step-59-implementation-design)
+Direct table access, owner assumption, raw context setters, credential access and application writes are outside the reader's grants. Existing enrollment, administrator and device services keep their separate grants. [Step 59 design](../docs/DECISIONS.md#step-59-implementation-design)
