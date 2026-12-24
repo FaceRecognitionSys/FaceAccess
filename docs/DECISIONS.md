@@ -687,7 +687,7 @@ Consolidated 56.2 passed. It verified calendar boundaries, aggregate reconciliat
 
 ## Step 57 implementation design
 
-**Management approved the Step 57 scope.** This design is submitted for implementation approval. Advance FR15–FR17 with an isolated CPU pipeline over synthetic images and templates. Reuse the Step 52 embedding format and consent boundary, and preserve the Step 53 password fallback and Step 54 access decision path.
+**Management approved the Step 57 scope and implementation design for isolated development.** Advance FR15–FR17 with an isolated CPU pipeline over synthetic images and templates. Reuse the Step 52 embedding format and consent boundary, and preserve the Step 53 password fallback and Step 54 access decision path.
 
 ### Model setup and single-face input
 
@@ -708,3 +708,5 @@ Consolidated 56.2 passed. It verified calendar boundaries, aggregate reconciliat
 - **57.3 Consolidated acceptance and performance testing.** Reuse synthetic assets of documented provenance and seeded synthetic vectors. Record CPU, OS, dependency and model pins, thread count, fixture dimensions and template counts. With one inference slot and one OpenCV thread, report cold load separately and measure p50 and p95 over 100 timed runs after 10 warm-ups at 1, 100 and 1,000 templates. Report decode, detect, align, embed, match and end-to-end local latency. Compare isolated evidence with the two-second NFR01 target and retain production accuracy and calibration gates.
 
 Live biometric authorization, real subject enrollment, liveness detection and physical gate operation remain outside Step 57. Independent emergency egress and all existing production release gates remain in force.
+
+Step 57.1 verified local artifact sizes, SHA-256 and the upstream notices, then loaded both models on CPU. The isolated module returns a private crop only on successful alignment and enforces one non-blocking CPU slot per process. Six focused checks passed using procedural fixtures and controlled detector outputs. Step 57.2 embedding generation and tenant-scoped similarity matching is next. [Focused evidence](../tests/vision/README.md#focused-step-571-results)

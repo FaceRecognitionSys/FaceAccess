@@ -53,9 +53,9 @@ FaceAccess uses a modular monolithic architecture with a centralized backend, RE
 
 ## Step 57 isolated vision baseline
 
-Use the following proposed pins for Python 3.11.9 on Windows x64 with CPU inference. Step 57.1 will verify imports, dependency resolution and ONNX loading in a disposable environment. Install only the headless OpenCV wheel in that environment because OpenCV wheels share the `cv2` namespace. Pin the listed package versions and verify platform wheel hashes at setup. [OpenCV release files](https://pypi.org/project/opencv-python-headless/4.13.0.92/#files) [OpenCV dependency metadata](https://github.com/opencv/opencv-python/blob/92/setup.py#L22-L25) [NumPy release files](https://pypi.org/project/numpy/2.2.6/#files)
+Step 57.1 verified these pins on Python 3.11.9 for Windows x64, including dependency resolution, CPU imports and ONNX loading in a separate local environment. Install only the headless OpenCV wheel in that environment because OpenCV wheels share the `cv2` namespace. Pin the listed package versions and verify platform wheel hashes at setup. [OpenCV release files](https://pypi.org/project/opencv-python-headless/4.13.0.92/#files) [OpenCV dependency metadata](https://github.com/opencv/opencv-python/blob/92/setup.py#L22-L25) [NumPy release files](https://pypi.org/project/numpy/2.2.6/#files)
 
-| Package | Candidate pin | SHA-256 for the Windows x64 wheel |
+| Package | Verified pin | SHA-256 for the Windows x64 wheel |
 |---|---|---|
 | `opencv-python-headless` | `4.13.0.92` | `77a82fe35ddcec0f62c15f2ba8a12ecc2ed4207c17b0902c7a3151ae29f37fb6` |
 | `numpy` | `2.2.6` | `e8213002e427c69c45a52bbd94163084025f533a55a59d6f9c5b820774ef3303` |
@@ -67,7 +67,7 @@ Pin the two full-precision ONNX files to OpenCV Zoo revision `48b10fa505aeb51fbd
 | `face_detection_yunet_2023mar.onnx` | 232,589 | `8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4` | [YuNet artifact pointer](https://raw.githubusercontent.com/opencv/opencv_zoo/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_detection_yunet/face_detection_yunet_2023mar.onnx) [MIT license](https://github.com/opencv/opencv_zoo/blob/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_detection_yunet/LICENSE) |
 | `face_recognition_sface_2021dec.onnx` | 38,696,353 | `0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79` | [SFace artifact pointer](https://raw.githubusercontent.com/opencv/opencv_zoo/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_recognition_sface/face_recognition_sface_2021dec.onnx) [Apache-2.0 license](https://github.com/opencv/opencv_zoo/blob/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_recognition_sface/LICENSE) |
 
-Provision actual LFS objects from the pinned revision outside the source tree. Check the full local files against the expected byte counts and hashes before loading them from a trusted read-only directory. Reject pointer text or unexpected bytes. Keep normal inference local without network fetching. This documentation verifies the upstream metadata. Artifact download, local hash verification and CPU smoke tests belong to 57.1. [Step 57 implementation design](DECISIONS.md#step-57-implementation-design)
+Provision actual LFS objects from the pinned revision outside the source tree. Check the full local files against the expected byte counts and hashes before loading them from a trusted read-only directory. Reject pointer text or unexpected bytes. Keep normal inference local without network fetching. Step 57.1 verified the upstream notices, downloaded the full artifacts, matched both local file sizes and checksums, and loaded both models on CPU. [Step 57 implementation design](DECISIONS.md#step-57-implementation-design)
 
 ## Notification Integration
 
