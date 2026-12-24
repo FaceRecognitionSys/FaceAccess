@@ -842,3 +842,11 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 | Rollback, recovery and compatibility | Injected audit failure rolled back proof consumption and the decision. Verified safe retry after known rollback, database restart and authorization worker replacement. Audit, error responses and database logs were checked for synthetic secret canaries. Exercised administrator authentication, role, user, facility, plan, permission, device and biometric metadata routes and the original Step 53 proof-only contract. No authorization request created a dashboard session or gate command. |
 
 The result supports management review of Step 54 for isolated development. Production device trust, biometric authorization, dispatch revalidation, live gate actuation and independent emergency egress acceptance remain separate.
+
+## Step 55.1 administrator history smoke check
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 21 -AdministratorLoginOnly -RoleAdministrationOnly -HistoryOnly -ActivationPython $testPython
+```
+
+**Passed** on PostgreSQL 17.12 and Python 3.11.9. The disposable harness applies and safely reruns the prefix through 0021, runs protected HTTPS with authenticated workers, and removes the cluster and temporary credentials. It checks strict input, foreign tenant denial, both directions of capability independence, stale MFA, 50+1 keyset paging across identical timestamps, exact half-open time bounds, anonymized rows, audit allowlists, scoped worker grants, receipt rollback, fail-closed worker loss, and 23 forced-RLS application tables. No gate commands were created. Consolidated acceptance is reserved for 55.2.

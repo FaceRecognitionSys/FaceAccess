@@ -17,6 +17,7 @@ from .facility_management_api import FACILITY_ROUTES
 from .permission_management_api import PERMISSION_ROUTES
 from .device_management_api import DEVICE_ROUTES
 from .biometric_management_api import BIO_ADMIN_ROUTES
+from .history_api import HISTORY_ROUTES
 from .subscription_management_api import SUBSCRIPTION_ROUTES
 from .user_management_api import Identifier, TenantRequest, USER_ROUTES
 
@@ -118,7 +119,7 @@ def _cookie(response, token, age):
 
 def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
                              administration=None, user_management=None, facility_management=None, subscription_management=None,
-                             permission_management=None, device_management=None, biometric_management=None):
+                             permission_management=None, device_management=None, biometric_management=None, history=None):
     """Explicit isolated app. Accept browser IPC clients, never the proof channel."""
     app = protected_auth_app(origin)
     tokens = AdminTokens(signing_key)
@@ -254,7 +255,7 @@ def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
         async def role_assign(request: Request):
             return await dispatch(request, RoleAssignRequest, lambda r, d: role_action(r, d, "assign"))
 
-    def service_route(client, operation, request_model, response_model, status):
+    def service_route(client, operation, request_model, response_model, status, *, max_body=8192):
         def action(request, data):
             headers = request.headers.getlist("authorization")
             binding = tokens.validate(headers[0], data.organization, include_expiry=True) if len(headers) == 1 else None
@@ -276,7 +277,7 @@ def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
             return JSONResponse(response.model_dump(mode="json"), status_code=status)
 
         async def endpoint(request: Request):
-            return await dispatch(request, request_model, action, max_body=8192, invalid_body=422)
+            return await dispatch(request, request_model, action, max_body=max_body, invalid_body=422)
 
         return endpoint
 
@@ -312,5 +313,11 @@ def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
             app.add_api_route("/admin/biometrics/" + path,
                               service_route(biometric_management, path, request_model, response_model, status),
                               methods=["POST"], name="admin_biometric_" + path.replace("/", "_"))
+
+    if history is not None:
+        for path, operation, request_model, response_model in HISTORY_ROUTES:
+            app.add_api_route("/admin/" + path,
+                              service_route(history, operation, request_model, response_model, 200, max_body=4096),
+                              methods=["POST"], name="admin_history_" + operation)
 
     return app

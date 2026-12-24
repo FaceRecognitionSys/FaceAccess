@@ -18,7 +18,10 @@ from .activation_crypto import (
     totp_counter,
     verify_password,
 )
-from .activation_runtime import PrivateClient, RemoteAdmission, RemoteCustody, TrustedClock, USER_ADMIN_RESPONSE_LIMIT, serve
+from .activation_runtime import (
+    HISTORY_RESPONSE_LIMIT, PrivateClient, RemoteAdmission, RemoteCustody, TrustedClock, USER_ADMIN_RESPONSE_LIMIT, serve,
+)
+from .history_worker import HistoryWorker
 from .facility_management_worker import FacilityManagement
 from .initial_admin_activation import ActivationDatabase
 from .permission_management_worker import PermissionManagement
@@ -239,6 +242,10 @@ def run_login_worker(role, connection, admission_channel, db_options, *, source,
             dispatch = TerminalProofConsumer(db)
         elif role == "access_decision" and proof_channel is None and custody_channel is None:
             dispatch = TerminalAccessDecision(db, admission, source)
+        elif role == "history_reader" and proof_channel is None and custody_channel is None:
+            dispatch = HistoryWorker(db, admission, source)
+            serve(connection, dispatch, response_limit=HISTORY_RESPONSE_LIMIT)
+            return
         else:
             raise VerificationUnavailable("Invalid administrator worker configuration")
         serve(connection, dispatch)

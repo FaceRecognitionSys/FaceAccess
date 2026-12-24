@@ -263,3 +263,7 @@ The evidence group can execute `record_terminal_password_evidence` only. The lif
 ## 0020 isolated access decision privileges
 
 The `faceaccess_access_decision` service can execute `authorize_terminal_access` only. Its non-login owner gets minimum tenant-scoped eligibility columns and append-only decision and audit privileges. The private claim runs as the existing terminal proof owner and its signature is callable by the decision owner only. The existing Step 53 API wrapper retains its grants and response shape. The decision caller cannot access password verifiers, modify grants or create gate commands. [Decision contract](../docs/DECISIONS.md#step-54-implementation-design)
+
+## 0021 isolated administrator history privileges
+
+`faceaccess_history_reader` executes only `admin_access_history` and `admin_audit_history`. The non-login owner can read only the projected columns and columns needed for tenant filtering and anonymization. It can append only protected success receipts for the two history routes. It has no access to raw audit metadata, IPs, credential material or gate history. Existing forced RLS applies throughout. The database checks the live session, five-minute MFA freshness and the route's capability for each page. [Design](../docs/DECISIONS.md#step-55-implementation-design)

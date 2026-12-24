@@ -16,6 +16,7 @@ from .activation_crypto import VerificationUnavailable
 _MAX_MESSAGE = 8192
 # One 50-profile page can contain three 100-character Unicode fields per row.
 USER_ADMIN_RESPONSE_LIMIT = 128 * 1024
+HISTORY_RESPONSE_LIMIT = 64 * 1024
 _SOURCE_WINDOW = 300
 _TENANT_WINDOW = 60
 _KDF_OPERATIONS = {"password", "initial_enrollment", "terminal_password", "terminal_enrollment"}
@@ -40,6 +41,7 @@ _ROLE_OPERATIONS = {
     "terminal_verify": {"terminal_password"},
     "terminal_proof": set(),
     "access_decision": {"access_decision"},
+    "history_reader": {"history_reader"},
     "enrollment": {"initial_enrollment"},
     "mfa": {"totp_setup", "totp_verify"},
 }

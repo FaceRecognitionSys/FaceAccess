@@ -323,6 +323,8 @@ Passkey fields from the earlier proposal are deferred. Password support and encr
 
 **DB:** UQ `(organization_id, request_id)` and `(organization_id, access_log_id, access_point_id)`. FK `(organization_id, device_id, access_point_id)` → `device(organization_id, device_id, access_point_id)` RESTRICT. Results `GRANTED`, `DENIED`. Methods `FACE`, `PASSWORD`, `MANUAL`, `NONE`. Liveness `PASSED`, `FAILED`, `INCONCLUSIVE`, `NOT_APPLICABLE`. Denied requires reason; granted FACE requires PASSED; non-FACE requires NOT_APPLICABLE. Anonymized user reference must be null. **APP:** Record unknown attempts with null user and appropriate denial; validate trusted location and request timestamps, reason-code allowlist, and eligible identity/permission when granting. Location time zone is snapshotted; hierarchy retained for reporting. Keep decision and actuation outcomes separate. Allow controlled user-reference redaction only through deletion workflow.
 
+**Isolated history (0021):** A restricted administrator read routine projects decision records under forced tenant RLS. It preserves a null user reference and identifies anonymized rows without joining current identities. The tenant, occurrence time and record ID index supports descending keyset pages. [Step 55 contracts](DECISIONS.md#step-55-implementation-design)
+
 ### 18. `gate_command`
 
 | Column | Type | Constraint/default |
@@ -390,6 +392,8 @@ Passkey fields from the earlier proposal are deferred. Password support and encr
 **DB (0008):** Reserve successful SYSTEM actions `organization_provisioned` (organization target, original request UUID and initial administrator ID in new receipts), `initial_admin_enrollment_authorized` and `initial_admin_password_enrolled` (app_user target, approval UUID, original provisioning request UUID and database login). Restrictive policies limit insertion to the corresponding routine owners and protect these proof records from update/delete. The approval request UUID is globally unique among approvals; successful initial password enrollment is unique per organization. A partial lookup index supports the latest target approval. These actions contain no password hash or identity-challenge verifier. Future lifecycle policy must address erasure and replay prevention together before releasing this evidence.
 
 **0009 delta (development and isolated testing):** capture exact inserted password credential ID/input profile in new 0008 enrollment receipts via a versioned routine replacement, preserve all existing receipt history and policies, and reserve activation actions through additive policies/checks and partial unique issuance/hold/activation indexes. The authoritative mutable activation state is in the private flow relation rather than audit metadata. Exact action/metadata contracts are in [Step43ActivationSpecification.md §6](Step43ActivationSpecification.md#6-audit-and-reserved-action-contracts).
+
+**Isolated history (0021):** A separate administrator read routine returns allowlisted administrative actions and typed fields. Its worker cannot select raw metadata or IP addresses. Successful history reads append protected receipts in the read transaction. [Step 55 contracts](DECISIONS.md#step-55-implementation-design)
 
 ### 21. `notification_preference`
 

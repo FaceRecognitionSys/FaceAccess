@@ -23,7 +23,7 @@ from activation_end_to_end import absent
 from activation_runtime_integration import custody, process
 from administrator_login_smoke import activate, post, provision, start_worker
 from backend.activation_crypto import create_password_hash
-from backend.activation_runtime import PrivateClient, RemoteCustody, SharedAdmission, USER_ADMIN_RESPONSE_LIMIT
+from backend.activation_runtime import HISTORY_RESPONSE_LIMIT, PrivateClient, RemoteCustody, SharedAdmission, USER_ADMIN_RESPONSE_LIMIT
 from backend.administrator_auth import create_administrator_app
 from backend.contact_custody import contact_key_provider
 from backend.biometric_custody import biometric_key_provider
@@ -31,7 +31,8 @@ from role_administration_smoke import permission_denied
 
 
 @contextmanager
-def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissions=False, devices=False, biometrics=False):
+def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissions=False, devices=False,
+                biometrics=False, history=False, omit_capability=None):
     verify_target_environment(port)
     require(admin.startswith("fa_test_"), "Unexpected disposable login")
     SERVICE_LOGINS.update({role: f"fa_step43_{role}" for role in ("login_password", "login_mfa", "login_session", "role_admin", "user_admin")})
@@ -48,6 +49,10 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissio
         otp = activate(port, subject, phrase, RemoteCustody(PrivateClient(mfa_keys)))
         roles = {row["name"]: row["role_id"] for row in observer.execute(
             "SELECT name,role_id FROM faceaccess.role WHERE organization_id=%s", (org,))}
+
+        if omit_capability is not None:
+            observer.execute("DELETE FROM faceaccess.role_capability WHERE organization_id=%s AND role_id=%s AND capability_code=%s",
+                             (org, roles["Administrator"], omit_capability))
 
         now = [time.monotonic()]
         limiter = SharedAdmission(monotonic=lambda: now[0])
@@ -96,11 +101,17 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissio
             biometric_admin_channel, pid = start_worker(stack, port, "bio_admin", limiter, key_channel=custody_client)
             require(len({*existing, pid, biometric_custody_process.pid}) == len(existing)+2, "Biometric workloads overlap")
             clients["biometric_management"] = PrivateClient(biometric_admin_channel, response_limit=USER_ADMIN_RESPONSE_LIMIT)
+        history_channel = None
+        if history:
+            SERVICE_LOGINS["history_reader"] = "fa_step43_history_reader"
+            history_channel, pid = start_worker(stack, port, "history_reader", limiter)
+            require(pid not in existing, "History worker was not isolated")
+            clients["history"] = PrivateClient(history_channel, response_limit=HISTORY_RESPONSE_LIMIT)
         origin, context = stack.enter_context(tls_server(partial(create_administrator_app, **clients), root))
         request = partial(post, origin, context)
         issued, refresh = request("login", {"organization": org, "username": "admin", "password": phrase, "code": otp.now()}, status=200)
         token = issued["access_token"]
-        request("probe", {"organization": org}, token=token, status=204)
+        request("probe", {"organization": org}, token=token, status=403 if omit_capability == "view_audit_logs" else 204)
 
         def call(path, status=200, *, bearer=token, **fields):
             now[0] += 300
@@ -120,7 +131,7 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissio
             device_identity_channel=identity_channel,
             biometric_key=biometric_key,
             biometric_custody_process=biometric_custody_process,
-            biometric_admin_channel=biometric_admin_channel,
+            biometric_admin_channel=biometric_admin_channel, history_channel=history_channel,
         )
 
 

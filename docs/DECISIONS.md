@@ -625,7 +625,7 @@ Management approved 54.1 for isolated development. Management accepted the conso
 
 ## Step 55 implementation design
 
-**Management approved the Step 55 scope.** This design is submitted for implementation approval. It advances historical Step 67 and FR25–FR27 using the existing `access_log` and `audit_log` tables. Historical Step 55 session and token management was delivered in Step 44.
+**Management approved the Step 55 scope and design for isolated development.** It advances historical Step 67 and FR25–FR27 using the existing `access_log` and `audit_log` tables. Historical Step 55 session and token management was delivered in Step 44.
 
 ### HTTPS contracts
 
@@ -652,3 +652,5 @@ Access history represents authorization decisions. A grant does not establish th
 - **55.2 Consolidated acceptance testing.** Verify capability independence, cross-tenant cursor reuse, strict validation, live session and exact MFA expiry including after a lock wait, identical-timestamp pagination, time boundaries and filters, anonymized and unknown identities, projection and secret redaction, restricted worker access, audit receipt failure and generic dependency errors. Check representative query plans and confirm reads leave existing decisions and audit rows intact and create no gate commands. Reuse prior session and forced-RLS evidence.
 
 Statistics, exports, retention changes and gate history are outside Step 55. Production release gates, including O14 dispatch revalidation, biometric authorization and physical safety and egress acceptance, remain open.
+
+The isolated 55.1 implementation uses bootstrap 17 and migration 0021. The two routines preserve the existing log tables and use independent capabilities. The protected read receipts contain no filter values, cursors or returned records. Focused HTTPS and PostgreSQL 17.12 checks passed. Consolidated 55.2 and production acceptance remain pending. [Focused checks](../tests/database/README.md#step-551-administrator-history-smoke-check)

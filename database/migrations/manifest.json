@@ -18,5 +18,6 @@
   "0017_tenant_device_management.sql",
   "0018_tenant_biometric_management.sql",
   "0019_terminal_password_authentication.sql",
-  "0020_terminal_access_decisions.sql"
+  "0020_terminal_access_decisions.sql",
+  "0021_administrator_history.sql"
 ]

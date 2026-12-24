@@ -13,7 +13,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 | Latest completed step | **Step 54 — Access Eligibility and Authorization Service** (development and isolated testing only) |
 | Overall completion | **53 of 180 steps (29.44%)** |
 | Next step | **Step 55 — Access History and Audit Retrieval APIs** (scope approved) |
-| Next task | Review the Step 55 design for implementation approval before 55.1. |
+| Next task | Run 55.2 consolidated isolated acceptance. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–54 remain authoritative. The verified 40-step baseline plus Steps 42–54 gives 53 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
 
@@ -223,12 +223,12 @@ Command creation, physical actuation, biometric recognition and production readi
 
 ## Step 55 — Access History and Audit Retrieval APIs
 
-Management approved the scope. Historical Step 55 covered session and token management, delivered in Step 44. Advance the access history API from historical Step 67 with separate tenant-scoped access and audit reads over existing records. [Implementation design and acceptance criteria](docs/DECISIONS.md#step-55-implementation-design)
+Management approved the scope and design for isolated development. Historical Step 55 covered session and token management, delivered in Step 44. Advance the access history API from historical Step 67 with separate tenant-scoped access and audit reads over existing records. [Implementation design and acceptance criteria](docs/DECISIONS.md#step-55-implementation-design)
 
 | Substep | Deliverable | Status |
 |---|---|---|
-| 55.1 | Database routines and backend implementation with focused isolated checks. | Design submitted for approval. |
-| 55.2 | Consolidated acceptance testing for authorization, pagination, history preservation, redaction and query bounds. | Pending 55.1. |
+| 55.1 | Database routines and backend implementation with focused isolated checks. | Implemented with bootstrap 17 and migration 0021. [Focused isolated checks passed](tests/database/README.md#step-551-administrator-history-smoke-check). |
+| 55.2 | Consolidated acceptance testing for authorization, pagination, history preservation, redaction and query bounds. | Pending consolidated verification. |
 
 ## Production release gates
 
@@ -301,3 +301,4 @@ Management approved the scope. Historical Step 55 covered session and token mana
 | 2026-12-24 | Management approved 54.1 for isolated development. The consolidated 54.2 acceptance package passed. | Step 54 completion approval pending. 52/180 completed. |
 | 2026-12-24 | Management approved Step 54 completion for development and isolated testing. Proposed Step 55 after reviewing historical Steps 55 and 67. | 53/180 completed. Step 55 scope approval pending. |
 | 2026-12-24 | Management approved Step 55 scope. Documented the read API design and acceptance plan for 55.1 and 55.2. | Design approval pending. 53/180 completed. |
+| 2026-12-24 | Management approved the Step 55 design for isolated development. Implemented the two administrator history routes and restricted reads in 55.1. | Focused isolated checks passed. Step 55.2 pending. 53/180 completed. |
