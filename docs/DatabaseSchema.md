@@ -711,6 +711,8 @@ Migration 0018 reuses `biometric_consent`, `face_data` and `audit_log`. The uniq
 
 Separate protected audit actions record subject evidence and consumed evidence, with uniqueness for replay prevention. The transactional routines enforce current eligibility, purpose, dates, exact binding and scoped cancellation under the existing tenant and user locks. Step 46 account deletion continues to close consent and delete templates. [Step 52 implementation design](DECISIONS.md#step-52-implementation-design)
 
+Migration 0023 reuses those tables and locks for independently authorized synthetic enrollment. Protected evidence binds the tenant, subject, session identifier and deadline, exact consent and policy, and enrollment request. The success receipt identifies the consumed evidence by audit row ID. Tenant-scoped unique indexes enforce one successful receipt per request or evidence row. The encrypted template insert and success receipt commit atomically. No new application tables are introduced. [Step 58 implementation design](DECISIONS.md#step-58-implementation-design)
+
 ## Isolated Step 53 terminal password implementation
 
 Migration 0019 keeps the 23 application tables and existing credential formats. It uses protected `audit_log` evidence for independent setup authorization, terminal credential provenance, attempt finalization and proof consumption. Unique indexes protect one-use evidence and receipt transitions. Enrollment, cooldown transitions, revocation and proof consumption share the established tenant and subject lock order. The terminal result and consumer are authentication-only. [Step 53 design](DECISIONS.md#step-53-implementation-design)

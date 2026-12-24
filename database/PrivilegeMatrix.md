@@ -271,3 +271,7 @@ The `faceaccess_access_decision` service can execute `authorize_terminal_access`
 ## 0022 isolated administrator access statistics privileges
 
 `faceaccess_history_reader` receives execution of `admin_access_statistics` in addition to the Step 55 reads. The non-login statistics owner can select only tenant, timestamp, access point, authentication method and outcome columns from `access_log` under forced RLS. Its audit privilege is limited to appending protected statistics read receipts. It cannot read identity columns, audit metadata or hardware history. Every report requires a live administrator session, five-minute MFA freshness and `view_access_logs`. [Step 56 design](../docs/DECISIONS.md#step-56-implementation-design)
+
+## 0023 isolated subject facial enrollment privileges
+
+`faceaccess_face_enrollment_evidence` executes only `record_facial_enrollment_evidence`. Its non-login owner reads current tenant, subject and consent eligibility and appends the reserved enrollment evidence. `faceaccess_face_enrollment` executes only `preflight_facial_enrollment` and `persist_facial_enrollment`. Its non-login owner reads the protected evidence and required metadata, locks the subject, inserts bound ciphertext, and appends the reserved success receipt. It cannot read stored ciphertext, access credentials, change consent, or write gate commands. Existing forced RLS and the shared tenant lock apply. [Step 58 design](../docs/DECISIONS.md#step-58-implementation-design)

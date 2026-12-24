@@ -884,3 +884,13 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 | Live authority, receipts and recovery | Verified exact MFA expiry during an observed tenant lock wait, capability removal on an existing session, restricted worker and owner privileges, audit failure rollback, database restart and worker replacement. Step 55 history reconciled with the recovered aggregate. Existing history matched its pre-run snapshot. No gate commands were created. |
 
 Submitted for Step 56 completion approval for isolated development. Production requirements remain open.
+
+## Step 58.2 facial enrollment smoke check
+
+Use the pinned vision environment and models with the existing activation dependencies and the isolated HTTPS test pins `fastapi==0.168.4` and `uvicorn==0.58.0`. [Setup](../vision/README.md)
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 23 -AdministratorLoginOnly -RoleAdministrationOnly -FacialEnrollmentOnly -ActivationPython $visionPython
+```
+
+**Passed** on disposable PostgreSQL 17.12 and Python 3.11.9. The synthetic HTTPS test verified independent explicit confirmation, wrong session, subject, request and consent rejection, changed policy and expired evidence denial before opening capture, real YuNet and SFace inference, exact AES-256-GCM envelope binding and safe metadata. It exercised receipt failure and clean retry, evidence replay, evidence supersession and withdrawal during capture, custody outage and restricted database grants. The migration prefix reran safely with all 23 application tables and forced RLS preserved. No gate command or physical camera operation occurred. The disposable cluster and credentials were removed. The separate Step 52 focused suite and 23 existing vision checks passed. Consolidated enrollment acceptance remains in 58.3.

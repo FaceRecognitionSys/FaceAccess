@@ -42,6 +42,8 @@ _ROUTINES = {
     "bio_evidence": frozenset({"record_biometric_evidence"}),
     "bio_consent": frozenset({"apply_biometric_consent"}),
     "bio_admin": frozenset({"admin_biometric_list", "admin_biometric_template"}),
+    "face_enrollment_evidence": frozenset({"record_facial_enrollment_evidence"}),
+    "face_enrollment": frozenset({"preflight_facial_enrollment", "persist_facial_enrollment"}),
     "terminal_evidence": frozenset({"record_terminal_password_evidence"}),
     "terminal_setup": frozenset({"apply_terminal_password"}),
     "terminal_verify": frozenset({"begin_terminal_password", "finish_terminal_password"}),

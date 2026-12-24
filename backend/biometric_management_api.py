@@ -23,7 +23,7 @@ class SubjectRenew(SubjectGrant):
     consent_id: Identifier
 
 
-class SubjectWithdraw(BaseModel):
+class SubjectConsentAction(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, hide_input_in_errors=True)
 
     request_id: Correlation
@@ -99,5 +99,5 @@ BIO_ADMIN_ROUTES = (
 BIO_SUBJECT_ROUTES = (
     ("grant", SubjectGrant, 201),
     ("renew", SubjectRenew, 201),
-    ("withdraw", SubjectWithdraw, 200),
+    ("withdraw", SubjectConsentAction, 200),
 )

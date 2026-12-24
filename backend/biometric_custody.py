@@ -33,19 +33,33 @@ def synthetic_vector(name):
     return struct.pack("<128f", *vector)
 
 
-def biometric_key_provider(connection, key, key_ref):
+def _capture_payload(encoded):
+    if not isinstance(encoded, str) or len(encoded) != 684:
+        raise ValueError("Invalid captured template")
+    payload = base64.b64decode(encoded, validate=True)
+    if len(payload) != 512:
+        raise ValueError("Invalid captured template")
+    norm = math.hypot(*struct.unpack("<128f", payload))
+    if not math.isclose(norm, 1.0, rel_tol=0.0, abs_tol=1e-6):
+        raise ValueError("Invalid captured template")
+    return payload
+
+
+def biometric_key_provider(connection, key, key_ref, *, capture_only=False):
     """A fresh, dedicated 256-bit key is supplied per isolated provider lifetime."""
     if len(key) != 32 or _KEY_REF.fullmatch(key_ref) is None:
         raise ValueError("Invalid biometric key configuration")
     cipher = AESGCM(key)
     remaining = 10000
 
-    def dispatch(operation, *, org, user, consent, binding, fixture):
+    def dispatch(operation, *, org, user, consent, binding, fixture=None, embedding=None):
         nonlocal remaining
-        if operation != "seal" or not remaining:
+        if operation != ("seal_capture" if capture_only else "seal") or not remaining:
+            raise VerificationUnavailable("Biometric key operation denied")
+        if (capture_only and fixture is not None) or (not capture_only and embedding is not None):
             raise VerificationUnavailable("Biometric key operation denied")
         aad = template_aad(org, user, consent, binding, key_ref)
-        plaintext = synthetic_vector(fixture)
+        plaintext = _capture_payload(embedding) if capture_only else synthetic_vector(fixture)
         nonce = secrets.token_bytes(12)
         remaining -= 1
         sealed = nonce + cipher.encrypt(nonce, plaintext, aad)

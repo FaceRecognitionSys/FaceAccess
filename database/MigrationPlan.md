@@ -1,6 +1,6 @@
 # FaceAccess database migration plan
 
-The [23-table schema](../docs/DatabaseSchema.md) and [decision register](../docs/DECISIONS.md) govern implementation. Only reviewed files listed in [manifest.json](migrations/manifest.json) are eligible. The manifest enables versions 0001 through 0022 for development and isolated testing.
+The [23-table schema](../docs/DatabaseSchema.md) and [decision register](../docs/DECISIONS.md) govern implementation. Only reviewed files listed in [manifest.json](migrations/manifest.json) are eligible. The manifest enables versions 0001 through 0023 for development and isolated testing.
 
 The [role/bootstrap procedure](README.md#bootstrap-procedure-for-a-future-authorized-run) precedes numbered migrations. The [privilege matrix](PrivilegeMatrix.md) keeps service schema and object access closed until reviewed routines and forced RLS policies are installed. The verified target baseline is `vector` 1.0.0 installed and `btree_gist` 1.7 available but not enabled.
 
@@ -29,6 +29,7 @@ The [role/bootstrap procedure](README.md#bootstrap-procedure-for-a-future-author
 | `0020_terminal_access_decisions.sql` | Isolated mutual TLS terminal proof-to-decision transaction. Requires bootstrap `16_access_decision_roles.sql`. Shares Step 53 proof consumption and records bounded decisions without adding tables. The prefix through 0020 reapplied safely in [Step 54.2 acceptance](../tests/database/README.md#step-542-consolidated-terminal-access-decision-acceptance). [Step 54 design](../docs/DECISIONS.md#step-54-implementation-design). |
 | `0021_administrator_history.sql` | Scoped access and audit history reads with keyset indexes and protected receipts. Requires bootstrap `17_history_reader_roles.sql`. [Step 55 design](../docs/DECISIONS.md#step-55-implementation-design). |
 | `0022_access_statistics.sql` | Scoped access-decision aggregates using the existing access log indexes and protected read receipts. Requires bootstrap `18_access_statistics_owner.sql`. [Step 56 design](../docs/DECISIONS.md#step-56-implementation-design). |
+| `0023_facial_enrollment.sql` | Independent subject evidence, capture preflight and atomic encrypted template persistence using the existing consent, template and audit tables. Requires bootstrap `19_facial_enrollment_roles.sql`. [Step 58 design](../docs/DECISIONS.md#step-58-implementation-design). |
 
 See the [approved development specification](../docs/Step43ActivationSpecification.md), [privilege matrix](PrivilegeMatrix.md#0009-activation-privilege-specification-pending-implementation-approval) and [acceptance record](../tests/database/README.md#planned-migration-0009-activation-acceptance). The activation path has no general directory, login, session issuance or recovery. Production activation and the remaining business routines need separate approval and validation.
 

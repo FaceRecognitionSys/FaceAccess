@@ -75,6 +75,8 @@ Step 57.3 verified the isolated synthetic pipeline on the pinned Windows CPU sta
 
 Step 58.1 reuses the pinned vision stack behind a supervised, single-slot capture worker. Its OpenCV local camera adapter is disabled by default. Deterministic synthetic sources exercise the pipeline, failure and cleanup without opening a physical device. Production camera backend qualification and capture validation remain open. [Step 58 implementation design](DECISIONS.md#step-58-implementation-design)
 
+Step 58.2 connects synthetic capture to independent subject verification and a separate capture-only AES-256-GCM sealer over private local channels. The HTTP gateway and PostgreSQL receive no plaintext embeddings. PostgreSQL persists the existing encrypted template format with protected evidence and audit receipts. [Isolated enrollment setup](../database/README.md#isolated-subject-facial-enrollment-0023)
+
 ## Notification Integration
 
 - Use one notification service with email and WhatsApp delivery adapters. A PostgreSQL-backed job table and background worker are proposed for durable asynchronous processing; the worker must not block physical access decisions.

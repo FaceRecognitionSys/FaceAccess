@@ -23,6 +23,7 @@ _POLICY_VERSION = "isolated-v1"
 _POLICY = ("Face entry is optional. Consent covers enrolled face templates for entry verification for 30 days. "
            "You can withdraw consent through the verified subject flow. Password-based entry is the alternative.")
 _TERM_DAYS = 30
+_SUBJECT_SESSION_SECONDS = 300
 _TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
 
 
@@ -90,11 +91,17 @@ class SubjectProvider:
             del session["view"]
             evidence = uuid4()
             org, user = session["identity"]
-            if self.record_evidence(org, user, evidence, intent, session["until"]) != {"recorded": True}:
+            receipt = self.issue_evidence(org, user, evidence, intent, session)
+            if receipt is None:
                 return None
             # Keep only the most recent confirmation for this short-lived subject session.
             session["evidence"] = (str(evidence), intent)
+            return receipt
+
+    def issue_evidence(self, org, user, evidence, intent, session):
+        if self.record_evidence(org, user, evidence, intent, session["until"]) == {"recorded": True}:
             return {"evidence_id": str(evidence)}
+        return None
 
     def _authenticate(self, account, password, now):
         while self.attempts and self.attempts[0] <= now-60:
@@ -108,10 +115,10 @@ class SubjectProvider:
         if not verify_password(verifier, password, "UTF8_NFC_V1") or row is None:
             return None
         token = new_token()
-        self.sessions[token] = {"identity": row[:2], "until": now+300}
+        self.sessions[token] = {"identity": row[:2], "until": now+_SUBJECT_SESSION_SECONDS}
         return {"token": token}
 
-    def resolve(self, operation, *, token, evidence_id, action, consent_id=None, policy_version=None):
+    def resolve(self, operation, *, token, evidence_id, action, consent_id=None, policy_version=None, request_id=None):
         if operation != "resolve" or _TOKEN.fullmatch(token) is None:
             return None
         intent = self.intent(action, consent_id, policy_version)
@@ -120,8 +127,13 @@ class SubjectProvider:
             if (intent is None or session is None or time.monotonic() >= session["until"]
                     or session.get("evidence") != (evidence_id, intent)):
                 return None
+            return self.resolve_identity(session, request_id)
+
+    def resolve_identity(self, session, request_id):
+        if request_id is None:
             org, user = session["identity"]
             return {"org": org, "user": user}
+        return None
 
 
 def run_subject_provider(browser_channel, control_channel, db_options, accounts, *,
@@ -140,6 +152,17 @@ def create_subject_consent_app(origin, provider, consent):
 
 
 def create_subject_action_app(origin, provider, worker, path, routes, response_model):
+    def consume(operation, token, parameters):
+        evidence = {name: parameters[name] for name in ("evidence_id", "consent_id", "policy_version") if name in parameters}
+        subject = provider.call("resolve", token=token, action=operation, **evidence)
+        if subject is None:
+            return None
+        return worker.call(operation, **subject, **parameters)
+
+    return create_protected_subject_app(origin, path, routes, response_model, consume)
+
+
+def create_protected_subject_app(origin, path, routes, response_model, consume, *, failure=None):
     app = protected_auth_app(origin)
 
     def endpoint(operation, model, status):
@@ -157,24 +180,17 @@ def create_subject_action_app(origin, provider, worker, path, routes, response_m
                 data = model.model_validate_json(body)
             except ValueError:
                 return _denied(422)
-            parameters = data.model_dump(mode="json")
-            evidence = {name: parameters[name] for name in ("evidence_id", "consent_id", "policy_version") if name in parameters}
-
-            def consume():
-                subject = provider.call("resolve", token=authorization[0][7:], action=operation, **evidence)
-                if subject is None:
-                    return _denied()
-                result = worker.call(operation, **subject, **parameters)
+            try:
+                result = await run_in_threadpool(consume, operation, authorization[0][7:], data.model_dump(mode="json"))
                 if result == {"admitted": False}:
                     return _denied(429)
                 if result is None:
                     return _denied()
+                if failure is not None and "capture" in result:
+                    return failure(result)
                 if status == 204:
                     return Response(status_code=204) if result == {"changed": True} else _denied(503)
                 return JSONResponse(response_model.model_validate(result).model_dump(mode="json"), status_code=status)
-
-            try:
-                return await run_in_threadpool(consume)
             except Exception:
                 return _denied(503)
         return route

@@ -20,5 +20,6 @@
   "0019_terminal_password_authentication.sql",
   "0020_terminal_access_decisions.sql",
   "0021_administrator_history.sql",
-  "0022_access_statistics.sql"
+  "0022_access_statistics.sql",
+  "0023_facial_enrollment.sql"
 ]
