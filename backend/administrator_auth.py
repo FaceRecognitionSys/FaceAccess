@@ -13,6 +13,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .activation_browser import _denied, protected_auth_app
 from .activation_crypto import VerificationUnavailable
+from .access_statistics_api import AccessStatisticsRequest, AccessStatisticsResponse
 from .facility_management_api import FACILITY_ROUTES
 from .permission_management_api import PERMISSION_ROUTES
 from .device_management_api import DEVICE_ROUTES
@@ -119,7 +120,8 @@ def _cookie(response, token, age):
 
 def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
                              administration=None, user_management=None, facility_management=None, subscription_management=None,
-                             permission_management=None, device_management=None, biometric_management=None, history=None):
+                             permission_management=None, device_management=None, biometric_management=None, history=None,
+                             access_statistics=None):
     """Explicit isolated app. Accept browser IPC clients, never the proof channel."""
     app = protected_auth_app(origin)
     tokens = AdminTokens(signing_key)
@@ -319,5 +321,11 @@ def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
             app.add_api_route("/admin/" + path,
                               service_route(history, operation, request_model, response_model, 200, max_body=4096),
                               methods=["POST"], name="admin_history_" + operation)
+
+    if access_statistics is not None:
+        app.add_api_route("/admin/access-statistics/summary",
+                          service_route(access_statistics, "statistics", AccessStatisticsRequest,
+                                        AccessStatisticsResponse, 200, max_body=4096),
+                          methods=["POST"], name="admin_access_statistics")
 
     return app

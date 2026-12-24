@@ -863,3 +863,11 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 | Atomicity, recovery and compatibility | The injected audit failure and timeouts produced no successful read receipt. Verified database restart, history worker replacement, exact service grants, distinct history and management logins and redaction of synthetic canaries. Existing administrator login, logout, role, user and facility routes remained usable. All 23 application tables retained forced RLS and prior migration checksums were preserved. |
 
 Submitted for Step 55 completion approval for isolated development. O14 dispatch revalidation, biometric authorization, retention decisions and other production release gates remain open.
+
+## Step 56.1 access statistics smoke check
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 22 -AdministratorLoginOnly -RoleAdministrationOnly -AccessStatisticsOnly -ActivationPython $testPython
+```
+
+**Passed** on disposable PostgreSQL 17.12 and Python 3.11.9. The harness applied and safely reran the prefix through 0022 and removed the temporary cluster and credentials. Protected HTTPS checks verified IANA local date boundaries across a DST transition, skipped-date zero filling, the 31-day bound, exact filters, anonymized and unknown rows, fixed method order, deterministic top-20 point counts and remainder. Negative checks covered malformed and unauthorized requests, tenant isolation, stale MFA, exact worker grants, rollback after receipt failure and fail-closed worker loss. The Step 55 history route remained usable. All 23 application tables retained forced RLS and the routine created no gate commands. Consolidated checks remain in 56.2.

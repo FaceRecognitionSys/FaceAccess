@@ -659,7 +659,7 @@ Consolidated 55.2 passed, including independent viewing capabilities, substitute
 
 ## Step 56 implementation design
 
-**Management approved the Step 56 scope.** This design is submitted for implementation approval. It advances the original Statistics API (historical Step 68) for FR28 and the future FR31 dashboard. Historical Step 56 role-based authorization was delivered in Step 45.
+**Management approved the Step 56 scope and design for isolated development.** It advances the original Statistics API (historical Step 68) for FR28 and the future FR31 dashboard. Historical Step 56 role-based authorization was delivered in Step 45.
 
 ### API and counting rules
 
@@ -680,3 +680,5 @@ Consolidated 55.2 passed, including independent viewing capabilities, substitute
 - **56.2 Consolidated acceptance testing.** Verify totals and group reconciliation, deterministic top-20 ties and remainder, exact filters, date boundaries and maximum range, DST and empty dates, anonymized and unknown counts, typed redaction, cross-tenant denial, live capability and MFA expiry after lock waits, indexed plans and resource bounds, receipt rollback and recovery, and compatibility with Step 55 history. Confirm that aggregate requests create no gate commands.
 
 Dashboard UI, exports and physical gate statistics are outside Step 56. Existing production release gates remain open, including O14 dispatch revalidation, biometric authorization, and physical safety and egress acceptance.
+
+Bootstrap 18 and migration 0022 implement 56.1. The summary route is explicitly enabled on the shared Step 55 worker. A separate non-login owner exposes only the aggregate routine, which uses the existing tenant/time and tenant/point/time indexes and applies the exact local date filter inside a conservative UTC envelope. Focused disposable PostgreSQL and HTTPS checks passed. Representative query plans and consolidated failure and concurrency acceptance remain in 56.2. [Focused checks](../tests/database/README.md#step-561-access-statistics-smoke-check)

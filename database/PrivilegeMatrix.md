@@ -267,3 +267,7 @@ The `faceaccess_access_decision` service can execute `authorize_terminal_access`
 ## 0021 isolated administrator history privileges
 
 `faceaccess_history_reader` executes only `admin_access_history` and `admin_audit_history`. The non-login owner can read only the projected columns and columns needed for tenant filtering and anonymization. It can append only protected success receipts for the two history routes. It has no access to raw audit metadata, IPs, credential material or gate history. Existing forced RLS applies throughout. The database checks the live session, five-minute MFA freshness and the route's capability for each page. [Design](../docs/DECISIONS.md#step-55-implementation-design)
+
+## 0022 isolated administrator access statistics privileges
+
+`faceaccess_history_reader` receives execution of `admin_access_statistics` in addition to the Step 55 reads. The non-login statistics owner can select only tenant, timestamp, access point, authentication method and outcome columns from `access_log` under forced RLS. Its audit privilege is limited to appending protected statistics read receipts. It cannot read identity columns, audit metadata or hardware history. Every report requires a live administrator session, five-minute MFA freshness and `view_access_logs`. [Step 56 design](../docs/DECISIONS.md#step-56-implementation-design)

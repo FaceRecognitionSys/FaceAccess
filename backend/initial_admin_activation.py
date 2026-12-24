@@ -47,7 +47,7 @@ _ROUTINES = {
     "terminal_verify": frozenset({"begin_terminal_password", "finish_terminal_password"}),
     "terminal_proof": frozenset({"consume_terminal_password"}),
     "access_decision": frozenset({"authorize_terminal_access"}),
-    "history_reader": frozenset({"admin_access_history", "admin_audit_history"}),
+    "history_reader": frozenset({"admin_access_history", "admin_audit_history", "admin_access_statistics"}),
     "user_admin": frozenset({
         "admin_user_create", "admin_user_list", "admin_user_get", "admin_user_profile",
         "admin_user_lifecycle", "admin_user_contact_read", "admin_user_contact_write",

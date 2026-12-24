@@ -32,7 +32,7 @@ from role_administration_smoke import permission_denied
 
 @contextmanager
 def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissions=False, devices=False,
-                biometrics=False, history=False, omit_capability=None):
+                biometrics=False, history=False, statistics=False, omit_capability=None):
     verify_target_environment(port)
     require(admin.startswith("fa_test_"), "Unexpected disposable login")
     SERVICE_LOGINS.update({role: f"fa_step43_{role}" for role in ("login_password", "login_mfa", "login_session", "role_admin", "user_admin")})
@@ -102,11 +102,15 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissio
             require(len({*existing, pid, biometric_custody_process.pid}) == len(existing)+2, "Biometric workloads overlap")
             clients["biometric_management"] = PrivateClient(biometric_admin_channel, response_limit=USER_ADMIN_RESPONSE_LIMIT)
         history_channel = None
-        if history:
+        if history or statistics:
             SERVICE_LOGINS["history_reader"] = "fa_step43_history_reader"
             history_channel, pid = start_worker(stack, port, "history_reader", limiter)
             require(pid not in existing, "History worker was not isolated")
-            clients["history"] = PrivateClient(history_channel, response_limit=HISTORY_RESPONSE_LIMIT)
+            history_client = PrivateClient(history_channel, response_limit=HISTORY_RESPONSE_LIMIT)
+            if history:
+                clients["history"] = history_client
+            if statistics:
+                clients["access_statistics"] = history_client
         origin, context = stack.enter_context(tls_server(partial(create_administrator_app, **clients), root))
         request = partial(post, origin, context)
         issued, refresh = request("login", {"organization": org, "username": "admin", "password": phrase, "code": otp.now()}, status=200)

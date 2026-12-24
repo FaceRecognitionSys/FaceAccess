@@ -325,6 +325,8 @@ Passkey fields from the earlier proposal are deferred. Password support and encr
 
 **Isolated history (0021):** A restricted administrator read routine projects decision records under forced tenant RLS. It preserves a null user reference and identifies anonymized rows without joining current identities. The tenant, occurrence time and record ID index supports descending keyset pages. [Step 55 contracts](DECISIONS.md#step-55-implementation-design)
 
+**Isolated statistics (0022):** The aggregate routine reads only tenant, occurrence time, point, method and result. It counts recorded decisions independently of subject identity in the requested reporting zone, with the existing time and point indexes narrowing the candidate interval. It creates no new table or hardware records. [Step 56 contracts](DECISIONS.md#step-56-implementation-design)
+
 ### 18. `gate_command`
 
 | Column | Type | Constraint/default |
