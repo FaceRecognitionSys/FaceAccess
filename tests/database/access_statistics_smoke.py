@@ -66,7 +66,7 @@ def point_cases(f, zone):
     }, "Tied points did not reconcile in deterministic top-20 order")
 
 
-def run(port, admin):
+def run(port, admin, *, acceptance=None):
     with api_fixture(port, admin, facilities=True, history=True, statistics=True) as f:
         site = change(f, "facilities/locations/create", 201, name="Statistics site", address="Synthetic", time_zone="UTC")
         zone = change(f, "facilities/zones/create", 201, location_id=site["location_id"], name="Zone", description=None)["zone_id"]
@@ -117,12 +117,15 @@ def run(port, admin):
             require(grants == [{"proname": name} for name in
                                ("admin_access_history", "admin_access_statistics", "admin_audit_history")],
                     "History worker gained unrelated routines")
-        f.observer.execute("""UPDATE faceaccess.auth_session SET created_at=statement_timestamp()-interval '5 minutes',
-            mfa_verified_at=statement_timestamp()-interval '5 minutes' WHERE organization_id=%s AND user_id=%s""",
-            (f.org, f.subject.user_id))
-        f.call(_PATH, 403, **_SCOPE)
-        f.history_channel.close()
-        f.call(_PATH, 503, **_SCOPE)
+        if acceptance is None:
+            f.observer.execute("""UPDATE faceaccess.auth_session SET created_at=statement_timestamp()-interval '5 minutes',
+                mfa_verified_at=statement_timestamp()-interval '5 minutes' WHERE organization_id=%s AND user_id=%s""",
+                (f.org, f.subject.user_id))
+            f.call(_PATH, 403, **_SCOPE)
+            f.history_channel.close()
+            f.call(_PATH, 503, **_SCOPE)
+        else:
+            acceptance(f, port, admin, point, lambda: rows(f, receipts, f.subject.user_id, f.org, _ACTION))
         require(rows(f, """SELECT count(*) AS n,bool_and(relrowsecurity AND relforcerowsecurity) AS rls
             FROM pg_class WHERE relnamespace='faceaccess'::regnamespace AND relkind='r'
             AND relname<>'schema_migrations'""") == [{"n": 23, "rls": True}], "Application table or RLS baseline changed")

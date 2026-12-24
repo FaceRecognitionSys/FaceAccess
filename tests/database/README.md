@@ -871,3 +871,16 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 ```
 
 **Passed** on disposable PostgreSQL 17.12 and Python 3.11.9. The harness applied and safely reran the prefix through 0022 and removed the temporary cluster and credentials. Protected HTTPS checks verified IANA local date boundaries across a DST transition, skipped-date zero filling, the 31-day bound, exact filters, anonymized and unknown rows, fixed method order, deterministic top-20 point counts and remainder. Negative checks covered malformed and unauthorized requests, tenant isolation, stale MFA, exact worker grants, rollback after receipt failure and fail-closed worker loss. The Step 55 history route remained usable. All 23 application tables retained forced RLS and the routine created no gate commands. Consolidated checks remain in 56.2.
+
+## Step 56.2 consolidated access statistics acceptance
+
+**Passed** on disposable PostgreSQL 17.12 and Python 3.11.9. Add `-AccessStatisticsAcceptance` to the 56.1 command. The package reuses the HTTPS smoke fixture and Step 55 deadline and resource checks. The harness applied and safely reran the migration prefix through 0022, stopped the cluster, and removed its directory and credentials.
+
+| Area | Observed result |
+|---|---|
+| Contracts and aggregates | The protected endpoint rejected malformed input, oversized bodies and malformed worker responses. Verified total, daily and breakdown reconciliation, fixed method order, deterministic point ties and the denied remainder beyond 20 points. |
+| Calendar, privacy and tenant scope | Verified exact filters, the 31-day limit, spring-forward boundaries, both fall-back occurrences, a skipped date with adjacent events, and empty buckets. Anonymized and unknown subjects contributed counts. Foreign tenant records and sensitive fields stayed out of results. |
+| Concurrency and indexed bounds | A concurrent access insert committed while the report was paused at its audit receipt. The first report kept the original aggregate and the next included the new decision. Representative aggregate scans over 22,000 synthetic rows under forced RLS selected `access_log_tenant_time_idx` without a point filter and `access_log_tenant_point_time_idx` with one. Admission exhaustion and lock and statement timeouts failed closed. |
+| Live authority, receipts and recovery | Verified exact MFA expiry during an observed tenant lock wait, capability removal on an existing session, restricted worker and owner privileges, audit failure rollback, database restart and worker replacement. Step 55 history reconciled with the recovered aggregate. Existing history matched its pre-run snapshot. No gate commands were created. |
+
+Submitted for Step 56 completion approval for isolated development. Production requirements remain open.

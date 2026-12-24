@@ -43,7 +43,8 @@ param(
     [switch]$AccessDecisionAcceptance,
     [switch]$HistoryOnly,
     [switch]$HistoryAcceptance,
-    [switch]$AccessStatisticsOnly
+    [switch]$AccessStatisticsOnly,
+    [switch]$AccessStatisticsAcceptance
 )
 
 $ErrorActionPreference = 'Stop'
@@ -114,6 +115,9 @@ if ($HistoryAcceptance -and -not $HistoryOnly) {
 }
 if ([bool]$AccessStatisticsOnly -ne ($ThroughMigration -eq 22) -or ($AccessStatisticsOnly -and $RoleAdministrationAcceptance)) {
     throw 'Migration 0022 requires -AccessStatisticsOnly and the isolated administrator harness.'
+}
+if ($AccessStatisticsAcceptance -and -not $AccessStatisticsOnly) {
+    throw 'Access statistics acceptance requires -AccessStatisticsOnly.'
 }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
@@ -649,7 +653,11 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                 if ($AccessStatisticsOnly) {
                     New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin'; facility_admin = 'faceaccess_facility_admin';
                         history_reader = 'faceaccess_history_reader' }
-                    & $ActivationPython -B tests/database/access_statistics_smoke.py $port $admin
+                    if ($AccessStatisticsAcceptance) {
+                        & $ActivationPython -B tests/database/access_statistics_acceptance.py $port $admin $PostgresBin
+                    } else {
+                        & $ActivationPython -B tests/database/access_statistics_smoke.py $port $admin
+                    }
                 } elseif ($HistoryOnly) {
                     New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin'; facility_admin = 'faceaccess_facility_admin';
                         history_reader = 'faceaccess_history_reader' }

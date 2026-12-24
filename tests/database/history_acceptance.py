@@ -149,12 +149,13 @@ def indexed_plans(f, port, admin, point):
     print("55.2 plans: access and audit keyset indexes each returned 51 rows below Limit", flush=True)
 
 
-def live_authority_and_bounds(f, port, scope, receipts):
+def live_authority_and_bounds(f, port, scope, receipts, *, path=None, receipt_action="admin_access_history_read"):
+    audit_path, access_path = (path, path) if path is not None else (_AUDIT, _ACCESS)
     claims = jwt.decode(f.token, options={"verify_signature": False})
     params = (f.org, int(claims["sid"]))
     original = rows(f, "SELECT created_at,mfa_verified_at FROM faceaccess.auth_session WHERE organization_id=%s AND session_id=%s",
                     *params)[0]
-    f.call(_AUDIT, **scope)
+    f.call(audit_path, **scope)
     deadline = rows(f, """UPDATE faceaccess.auth_session
         SET created_at=statement_timestamp()-interval '299.25 seconds',
             mfa_verified_at=statement_timestamp()-interval '299.25 seconds'
@@ -166,37 +167,37 @@ def live_authority_and_bounds(f, port, scope, receipts):
         require(rows(f, "SELECT clock_timestamp()<%s AS active", deadline)[0]["active"], "MFA expired before observed wait")
         wait_for_clock(f.observer, deadline)
 
-    Fixture(port, f.observer, None).race(f.org, lambda: f.call(_AUDIT, 403, **scope),
+    Fixture(port, f.observer, None).race(f.org, lambda: f.call(audit_path, 403, **scope),
                                        before_release=cross_expiry, application_pattern="runtime_history_reader_%")
     require(receipts() == before, "MFA expiry during lock wait produced a successful receipt")
-    f.call(_ACCESS, 403, **scope)
+    f.call(access_path, 403, **scope)
     f.observer.execute("""UPDATE faceaccess.auth_session SET created_at=%s,mfa_verified_at=%s
         WHERE organization_id=%s AND session_id=%s""", (original["created_at"], original["mfa_verified_at"], *params))
     with f.observer.transaction():
         f.observer.execute("SELECT pg_advisory_xact_lock(%s::bigint)", (f.org,))
-        f.call(_ACCESS, 503, **scope)
+        f.call(access_path, 503, **scope)
     require(receipts() == before, "Lock timeout wrote a successful read")
 
     f.observer.execute("""CREATE FUNCTION faceaccess.test_history_pause() RETURNS trigger LANGUAGE plpgsql AS $$
         BEGIN PERFORM pg_sleep(3); RETURN NEW; END; $$""")
-    f.observer.execute("""CREATE TRIGGER test_history_pause BEFORE INSERT ON faceaccess.audit_log
-        FOR EACH ROW WHEN (NEW.action='admin_access_history_read') EXECUTE FUNCTION faceaccess.test_history_pause()""")
+    f.observer.execute(sql.SQL("""CREATE TRIGGER test_history_pause BEFORE INSERT ON faceaccess.audit_log
+        FOR EACH ROW WHEN (NEW.action={}) EXECUTE FUNCTION faceaccess.test_history_pause()""").format(sql.Literal(receipt_action)))
     try:
-        f.call(_ACCESS, 503, **scope)
+        f.call(access_path, 503, **scope)
     finally:
         f.observer.execute("DROP TRIGGER test_history_pause ON faceaccess.audit_log")
         f.observer.execute("DROP FUNCTION faceaccess.test_history_pause()")
     require(receipts() == before, "Statement timeout committed a read receipt")
-    f.call(_ACCESS, **scope)
+    f.call(access_path, **scope)
     after = receipts()
     f.now[0] += 300
     admit = f.limiter.bind("history_reader", "history-budget-fixture")
     for _ in range(30):
         require(admit("reserve", stage="history_reader", source="127.0.0.1", organization=f.org), "Budget failed to fill")
         admit("release")
-    denial, _ = f.request(_ACCESS, {"organization": f.org, **scope}, token=f.token, status=429)
+    denial, _ = f.request(access_path, {"organization": f.org, **scope}, token=f.token, status=429)
     require(denial == {"status": "denied"} and receipts() == after, "Exhausted admission reached the database")
-    print("55.2 live checks: post-lock MFA expiry, lock and statement timeouts, rollback, retry and admission bound", flush=True)
+    print(f"{access_path}: post-lock MFA expiry, lock and statement timeouts, rollback, retry and admission bound", flush=True)
 
 
 def recovery(f, port, admin, pg_bin, scope, receipts, marker):
