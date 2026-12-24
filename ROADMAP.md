@@ -13,7 +13,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 | Latest completed step | **Step 58 — Camera Capture and Consent-Authorized Facial Enrollment** (development and isolated testing only) |
 | Overall completion | **57 of 180 steps (31.67%), 123 remaining** |
 | Next step | **Step 59 — Tenant-Scoped Facial Recognition** (scope approved for isolated development and testing) |
-| Next task | Step 59.3 consolidated recognition acceptance and performance testing. |
+| Next task | Management review of Step 59.3 evidence and the isolated latency shortfall. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–58 remain authoritative. The verified 40-step baseline plus Steps 42–58 gives 57 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
 
@@ -266,8 +266,8 @@ Management approved the scope for isolated development and testing. Advance FR15
 | Substep | Deliverable | Status |
 |---|---|---|
 | 59.1 | Eligible template retrieval and restricted decryption. Verify device-derived context, exact grants and AES-GCM binding. | Implemented, tested and approved for isolated development. [Focused checks](tests/database/README.md#step-591-recognition-reader-and-custody-smoke-check). |
-| 59.2 | Recognition pipeline integration and lifecycle revalidation. Check the full candidate set under the existing tenant lock before releasing an internal outcome. | Implemented. [Focused integration checks](tests/database/README.md#step-592-recognition-pipeline-smoke-check) passed. |
-| 59.3 | Consolidated acceptance and performance testing. Verify concurrency, failure recovery, privacy and end-to-end latency. | Pending. Next task. |
+| 59.2 | Recognition pipeline integration and lifecycle revalidation. Check the full candidate set under the existing tenant lock before releasing an internal outcome. | Implemented, tested and approved for isolated development. [Focused integration checks](tests/database/README.md#step-592-recognition-pipeline-smoke-check) passed. |
+| 59.3 | Consolidated acceptance and performance testing. Verify concurrency, failure recovery, privacy and end-to-end latency. | Functional checks passed. The benchmark exposed an NFR01 shortfall. Step 59 remains open pending management review. [Acceptance](tests/database/README.md#step-593-consolidated-recognition-acceptance), [timings](tests/vision/README.md#step-593-recognition-performance-check). |
 
 ## Production release gates
 
@@ -360,3 +360,4 @@ Management approved the scope for isolated development and testing. Advance FR15
 | 2026-12-24 | Management approved the isolated Step 59 scope. Defined 59.1 retrieval and custody, 59.2 integration and live revalidation, and 59.3 consolidated acceptance and timing. | Design review and implementation pending. 57/180 completed. |
 | 2026-12-24 | Management approved the Step 59 design at `5822d3b`. Implemented and tested the private read and custody boundaries in 59.1. | Step 59.2 next. 57/180 completed. |
 | 2026-12-24 | Management approved 59.1 at `6b30664`. Implemented 59.2 and verified private capture, real-model matching, shared deadline and lifecycle revalidation. | Step 59.3 next. 57/180 completed. |
+| 2026-12-24 | Management approved 59.2 at `0e68311`. Ran 59.3 functional acceptance and measured full recognition latency. | Functional acceptance passed. NFR01 shortfall submitted for review. 57/180 completed. |

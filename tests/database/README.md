@@ -946,9 +946,13 @@ The checks also combined database contention with a stalled capture to verify th
 
 The Step 58.2 enrollment and Step 54.1 terminal password/access decision smoke suites also passed on separate disposable clusters. All 23 vision checks passed, including the three-frame cap, capture cancellation and cleanup. Step 59.3 retains consolidated lifecycle coverage and performance benchmarking.
 
-## Step 59.3 planned recognition acceptance
+## Step 59.3 consolidated recognition acceptance
 
-Use the existing disposable PostgreSQL harness, synthetic users and enrolled test cameras in independent tenants, disposable tenant keys and the pinned vision fixtures. These checks are pending implementation.
+The functional package passed on disposable PostgreSQL 17.12 using synthetic users, verified test camera certificates, disposable keys and the pinned vision fixtures.
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 24 -AdministratorLoginOnly -RoleAdministrationOnly -FacialRecognitionOnly -RecognitionConsolidated acceptance -ActivationPython $visionPython
+```
 
 | Area | Required evidence |
 |---|---|
@@ -958,3 +962,9 @@ Use the existing disposable PostgreSQL harness, synthetic users and enrolled tes
 | Failures and boundaries | Test cancellation, bounded admission, timeouts and database or custody restart; verify no result is released from stale work. Inspect bounded internal responses and diagnostics for data disclosure. Verify password fallback and existing history and confirm that recognition issues no sessions, authorization proofs, decisions or gate commands. |
 
 Reuse verified Step 52, Step 57 and Step 58 evidence where the contracts are unchanged. [Implementation design](../../docs/DECISIONS.md#step-59-implementation-design), [performance plan](../vision/README.md#step-593-planned-recognition-performance-check)
+
+The new run observed eight lifecycle interleavings with independently authenticated writers and an observed tenant advisory-lock wait. When revalidation came first, the private match was valid at that transaction and a fresh attempt excluded the invalidated template. When the mutation came first, the original result was suppressed. Adding an opposite-scoring competitor also invalidated the original result, even though a fresh attempt selected the same subject. The consent predicate accepted one microsecond before expiry and denied at equality. A separate attempt waited on the final tenant lock through expiry and returned unavailable.
+
+The harness stopped and restarted PostgreSQL, verified fail-closed behavior and a fresh result after recovery, checked synthetic key and embedding canaries in audit metadata and PostgreSQL logs, and confirmed recognition child processes exited. An existing password decision row was preserved and no gate command was created. Password fallback was verified by the existing Step 54.1 regression. The package also reuses Step 59.1 evidence for cross-tenant isolation, exact grants, envelope and key substitutions, and the 1,000/1,001 boundary. It reuses Step 59.2 evidence for cancellation, the shared deadline, reader loss and missing custody keys. No older test result is counted as a new run.
+
+The benchmark exposed a cleanup defect after a large custody exchange timed out. The fix stops the peer before joining the IPC exchange and detaches the process before disposing of its handles. The focused Step 59.2 suite passed again with a new blocked 1 MiB request test, which verified the timed-out worker was reaped and detached and that repeated cleanup succeeded. [Benchmark incident and timings](../vision/README.md#step-593-recognition-performance-check)

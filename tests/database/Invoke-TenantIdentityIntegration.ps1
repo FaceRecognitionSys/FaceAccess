@@ -48,7 +48,8 @@ param(
     [switch]$FacialEnrollmentOnly,
     [switch]$FacialEnrollmentAcceptance,
     [switch]$FacialRecognitionOnly,
-    [switch]$RecognitionPipelineOnly
+    [switch]$RecognitionPipelineOnly,
+    [ValidateSet('acceptance','benchmark','benchmark-1000')][string]$RecognitionConsolidated
 )
 
 $ErrorActionPreference = 'Stop'
@@ -134,6 +135,9 @@ if ([bool]$FacialRecognitionOnly -ne ($ThroughMigration -eq 24) -or ($FacialReco
 }
 if ($RecognitionPipelineOnly -and -not $FacialRecognitionOnly) {
     throw 'Recognition pipeline testing requires -FacialRecognitionOnly.'
+}
+if ($RecognitionConsolidated -and (-not $FacialRecognitionOnly -or $RecognitionPipelineOnly)) {
+    throw 'Recognition acceptance and benchmarking require -FacialRecognitionOnly.'
 }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
@@ -682,7 +686,9 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                         bio_evidence = 'faceaccess_bio_evidence'; bio_consent = 'faceaccess_bio_consent';
                         facility_admin = 'faceaccess_facility_admin'; device_admin = 'faceaccess_device_admin';
                         device_identity = 'faceaccess_device_identity'; recognition_reader = 'faceaccess_recognition_reader' }
-                    if ($RecognitionPipelineOnly) {
+                    if ($RecognitionConsolidated) {
+                        & $ActivationPython -B tests/database/recognition_consolidated.py $port $admin $PostgresBin $RecognitionConsolidated
+                    } elseif ($RecognitionPipelineOnly) {
                         & $ActivationPython -B tests/database/recognition_pipeline_smoke.py $port $admin
                     } else {
                         & $ActivationPython -B tests/database/facial_recognition_smoke.py $port $admin

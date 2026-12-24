@@ -40,24 +40,25 @@ def write_pem(path, key, certificate):
     return str(path), str(key_path)
 
 
-def certificate(name, key, issuer=None):
+def certificate(name, key, issuer=None, *, lifetime=timedelta(minutes=10)):
     now = datetime.now(timezone.utc)
     dn = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, name)])
     return (x509.CertificateBuilder().subject_name(dn).issuer_name(issuer.subject if issuer else dn)
             .public_key(key.public_key()).serial_number(x509.random_serial_number())
-            .not_valid_before(now - timedelta(minutes=1)).not_valid_after(now + timedelta(minutes=10)))
+            .not_valid_before(now - timedelta(minutes=1)).not_valid_after(now + lifetime))
 
 
 class LocalCertificates:
-    def __init__(self, directory):
+    def __init__(self, directory, *, lifetime=timedelta(minutes=10)):
         self.directory = Path(directory)
+        self.lifetime = lifetime
         self.ca_key = ec.generate_private_key(ec.SECP256R1())
-        self.ca = certificate("Disposable isolated CA", self.ca_key).add_extension(
+        self.ca = certificate("Disposable isolated CA", self.ca_key, lifetime=lifetime).add_extension(
             x509.BasicConstraints(ca=True, path_length=0), critical=True).sign(self.ca_key, hashes.SHA256())
         self.ca_path = self.directory / "ca.pem"
         self.ca_path.write_bytes(self.ca.public_bytes(serialization.Encoding.PEM))
         server_key = ec.generate_private_key(ec.SECP256R1())
-        server = certificate("127.0.0.1", server_key).add_extension(
+        server = certificate("127.0.0.1", server_key, lifetime=lifetime).add_extension(
             x509.SubjectAlternativeName([x509.IPAddress(ipaddress.ip_address("127.0.0.1"))]), critical=False
         ).add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=True).sign(server_key, hashes.SHA256())
         self.server, self.server_key = write_pem(self.directory / "server.pem", server_key, server)
@@ -70,7 +71,7 @@ class LocalCertificates:
             x509.NameAttribute(NameOID.COMMON_NAME, "Synthetic device")
         ])).sign(key, hashes.SHA256())
         require(csr.is_signature_valid, "CSR proof failed")
-        builder = certificate("Synthetic device", key, self.ca if trusted else None)
+        builder = certificate("Synthetic device", key, self.ca if trusted else None, lifetime=self.lifetime)
         if expired:
             now = datetime.now(timezone.utc)
             # Generate an expired leaf from scratch so validity fields are assigned only once.

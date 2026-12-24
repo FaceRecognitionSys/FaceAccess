@@ -36,8 +36,8 @@ from terminal_password_smoke import enroll_terminal
 from user_management_api_smoke import api_fixture
 
 
-def camera_listener(f):
-    certs = LocalCertificates(Path(f.stack.enter_context(TemporaryDirectory(dir=f.root))))
+def camera_listener(f, **certificate_options):
+    certs = LocalCertificates(Path(f.stack.enter_context(TemporaryDirectory(dir=f.root))), **certificate_options)
     sock = f.stack.enter_context(socket.socket())
     sock.bind(("127.0.0.1", 0))
     sock.listen()

@@ -20,7 +20,7 @@ from activation_concurrency import SERVICE_LOGINS, require
 from activation_runtime_integration import worker_options
 from backend.biometric_custody import template_aad
 from backend.face_alignment import FaceAlignment, FaceOutcome
-from backend.recognition_pipeline import RecognitionResult, isolated_recognition
+from backend.recognition_pipeline import RecognitionResult, _RecognitionWorker, _Stopped, isolated_recognition
 from biometric_management_smoke import change, rows
 from device_management_smoke import device_call
 from facial_recognition_smoke import camera_listener, grant_consent
@@ -37,9 +37,10 @@ def controlled_frame(entered, hold):
     return portrait()
 
 
-def enroll_camera(f):
-    certs, origin, peers = camera_listener(f)
-    location = change(f, "facilities/locations/create", 201, name="Pipeline fixture", address="Synthetic", time_zone="UTC")
+def enroll_camera(f, **certificate_options):
+    certs, origin, peers = camera_listener(f, **certificate_options)
+    location = change(f, "facilities/locations/create", 201, name=f"Pipeline fixture {uuid4().hex}",
+                      address="Synthetic", time_zone="UTC")
     zone = change(f, "facilities/zones/create", 201, location_id=location["location_id"], name="Zone", description=None)
     point = change(f, "facilities/access-points/create", 201, zone_id=zone["zone_id"], name="Point", type="GATE")["access_point_id"]
     camera = enroll_terminal(f, certs, origin, point, "CAMERA")
@@ -139,7 +140,29 @@ def deadline_and_recovery(f, pipeline, camera, entered, hold, expected):
     require(pipeline.recognize(camera) == expected, "Fresh attempt after reader failure did not revalidate")
 
 
+def stalled_receiver(connection, options):
+    with connection:
+        time.sleep(15)
+
+
+def blocked_pipe_cleanup():
+    worker = _RecognitionWorker(stalled_receiver, None, request_limit=2*1024*1024)
+    worker.start()
+    try:
+        worker.wait_started(time.monotonic()+8)
+        try:
+            worker.call("match", time.monotonic()+.3, None, fixture="x"*(1024*1024))
+        except _Stopped as error:
+            require(error.args == ("TIMED_OUT",), "Blocked pipe reported the wrong stop reason")
+        else:
+            raise AssertionError("Blocked custody pipe did not time out")
+        require(worker._process is None, "Closed custody process remained registered after timeout")
+    finally:
+        worker.close()
+
+
 def run(port, admin):
+    blocked_pipe_cleanup()
     SERVICE_LOGINS["recognition_reader"] = "fa_step43_recognition_reader"
     models = Path(os.environ["FACEACCESS_VISION_MODELS"])
     alignment = FaceAlignment.from_directory(models)

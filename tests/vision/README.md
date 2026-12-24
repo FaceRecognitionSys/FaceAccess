@@ -79,8 +79,32 @@ The supervisor takes a trusted, spawn-compatible source factory and the verified
 
 The private recognition pipeline passes an absolute monotonic deadline into the existing three-frame capture supervisor. Enrollment uses the supervisor's original five-second capture budget. The recognition smoke check combines a database lock wait with a stalled synthetic frame to verify that capture uses the remaining time, and tests that a second recognition attempt receives `BUSY`. [Focused pipeline evidence](../database/README.md#step-592-recognition-pipeline-smoke-check)
 
-## Step 59.3 planned recognition performance check
+## Step 59.3 recognition performance check
 
-Reuse the procedural frames, pinned models and existing Step 57 threshold and ambiguity cases. Check distinct-subject ranking, capture rejection, timeout and cleanup through the integrated private entry point. These checks are pending implementation.
+Use the procedural portrait, pinned models and the integrated private entry point. Start a fresh reader and custody composition for each template count. Report readiness time and the first attempt separately. Each attempt includes a new supervised capture process and its model initialization. The benchmark times the unchanged custody dispatcher and scores with fixture-only instrumentation.
 
-Use one recognition slot and one OpenCV thread. Seed 1, 100 and 1,000 eligible encrypted templates outside the measured interval. For each size run 10 warm-ups and 100 serial timed attempts. Measure p50 and p95 for capture and inference, database snapshot, custody decryption, matching, final database revalidation and complete requests. Include process and IPC costs incurred per attempt and record cold startup separately. Record hardware, OS, dependency and model versions, failures and busy outcomes. Compare the end-to-end p95 with the two-second NFR01 target. The isolated synthetic benchmark leaves calibration and representative production capacity pending. [Database acceptance plan](../database/README.md#step-593-planned-recognition-acceptance)
+Use one recognition slot and one OpenCV thread. Seed 1, 100 and 1,000 eligible encrypted templates outside the measured interval. For each size run 10 warm-ups and 100 serial timed attempts. Measure p50 and p95 for capture and inference, database snapshot, custody decryption, matching, final database revalidation and complete requests. Include process and IPC costs incurred per attempt and record cold startup separately. Record hardware, OS, dependency and model versions, failures and busy outcomes. Compare the end-to-end p95 with the two-second NFR01 target. The isolated synthetic benchmark leaves calibration and representative production capacity pending. [Database acceptance](../database/README.md#step-593-consolidated-recognition-acceptance)
+
+Run the disposable database harness with `-FacialRecognitionOnly -RecognitionConsolidated benchmark` through migration 0024. The fixture reports the median and the inclusive 95th percentile. End-to-end samples include every timed attempt, including failures. Stage percentiles use the attempts that reached the corresponding stage.
+
+The benchmark host was Windows 11 Home x64 (10.0.26300, build 26300) with an AMD Ryzen 7 5800H (8 cores, 16 logical processors) and 16,154,452 KiB of OS-visible RAM. It used PostgreSQL 17.12, Python 3.11.9, OpenCV 4.13.0 (`opencv-python-headless` 4.13.0.92), NumPy 2.2.6, Cryptography 46.0.7, psycopg 3.3.3 and psycopg-pool 3.3.0. The pinned YuNet 2023mar and SFace 2021dec models used the existing OpenCV Zoo artifact hashes. OpenBLAS and OpenMP were limited to one thread. [Pinned artifacts](../../docs/TechStack.md#step-57-isolated-vision-baseline)
+
+Each latency pair is **p50 / p95 in milliseconds**. Cold worker readiness and the first attempt are single measurements.
+
+| Templates | Snapshot | Capture and inference | Custody IPC and work | Decrypt and validate | Score | Revalidate | End to end |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 4.155 / 5.804 | 1823.546 / 2217.326 | 1.084 / 1.368 | 0.124 / 0.154 | 0.110 / 0.147 | 4.720 / 6.565 | 1834.277 / 2229.572 |
+| 100 | 12.105 / 37.164 | 1826.157 / 2327.632 | 5.342 / 7.029 | 1.767 / 2.712 | 1.032 / 1.752 | 8.236 / 32.849 | 1870.905 / 2377.298 |
+| 1,000 | 65.933 / 290.763 | 1681.736 / 2239.328 | 28.978 / 51.587 | 11.253 / 22.239 | 7.773 / 13.996 | 32.770 / 244.276 | 1821.592 / 2586.842 |
+
+| Templates | Cold worker readiness (ms) | First attempt (ms) | Timed matches |
+|---:|---:|---:|---:|
+| 1 | 2606.777 | 2565.429 | 100/100 |
+| 100 | 2414.303 | 2746.664 | 100/100 |
+| 1,000 | 1884.348 | 2578.351 | 100/100 |
+
+The p95 exceeded the 2,000 ms NFR01 target by 230 ms, 377 ms and 587 ms, respectively. The capture stage includes spawning and loading models on each attempt and was the largest contributor. The 1- and 100-template groups used the serial baseline. The 1,000-template group used the corrected worker cleanup and a longer-lived disposable certificate. Production accuracy and capacity remain unverified. [NFR01](../../docs/Requirements.md#3-non-functional-requirements)
+
+An initial overlapping run produced 99 matches and one timeout at one template and stopped at that group. Running acceptance separately resolved its transient failure. The first serial attempt completed the 1- and 100-template groups. At 1,000 templates it recorded 43 matches, five timeouts and 52 unavailable outcomes as the shared ten-minute camera certificate expired. That row is excluded from the valid-camera comparison. The harness now enrolls a fresh camera per size, and `-RecognitionConsolidated benchmark-1000` reproduces the individual rerun.
+
+The first fresh-certificate rerun exposed a second failure. A timed-out custody exchange closed a process handle but left the closed worker registered, causing 100 unavailable timed attempts and a teardown error. Cleanup now detaches the worker before disposal and lets the stopped peer unblock the pending exchange before closing the local pipe. A later run with that correction reached 54 matches and two timeouts before 44 unavailable outcomes during a host interruption that advanced the clock past the short-lived certificate. The final 1,000-template rerun uses a one-day certificate issued by the disposable test CA. Existing fixture defaults remain ten minutes.

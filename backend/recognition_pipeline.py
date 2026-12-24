@@ -74,17 +74,26 @@ class _RecognitionWorker:
             raise VerificationUnavailable("Recognition worker startup failed")
 
     def close(self):
-        if self._process is None:
+        process, connection = self._process, self._connection
+        self._process = self._connection = self._client = self._started = None
+        if process is None:
             return
-        if self._process.is_alive():
+        try:
+            self._stop(process)
+        finally:
             try:
-                self._process.kill()
+                process.close()
+            finally:
+                connection.close()
+
+    @staticmethod
+    def _stop(process):
+        if process.is_alive():
+            try:
+                process.kill()
             except ProcessLookupError:
                 pass
-        self._process.join()
-        self._process.close()
-        self._connection.close()
-        self._process = self._connection = self._client = self._started = None
+        process.join()
 
     def call(self, operation, attempt_deadline, cancel, **parameters):
         _remaining(attempt_deadline, cancel)
@@ -104,6 +113,9 @@ class _RecognitionWorker:
                     _remaining(attempt_deadline, cancel)
                     return result
             except _Stopped:
+                # Let the killed peer unblock the exchange before closing its local pipe handle.
+                self._stop(self._process)
+                executor.shutdown(wait=True)
                 self.close()
                 raise
             except VerificationUnavailable:
