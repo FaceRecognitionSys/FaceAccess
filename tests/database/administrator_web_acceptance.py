@@ -7,10 +7,13 @@ import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from hashlib import sha256
+from http.client import HTTPSConnection
 from threading import Event
+from urllib.parse import urlsplit
 from uuid import UUID
 
 from cryptography import x509
@@ -18,6 +21,8 @@ from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
 from activation_concurrency import SERVICE_LOGINS, connect, require
 from biometric_management_smoke import rows
+from device_management_smoke import device_call, queue_fixture
+from facial_recognition_smoke import camera_listener
 from gate_outcome_acceptance import harness_simulation
 from manual_gate_acceptance import ManualFixture
 from role_administration_acceptance import family, state_is
@@ -69,6 +74,9 @@ def run(port, admin, step):
         return
     if step == 72:
         roles(port,admin)
+        return
+    if step == 73:
+        devices(port,admin)
         return
     for role in ("manual_gate_simulator","gate_outcome"):
         SERVICE_LOGINS[role] = "fa_step43_"+role
@@ -353,6 +361,83 @@ def roles(port, admin):
         print("72 passed: exact role receipts, affected session family revocation and one committed lost reply",flush=True)
     with api_fixture(port,admin,omit_capability="manage_roles",login=False) as f:
         browser(f,72,scenario={"without_capability":True})
+
+
+def devices(port, admin):
+    with api_fixture(port,admin,facilities=True,devices=True,login=False) as f:
+        def site(org, active):
+            location = rows(f,"""INSERT INTO faceaccess.location(organization_id,name,address,time_zone,is_active,updated_at)
+                VALUES(%s,%s,'Synthetic','UTC',%s,clock_timestamp()) RETURNING location_id""",org,
+                "Device site" if active else "Inactive device site",active)[0]["location_id"]
+            zone = rows(f,"""INSERT INTO faceaccess.zone(organization_id,location_id,name,updated_at)
+                VALUES(%s,%s,'Device zone',clock_timestamp()) RETURNING zone_id""",org,location)[0]["zone_id"]
+            return rows(f,"""INSERT INTO faceaccess.access_point(organization_id,zone_id,name,type,updated_at)
+                VALUES(%s,%s,'Browser device point','GATE',clock_timestamp()) RETURNING access_point_id""",org,zone)[0]["access_point_id"]
+
+        point, inactive, foreign = site(f.org,True),site(f.org,False),site(f.foreign.organization_id,True)
+        f.observer.execute("""INSERT INTO faceaccess.device(organization_id,access_point_id,device_type,name)
+            SELECT %s,%s,'CAMERA','Browser camera page '||n FROM generate_series(1,51) n""",(f.org,point))
+        did = rows(f,"""INSERT INTO faceaccess.device(organization_id,access_point_id,device_type,name)
+            VALUES(%s,%s,'TERMINAL','Browser terminal') RETURNING device_id""",f.org,point)[0]["device_id"]
+        certs, origin, _ = camera_listener(f)
+        client, fingerprint = certs.client(f.org,did)
+        substituted, _ = certs.client(f.org,did)
+        target=urlsplit(origin)
+        service=f.clients["device_management"]
+        grants=[]
+        commands={}
+
+        with closing(HTTPSConnection(target.hostname,target.port,context=client,timeout=8)) as tls:
+            def live(expected):
+                f.now[0]+=300
+                tls.request("POST","/device/identity",body=b"{}",headers={"Content-Type":"application/json"})
+                reply=tls.getresponse()
+                data=json.loads(reply.read())
+                require(reply.status==expected and reply.headers["Cache-Control"]=="no-store","Existing device connection returned wrong status")
+                return data
+
+            class DeviceScenarios:
+                def call(self,operation,**fields):
+                    f.now[0]+=15
+                    if fields.get("name")=="Expired device":
+                        f.observer.execute("""UPDATE faceaccess.auth_session SET created_at=clock_timestamp()-interval '10 minutes',
+                            mfa_verified_at=clock_timestamp()-interval '5 minutes' WHERE organization_id=%s AND session_id=%s""",
+                            (f.org,fields["sid"]))
+                    result=service.call(operation,**fields)
+                    if operation=="authorize-enrollment" and result is not None:
+                        grants.append(fields["request_id"])
+                        payload={"enrollment_secret":result["enrollment_secret"]}
+                        if len(grants)==1:
+                            f.observer.execute("""UPDATE faceaccess_auth_internal.device_enrollment SET expires_at=created_at+interval '1 microsecond'
+                                WHERE organization_id=%s AND device_id=%s AND state='OPEN'""",(f.org,did))
+                            device_call(f,origin,client,"enroll",403,payload)
+                            raise VerificationUnavailable("Synthetic lost enrollment authorization reply")
+                        device_call(f,origin,substituted,"enroll",403,payload)
+                        device_call(f,origin,client,"enroll",204,payload)
+                        device_call(f,origin,client,"enroll",403,payload)
+                        require(live(200)["device_id"]==did and tls.sock.version()=="TLSv1.3","Browser grant did not authorize its bound device")
+                        commands.update(queue_fixture(f,point,did))
+                    if operation=="retire" and fields.get("device_id")==did and result is not None:
+                        connection=tls.sock
+                        require(live(403)=={"status":"denied"} and tls.sock is connection,"Device retirement failed on the established TLS connection")
+                    return result
+
+            browser(f,73,clients=f.clients|{"device_management":DeviceScenarios()},scenario={
+                "point":point,"inactive":inactive,"foreign_point":foreign,"device":did,"fingerprint":fingerprint,
+            })
+        require(len(grants)==2 and commands,"One-time authorization or queue fixture count differed")
+        checks=UserChecks(port,f.observer,(f.org,))
+        require(all(checks.command_status(key)==expected for key,expected in commands.items()),"Device retirement changed the wrong commands")
+        receipts=rows(f,"""SELECT action,count(*) AS n FROM faceaccess.audit_log WHERE organization_id=%s AND outcome='SUCCESS'
+            AND (starts_with(action,'admin_device_') OR action='device_enrollment_consumed') GROUP BY action""",f.org)
+        require({row["action"]:row["n"] for row in receipts}=={"admin_device_register":1,"admin_device_update":1,
+                "admin_device_authorize-enrollment":2,"admin_device_retire":1,"device_enrollment_consumed":1},
+                "Unexpected device audit receipts")
+        require(rows(f,"SELECT count(*) AS n FROM faceaccess.access_log WHERE organization_id=%s AND device_id=%s",f.org,did)==[{"n":1}],
+                "Retirement discarded access history")
+        print("73 passed: actual TLS 1.3 redemption and revocation, protected receipts, scoped cancellation and history",flush=True)
+    with api_fixture(port,admin,facilities=True,devices=True,omit_capability="manage_devices",login=False) as f:
+        browser(f,73,scenario={"without_capability":True})
 
 
 def gate_console(port, admin):

@@ -23,9 +23,9 @@ const localStatus=(item:Facility)=>item.is_active ? "Active" : "Inactive";
 const effectiveStatus=(item:Facility)=>item.effective_active ? "Active" : item.is_active ? "Inactive via parent" : "Inactive";
 
 export function FacilityPicker({kind,label,name,active,required=true}: {
-  kind:"locations"|"zones";label:string;name:string;active?:boolean;required?:boolean;
+  kind:Kind;label:string;name:string;active?:boolean;required?:boolean;
 }) {
-  return <AuthorizedPicker<Location|Zone> path={`facilities/${kind}/list`} label={label} name={name} required={required}
+  return <AuthorizedPicker<Facility> path={`facilities/${kind}/list`} label={label} name={name} required={required}
     id={item=>facilityId(item)} text={item=>`${item.name} (#${facilityId(item)})`} scope={{effective_active:active ?? null}} searchable/>;
 }
 

@@ -845,6 +845,93 @@ async function roles() {
   console.log("72 passed: Chrome role paging, protected roles, stale and foreign denial, People assignment and fresh MFA");
 }
 
+async function devices() {
+  page.setDefaultTimeout(12000);
+  const button=name=>page.getByRole("button",{name,exact:true});
+  const field=name=>page.getByLabel(name,{exact:true});
+  const notice=text=>page.getByRole("status").filter({hasText:text}).waitFor();
+  const call=async (action,path,code=200)=>{
+    const [reply]=await Promise.all([page.waitForResponse(response=>response.url()===endpoint("devices/"+path)),button(action).click()]);
+    if(reply.status()!==code) console.error(`Devices ${path}: ${reply.status()} expected ${code}`);
+    assert.equal(reply.status(),code);
+    if(code<400) return reply.json();
+  };
+  await page.goto(config.origin);
+  const login=page.waitForResponse(response=>response.url()===endpoint("login"));
+  await signIn(page,config.organization);
+  const access=(await (await login).json()).access_token;
+  const authorized={...headers,Authorization:`Bearer ${access}`};
+  await shell(page);
+  await navigateReport("Devices");
+  if(config.scenario.without_capability) {
+    await notice("Request denied");
+    assert.equal(await page.getByRole("table",{name:"Devices"}).count(),0);
+    console.log("73 passed: missing manage_devices denies the workspace");
+    return;
+  }
+  const {point,inactive,foreign_point,device,fingerprint}=config.scenario;
+  const direct=(operation,fields)=>api(page,"devices/"+operation,
+    {organization:config.organization,request_id:crypto.randomUUID(),...fields},authorized);
+  await field("Filter device type").selectOption("CAMERA");
+  await button("Search devices").click();
+  await button("Next devices page").click();
+  await button("View Browser camera page 51").waitFor();
+  assert.equal(await page.getByRole("table",{name:"Devices"}).getByRole("row").count(),2);
+  for(const access_point_id of [inactive,foreign_point])
+    assert.equal(await direct("register",{access_point_id,device_type:"CAMERA",name:"Denied device"}),403);
+  await button("Add device").click();
+  await field("Device access point").locator(`option[value="${point}"]`).waitFor({state:"attached"});
+  await field("Device access point").selectOption(String(point));
+  await field("Device type").selectOption("CAMERA");
+  await field("Device name").fill("Browser added camera");
+  const created=await call("Register device","register",201);
+  await page.getByRole("heading",{name:created.name,exact:true}).waitFor();
+  assert.equal(created.access_point_id,point);
+  assert.equal(await field("Device type").count(),0);
+  await field("Firmware version").fill("Synthetic firmware");
+  const updated=await call("Save device","update");
+  assert.equal(updated.firmware_version,"Synthetic firmware");
+  assert.equal(await direct("update",{device_id:created.device_id,expected_revision:created.revision,name:created.name,
+    firmware_version:null,serial_number:null}),403);
+  await field("Filter device type").selectOption("TERMINAL");
+  await field("Filter access point").selectOption(String(point));
+  await field("Filter lifecycle").selectOption("PENDING");
+  await button("Search devices").click();
+  await button("View Browser terminal").click();
+  const proof=field("Provisioning certificate SHA-256 fingerprint");
+  await proof.fill(fingerprint);
+  await call("Authorize enrollment","authorize-enrollment",503);
+  await notice("result is unknown");
+  assert.equal(await button("Authorize enrollment").isDisabled(),true);
+  await button("Reload affected device records").click();
+  await notice("Current records loaded");
+  await proof.fill(fingerprint);
+  const receipt=await call("Authorize enrollment","authorize-enrollment",201);
+  const shown=page.getByLabel("One-time enrollment secret");
+  await shown.waitFor();
+  assert.ok((await shown.textContent())===receipt.enrollment_secret);
+  assert.equal(await page.evaluate(secret=>JSON.stringify([location.href,localStorage,sessionStorage]).includes(secret),receipt.enrollment_secret),false);
+  await button("Dismiss enrollment secret").click();
+  await shown.waitFor({state:"detached"});
+  await button("Reload device").click();
+  await page.getByText(/Enrolled · Facility active · Hardware/).waitFor();
+  assert.equal(await proof.count(),0);
+  await button("Retire device").click();
+  await button("Cancel").click();
+  await button("Retire device").click();
+  const retired=await call("Confirm retire device","retire");
+  assert.equal(retired.lifecycle,"RETIRED");
+  assert.equal(retired.device_id,device);
+  await button("Add device").click();
+  await field("Device access point").selectOption(String(point));
+  await field("Device type").selectOption("CAMERA");
+  await field("Device name").fill("Expired device");
+  await call("Register device","register",403);
+  await notice("Request denied");
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  console.log("73 passed: Chrome device lifecycle, bound facility, protected one-time handoff, stale revisions and fresh MFA");
+}
+
 try {
   if (config.step === 66) {
     await authentication();
@@ -857,6 +944,7 @@ try {
   else if (config.step === 70) await facilities();
   else if (config.step === 71) await entitlements();
   else if (config.step === 72) await roles();
+  else if (config.step === 73) await devices();
   else throw new Error("Unknown checkpoint");
 } catch (error) {
   // Avoid test runner diagnostics that reproduce passwords, tokens or browser messages.
