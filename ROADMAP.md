@@ -10,11 +10,11 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 77 — Alternative Password Authentication Interfaces** (development and isolated testing only) |
-| Overall completion | **76 of 180 steps (42.22%), 104 remaining** |
-| Next task | Joint final management verification of Steps 78–80. |
+| Latest completed step | **Step 80 — Integrated Isolated FYP Demonstration** (development and isolated testing only) |
+| Overall completion | **79 of 180 steps (43.89%), 101 remaining** |
+| Next task | Joint management design approval of Steps 81–83, followed by Step 81 if approved. |
 
-The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–77 extend the verified 40-step baseline to 76 completed steps. Individual earlier completions require their own evidence.
+The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
 ## Existing phase summary
 
@@ -350,15 +350,25 @@ Historical Steps 72–74 covered model provisioning, camera integration and face
 
 Historical Steps 75–77 covered alignment, image quality and embedding generation, delivered in active Step 57. The proposed scopes advance historical notifications Steps 103–113 and 129 and the password option in Steps 98 and 130. Step 76 builds on Step 75. Step 77 reuses existing subject and terminal boundaries independently of provider availability. Implement, verify and commit each sequentially after joint design approval. [Repository workflow](AGENTS.md#verification-and-project-tracking)
 
-## Steps 78–80 — Proposed FYP terminal, startup and demonstration
+## Steps 78–80 — FYP terminal, startup and demonstration
 
 | Step | Proposed isolated deliverable | Design and acceptance |
 |---|---|---|
-| 78 | **Isolated Facial Recognition Terminal.** Decision-only synthetic face authentication over verified device transport with password fallback. | Implemented and tested. [Evidence](tests/database/README.md#step-78-facial-terminal-acceptance) |
-| 79 | **Reproducible Local FYP Startup.** Documented PowerShell launch and teardown for the protected browser interfaces, disposable database, simulation and local notification fixtures. | Implemented and tested. [Evidence](tests/database/README.md#step-79-reproducible-local-startup-acceptance) |
-| 80 | **Integrated Isolated FYP Demonstration.** Run the browser-to-simulator and history workflow from the documented startup path with synthetic identities. | Implemented and tested. [Evidence](tests/database/README.md#step-80-integrated-isolated-demonstration) |
+| 78 | **Isolated Facial Recognition Terminal.** Decision-only synthetic face authentication over verified device transport with password fallback. | Isolated completion approved at `040c682`. [Evidence](tests/database/README.md#step-78-facial-terminal-acceptance) |
+| 79 | **Reproducible Local FYP Startup.** Documented PowerShell launch and teardown for the protected browser interfaces, disposable database, simulation and local notification fixtures. | Isolated completion approved at `49a0188`. [Evidence](tests/database/README.md#step-79-reproducible-local-startup-acceptance) |
+| 80 | **Integrated Isolated FYP Demonstration.** Run the browser-to-simulator and history workflow from the documented startup path with synthetic identities. | Isolated completion approved at `1506dfd`. [Evidence](tests/database/README.md#step-80-integrated-isolated-demonstration) |
 
-Historical Steps 78–80 covered biometric consent, facial registration and secure embedding storage. The isolated versions are already delivered in active Steps 52, 58 and 74. This batch advances historical terminal Step 130 and demonstration Step 179. Reproducible startup builds on the historical development setup and gives Step 80 a clean-checkout entry point. Management approved the isolated designs at `18431d1`. Final completion approval remains pending. Finish, verify and commit each step in order. [Repository workflow](AGENTS.md#verification-and-project-tracking)
+Historical Steps 78–80 covered biometric consent, facial registration and secure embedding storage. The isolated versions are already delivered in active Steps 52, 58 and 74. This batch advances historical terminal Step 130 and demonstration Step 179. Management approved isolated completion of Steps 78, 79 and 80 at `040c682`, `49a0188` and `1506dfd`, respectively.
+
+## Steps 81–83 — Proposed physical camera pilot and miniature gate design
+
+| Step | Proposed deliverable | Design and acceptance |
+|---|---|---|
+| 81 | **Windows Physical Camera Capture.** Verify an available webcam through supervised bounded capture before any real enrollment. | [Camera design](docs/DECISIONS.md#step-81-proposed-design) |
+| 82 | **Consent-Controlled Real Facial Enrollment and Recognition Pilot.** Validate real capture and recognition locally using consenting volunteers, disposable custody and a separated evaluation protocol. | [Pilot design](docs/DECISIONS.md#step-82-proposed-design) |
+| 83 | **Miniature Gate Architecture and Component Selection.** Review an affordable Windows-compatible tabletop design, part shortlist, power and safety boundaries, and later verification plan. | [Hardware design](docs/DECISIONS.md#step-83-proposed-design) |
+
+Historical Steps 81–83 covered similarity search, calibration and unknown-person detection. Search and unknown detection have isolated evidence from Steps 57 and 59. Step 82 advances real-world measurement and preliminary calibration without closing the production gate. Step 81 advances historical camera Step 73 from synthetic to physical capture. Step 83 advances historical component-selection Step 134. Joint design approval is pending. Run the three-step workflow in order and preserve distinct commits and evidence. [Repository workflow](AGENTS.md#verification-and-project-tracking)
 
 ## Production release gates
 
@@ -481,3 +491,5 @@ Historical Steps 78–80 covered biometric consent, facial registration and secu
 Management subsequently approved isolated completion of Steps 75–77 at `5ce7585`, `51472cb` and `5d5405d`. Proposed active Steps 78–80 for the facial terminal, local startup and integrated demonstration. 76/180 confirmed. Joint design approval is pending.
 
 Management approved all three designs at `18431d1`. Step 78 passed at `040c682` and Step 79 passed at `49a0188`. Step 80 verified the integrated walkthrough and the package is submitted for joint final verification. The approved count remains 76/180.
+
+Management approved isolated completion of Steps 78–80 at `040c682`, `49a0188` and `1506dfd`. Proposed Steps 81–83 for physical camera capture, a consent-controlled recognition pilot and miniature gate component selection. 79/180 confirmed. Joint design approval is pending.

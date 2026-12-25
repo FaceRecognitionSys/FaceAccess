@@ -2,20 +2,20 @@
 
 **Last updated:** 2026-12-25
 
-**Current phase:** Functional application development | **Implementation status:** Approved through Step 77 for isolated development and testing | **Production readiness:** Pending.
+**Current phase:** Functional application development | **Implementation status:** Approved through Step 80 for isolated development and testing | **Production readiness:** Pending.
 
 ## Verified roadmap checkpoint
 
 | Item | Status |
 |---|---|
-| Latest completed step | **Step 77 — Alternative Password Authentication Interfaces** (development and isolated testing only) |
-| Overall progress | **76/180 steps completed (42.22%), 104 remaining** |
-| Next task | **Joint final management verification of Steps 78–80.** Review the terminal, launch and integrated demonstration checkpoints and evidence. |
+| Latest completed step | **Step 80 — Integrated Isolated FYP Demonstration** (development and isolated testing only) |
+| Overall progress | **79/180 steps completed (43.89%), 101 remaining** |
+| Next task | **Joint management design approval of Steps 81–83.** After approval, start Step 81 — Windows Physical Camera Capture. |
 | Step 80 evidence | The local launcher `-Verify` and Chrome passed. Access, command, simulated event and notification reports matched the two decisions, two commands, two events and four notification records in PostgreSQL. Local email delivered while WhatsApp handoff responses were unavailable. [Test record](tests/database/README.md#step-80-integrated-isolated-demonstration) |
 | Final Steps 78–80 regressions | The final frontend build and serial browser and local delivery regressions passed for Steps 66–78. The disposable cluster and credentials were removed. [Test record](tests/database/README.md#step-80-integrated-isolated-demonstration) |
 | Step 79 evidence | Disposable startup and relaunch passed with protected administrator login and four verified HTTPS interfaces. Occupied-port and missing-model rejection passed, with verified cleanup. [Test record](tests/database/README.md#step-79-reproducible-local-startup-acceptance) |
 | Step 78 evidence | Chrome and disposable PostgreSQL 17.12 passed. Grant measured 1,099 ms in Chrome and 1,078 ms inside the recognition pipeline. The five-second timeout, cancellation, replay denial and password fallback passed. [Test record](tests/database/README.md#step-78-facial-terminal-acceptance) |
-| Verification baseline | Fetched GitHub `development` at `5d5405d` with zero divergence. Management approved isolated completion of Steps 75, 76 and 77 at `5ce7585`, `51472cb` and `5d5405d`, respectively. |
+| Verification baseline | Fetched GitHub `development` at `1506dfd` with zero divergence. Management approved isolated completion of Steps 78, 79 and 80 at `040c682`, `49a0188` and `1506dfd`, respectively. |
 | Step 75 evidence | Commit `5ce7585`. Independent subject preferences, verified destinations, opt-out and administrator history passed HTTPS and Chrome acceptance on disposable PostgreSQL 17.12. [Test record](tests/database/README.md#step-75-notification-preference-and-history-acceptance) |
 | Step 76 evidence | Commit `51472cb`. Local SMTP and WhatsApp contract fixtures, signed receipts, retries and uncertain handoffs passed. The corrected migration rejects receipts for jobs cancelled before handoff. [Test record](tests/database/README.md#step-76-notification-delivery-acceptance) |
 | Step 77 evidence | Chrome verified independent setup and revocation, TLS 1.3 terminal identity, decision-only authorization without biometric consent, and denial of replay. Focused Steps 53.1 and 54.1 also passed on fresh clusters. [Test record](tests/database/README.md#step-77-terminal-password-browser-acceptance) |
@@ -87,7 +87,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 | Implemented | Migrations 0001–0031, all 23 application tables, forced RLS, isolated facial enrollment, liveness, private biometric authorization, simulated automatic and manual gate commands, simulated outcomes and gate history, restricted onboarding, private activation and device enrollment flows, separate activation and administrator login worker boundaries, and isolated administration routes. Steps 75–77 add notification preferences, history and local delivery plus subject password management and a decision-only terminal browser. |
 | Tested | Initial environment and API as confirmed by the project manager. Disposable PostgreSQL 17.12 migration and privilege suites, isolated activation and consolidated 44.2, 45.2, 46.2 and [47.2](tests/database/README.md#step-472-consolidated-tenant-user-management-api-acceptance) passed. |
 | Approved | The 23-entity architecture, decisions D01–D15 and completion of the [Step 43 specification](docs/Step43ActivationSpecification.md) for development and isolated testing only. Management approved [Step 44 completion](docs/DECISIONS.md#step-44-implementation-design), [Step 45 completion](docs/DECISIONS.md#step-45-implementation-design) and [Step 46 completion](docs/DECISIONS.md#step-46-implementation-design) for isolated development. |
-| Pending | Joint final verification of Steps 78–80. O01 production liveness, O04 recognition calibration and capacity, O05/O06 custody and retention, O07 subscription semantics, O08 hardware integration, O09 notification provider settings, O02/O10/O11, O14 dispatch revalidation and hardware safety, and deployment policies remain open. |
+| Pending | Joint design approval of Steps 81–83, availability of an approved camera, and protocol approval before real biometric capture. O01 production liveness, O04 recognition calibration and capacity, O05/O06 custody and retention, O07 subscription semantics, O08 hardware integration, O09 notification provider settings, O02/O10/O11, O14 dispatch revalidation and hardware safety, and deployment policies remain open. |
 | Postponed | Passkeys and persistent pgvector similarity searching. General login/directory lookup, session issuance and recovery deferred from Step 43 by D15. |
 | Pending | External provider assurance and production deployment requirements, including live platform proof and delivery, approved KMS and trusted time, deployed ingress and workload isolation. Production session settings, recovery, future protected mutations and the remaining application and hardware work retain their existing status. [Open decisions](docs/DECISIONS.md#open-decisions). |
 
@@ -152,7 +152,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Joint final management verification of Steps 78–80.** Review the three tested checkpoints and consolidated evidence before changing the completion count. [Evidence](tests/database/README.md#step-80-integrated-isolated-demonstration)
+**Exact next task — Joint management design approval of Steps 81–83.** After approval, verify the supervised capture adapter on the target Windows host with an available camera. The real-subject pilot follows only after camera acceptance and protocol approval. The final step delivers a miniature gate component recommendation and safety plan for review. [Proposed designs](docs/DECISIONS.md#step-81-proposed-design)
 
 ## Change log
 
@@ -301,3 +301,5 @@ Management approved the isolated Steps 78–80 designs at `18431d1`. Step 78 imp
 After Step 78 commit `040c682`, Step 79 passed launch, protected login, cleanup, relaunch and failure checks. Step 80 is next. The approved completion count stays at 76/180. [Step 79 evidence](tests/database/README.md#step-79-reproducible-local-startup-acceptance)
 
 After Step 79 commit `49a0188`, Step 80 passed the integrated browser walkthrough, exact persisted reconciliation and a local provider outage test. The final bundle passed Steps 66–78 regressions. Windows emitted connection-reset diagnostics during teardown. The harnesses exited zero and removed their disposable clusters and credentials. All three steps are submitted for final management verification. The approved completion count stays at 76/180. [Step 80 evidence](tests/database/README.md#step-80-integrated-isolated-demonstration)
+
+Management approved isolated completion of Steps 78–80. Verified all three commits on `development`, reviewed the current capture, custody and simulator boundaries against the requirements and historical roadmap, and recorded 79/180 completed. Reviewed design links and the documentation diff. Prior browser and database results are reused evidence. No application tests ran for this documentation update. Steps 81–83 await joint design approval.
