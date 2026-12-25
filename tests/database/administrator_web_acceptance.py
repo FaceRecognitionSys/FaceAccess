@@ -21,6 +21,7 @@ from biometric_management_smoke import rows
 from gate_outcome_acceptance import harness_simulation
 from manual_gate_acceptance import ManualFixture
 from user_management_api_smoke import api_fixture, tls_server
+from user_management_smoke import UserChecks
 from backend.activation_crypto import VerificationUnavailable
 from backend.administrator_web import create_administrator_web
 
@@ -58,6 +59,9 @@ def run(port, admin, step):
         return
     if step == 69:
         people(port,admin)
+        return
+    if step == 70:
+        facilities(port,admin)
         return
     for role in ("manual_gate_simulator","gate_outcome"):
         SERVICE_LOGINS[role] = "fa_step43_"+role
@@ -172,6 +176,66 @@ def people(port, admin):
         require(rows(f,"SELECT count(*) AS n FROM faceaccess.access_log WHERE organization_id=%s",f.org)==[{"n":1}],
                 "Soft deletion lost permitted access history")
         print("69 passed: protected People mutations, uncertain commit, contact encryption and history preservation",flush=True)
+
+
+def facilities(port, admin):
+    with api_fixture(port,admin,facilities=True,login=False) as f:
+        f.observer.execute("""INSERT INTO faceaccess.location(organization_id,name,address,time_zone,updated_at)
+            SELECT %s,'Browser page '||n,'Synthetic','UTC',clock_timestamp() FROM generate_series(1,51) n""",(f.org,))
+        foreign = rows(f,"""INSERT INTO faceaccess.location(organization_id,name,address,time_zone,updated_at)
+            VALUES (%s,'Foreign browser site','Synthetic','UTC',clock_timestamp()) RETURNING location_id""",f.foreign.organization_id)[0]["location_id"]
+        checks = UserChecks(port,f.observer,(f.org,))
+        service = f.clients["facility_management"]
+        evidence = {}
+
+        def seed_policy(point):
+            device = checks.row("""INSERT INTO faceaccess.device(organization_id,access_point_id,name,device_type)
+                VALUES(%s,%s,'Synthetic controller','GATE_CONTROLLER') RETURNING device_id""",f.org,point["access_point_id"])["device_id"]
+            access = checks.row("""INSERT INTO faceaccess.access_log(organization_id,user_id,access_point_id,request_id,occurred_at,
+                location_time_zone,result,reason_code,authentication_method,liveness_result)
+                VALUES(%s,%s,%s,gen_random_uuid(),clock_timestamp(),'America/New_York','GRANTED','EFFECTIVE_PERMISSION',
+                    'PASSWORD','NOT_APPLICABLE') RETURNING access_log_id""",f.org,f.subject.user_id,point["access_point_id"])["access_log_id"]
+            resource = (point["access_point_id"],device,access,None,None,None)
+            evidence.update(point=point["access_point_id"],opening=checks.command(f.subject.user_id,resource),
+                close=checks.command(f.subject.user_id,resource,kind="CLOSE",source="MANUAL"),
+                stop=checks.command(f.subject.user_id,resource,kind="STOP",source="MANUAL"),access=access)
+            checks.row("""INSERT INTO faceaccess.gate_event(organization_id,access_point_id,device_id,event_id,event_type,severity,occurred_at)
+                VALUES(%s,%s,%s,gen_random_uuid(),'EMERGENCY_EGRESS','INFO',clock_timestamp()) RETURNING gate_event_id""",
+                f.org,point["access_point_id"],device)
+            f.observer.execute("""INSERT INTO faceaccess.permission(organization_id,user_id,zone_id,start_time,end_time,status,updated_at)
+                VALUES(%s,%s,%s,'22:00','06:00','SUSPENDED',clock_timestamp())""",(f.org,f.subject.user_id,point["zone_id"]))
+
+        class FacilityScenarios:
+            def call(self, operation, **fields):
+                f.now[0] += 15
+                if fields.get("prefix") == "offline-browser":
+                    raise VerificationUnavailable("Synthetic facility read outage")
+                if fields.get("name") == "Expired facility":
+                    f.observer.execute("""UPDATE faceaccess.auth_session SET created_at=clock_timestamp()-interval '10 minutes',
+                        mfa_verified_at=clock_timestamp()-interval '5 minutes' WHERE organization_id=%s AND session_id=%s""",(f.org,fields["sid"]))
+                result = service.call(operation,**fields)
+                if operation == "access_point:create" and result is not None:
+                    try:
+                        seed_policy(result)
+                    except Exception as error:
+                        print(f"Step 70 command fixture rejected ({type(error).__name__})",flush=True)
+                        raise
+                return result
+
+        browser(f,70,clients=f.clients|{"facility_management":FacilityScenarios()},scenario={"foreign_location":foreign})
+        require(checks.command_status(evidence["opening"])=="CANCELLED"
+                and all(checks.command_status(evidence[key])=="PENDING" for key in ("close","stop")),
+                "Facility deactivation did not isolate the automatic OPEN from safety commands")
+        require(rows(f,"SELECT result FROM faceaccess.access_log WHERE organization_id=%s AND access_log_id=%s",f.org,evidence["access"])==[{"result":"GRANTED"}]
+                and rows(f,"SELECT event_type FROM faceaccess.gate_event WHERE organization_id=%s AND access_point_id=%s",f.org,evidence["point"])==
+                [{"event_type":"EMERGENCY_EGRESS"}],"Facility history or independent egress record was lost")
+        counts = rows(f,"""SELECT action,count(*) AS n FROM faceaccess.audit_log WHERE organization_id=%s AND outcome='SUCCESS'
+            AND starts_with(action,'admin_facility_') GROUP BY action""",f.org)
+        require({row["action"]:row["n"] for row in counts}=={"admin_facility_create":3,"admin_facility_update":4,
+                "admin_facility_deactivate":3},"Unexpected successful facility receipts")
+        print("70 passed: exact facilities receipts, automatic OPEN cancellation, safety commands and history",flush=True)
+    with api_fixture(port,admin,facilities=True,omit_capability="manage_locations",login=False) as f:
+        browser(f,70,scenario={"without_capability":True})
 
 
 def gate_console(port, admin):

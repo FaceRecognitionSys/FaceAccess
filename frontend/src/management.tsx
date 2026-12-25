@@ -128,21 +128,32 @@ export function idField(values:FormData,name:string):number|null {
   return /^[1-9][0-9]*$/.test(raw) && Number.isSafeInteger(value) ? value : null;
 }
 
-export function AuthorizedPicker<T>({path,label,name,id,text,scope={},decode,required=true,value}: {
+export function AuthorizedPicker<T>({path,label,name,id,text,scope={},decode,required=true,value,searchable=false}: {
   path:string;label:string;name:string;id:(item:T)=>number;text:(item:T)=>string;scope?:Fields;
-  decode?:(value:unknown)=>Page<T>;required?:boolean;value?:number;
+  decode?:(value:unknown)=>Page<T>;required?:boolean;value?:number;searchable?:boolean;
 }) {
   const list = useAdminRead<Page<T>>();
   const [items,setItems] = useState<T[]>([]);
   const [selected,setSelected] = useState(value?.toString() ?? "");
+  const [prefix,setPrefix] = useState("");
+  const filter = useRef("");
   const request = useRef(0);
   async function load(after=0) {
     const key = ++request.current;
-    const page = await list.load(path,{...scope,after},decode);
+    const parameters=searchable ? {prefix:filter.current || null} : {};
+    const page = await list.load(path,{...scope,...parameters,after},decode);
     if (page && key===request.current) setItems(previous=>after ? [...previous,...page.items] : page.items);
   }
   useEffect(()=>{void load();},[]);
   return <div className="field picker">
+    {searchable && <>
+      <label>Find {label.toLowerCase()}<input value={prefix} maxLength={100} onChange={event=>{
+        setPrefix(event.target.value);list.clear();setItems([]);setSelected("");
+      }} onKeyDown={event=>{
+        if(event.key==="Enter") {event.preventDefault();filter.current=prefix.trim();void load();}
+      }}/></label>
+      <button type="button" onClick={()=>{filter.current=prefix.trim();void load();}}>Find options for {label.toLowerCase()}</button>
+    </>}
     <SelectField label={label} name={name} value={selected} onChange={setSelected} required={required} controlled>
       <option value="">{required ? "Choose…" : "Any"}</option>
       {items.map(item=><option key={id(item)} value={id(item)}>{text(item)}</option>)}

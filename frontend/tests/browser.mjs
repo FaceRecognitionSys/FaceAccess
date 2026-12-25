@@ -229,6 +229,139 @@ async function loadReport() {
   return response;
 }
 
+async function facilities() {
+  page.setDefaultTimeout(12000);
+  const button=name=>page.getByRole("button",{name,exact:true});
+  const field=name=>page.getByLabel(name,{exact:true});
+  const cell=name=>page.getByRole("cell",{name,exact:true}).waitFor();
+  const notice=text=>page.getByRole("status").filter({hasText:text}).waitFor();
+  const section=name=>page.getByRole("navigation",{name:"Facility sections"}).getByRole("button",{name,exact:true}).click();
+  const search=async (kind,text)=>{await field(`Search ${kind}`).fill(text);await button("Search").click();};
+  const submit=async (name,path,status=200)=>{
+    const [reply]=await Promise.all([page.waitForResponse(response=>response.url()===endpoint(`facilities/${path}`)),button(name).click()]);
+    if(reply.status()!==status) console.error(`Facilities ${path} returned HTTP ${reply.status()}, expected ${status}`);
+    assert.equal(reply.status(),status);
+    if(status<400) {
+      try {return await reply.json();}
+      catch(error) {console.error(`Facilities ${path} response was unreadable (${error.name})`);throw error;}
+    }
+  };
+  const parent=async (label,id,prefix)=>{
+    await field(`Find ${label.toLowerCase()}`).fill(prefix);
+    await button(`Find options for ${label.toLowerCase()}`).click();
+    await field(label).locator(`option[value="${id}"]`).waitFor({state:"attached"});
+    await field(label).selectOption(String(id));
+  };
+  await page.goto(config.origin);
+  const login=page.waitForResponse(response=>response.url()===endpoint("login"));
+  await signIn(page,config.organization);
+  const access=(await (await login).json()).access_token;
+  const authorized={...headers,Authorization:`Bearer ${access}`};
+  await shell(page);
+  await navigateReport("Facilities");
+  if(config.scenario.without_capability) {
+    await notice("Request denied");
+    assert.equal(await page.getByRole("table",{name:"Locations"}).count(),0);
+    console.log("70 passed: Chrome denies facilities reads without manage_locations");
+    return;
+  }
+  await search("locations","Browser page");
+  await button("Next page").click();
+  await cell("Browser page 51");
+  assert.equal(await page.getByRole("table",{name:"Locations"}).getByRole("row").count(),2);
+  assert.equal(await api(page,"facilities/locations/list",{organization:config.foreign},authorized),403);
+  assert.equal(await api(page,"facilities/locations/get",{organization:config.organization,location_id:config.scenario.foreign_location},authorized),403);
+  assert.equal(await api(page,"facilities/zones/create",{organization:config.organization,request_id:crypto.randomUUID(),
+    location_id:config.scenario.foreign_location,name:"Foreign parent",description:null},authorized),403);
+  await button("Add location").click();
+  assert.equal(await page.evaluate(()=>document.activeElement.textContent),"Create location");
+  await field("Name").fill("Browser site");
+  await field("Address").fill("Synthetic Street");
+  await field("IANA time zone").fill("Mars/Olympus");
+  await submit("Create","locations/create",422);
+  await notice("Check the form values");
+  await field("IANA time zone").fill("America/New_York");
+  let location=await submit("Create","locations/create",201);
+  await page.getByRole("heading",{name:"Browser site",exact:true}).waitFor();
+  await field("Name").fill("Browser site edited");
+  location=await submit("Save changes","locations/update");
+  await notice("Saved.");
+  await search("locations","Browser site");
+  await cell("Browser site edited");
+  await section("Zones");
+  await button("Add zone").click();
+  await field("Name").fill("Browser zone");
+  await parent("Parent location",location.location_id,"Browser site");
+  let zone=await submit("Create","zones/create",201);
+  await page.getByRole("heading",{name:"Browser zone",exact:true}).waitFor();
+  await field("Description").fill("Synthetic zone edit");
+  zone=await submit("Save changes","zones/update");
+  assert.equal(zone.location_id,location.location_id);
+  await parent("Filter by location",location.location_id,"Browser site");
+  await search("zones","Browser zone");
+  await cell("Browser zone");
+  await section("Access points");
+  await button("Add access point").click();
+  await field("Name").fill("Browser gate");
+  await parent("Parent zone",zone.zone_id,"Browser zone");
+  await field("Access point type").selectOption("GATE");
+  let point=await submit("Create","access-points/create",201);
+  await page.getByRole("heading",{name:"Browser gate",exact:true}).waitFor();
+  await field("Name").fill("Browser gate edited");
+  point=await submit("Save changes","access-points/update");
+  assert.equal(point.zone_id,zone.zone_id);
+  assert.equal(point.type,"GATE");
+  assert.equal(await field("Access point type").count(),0);
+  assert.equal(await api(page,"facilities/access-points/update",{organization:config.organization,request_id:crypto.randomUUID(),
+    access_point_id:point.access_point_id,expected_updated_at:point.updated_at,name:"Browser gate latest"},authorized),200);
+  await field("Name").fill("Stale browser gate");
+  await submit("Save changes","access-points/update",403);
+  await notice("Request denied");
+  await button("Reload facility").click();
+  await page.getByRole("heading",{name:"Browser gate latest",exact:true}).waitFor();
+  await section("Locations");
+  await search("locations","Browser site");
+  await button("View Browser site edited").click();
+  await field("IANA time zone").fill("Europe/London");
+  await submit("Save changes","locations/update",403);
+  await notice("Request denied");
+  await button("Deactivate location").click();
+  await button("Cancel").click();
+  await button("Deactivate location").click();
+  await submit("Confirm deactivate location","locations/deactivate");
+  await section("Access points");
+  await parent("Filter by zone",zone.zone_id,"Browser zone");
+  await field("Effective status").selectOption("inactive");
+  await search("access points","Browser gate");
+  await cell("Inactive via parent");
+  await button("View Browser gate latest").click();
+  await page.getByText(/Location: Browser site edited .* America\/New_York/).waitFor();
+  assert.equal(await button("Save changes").isDisabled(),true);
+  assert.equal(await api(page,"facilities/access-points/create",{organization:config.organization,request_id:crypto.randomUUID(),
+    zone_id:zone.zone_id,name:"Inactive parent",type:"DOOR"},authorized),403);
+  await button("Deactivate access point").click();
+  await submit("Confirm deactivate access point","access-points/deactivate");
+  await section("Zones");
+  await search("zones","Browser zone");
+  await button("View Browser zone").click();
+  await button("Deactivate zone").click();
+  await submit("Confirm deactivate zone","zones/deactivate");
+  await section("Locations");
+  await search("locations","offline-browser");
+  await notice("service is unavailable");
+  await search("locations","Browser site");
+  await cell("Browser site edited");
+  await button("Add location").click();
+  await field("Name").fill("Expired facility");
+  await field("Address").fill("Synthetic");
+  await submit("Create","locations/create",403);
+  await notice("Request denied");
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await navigateReport("People");
+  await page.getByRole("heading",{name:"People",exact:true}).waitFor();
+  console.log("70 passed: Chrome facilities lifecycle, hierarchy, IANA time zones, filters, stale revisions and service denials");
+}
+
 async function dashboard() {
   await page.goto(config.origin);
   const login = page.waitForResponse(response => response.url() === endpoint("login"));
@@ -429,6 +562,7 @@ try {
     if (config.scenario.without_capability) console.log("67 passed: browser denies reports without view_access_logs");
   } else if (config.step === 68) await gateConsole();
   else if (config.step === 69) await people();
+  else if (config.step === 70) await facilities();
   else throw new Error("Unknown checkpoint");
 } catch (error) {
   // Avoid test runner diagnostics that reproduce passwords, tokens or browser messages.

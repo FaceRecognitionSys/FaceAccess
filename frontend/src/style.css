@@ -64,4 +64,5 @@ th { background: #e4eff1; }
 .editor-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,11rem),1fr)); gap: .8rem; align-items: end; }
 .picker { align-self: start; }
 .compact-notice { margin: 0; max-width: none; }
-.confirm-action { display: grid; gap: .55rem; padding: .65rem; border: 1px solid var(--line); border-radius: .4rem; }
+.confirm-action { display: grid; gap: .55rem; padding: .65rem; border: 1px solid #d4e0e7; border-radius: .4rem; }
+.management-tabs { margin: 0; }

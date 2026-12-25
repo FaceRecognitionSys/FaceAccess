@@ -13,7 +13,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 | Latest completed step | **Step 68 — Isolated Manual Gate Console and End-to-End Demonstration** (development and isolated testing only) |
 | Overall completion | **67 of 180 steps (37.22%), 113 remaining** |
 | Approved for isolated development | **69 — Isolated User Administration Interface**, **70 — Isolated Facility Administration Interface**, and **71 — Isolated Plans, Subscriptions and Access Permissions Interface** at `0cf868d`. Final management verification is pending. |
-| Next task | Step 70 — Implement and verify the isolated Facilities workspace after the verified Step 69 commit. |
+| Next task | Step 71 — Implement and verify Plans, Subscriptions and Access Permissions after the verified Step 70 commit. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–68 extend the verified 40-step baseline to 67 completed steps. Individual earlier completions require their own evidence.
 
@@ -326,7 +326,7 @@ Historical Steps 66–68 were permission management, access history and statisti
 | Step | Deliverable | Approval |
 |---|---|---|
 | 69 | Isolated User Administration Interface. People search, profiles and lifecycle, existing role assignment and contact channels. | Implemented and passed isolated browser acceptance. Final management verification pending. [Design](docs/DECISIONS.md#step-69-proposed-design) and [test record](tests/database/README.md#step-69-isolated-people-browser-acceptance) |
-| 70 | Isolated Facility Administration Interface. Tenant locations, zones and access points, including safe deactivation. | Design approved. Implementation pending the verified Step 69 commit. [Design and acceptance](docs/DECISIONS.md#step-70-proposed-design) |
+| 70 | Isolated Facility Administration Interface. Tenant locations, zones and access points, including safe deactivation. | Implemented and passed isolated browser acceptance. Final management verification pending. [Design](docs/DECISIONS.md#step-70-proposed-design) and [test record](tests/database/README.md#step-70-isolated-facilities-browser-acceptance) |
 | 71 | Isolated Plans, Subscriptions and Access Permissions Interface. Entitlement workflows using the verified People and Facilities selectors. | Design approved. Implementation pending the verified Step 70 commit. [Design and acceptance](docs/DECISIONS.md#step-71-proposed-design) |
 
 The package advances the historical administration UI work around Steps 121–126. Historical numbering stays intact. Complete and commit each tested step before starting the next, then submit all three for final verification. [Repository workflow](AGENTS.md#verification-and-project-tracking)
