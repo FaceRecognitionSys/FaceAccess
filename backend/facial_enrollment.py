@@ -101,9 +101,10 @@ class FacialEnrollment:
                              base64.b64decode(sealed["envelope"], validate=True), sealed["key_ref"])
 
 
-def run_facial_enrollment(connection, subject_channel, custody_channel, db_options, models, frames):
-    """The isolated composition accepts only server-provisioned synthetic frame factories."""
-    capture = CaptureSupervisor(partial(SyntheticFrameSource, tuple(frames)), models)
+def run_facial_enrollment(connection, subject_channel, custody_channel, db_options, models, frames, *, source_factory=None):
+    """Use the default synthetic source or a trusted local pilot source selected at startup."""
+    factory = partial(SyntheticFrameSource, tuple(frames)) if source_factory is None else source_factory
+    capture = CaptureSupervisor(factory, models)
     with subject_channel, custody_channel, ConnectionPool(
         kwargs=db_options, min_size=0, max_size=1, timeout=2, num_workers=1, open=True,
         check=ConnectionPool.check_connection,

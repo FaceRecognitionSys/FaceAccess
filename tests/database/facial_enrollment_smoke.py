@@ -45,7 +45,7 @@ def synthetic_capture(reads, entered, resume):
     return portrait()
 
 
-def start_enrollment(f, port, accounts, key, fixture):
+def start_enrollment(f, port, accounts, key, fixture, *, source_factory=None):
     for role in ("face_enrollment_evidence", "face_enrollment"):
         SERVICE_LOGINS[role] = "fa_step43_" + role
     resolver, resolver_peer = mp.Pipe()
@@ -64,7 +64,8 @@ def start_enrollment(f, port, accounts, key, fixture):
     sealer_peer.close()
     enrollment = f.stack.enter_context(process(run_facial_enrollment,
         (worker_peer, resolver, sealer, worker_options(port, "face_enrollment", "582"),
-         Path(os.environ["FACEACCESS_VISION_MODELS"]), (fixture,))))
+         Path(os.environ["FACEACCESS_VISION_MODELS"]), (fixture,)),
+        dict(source_factory=source_factory)))
     worker_peer.close()
     resolver.close()
     sealer.close()

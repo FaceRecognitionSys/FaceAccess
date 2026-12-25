@@ -61,7 +61,8 @@ param(
     [switch]$LocalDemo,
     [switch]$DemoSmoke,
     [switch]$DemoVerify,
-    [int]$DemoAdministratorPort
+    [int]$DemoAdministratorPort,
+    [string]$PilotApprovalFile
 )
 
 $ErrorActionPreference = 'Stop'
@@ -69,6 +70,9 @@ if ($LocalDemo -and ($ThroughMigration -ne 31 -or -not $GateHistoryOnly -or $Bro
     throw 'The isolated demo requires the complete gate history migration prefix and no browser checkpoint.'
 }
 if (($DemoSmoke -or $DemoVerify) -and -not $LocalDemo) { throw 'Demo checks require the isolated demo profile.' }
+if ($PilotApprovalFile -and (-not $LocalDemo -or $DemoSmoke -or $DemoVerify -or $DemoAdministratorPort)) {
+    throw 'The physical pilot requires the attended disposable profile.'
+}
 $focusedSuites = @($CredentialConstraintsOnly, $FlowConstraintsOnly, $OriginalBindingOnly, $IdentityChallengeOnly, $FlowClaimsOnly, $PasswordProofOnly, $FirstCounterOnly, $ConcurrentActivationOnly, $RollbackReconciliationOnly, $CancellationCleanupOnly, $AuditIsolationOnly, $ServiceContextOnly, $ActivationBrowserOnly, $ActivationRuntimeOnly, $ActivationEndToEndOnly, $AdministratorLoginOnly) | Where-Object { $_ }
 if ($AdministratorAcceptance -and -not $AdministratorLoginOnly) { throw 'Administrator acceptance requires -AdministratorLoginOnly.' }
 if ($RoleAdministrationAcceptance -and -not $RoleAdministrationOnly) { throw 'Role administration acceptance requires -RoleAdministrationOnly.' }
@@ -791,8 +795,12 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                                         face_enrollment = 'faceaccess_face_enrollment' }
                                 }
                                 if ($LocalDemo) {
-                                    $demoMode = if ($DemoVerify) { 'verify' } elseif ($DemoSmoke) { 'smoke' } else { 'interactive' }
-                                    & $ActivationPython -B tests/database/local_demo.py $port $admin $DemoAdministratorPort $demoMode
+                                    if ($PilotApprovalFile) {
+                                        & $ActivationPython -B tests/database/physical_pilot.py $port $admin $PilotApprovalFile
+                                    } else {
+                                        $demoMode = if ($DemoVerify) { 'verify' } elseif ($DemoSmoke) { 'smoke' } else { 'interactive' }
+                                        & $ActivationPython -B tests/database/local_demo.py $port $admin $DemoAdministratorPort $demoMode
+                                    }
                                     if ($LASTEXITCODE -ne 0) { throw 'Isolated application composition failed.' }
                                 }
                                 $browserSteps = @()

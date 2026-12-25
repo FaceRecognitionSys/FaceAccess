@@ -23,7 +23,8 @@ from activation_concurrency import SERVICE_LOGINS, require
 from activation_runtime_integration import worker_options
 from backend.biometric_custody import template_aad
 from backend.face_alignment import FaceAlignment, FaceOutcome
-from backend.recognition_pipeline import RecognitionResult, _RecognitionWorker, _Stopped, isolated_recognition
+from backend.frame_capture import SyntheticChallengeSource
+from backend.recognition_pipeline import RecognitionResult, _RecognitionWorker, _Stopped, isolated_recognition, pilot_recognition
 from biometric_management_smoke import change, rows
 from device_management_smoke import device_call
 from facial_recognition_smoke import camera_listener, grant_consent
@@ -255,7 +256,8 @@ def run(port, admin):
         expected = RecognitionResult("MATCH", (f.org, subjects[0]))
         with patch.dict(os.environ):
             os.environ.pop("PGPASSFILE", None)
-            with isolated_recognition(models, sources, db_options=options, keys={(f.org, "recognition-fixture"): key}) as pipeline:
+            with pilot_recognition(models, partial(SyntheticChallengeSource, *sources), db_options=options,
+                                   keys={(f.org, "recognition-fixture"): key}) as pipeline:
                 with patch.object(pipeline._custody, "call") as match:
                     foreign = replace(camera, organization=f.foreign.organization_id)
                     require(pipeline.recognize(foreign) == RecognitionResult("UNAVAILABLE")

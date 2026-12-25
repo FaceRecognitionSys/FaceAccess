@@ -2,6 +2,8 @@
 [CmdletBinding()]
 param(
     [switch]$IsolatedSimulation,
+    [switch]$PhysicalPilot,
+    [string]$PilotApprovalFile,
     [string]$PostgresBin = 'C:\Program Files\PostgreSQL\17\bin',
     [string]$Python = (Join-Path $env:LOCALAPPDATA 'FaceAccess\vision\cpython311-win64\Scripts\python.exe'),
     [string]$Models = (Join-Path $env:LOCALAPPDATA 'FaceAccess\vision\models\48b10fa505aeb51fbd127fc60a5c660040e823b7'),
@@ -11,7 +13,12 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if (-not $IsolatedSimulation) { throw 'Select the disposable profile explicitly with -IsolatedSimulation.' }
+if ([bool]$IsolatedSimulation -eq [bool]$PhysicalPilot) { throw 'Select exactly one disposable profile.' }
+if ($PhysicalPilot -and (-not $PilotApprovalFile -or $Smoke -or $Verify -or $AdministratorPort)) {
+    throw 'The physical pilot needs a private approved protocol file and its attended console.'
+}
+if ($PilotApprovalFile -and -not $PhysicalPilot) { throw 'Approval files are exclusive to the physical pilot.' }
+if ($PhysicalPilot) { $PilotApprovalFile = (Resolve-Path -LiteralPath $PilotApprovalFile).Path }
 if ($Smoke -and $Verify) { throw 'Select either basic startup smoke or integrated verification.' }
 $Python = (Resolve-Path -LiteralPath $Python).Path
 $PostgresBin = (Resolve-Path -LiteralPath $PostgresBin).Path
@@ -30,13 +37,16 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Pinned Python dependencies or vision models failed verification.' }
     & $Python -m pip check
     if ($LASTEXITCODE -ne 0) { throw 'The local Python environment has incompatible dependencies.' }
-    & npm.cmd ci --prefix frontend
-    if ($LASTEXITCODE -ne 0) { throw 'Frontend dependency installation failed.' }
-    & npm.cmd run build --prefix frontend
-    if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed.' }
+    if ($IsolatedSimulation) {
+        & npm.cmd ci --prefix frontend
+        if ($LASTEXITCODE -ne 0) { throw 'Frontend dependency installation failed.' }
+        & npm.cmd run build --prefix frontend
+        if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed.' }
+    }
     & tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin $PostgresBin -ThroughMigration 31 `
         -AdministratorLoginOnly -RoleAdministrationOnly -BiometricAuthorizationOnly -GateHistoryOnly `
-        -ActivationPython $Python -LocalDemo -DemoSmoke:$Smoke -DemoVerify:$Verify -DemoAdministratorPort $AdministratorPort
+        -ActivationPython $Python -LocalDemo -DemoSmoke:$Smoke -DemoVerify:$Verify -DemoAdministratorPort $AdministratorPort `
+        -PilotApprovalFile $PilotApprovalFile
 }
 finally {
     Pop-Location

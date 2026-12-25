@@ -98,10 +98,11 @@ def verify_envelope(f, subject, consent, template):
         raise AssertionError("Biometric ciphertext accepted a different template binding")
 
 
-def subject_provider(f, port, identities):
+def subject_provider(f, port, identities, *, hashed=False):
     for role in ("bio_evidence", "bio_consent"):
         SERVICE_LOGINS[role] = "fa_step43_" + role
-    accounts = {name: (f.org, uid, create_password_hash(phrase)) for name, (uid, phrase) in identities.items()}
+    accounts = {name: (f.org, uid, phrase if hashed else create_password_hash(phrase))
+                for name, (uid, phrase) in identities.items()}
     browser, browser_peer = mp.Pipe()
     control, control_peer = mp.Pipe()
     f.stack.callback(browser.close)

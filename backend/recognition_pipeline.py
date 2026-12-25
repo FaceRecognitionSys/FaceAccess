@@ -233,12 +233,23 @@ class _PreinitializedCapture:
         return CaptureResult(outcome)
 
 
-@contextmanager
 def isolated_recognition(models, frames, *, db_options, keys, authorization_db_options=None, simulated_commands=False):
-    """Run the private synthetic recognition composition with optional isolated decisions."""
+    return _recognition_composition(models, partial(SyntheticChallengeSource, *frames), db_options=db_options,
+                                   keys=keys, authorization_db_options=authorization_db_options,
+                                   simulated_commands=simulated_commands)
+
+
+def pilot_recognition(models, source_factory, *, db_options, keys):
+    """Return an internal match only. The pilot has no access decision or dispatch worker."""
+    return _recognition_composition(models, source_factory, db_options=db_options, keys=keys)
+
+
+@contextmanager
+def _recognition_composition(models, source_factory, *, db_options, keys, authorization_db_options=None,
+                             simulated_commands=False):
     reader = _RecognitionWorker(run_recognition_reader, db_options, response_limit=RECOGNITION_SNAPSHOT_LIMIT)
     custody = _RecognitionWorker(recognition_custody_provider, keys, request_limit=RECOGNITION_REQUEST_LIMIT)
-    capture = _PreinitializedCapture(partial(SyntheticChallengeSource, *frames), models)
+    capture = _PreinitializedCapture(source_factory, models)
     authorization = (_RecognitionWorker(partial(run_biometric_authorization, simulated_commands=simulated_commands), authorization_db_options,
                                          request_limit=2048, response_limit=256)
                      if authorization_db_options is not None else None)

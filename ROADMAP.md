@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 80 — Integrated Isolated FYP Demonstration** (development and isolated testing only) |
 | Overall completion | **79 of 180 steps (43.89%), 101 remaining** |
-| Next task | Step 82 isolated preparation. Step 81 attended camera verification remains pending. |
+| Next task | Step 83 — Miniature Gate Architecture and Component Selection. Physical capture and participant approvals remain pending. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -365,10 +365,10 @@ Historical Steps 78–80 covered biometric consent, facial registration and secu
 | Step | Proposed deliverable | Design and acceptance |
 |---|---|---|
 | 81 | **Windows Physical Camera Capture.** Verify an available webcam through supervised bounded capture before any real enrollment. | Adapter and local diagnostic implemented. Attended physical verification pending. [Runbook](docs/WindowsCameraVerification.md) |
-| 82 | **Consent-Controlled Real Facial Enrollment and Recognition Pilot.** Validate real capture and recognition locally using consenting volunteers, disposable custody and a separated evaluation protocol. | [Pilot design](docs/DECISIONS.md#step-82-proposed-design) |
+| 82 | **Consent-Controlled Real Facial Enrollment and Recognition Pilot.** Validate real capture and recognition locally using consenting volunteers, disposable custody and a separated evaluation protocol. | Private profile and protocol prepared. Authorized real-face evidence pending. [Protocol](docs/PhysicalBiometricPilot.md) |
 | 83 | **Miniature Gate Architecture and Component Selection.** Review an affordable Windows-compatible tabletop design, part shortlist, power and safety boundaries, and later verification plan. | [Hardware design](docs/DECISIONS.md#step-83-proposed-design) |
 
-Historical Steps 81–83 covered similarity search, calibration and unknown-person detection. Search and unknown detection have isolated evidence from Steps 57 and 59. Step 82 advances real-world measurement and preliminary calibration without closing the production gate. Step 81 advances historical camera Step 73 from synthetic to physical capture. Step 83 advances historical component-selection Step 134. Joint design approval is pending. Run the three-step workflow in order and preserve distinct commits and evidence. [Repository workflow](AGENTS.md#verification-and-project-tracking)
+Historical Steps 81–83 covered similarity search, calibration and unknown-person detection. Search and unknown detection have isolated evidence from Steps 57 and 59. Step 82 advances real-world measurement and preliminary calibration without closing the production gate. Step 81 advances historical camera Step 73 from synthetic to physical capture. Step 83 advances historical component-selection Step 134. Management approved the designs at `6faca7a` subject to physical testing and participant requirements. Physical validation and final management verification retain separate checkpoints. [Repository workflow](AGENTS.md#verification-and-project-tracking)
 
 ## Production release gates
 
