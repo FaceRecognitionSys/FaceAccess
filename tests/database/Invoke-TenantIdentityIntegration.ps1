@@ -714,7 +714,7 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                             terminal_setup = 'faceaccess_terminal_setup'; terminal_evidence = 'faceaccess_terminal_evidence';
                             terminal_verify = 'faceaccess_terminal_verify'; terminal_proof = 'faceaccess_terminal_proof';
                             subscription_admin = 'faceaccess_subscription_admin' }
-                        & $ActivationPython -B tests/database/gate_command_smoke.py $port $admin
+                        & $ActivationPython -B tests/database/gate_command_smoke.py $port $admin $PostgresBin
                     } elseif ($BiometricAuthorizationAcceptance) {
                         & $ActivationPython -B tests/database/biometric_authorization_smoke.py $port $admin $PostgresBin
                     } else {

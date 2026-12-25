@@ -74,7 +74,7 @@ def expiry_projection(f):
         require(actual == datetime.fromisoformat(expected), "Schedule deadline projection differed")
 
 
-def run(port, admin):
+def run(port, admin, pg_bin=None):
     for role in ("terminal_setup", "terminal_evidence", "terminal_verify", "terminal_proof", "access_decision", "gate_simulator",
                  "recognition_reader", "biometric_authorization"):
         SERVICE_LOGINS[role] = "fa_step43_" + role
@@ -95,6 +95,12 @@ def run(port, admin):
         baseline = counts(f)
 
         def proof():
+            if pg_bin:
+                # An extended serial run can fill the real twelve-attempt window on one terminal.
+                f.observer.execute("""SELECT pg_sleep(coalesce(extract(epoch FROM min(occurred_at)+interval '1 minute 50 milliseconds'
+                    -clock_timestamp()),0)) FROM faceaccess.audit_log WHERE organization_id=%s AND target_id=%s
+                    AND action='term53_attempt' AND occurred_at>clock_timestamp()-interval '1 minute' HAVING count(*)>=12""",
+                    (f.org,terminal.id))
             request_id = str(uuid4())
             verified = post(f, terminal_origin, terminal.context, "/device/password/verify",
                             dict(request_id=request_id, username="access-visitor", password=password), 200)
@@ -112,15 +118,19 @@ def run(port, admin):
         credential = rows(f, "SELECT credential_id FROM faceaccess.user_credential WHERE organization_id=%s AND user_id=%s",
                           f.org, uid)[0]["credential_id"]
         require(entry["password_credential_id"] == credential and entry["face_data_id"] is None, "Password proof binding differed")
-        require(acknowledge(port, camera, entry["command_id"]) is None, "A camera acknowledged the controller command")
+        require(acknowledge(port, controller, entry["command_id"]) == "ACKNOWLEDGED", "Valid simulator acknowledgement failed")
+        require(acknowledge(port, camera, entry["command_id"]) is None, "A camera read the controller command state")
+        rollback_proof = proof()
         with audit_failure(f.observer, "step62_simulator_ack"):
+            rollback_entry = assert_binding(f, authorize(rollback_proof)["decision_id"], controller, terminal.id, point, "PASSWORD")
             try:
-                acknowledge(port, controller, entry["command_id"])
+                acknowledge(port, controller, rollback_entry["command_id"])
             except psycopg.Error:
                 pass
             else:
                 raise AssertionError("Injected acknowledgement audit failure did not abort")
-        require(acknowledge(port, controller, entry["command_id"]) == "ACKNOWLEDGED", "Valid simulator acknowledgement failed")
+        require(rows(f, "SELECT status FROM faceaccess.gate_command WHERE command_id=%s", rollback_entry["command_id"])
+                == [{"status": "PENDING"}], "Audit failure changed the pending command")
         require(acknowledge(port, controller, entry["command_id"]) == "ACKNOWLEDGED", "Duplicate acknowledgement changed the state")
         require(rows(f, "SELECT count(*) AS n FROM faceaccess.audit_log WHERE action='step62_simulator_ack' AND request_id=%s",
                      entry["command_id"]) == [{"n": 1}], "Duplicate or unaudited acknowledgement")
@@ -149,11 +159,11 @@ def run(port, admin):
         change(f, "access-permissions/create", 201, zone_id=zone, plan_id=plan, **_UNBOUNDED)
         term = change(f, "subscriptions/create", 201, plan_id=plan, user_id=uid)
         entry = assert_binding(f, authorize(proof())["decision_id"], controller, terminal.id, point, "PASSWORD")
-        change(f, "subscriptions/suspend", user_access_plan_id=term["user_access_plan_id"], expected_updated_at=term["updated_at"])
+        suspended = change(f, "subscriptions/suspend", user_access_plan_id=term["user_access_plan_id"], expected_updated_at=term["updated_at"])
         require(acknowledge(port, controller, entry["command_id"]) == "CANCELLED", "Subscription suspension did not cancel entry")
 
         consent = grant_consent(f, port, uid)
-        change(f, "access-permissions/create", 201, zone_id=zone, user_id=uid, **_UNBOUNDED)
+        direct = change(f, "access-permissions/create", 201, zone_id=zone, user_id=uid, **_UNBOUNDED)
         key = AESGCM.generate_key(bit_length=256)
         models = Path(os.environ["FACEACCESS_VISION_MODELS"])
         insert_template(f, key, uid, consent, reference(models))
@@ -182,6 +192,15 @@ def run(port, admin):
         revision = rows(f, "SELECT revision FROM faceaccess.device WHERE organization_id=%s AND device_id=%s",
                         f.org, other_controller.device)[0]["revision"]
         change(f, "devices/retire", device_id=other_controller.device, expected_revision=revision)
+        if pg_bin:
+            from gate_command_acceptance import acceptance
+
+            change(f, "subscriptions/revoke", user_access_plan_id=term["user_access_plan_id"], expected_updated_at=suspended["updated_at"])
+            other_point = change(f, "facilities/access-points/create", 201, zone_id=zone, name="Different point",
+                                 type="GATE")["access_point_id"]
+            wrong_point = device_peer(f, peer_certs, peer_origin, peers, other_point, "GATE_CONTROLLER")
+            acceptance(f, port, admin, pg_bin, point, zone, direct, terminal, controller, camera,
+                       user, consent, plan, proof, authorize, key, models, settings, wrong_point)
         control, subject_http, _, _ = start_subjects(f, port, {"visitor-revoke": (user, identity_password)})
         token = control.call("authenticate", account="visitor-revoke", password=identity_password)["token"]
         intent = dict(token=token, action="revoke")
@@ -199,7 +218,7 @@ def run(port, admin):
 
 if __name__ == "__main__":
     try:
-        run(int(sys.argv[1]), sys.argv[2])
+        run(int(sys.argv[1]), sys.argv[2], *sys.argv[3:])
     except Exception as error:
         traceback.print_tb(error.__traceback__)
         if isinstance(error, psycopg.Error):
