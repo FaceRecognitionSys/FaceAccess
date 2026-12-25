@@ -29,6 +29,7 @@ _ATTEMPT_BINDING = re.compile(r"[a-f0-9]{64}")
 
 class CaptureOutcome(str, Enum):
     CAPTURED = "CAPTURED"
+    PROBED = "PROBED"
     CHALLENGE_PASSED = "CHALLENGE_PASSED"
     SUSPECTED_PRESENTATION_ATTACK = "SUSPECTED_PRESENTATION_ATTACK"
     INCONCLUSIVE = "INCONCLUSIVE"
@@ -150,10 +151,10 @@ def _capture_attempt(source_factory, load_pipeline, deadline, capture=_capture):
     return CaptureResult(CaptureOutcome.TIMED_OUT) if monotonic() >= deadline else result
 
 
-def _capture_child(source_factory: Callable[[], FrameSource], models: Path, deadline: float,
+def _capture_child(source_factory: Callable[[], FrameSource], models: Path, capture_mode, deadline: float,
                    sender: Connection) -> None:
     with sender:
-        result = _capture_attempt(source_factory, lambda: FaceAlignment.from_directory(models), deadline)
+        result = _capture_attempt(source_factory, lambda: FaceAlignment.from_directory(models), deadline, capture_mode)
         try:
             sender.send_bytes(result.outcome.value.encode("ascii") + b"\0" + (result.payload or b""))
         except OSError:
@@ -213,9 +214,10 @@ def _stop_reason(deadline: float, cancel: Event | None) -> CaptureOutcome | None
 class CaptureSupervisor:
     """Take a trusted source factory and return a single result over a private pipe."""
 
-    def __init__(self, source_factory: Callable[[], FrameSource], model_directory: Path):
+    def __init__(self, source_factory: Callable[[], FrameSource], model_directory: Path, *, capture_mode=_capture):
         self._source_factory = source_factory
         self._models = model_directory
+        self._capture_mode = capture_mode
 
     def capture(self, cancel: Event | None = None, *, deadline: float | None = None) -> CaptureResult:
         if not _CAPTURE_SLOT.acquire(blocking=False):
@@ -230,7 +232,8 @@ class CaptureSupervisor:
             context = get_context("spawn")
             receiver, sender = context.Pipe(duplex=False)
             with receiver, sender:
-                child = context.Process(target=_capture_child, args=(self._source_factory, self._models, deadline, sender))
+                child = context.Process(target=_capture_child,
+                    args=(self._source_factory, self._models, self._capture_mode, deadline, sender))
                 child.start()
                 sender.close()
 

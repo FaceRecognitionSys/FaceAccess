@@ -1,9 +1,13 @@
 """Local frame sources. Physical capture requires trusted explicit configuration."""
 
 from collections.abc import Callable, Iterator
+from dataclasses import dataclass, field
+from hashlib import sha256
+from math import isfinite
+from time import monotonic
 from typing import Protocol
 
-from .face_alignment import _bounded_size
+from .face_alignment import _bounded_size, _valid_frame
 
 import cv2
 import numpy as np
@@ -15,34 +19,75 @@ class FrameSource(Protocol):
     def close(self) -> None: ...
 
 
+@dataclass(frozen=True)
+class WindowsCamera:
+    index: int
+    name: str
+    selection: str = field(repr=False)
+
+
+def windows_cameras():
+    from cv2_enumerate_cameras import enumerate_cameras
+
+    return tuple(WindowsCamera(item.index, item.name, sha256(item.path.casefold().encode()).hexdigest())
+                 if item.path else WindowsCamera(item.index, item.name, "")
+                 for item in enumerate_cameras(cv2.CAP_MSMF))
+
+
+def select_windows_camera(selection):
+    cameras = windows_cameras()
+    if len(cameras) != 1 or not cameras[0].selection or cameras[0].selection != selection:
+        raise OSError("Exactly one selected Media Foundation camera is required")
+    return cameras[0]
+
+
 class LocalCameraSource:
     """Own a single local OpenCV handle inside the supervised capture child."""
 
-    def __init__(self, camera_index: int = 0, *, enabled: bool = False):
-        self._index = camera_index
+    def __init__(self, selection: WindowsCamera | None = None, *, enabled: bool = False):
+        self._selection = selection
         self._enabled = enabled
         self._camera: cv2.VideoCapture | None = None
+        self.dimensions = None
+        self.open_ms = self.read_ms = 0.0
+
+    def _verify_device(self):
+        if select_windows_camera(self._selection.selection) != self._selection:
+            raise OSError("Local camera selection changed")
 
     def open(self) -> None:
-        if (self._enabled is not True or type(self._index) is not int or self._index < 0
+        if (self._enabled is not True or not isinstance(self._selection, WindowsCamera)
                 or self._camera is not None):
             raise OSError("Local camera unavailable")
+        self._verify_device()
+        started = monotonic()
         self._camera = cv2.VideoCapture()
-        if not self._camera.open(self._index):
-            raise OSError("Local camera unavailable")
-        self._camera.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
-        self._camera.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
-        width = self._camera.get(cv2.CAP_PROP_FRAME_WIDTH)
-        height = self._camera.get(cv2.CAP_PROP_FRAME_HEIGHT)
-        if not (width.is_integer() and height.is_integer() and _bounded_size(int(width), int(height))):
-            raise OSError("Local camera dimensions unavailable")
+        try:
+            if not self._camera.open(self._selection.index, cv2.CAP_MSMF) or self._camera.getBackendName() != "MSMF":
+                raise OSError("Local camera unavailable")
+            self._camera.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+            self._camera.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+            size = (self._camera.get(cv2.CAP_PROP_FRAME_WIDTH), self._camera.get(cv2.CAP_PROP_FRAME_HEIGHT))
+            if not (all(isfinite(value) and int(value) == value for value in size)
+                    and _bounded_size(*(int(value) for value in size))):
+                raise OSError("Local camera dimensions unavailable")
+            self._verify_device()
+            self.dimensions = tuple(map(int, size))
+            self.open_ms = (monotonic()-started)*1000
+        except Exception:
+            self.close()
+            raise
 
     def read(self) -> np.ndarray:
         if self._camera is None:
             raise OSError("Local camera unavailable")
+        self._verify_device()
+        started = monotonic()
         ready, frame = self._camera.read()
-        if not ready or frame is None:
+        self.read_ms = (monotonic()-started)*1000
+        if not ready or not _valid_frame(frame) or frame.shape[:2] != self.dimensions[::-1]:
             raise OSError("Local camera frame unavailable")
+        self._verify_device()
         return frame
 
     def close(self) -> None:
@@ -51,6 +96,7 @@ class LocalCameraSource:
                 self._camera.release()
             finally:
                 self._camera = None
+                self.dimensions = None
 
 
 class SyntheticFrameSource:

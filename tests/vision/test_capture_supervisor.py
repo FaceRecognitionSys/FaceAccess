@@ -17,7 +17,7 @@ from uuid import uuid4
 
 from backend.activation_crypto import VerificationUnavailable
 from backend.capture_supervisor import CaptureOutcome, CaptureSupervisor
-from backend.frame_capture import LocalCameraSource, SyntheticChallengeSource, SyntheticFrameSource
+from backend.frame_capture import LocalCameraSource, SyntheticChallengeSource, SyntheticFrameSource, WindowsCamera
 from backend.recognition_pipeline import _PreinitializedCapture
 
 import cv2
@@ -112,19 +112,60 @@ class CameraAdapterTests(unittest.TestCase):
             camera.assert_not_called()
 
     def test_local_adapter_uses_one_handle_and_releases_it(self):
-        with patch("backend.frame_capture.cv2.VideoCapture") as camera:
+        selected = WindowsCamera(1, "Synthetic camera", "a"*64)
+        with (patch("backend.frame_capture.cv2.VideoCapture") as camera,
+              patch("backend.frame_capture.windows_cameras", return_value=(selected,))):
             handle = camera.return_value
             handle.open.return_value = True
+            handle.getBackendName.return_value = "MSMF"
             handle.get.side_effect = (640.0, 480.0)
             handle.read.return_value = (True, blank())
-            source = LocalCameraSource(1, enabled=True)
+            source = LocalCameraSource(selected, enabled=True)
             try:
                 source.open()
                 self.assertEqual(source.read().shape, (480, 640, 3))
             finally:
                 source.close()
             source.close()
-            handle.open.assert_called_once_with(1)
+            handle.open.assert_called_once_with(1, cv2.CAP_MSMF)
+            handle.release.assert_called_once()
+
+    def test_camera_changes_and_additional_sources_fail_closed(self):
+        selected = WindowsCamera(0, "Synthetic camera", "a"*64)
+        changed = WindowsCamera(0, "Replacement camera", "b"*64)
+        for cameras in ((), (changed,), (selected, changed)):
+            with (patch("backend.frame_capture.windows_cameras", return_value=cameras),
+                  patch("backend.frame_capture.cv2.VideoCapture") as camera):
+                with self.assertRaises(OSError):
+                    LocalCameraSource(selected, enabled=True).open()
+                camera.assert_not_called()
+
+    def test_invalid_negotiation_releases_camera(self):
+        selected = WindowsCamera(0, "Synthetic camera", "a"*64)
+        with (patch("backend.frame_capture.windows_cameras", return_value=(selected,)),
+              patch("backend.frame_capture.cv2.VideoCapture") as camera):
+            handle = camera.return_value
+            handle.getBackendName.return_value = "MSMF"
+            handle.get.side_effect = (float("nan"), 480.0)
+            with self.assertRaises(OSError):
+                LocalCameraSource(selected, enabled=True).open()
+            handle.release.assert_called_once()
+
+    def test_replaced_camera_cannot_release_a_frame(self):
+        selected = WindowsCamera(0, "Synthetic camera", "a"*64)
+        with (patch("backend.frame_capture.windows_cameras", side_effect=[(selected,)]*3 + [()]),
+              patch("backend.frame_capture.cv2.VideoCapture") as camera):
+            handle = camera.return_value
+            handle.getBackendName.return_value = "MSMF"
+            handle.get.side_effect = (640.0, 480.0)
+            handle.read.return_value = (True, blank())
+            source = LocalCameraSource(selected, enabled=True)
+            try:
+                source.open()
+                with self.assertRaises(OSError):
+                    source.read()
+            finally:
+                source.close()
             handle.release.assert_called_once()
 
 

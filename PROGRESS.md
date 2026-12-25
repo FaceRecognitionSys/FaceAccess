@@ -10,7 +10,8 @@
 |---|---|
 | Latest completed step | **Step 80 — Integrated Isolated FYP Demonstration** (development and isolated testing only) |
 | Overall progress | **79/180 steps completed (43.89%), 101 remaining** |
-| Next task | **Joint management design approval of Steps 81–83.** After approval, start Step 81 — Windows Physical Camera Capture. |
+| Next task | **Step 82 — Isolated pilot preparation.** Attended Step 81 physical verification remains pending. |
+| Step 81 evidence | All 32 automated vision checks passed. Windows and Media Foundation both enumerated the webcam without opening it. [Manual verification and blocker](docs/WindowsCameraVerification.md) |
 | Step 80 evidence | The local launcher `-Verify` and Chrome passed. Access, command, simulated event and notification reports matched the two decisions, two commands, two events and four notification records in PostgreSQL. Local email delivered while WhatsApp handoff responses were unavailable. [Test record](tests/database/README.md#step-80-integrated-isolated-demonstration) |
 | Final Steps 78–80 regressions | The final frontend build and serial browser and local delivery regressions passed for Steps 66–78. The disposable cluster and credentials were removed. [Test record](tests/database/README.md#step-80-integrated-isolated-demonstration) |
 | Step 79 evidence | Disposable startup and relaunch passed with protected administrator login and four verified HTTPS interfaces. Occupied-port and missing-model rejection passed, with verified cleanup. [Test record](tests/database/README.md#step-79-reproducible-local-startup-acceptance) |
@@ -152,7 +153,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Joint management design approval of Steps 81–83.** After approval, verify the supervised capture adapter on the target Windows host with an available camera. The real-subject pilot follows only after camera acceptance and protocol approval. The final step delivers a miniature gate component recommendation and safety plan for review. [Proposed designs](docs/DECISIONS.md#step-81-proposed-design)
+**Exact next task — Step 82 isolated pilot preparation.** Preserve the attended Step 81 camera verification and participant approval as prerequisites for real capture.
 
 ## Change log
 
@@ -303,3 +304,5 @@ After Step 78 commit `040c682`, Step 79 passed launch, protected login, cleanup,
 After Step 79 commit `49a0188`, Step 80 passed the integrated browser walkthrough, exact persisted reconciliation and a local provider outage test. The final bundle passed Steps 66–78 regressions. Windows emitted connection-reset diagnostics during teardown. The harnesses exited zero and removed their disposable clusters and credentials. All three steps are submitted for final management verification. The approved completion count stays at 76/180. [Step 80 evidence](tests/database/README.md#step-80-integrated-isolated-demonstration)
 
 Management approved isolated completion of Steps 78–80. Verified all three commits on `development`, reviewed the current capture, custody and simulator boundaries against the requirements and historical roadmap, and recorded 79/180 completed. Reviewed design links and the documentation diff. Prior browser and database results are reused evidence. No application tests ran for this documentation update. Steps 81–83 await joint design approval.
+
+Management approved the conditional Steps 81–83 designs at `6faca7a`. Step 81 added the approved local camera check and documented attended verification. A device was enumerated without opening it. Step 82 isolated preparation proceeds independently while Step 81 physical verification remains pending. Approved progress stays at 79/180.

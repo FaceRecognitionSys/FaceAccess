@@ -1,0 +1,1 @@
+cv2-enumerate-cameras==1.4.0 --hash=sha256:0dcc60c0cc1638bbfb381d0430391d3aabb70324e5eef338d018831207813060
