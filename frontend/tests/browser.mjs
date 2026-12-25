@@ -9,7 +9,7 @@ const browserPath = process.env.FACEACCESS_TEST_BROWSER ?? [
 ].find(existsSync);
 
 const browser = await chromium.launch({executablePath:browserPath,headless:true,chromiumSandbox:true,
-  args:[`--ignore-certificate-errors-spki-list=${config.certificate_pin}`]});
+  args:[`--ignore-certificate-errors-spki-list=${[config.certificate_pin,config.scenario.subject_pin].filter(Boolean).join(",")}`]});
 const context = await browser.newContext({viewport:{width:390,height:820}});
 const page = await context.newPage();
 const headers = {Origin:config.origin,"X-FaceAccess-Activation":"1","Content-Type":"application/json"};
@@ -932,6 +932,167 @@ async function devices() {
   console.log("73 passed: Chrome device lifecycle, bound facility, protected one-time handoff, stale revisions and fresh MFA");
 }
 
+async function biometrics() {
+  page.setDefaultTimeout(15000);
+  await page.goto(config.origin);
+  const login=page.waitForResponse(response=>response.url()===endpoint("login"));
+  await signIn(page,config.organization);
+  const access=(await (await login).json()).access_token;
+  const authorized={...headers,Authorization:`Bearer ${access}`};
+  await shell(page);
+  await navigateReport("Biometrics");
+  const adminButton=name=>page.getByRole("button",{name,exact:true});
+  const picker=page.getByLabel("Biometric subject",{exact:true});
+  await picker.locator(`option[value="${config.scenario.user}"]`).waitFor({state:"attached"});
+  await picker.selectOption(String(config.scenario.user));
+  const compareKeys=(data,keys)=>assert.deepEqual(Object.keys(data).sort(),keys.sort());
+  const load=async ()=>{
+    const metadata=page.waitForResponse(response=>response.url()===endpoint("biometrics/templates/list"));
+    await adminButton("Load biometric records").click();
+    const result=await metadata;
+    assert.equal(result.status(),200);
+    return (await result.json()).items;
+  };
+  assert.equal((await load()).length,0);
+  assert.equal(await api(page,"biometrics/templates/list",{organization:config.foreign,user_id:config.scenario.user},authorized),403);
+  assert.equal(await api(page,"biometrics/templates/list",{organization:config.organization,user_id:config.scenario.foreign_user},authorized),403);
+
+  const subjectOrigin=config.scenario.subject_origin;
+  const subjectContext=await browser.newContext({viewport:{width:390,height:820}});
+  const subject=await subjectContext.newPage();
+  subject.setDefaultTimeout(15000);
+  const subjectButton=name=>subject.getByRole("button",{name,exact:true});
+  const field=name=>subject.getByLabel(name,{exact:true});
+  const notice=text=>subject.getByRole("status").filter({hasText:text}).waitFor();
+  await subject.goto(subjectOrigin);
+  const post=async (path,data,token,csrf=true)=>subject.evaluate(async ({path,data,token,csrf})=>{
+    const requestHeaders={"Content-Type":"application/json"};
+    if(csrf) requestHeaders["X-FaceAccess-Activation"]="1";
+    if(token) requestHeaders.Authorization="Bearer "+token;
+    const response=await fetch(path,{method:"POST",headers:requestHeaders,body:JSON.stringify(data),credentials:"omit"});
+    return response.status;
+  },{path,data,token,csrf});
+  const subjectSignIn=async (flow,account="browser-subject",status=200)=>{
+    const password=config.scenario.accounts[account] ?? "Synthetic denied password";
+    await subjectButton(flow==="consent"?"Consent":"Synthetic capture").click();
+    await field("Subject account").fill(account);
+    await field("Subject password").fill(password);
+    const [response]=await Promise.all([subject.waitForResponse(reply=>reply.url()===subjectOrigin+`/subject/${flow}/authenticate`),
+      subjectButton("Sign in as subject").click()]);
+    if(response.status()!==status) console.error(`Subject sign-in ${response.status()} expected ${status}`);
+    assert.equal(response.status(),status);
+    if(status===200) {
+      await notice("Subject signed in");
+      assert.equal(await field("Subject password").count(),0);
+      return (await response.json()).token;
+    }
+    assert.equal(await field("Subject password").inputValue(),"");
+  };
+  const review=async (action,consentId)=>{
+    if(action!=="enroll") await field("Consent action").selectOption(action);
+    if(consentId!==undefined) await field("Consent ID").fill(String(consentId));
+    const [view]=await Promise.all([subject.waitForResponse(reply=>reply.url().startsWith(subjectOrigin+"/subject/") && reply.url().endsWith("/view")),
+      subjectButton("Review action").click()]);
+    if(view.status()!==200) console.error(`Subject ${action} view: ${view.status()} expected 200`);
+    assert.equal(view.status(),200);
+    await subject.getByText(/Purpose: Face entry/).waitFor();
+    assert.equal(await subject.getByText(/Password entry remains available/).first().count(),1);
+  };
+  const apply=async (action,code,duplicate=false)=>{
+    const suffix=action==="enroll"?"/biometrics/templates/enroll":`/biometrics/consents/${action}`;
+    const result=subject.waitForResponse(reply=>reply.url()===subjectOrigin+suffix);
+    let count=0;
+    const submitted=request=>{if(request.url()===subjectOrigin+suffix) count++;};
+    subject.on("request",submitted);
+    await subjectButton("Confirm and apply").click();
+    if(duplicate) {
+      await subject.evaluate(()=>[...document.querySelectorAll("button")].find(button=>button.textContent==="Confirm and apply")?.click());
+    }
+    const reply=await result;
+    subject.off("request",submitted);
+    assert.equal(count,1);
+    if(reply.status()!==code) console.error(`Subject ${action}: ${reply.status()} expected ${code}`);
+    assert.equal(reply.status(),code);
+    return {data:code<400?await reply.json():undefined,request:reply.request().postDataJSON()};
+  };
+  assert.equal(await post("/subject/consent/authenticate",{account:"browser-subject",password:"unused"},undefined,false),403);
+  assert.equal(await post("/subject/consent/view",{action:"grant",policy_version:"isolated-v1"},access),403);
+  assert.equal(await post("/admin/login",{}),404);
+  await subjectSignIn("consent","unknown-account",403);
+  await subjectSignIn("consent","provider-unavailable",503);
+  const consentToken=await subjectSignIn("consent");
+  assert.equal(await post("/subject/consent/view",{action:"grant",policy_version:"wrong"},consentToken),422);
+  await review("grant");
+  await subjectButton("Cancel").click();
+  assert.equal(await subjectButton("Confirm and apply").count(),0);
+  await review("grant");
+  const grant=await apply("grant",201,true);
+  assert.equal(grant.data.state,"CURRENT");
+  assert.equal(await post("/biometrics/consents/grant",grant.request,consentToken),403);
+  const consent=grant.data.consent_id;
+  await subjectSignIn("enrollment");
+  const firstProof={consent_id:consent,evidence_id:crypto.randomUUID(),request_id:crypto.randomUUID()};
+  assert.equal(await post("/biometrics/templates/enroll",firstProof,access),403);
+  assert.equal(await post("/biometrics/templates/enroll",firstProof,consentToken),403);
+  const enrollmentToken=await subjectSignIn("enrollment");
+  await review("enroll",consent);
+  const first=await apply("enroll",201,true);
+  assert.equal(first.data.consent_id,consent);
+  const allowed=["template_id","user_id","consent_id","model_name","model_version","embedding_dimension","revision","registered_at","updated_at","available"];
+  compareKeys(first.data,allowed);
+  assert.equal(await post("/biometrics/templates/enroll",first.request,enrollmentToken),403);
+  const peerToken=await subjectSignIn("enrollment","browser-peer");
+  assert.equal(await post("/biometrics/templates/enroll",first.request,peerToken),403);
+  const templates=await load();
+  assert.equal(templates.length,1);
+  compareKeys(templates[0],allowed);
+  const template=first.data.template_id;
+  assert.equal(await api(page,"biometrics/templates/remove",{organization:config.organization,user_id:config.scenario.user,
+    template_id:template,expected_revision:first.data.revision+1,request_id:crypto.randomUUID()},authorized),403);
+  await adminButton(`Remove template #${template}`).click();
+  await adminButton(`Confirm remove template #${template}`).click();
+  await page.getByText("No templates for this user.",{exact:true}).waitFor();
+  await subjectSignIn("consent");
+  await review("renew",consent);
+  const renewal=await apply("renew",201);
+  const current=renewal.data.consent_id;
+  assert.notEqual(current,consent);
+
+  await subjectSignIn("enrollment");
+  await review("enroll",current);
+  await apply("enroll",422);
+  await notice("No face");
+  await review("enroll",current);
+  await apply("enroll",503);
+  await notice("result is unknown");
+  assert.equal(await subjectButton("Confirm and apply").count(),0);
+  assert.equal((await load()).length,0);
+  await subject.reload();
+  await subjectSignIn("enrollment");
+  await review("enroll",current);
+  await apply("enroll",503);
+  await notice("result is unknown");
+  assert.equal(await subjectButton("Confirm and apply").count(),0);
+  assert.equal((await load()).length,1);
+  await subject.reload();
+  await subjectSignIn("enrollment");
+  await review("enroll",current);
+  await apply("enroll",503);
+  await notice("result is unknown");
+  assert.equal((await load()).length,1);
+  await subject.reload();
+  await subjectSignIn("consent");
+  await review("withdraw",current);
+  const withdrawal=await apply("withdraw",200);
+  assert.equal(withdrawal.data.state,"CLOSED");
+  assert.equal((await load()).length,0);
+  assert.deepEqual(await subject.evaluate(()=>({local:{...localStorage},session:{...sessionStorage},cookies:document.cookie})),
+    {local:{},session:{},cookies:""});
+  assert.equal(await subject.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await subjectContext.close();
+  console.log("74 passed: separate subject sign-in, explicit consent and synthetic capture, redacted metadata, failure reconciliation and removal");
+}
+
 try {
   if (config.step === 66) {
     await authentication();
@@ -945,6 +1106,7 @@ try {
   else if (config.step === 71) await entitlements();
   else if (config.step === 72) await roles();
   else if (config.step === 73) await devices();
+  else if (config.step === 74) await biometrics();
   else throw new Error("Unknown checkpoint");
 } catch (error) {
   // Avoid test runner diagnostics that reproduce passwords, tokens or browser messages.

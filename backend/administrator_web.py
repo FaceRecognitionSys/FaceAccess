@@ -21,19 +21,13 @@ _WEB_HEADERS = {
 }
 
 
-def create_administrator_web(origin: str, build: Path, *, enable_gate_console: bool = False, **services):
-    """Use independently provisioned private clients. No production route mounts this app."""
+def create_loopback_web(origin: str, build: Path, entry_name: str):
     parsed = urlsplit(origin)
     if parsed.scheme != "https" or parsed.hostname != "127.0.0.1" or origin != f"https://{parsed.netloc}":
         raise ValueError("The isolated browser requires a loopback HTTPS origin")
-    entry = build / "index.html"
+    entry = build / entry_name
     if not entry.is_file():
         raise ValueError("Build the administration frontend before starting the isolated app")
-    if enable_gate_console:
-        if any(services.get(name) is None for name in ("manual_gate","gate_history","facility_management")):
-            raise ValueError("The isolated console requires private command, history and facility clients")
-    else:
-        services.pop("manual_gate", None)
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None, redirect_slashes=False)
 
     @app.middleware("http")
@@ -50,10 +44,22 @@ def create_administrator_web(origin: str, build: Path, *, enable_gate_console: b
     async def index():
         return FileResponse(entry, media_type="text/html")
 
+    app.mount("/assets", StaticFiles(directory=build / "assets"))
+    return app
+
+
+def create_administrator_web(origin: str, build: Path, *, enable_gate_console: bool = False, **services):
+    """Use independently provisioned private clients. No production route mounts this app."""
+    if enable_gate_console:
+        if any(services.get(name) is None for name in ("manual_gate","gate_history","facility_management")):
+            raise ValueError("The isolated console requires private command, history and facility clients")
+    else:
+        services.pop("manual_gate", None)
+    app = create_loopback_web(origin, build, "index.html")
+
     @app.get("/configuration.json", include_in_schema=False)
     async def configuration():
         return {"gate_console": enable_gate_console}
 
-    app.mount("/assets", StaticFiles(directory=build / "assets"))
     app.mount("/", create_administrator_app(origin, **services))
     return app

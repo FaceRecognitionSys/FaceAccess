@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 71 — Isolated Plans, Subscriptions and Access Permissions Interface** (development and isolated testing only) |
 | Overall completion | **70 of 180 steps (38.89%), 110 remaining** |
-| Next task | Step 74 — Biometric Consent and Facial Enrollment after the tested Step 73 commit. |
+| Next task | Joint final management verification of the Steps 72–74 package. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–71 extend the verified 40-step baseline to 70 completed steps. Individual earlier completions require their own evidence.
 
@@ -330,13 +330,13 @@ Historical Steps 66–68 were permission management, access history and statisti
 
 The package advances the historical administration UI work around Steps 121–126. Historical numbering stays intact.
 
-## Steps 72–74 — Proposed administration, device and biometric interfaces
+## Steps 72–74 — Administration, device and biometric interfaces
 
-| Step | Proposed isolated deliverable | Design and acceptance |
+| Step | Isolated deliverable | Design and acceptance |
 |---|---|---|
 | 72 | **Role and Capability Administration Interface.** Custom role definitions, protected system roles and existing People assignment. | Implemented and tested. Final management verification pending. [Test record](tests/database/README.md#step-72-isolated-roles-browser-acceptance) |
 | 73 | **Device Administration and Enrollment Interface.** Facility-scoped device lifecycle and one-time authorization through the existing local provisioning and mutual TLS boundary. | Implemented and tested. Final management verification pending. [Test record](tests/database/README.md#step-73-isolated-devices-browser-acceptance) |
-| 74 | **Biometric Consent and Facial Enrollment Interfaces.** Administrator metadata/removal and independently authenticated subject consent and synthetic enrollment. | Design approved at `9d84fb3`. [Design](docs/DECISIONS.md#step-74-proposed-design) |
+| 74 | **Biometric Consent and Facial Enrollment Interfaces.** Administrator metadata/removal and independently authenticated subject consent and synthetic enrollment. | Implemented and tested. Final management verification pending. [Test record](tests/database/README.md#step-74-isolated-biometrics-browser-acceptance) |
 
 Historical Steps 72–74 covered model provisioning, camera integration and face detection. Active Steps 57 and 58 delivered those isolated foundations. The proposed interface scopes reuse them, the Step 45 role backend and the Step 51 device backend. Following joint design approval, implement, verify and commit Steps 72, 73 and 74 in order. Submit all three checkpoints for joint completion verification. [Repository workflow](AGENTS.md#verification-and-project-tracking)
 
@@ -452,3 +452,4 @@ Historical Steps 72–74 covered model provisioning, camera integration and face
 | 2026-12-25 | Management approved isolated completion of Steps 66–68 at `b17ad68`, `b8de8c3` and `66dcad2`. Proposed the next management interface package. | 67/180 completed. Step 69–71 designs await joint approval. |
 | 2026-12-25 | Management approved the three isolated designs at `0cf868d`. Implemented and tested People at `48cc366` and Facilities at `7f427d5` before Entitlements. The final browser bundle passed Steps 66–71 acceptance and regressions. | Three tested checkpoints submitted for joint final management verification. 67/180 confirmed. |
 | 2026-12-25 | Management approved isolated completion of Steps 69–71 at `48cc366`, `7f427d5` and `5cca9b0`. Proposed Steps 72–74 for role, device and biometric interfaces. | 70/180 confirmed. Joint design approval pending. |
+| 2026-12-25 | Management approved the isolated Steps 72–74 designs at `9d84fb3`. Roles passed at `3e4134d` and Devices passed at `78daeab` before Biometrics. The final bundle passed Steps 66–74 Chrome acceptance and regressions. | Three tested checkpoints submitted for joint management verification. 70/180 confirmed. |

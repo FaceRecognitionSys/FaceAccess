@@ -2,6 +2,7 @@
 
 import base64
 import json
+import multiprocessing as mp
 import os
 import subprocess
 import sys
@@ -14,25 +15,36 @@ from hashlib import sha256
 from http.client import HTTPSConnection
 from threading import Event
 from urllib.parse import urlsplit
+from functools import partial
 from uuid import UUID
 
 from cryptography import x509
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from activation_concurrency import SERVICE_LOGINS, connect, require
-from biometric_management_smoke import rows
+from administrator_login_acceptance import audit_failure
+from biometric_management_smoke import queue, rows, subject_provider
 from device_management_smoke import device_call, queue_fixture
 from facial_recognition_smoke import camera_listener
+from facial_enrollment_smoke import start_enrollment, verify_template
 from gate_outcome_acceptance import harness_simulation
 from manual_gate_acceptance import ManualFixture
 from role_administration_acceptance import family, state_is
 from user_management_api_smoke import api_fixture, tls_server
 from user_management_smoke import UserChecks
-from backend.activation_crypto import VerificationUnavailable
+from backend.activation_crypto import VerificationUnavailable, create_password_hash, new_token
 from backend.administrator_web import create_administrator_web
+from backend.subject_web import create_subject_web
+from tests.vision.synthetic_faces import portrait
 
 
 FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
+
+
+def certificate_pin(certificate):
+    key = x509.load_pem_x509_certificate(certificate.encode("ascii")).public_key()
+    return base64.b64encode(sha256(key.public_bytes(Encoding.DER,PublicFormat.SubjectPublicKeyInfo)).digest()).decode("ascii")
 
 
 def browser(f, step, *, clients=None, scenario=None, enable_console=False):
@@ -42,8 +54,7 @@ def browser(f, step, *, clients=None, scenario=None, enable_console=False):
         return create_administrator_web(origin,FRONTEND / "dist",enable_gate_console=enable_console,**services)
 
     with tls_server(app,f.root,export_cert=True) as (origin,certificate):
-        key = x509.load_pem_x509_certificate(certificate.encode("ascii")).public_key()
-        pin = base64.b64encode(sha256(key.public_bytes(Encoding.DER,PublicFormat.SubjectPublicKeyInfo)).digest()).decode("ascii")
+        pin = certificate_pin(certificate)
         remaining = 30 - time.time() % 30
         if remaining < 8:
             time.sleep(remaining+.1)
@@ -54,7 +65,7 @@ def browser(f, step, *, clients=None, scenario=None, enable_console=False):
                     code=f.otp.generate_otp(counter), invalid_code=invalid_code, step=step, scenario=scenario or {}, certificate_pin=pin)
         env = {key:value for key,value in os.environ.items() if key not in {"PGPASSFILE","PGPASSWORD"}}
         result = subprocess.run(["node","tests/browser.mjs"],input=json.dumps(data),text=True,env=env,
-                                cwd=FRONTEND,timeout=90)
+                                cwd=FRONTEND,timeout=125 if step==74 else 90)
         require(result.returncode == 0,f"Browser acceptance failed at Step {step}")
 
 
@@ -77,6 +88,9 @@ def run(port, admin, step):
         return
     if step == 73:
         devices(port,admin)
+        return
+    if step == 74:
+        biometrics(port,admin)
         return
     for role in ("manual_gate_simulator","gate_outcome"):
         SERVICE_LOGINS[role] = "fa_step43_"+role
@@ -123,7 +137,7 @@ def run(port, admin, step):
         browser(f,step,scenario={"without_capability":True})
 
 
-def provision_reports(f, port, admin):
+def provide_test_operator(f):
     # Use a separate privileged test session for seeding. The browser signs in with the existing TOTP flow.
     from backend.administrator_auth import AdminTokens
 
@@ -134,6 +148,10 @@ def provision_reports(f, port, admin):
     def call(path, status=200, *, bearer=token, **fields):
         return initial_call(path,status,bearer=bearer,**fields)
     f.call = call
+
+
+def provision_reports(f, port, admin):
+    provide_test_operator(f)
     return ManualFixture(f,port,admin)
 
 
@@ -438,6 +456,106 @@ def devices(port, admin):
         print("73 passed: actual TLS 1.3 redemption and revocation, protected receipts, scoped cancellation and history",flush=True)
     with api_fixture(port,admin,facilities=True,devices=True,omit_capability="manage_devices",login=False) as f:
         browser(f,73,scenario={"without_capability":True})
+
+
+def browser_frame(reads, fail):
+    with reads.get_lock():
+        reads.value+=1
+    frame=portrait()
+    if fail.is_set():
+        frame[:]=0
+    return frame
+
+
+def biometrics(port, admin):
+    with api_fixture(port,admin,facilities=True,biometrics=True,login=False) as f:
+        provide_test_operator(f)
+        subjects = rows(f,"""INSERT INTO faceaccess.app_user(organization_id,role_id,first_name,last_name,username,updated_at)
+            SELECT %s,%s,'Synthetic','Biometrics',name,clock_timestamp() FROM unnest(ARRAY['browser-subject','browser-peer']) name
+            RETURNING user_id,username""",f.org,f.roles["Visitor"])
+        ids={user["username"]:user["user_id"] for user in subjects}
+        uid=ids["browser-subject"]
+        phrases={account:"Synthetic subject "+new_token() for account in ids}
+        identities={account:(user,phrases[account]) for account,user in ids.items()}
+        resolver,control,consent_worker,_=subject_provider(f,port,identities)
+        accounts={account:(f.org,user,create_password_hash(phrase)) for account,(user,phrase) in identities.items()}
+        mp_context=mp.get_context("spawn")
+        reads,fail=mp_context.Value("i",0),mp_context.Event()
+        key=AESGCM.generate_key(bit_length=256)
+        enrollment_control,_,custody,enrollment_worker=start_enrollment(f,port,accounts,key,partial(browser_frame,reads,fail))
+        faults={}
+        issued=[]
+        persisted=[]
+        commands={}
+
+        class ControlScenarios:
+            def __init__(self, client, enrollment=False):
+                self.client,self.enrollment=client,enrollment
+
+            def call(self, operation, **params):
+                if operation=="authenticate" and params.get("account")=="provider-unavailable":
+                    raise VerificationUnavailable("Synthetic provider outage")
+                result=self.client.call(operation,**params)
+                if self.enrollment and operation=="confirm" and result is not None:
+                    modes=("clean","capture","audit","lost","custody")
+                    mode=modes[len(issued)]
+                    issued.append(mode)
+                    faults[result["request_id"]]=mode
+                return result
+
+        class EnrollmentScenarios:
+            def call(self, operation, **params):
+                mode=faults.pop(params["request_id"],None)
+                if mode=="capture":
+                    fail.set()
+                before=reads.value
+                try:
+                    if mode=="audit":
+                        with audit_failure(f.observer,"bio58_template_enroll"):
+                            return enrollment_worker.call(operation,**params)
+                    if mode=="custody":
+                        custody.terminate()
+                        custody.join(5)
+                    result=enrollment_worker.call(operation,**params)
+                finally:
+                    fail.clear()
+                if mode is None:
+                    require(before==reads.value,"Unexpected proof reached capture")
+                if result and "template_id" in result:
+                    verify_template(f,key,uid,result["consent_id"],result["template_id"])
+                    persisted.append(result["template_id"])
+                    if mode=="lost":
+                        commands.update(queue(f,uid,result["consent_id"],result["template_id"]))
+                        raise VerificationUnavailable("Synthetic lost enrollment reply after commit")
+                return result
+
+        class Paced:
+            def __init__(self, client):
+                self.client=client
+
+            def call(self, operation, **params):
+                f.now[0]+=15
+                return self.client.call(operation,**params)
+
+        clients=f.clients|{name:Paced(f.clients[name]) for name in ("user_management","biometric_management")}
+        def app(origin):
+            return create_subject_web(origin,FRONTEND/"dist",consent_control=ControlScenarios(control),
+                consent_provider=resolver,consent_worker=Paced(consent_worker),enrollment_control=ControlScenarios(enrollment_control,True),
+                enrollment_worker=EnrollmentScenarios())
+        with tls_server(app,f.root,export_cert=True) as (origin,certificate):
+            browser(f,74,clients=clients,scenario={"subject_origin":origin,"subject_pin":certificate_pin(certificate),
+                "accounts":phrases,"user":uid,"foreign_user":f.foreign.user_id})
+        require(issued==["clean","capture","audit","lost","custody"] and len(persisted)==2 and reads.value==5,
+                "Unexpected enrollment proof, capture or persistence count")
+        require(commands and all(UserChecks(port,f.observer,(f.org,)).command_status(command)==expected
+                                 for command,expected in commands.items()),"Biometric withdrawal changed the wrong commands")
+        require(rows(f,"SELECT count(*) AS n FROM faceaccess.face_data WHERE organization_id=%s AND user_id=%s",f.org,uid)==[{"n":0}],
+                "Removal or withdrawal left a usable template")
+        actions=rows(f,"""SELECT action,count(*) AS n FROM faceaccess.audit_log WHERE organization_id=%s AND outcome='SUCCESS'
+            AND action IN ('bio58_template_enroll','bio52_template_remove','bio52_consent_grant','bio52_consent_renew','bio52_consent_withdraw') GROUP BY action""",f.org)
+        require({item["action"]:item["n"] for item in actions}=={"bio58_template_enroll":2,"bio52_template_remove":1,
+                "bio52_consent_grant":1,"bio52_consent_renew":1,"bio52_consent_withdraw":1},"Unexpected protected biometric audit receipts")
+        print("74 passed: authenticated encrypted enrollment, rollback, exact receipts, withdrawal and password/safety preservation",flush=True)
 
 
 def gate_console(port, admin):
