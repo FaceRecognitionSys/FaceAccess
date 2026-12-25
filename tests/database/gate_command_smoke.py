@@ -74,7 +74,7 @@ def expiry_projection(f):
         require(actual == datetime.fromisoformat(expected), "Schedule deadline projection differed")
 
 
-def run(port, admin, pg_bin=None):
+def run(port, admin, pg_bin=None, *, outcomes=False):
     for role in ("terminal_setup", "terminal_evidence", "terminal_verify", "terminal_proof", "access_decision", "gate_simulator",
                  "recognition_reader", "biometric_authorization"):
         SERVICE_LOGINS[role] = "fa_step43_" + role
@@ -93,6 +93,11 @@ def run(port, admin, pg_bin=None):
         controller = device_peer(f, peer_certs, peer_origin, peers, point, "GATE_CONTROLLER")
         camera = device_peer(f, peer_certs, peer_origin, peers, point, "CAMERA")
         baseline = counts(f)
+
+        if outcomes:
+            from gate_outcome_acceptance import harness_simulation
+
+            advance, model = harness_simulation(port, controller)
 
         def proof():
             if pg_bin:
@@ -135,6 +140,11 @@ def run(port, admin, pg_bin=None):
         require(rows(f, "SELECT count(*) AS n FROM faceaccess.audit_log WHERE action='step62_simulator_ack' AND request_id=%s",
                      entry["command_id"]) == [{"n": 1}], "Duplicate or unaudited acknowledgement")
         authorize(verified, 403)
+        if outcomes:
+            password_command = assert_binding(f, authorize(proof())["decision_id"], controller, terminal.id, point, "PASSWORD")
+            require(acknowledge(port, controller, password_command["command_id"]) == "ACKNOWLEDGED", "Password simulation acknowledgement failed")
+            require(model.begin(password_command["command_id"])[0], "Password simulation could not start")
+            require(model.record(advance()) == "COMPLETED", "Password simulation did not complete")
 
         legacy = proof()
         with connect(port, SERVICE_LOGINS["access_decision"], "gate621_legacy") as conn:
@@ -176,13 +186,20 @@ def run(port, admin, pg_bin=None):
                 legacy_face = pipeline.recognize(camera)
             with isolated_recognition(models, challenge_frames(), simulated_commands=True, **settings) as pipeline:
                 face = pipeline.recognize(camera)
+                if outcomes:
+                    face_command = assert_binding(f, face.decision_id, controller, camera.device, point, "FACE")
+        if outcomes:
+            require(acknowledge(port, controller, face_command["command_id"]) == "ACKNOWLEDGED", "Biometric simulation acknowledgement failed")
+            require(model.begin(face_command["command_id"])[0], "Biometric simulation could not start")
+            require(model.record(advance()) == "COMPLETED", "Biometric simulation did not complete")
         require(legacy_face.outcome == "GRANTED" and not command_for(f, legacy_face.decision_id), "Decision-only face created a command")
         require(face.outcome == "GRANTED", "Synthetic biometric authorization failed")
-        entry = assert_binding(f, face.decision_id, controller, camera.device, point, "FACE")
+        entry = face_command if outcomes else assert_binding(f, face.decision_id, controller, camera.device, point, "FACE")
         require(entry["biometric_consent_id"] == consent and entry["face_template_revision"] == 1
                 and entry["face_data_id"] is not None and entry["password_credential_id"] is None, "Face proof binding differed")
-        f.observer.execute("SELECT pg_sleep(greatest(extract(epoch FROM %s-clock_timestamp()),0))", (entry["expires_at"],))
-        require(acknowledge(port, controller, entry["command_id"]) == "EXPIRED", "Expired face command was acknowledged")
+        if not outcomes:
+            f.observer.execute("SELECT pg_sleep(greatest(extract(epoch FROM %s-clock_timestamp()),0))", (entry["expires_at"],))
+            require(acknowledge(port, controller, entry["command_id"]) == "EXPIRED", "Expired face command was acknowledged")
 
         other_controller = device_peer(f, peer_certs, peer_origin, peers, point, "GATE_CONTROLLER")
         withheld = authorize(proof())
@@ -211,14 +228,14 @@ def run(port, admin, pg_bin=None):
         require(acknowledge(port, controller, entry["command_id"]) == "CANCELLED", "Credential revocation did not cancel entry")
         permission_denied(port, "gate_simulator", "UPDATE faceaccess.gate_command SET status='ACKNOWLEDGED'")
         permission_denied(port, "access_decision", "SELECT faceaccess_api.acknowledge_simulated_open(1,1,NULL,now(),NULL)")
-        require(counts(f)["sessions"] == baseline["sessions"] and rows(f, "SELECT count(*) AS n FROM faceaccess.gate_event") == [{"n":0}],
+        require(counts(f)["sessions"] == baseline["sessions"] and rows(f, "SELECT count(*) AS n FROM faceaccess.gate_event WHERE organization_id=%s", f.org) == [{"n":2 if outcomes else 0}],
                 "Simulator created sessions or physical gate events")
     print("62.1 passed: atomic password and face commands, deadlines, protected simulator ACK, cancellation, replay and audit rollback", flush=True)
 
 
 if __name__ == "__main__":
     try:
-        run(int(sys.argv[1]), sys.argv[2], *sys.argv[3:])
+        run(int(sys.argv[1]), sys.argv[2], *([] if "--outcomes" in sys.argv else sys.argv[3:]), outcomes="--outcomes" in sys.argv)
     except Exception as error:
         traceback.print_tb(error.__traceback__)
         if isinstance(error, psycopg.Error):

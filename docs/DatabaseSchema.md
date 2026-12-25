@@ -572,6 +572,8 @@ Migration 0026 implements the isolated command subset. It uses existing proof co
 
 Migration 0027 adds an isolated manual authorization path. It persists the command with `requested_by` and `operator_session_id` and its protected audit receipt in the same transaction. The receipt reserves the tenant request UUID across cancellation and expiry. Manual commands use a two-second maximum bounded by the original JWT, live session and five-minute MFA window. Session revocation cancels pending manual commands, and terminal transitions clear the command's session reference. A separate simulator routine checks the verified target controller and point before acknowledging. [Manual command contract](DECISIONS.md#step-63-proposed-design)
 
+Migration 0028 adds `gate_event.provenance`. Historical events default to `UNSPECIFIED`, and the restricted simulator writes `SIMULATED`. `GATE_STOPPED` represents a simulated stop. A protected unique start receipt binds an accepted command to simulation before its original deadline. The protected outcome receipt links that start to one event and one terminal transition. Unlinked simulated observations retain their verified controller and point without an access-decision link. [Simulation contract](DECISIONS.md#step-64-proposed-design)
+
 ## 6. Biometric encryption and consent concurrency
 
 **DB:** `BYTEA` ciphertext, tenant/user/consent triple FK, one open consent per purpose, positive model dimensions and RLS. These structural constraints prevent an inconsistent owner relationship. Current consent and authorization are transactional APP constraints.

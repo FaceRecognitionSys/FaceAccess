@@ -305,3 +305,7 @@ The existing password and biometric execution roles can invoke their own decisio
 ## 0027 isolated manual gate privileges
 
 `faceaccess_manual_gate` can execute only `admin_manual_gate_command`. `faceaccess_manual_gate_simulator` can execute only `acknowledge_simulated_manual`. Both roles have execute-only access and cannot assume the non-login owner. `faceaccess_manual_gate_owner` uses tenant-restricted session deadline, command and audit projections. It can insert manual commands, perform approved pending transitions, and append protected queue and simulator receipts. It obtains live operator capabilities and controller selection through bounded private helpers. The existing logout, role, account and credential workflows revoke sessions, and the manual cancellation trigger uses that same transaction and tenant context. Automatic command privileges remain independent. [Step 63 design](../docs/DECISIONS.md#step-63-proposed-design)
+
+## 0028 isolated gate outcome privileges
+
+`faceaccess_gate_outcome` can execute the private start, finish and observation routines. It has no table access, acknowledgement authority or owner membership. The non-login owner sees only current-tenant acknowledged or finalized commands, simulator receipts and simulated event projections under forced RLS. It can insert simulated events, append protected start and outcome receipts and finalize acknowledged commands. It has no access-decision, physical telemetry or notification writes. [Step 64 contract](../docs/DECISIONS.md#step-64-proposed-design)

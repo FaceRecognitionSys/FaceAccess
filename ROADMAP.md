@@ -12,8 +12,8 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 63 — Isolated Secure Manual Gate Override** (development and isolated testing only) |
 | Overall completion | **62 of 180 steps (34.44%), 118 remaining** |
-| Next steps | **64 — Isolated Gate Outcome Simulation and Event Recording**, then **65 — Isolated Gate Command and Event History** (proposed) |
-| Next task | Management approval of both designs before combined implementation. |
+| Next steps | **64 — Isolated Gate Outcome Simulation and Event Recording**, then **65 — Isolated Gate Command and Event History** (approved designs) |
+| Next task | Implement and verify Step 65 using the tested Step 64 checkpoint. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–63 extend the verified 40-step baseline to 62 completed steps. Individual earlier completions require their own evidence.
 
@@ -306,8 +306,8 @@ Implementation, focused checks, consolidated acceptance, corrections and documen
 
 | Step | Scope | Checkpoint |
 |---|---|---|
-| 64 | Isolated Gate Outcome Simulation and Event Recording. Extend the existing simulator acknowledgement to synthetic outcomes, audited event persistence and safe replay handling. | Design approval pending. Implement, verify, document and commit before Step 65. [Design and acceptance](docs/DECISIONS.md#step-64-proposed-design) |
-| 65 | Isolated Gate Command and Event History. Use the verified Step 64 event model and Step 55 read patterns for two restricted history endpoints. | Design approval pending. Preserve a separate tested commit and evidence. [Design and acceptance](docs/DECISIONS.md#step-65-proposed-design) |
+| 64 | Isolated Gate Outcome Simulation and Event Recording. Extend the existing simulator acknowledgement to synthetic outcomes, audited event persistence and safe replay handling. | Implemented and tested in isolation. Final approval pending. [Test evidence](tests/database/README.md#step-64-isolated-gate-outcome-acceptance) |
+| 65 | Isolated Gate Command and Event History. Use the verified Step 64 event model and Step 55 read patterns for two restricted history endpoints. | Design approved at `406db2d`. Implementation next, with separate commit and evidence. [Design and acceptance](docs/DECISIONS.md#step-65-proposed-design) |
 
 Historical Steps 64 and 65 were access-plan and subscription management, delivered in active Step 49. The proposed scopes advance the gate simulation and reporting work without reopening those completed APIs. Both steps require final management verification before either is counted. Physical hardware dispatch and production safety acceptance remain separate.
 

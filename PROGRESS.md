@@ -10,8 +10,9 @@
 |---|---|
 | Latest completed step | **Step 63 — Isolated Secure Manual Gate Override** (development and isolated testing only) |
 | Overall progress | **62/180 steps completed (34.44%), 118 remaining** |
-| Next steps | **64 — Isolated Gate Outcome Simulation and Event Recording**, followed by **65 — Isolated Gate Command and Event History**. Both designs await approval. |
-| Verification baseline | Fetched GitHub `development` at `af300c3` with zero divergence. Management approved isolated Step 63 completion at that commit. |
+| Next step | **65 — Isolated Gate Command and Event History**. Step 64 passed isolated acceptance and awaits final approval. |
+| Verification baseline | Fetched GitHub `development` at `406db2d` with zero divergence. Management approved both designs at that commit. |
+| Step 64 evidence | [Isolated gate outcome acceptance](tests/database/README.md#step-64-isolated-gate-outcome-acceptance) on disposable PostgreSQL 17.12. |
 | Step 63 evidence | [Focused and consolidated isolated acceptance](tests/database/README.md#step-63-isolated-manual-gate-acceptance) passed on disposable PostgreSQL 17.12. |
 | Step 62.2 evidence | [Consolidated gate command acceptance](tests/database/README.md#step-622-consolidated-isolated-gate-command-acceptance) passed serially on disposable PostgreSQL 17.12. |
 | Step 62.1 evidence | [Focused gate command checks](tests/database/README.md#step-621-isolated-gate-command-checks) passed serially on disposable PostgreSQL 17.12 with isolated mutual TLS. |
@@ -131,7 +132,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Management review of both Step 64 and Step 65 designs.** Once approved, deliver the simulator and event recording implementation with focused and consolidated tests, corrections and documentation in the Step 64 commit. Then deliver Step 65 history with its own tested commit and evidence. Final management verification is required for each. Production biometric authorization, hardware dispatch and physical safety acceptance remain separate. [Step 64 design](docs/DECISIONS.md#step-64-proposed-design), [Step 65 design](docs/DECISIONS.md#step-65-proposed-design)
+**Exact next task — Implement and verify Step 65 gate history.** Reuse the committed Step 64 outcome model and Step 55 history patterns. Record the second tested commit and submit both checkpoints for final verification. Production biometric authorization, hardware dispatch and physical safety acceptance remain separate. [Step 65 design](docs/DECISIONS.md#step-65-proposed-design)
 
 ## Change log
 
@@ -254,3 +255,4 @@ The approved plan originally estimated 8–13 engineer-days of isolated delivery
 | 2026-12-25 | Fetched development at `81397b9` and recorded Step 62 completion for isolated development and testing. Reviewed FR23, the historical roadmap, live administrator authorization, controller bindings and existing cancellation routines. Proposed Step 63 as one execution package. Checked documentation and `git diff --check`. Reused the accepted Step 62 evidence and ran no new tests. 61/180 confirmed. |
 | 2026-12-25 | Fetched development at `c14aac0` and recorded Step 63 design approval. Implemented migration 0027 and the isolated manual gate API and simulator path. Corrected the tenant-context helper grant and the lifecycle test connection binding. Focused and consolidated PostgreSQL 17.12 checks passed. Step 63 submitted for final management verification. 61/180 confirmed. |
 | 2026-12-25 | Fetched development at `af300c3` and recorded isolated Step 63 completion using the accepted test evidence. Reviewed the original roadmap, gate event schema, existing acknowledgement and history paths, and remaining requirements. Proposed sequential Steps 64 and 65 and updated `AGENTS.md` for optional compatible batching. Documentation consistency and `git diff --check` checked. No code changed or tests reran. 62/180 confirmed. |
+| 2026-12-25 | Fetched development at `406db2d` and recorded approval of both designs. Implemented and tested Step 64 gate simulation and event recording with migration 0028 on disposable PostgreSQL 17.12. Step 65 next. Both steps require final verification. 62/180 confirmed. |

@@ -25,5 +25,6 @@
   "0024_facial_recognition_reads.sql",
   "0025_isolated_biometric_access.sql",
   "0026_isolated_gate_commands.sql",
-  "0027_isolated_manual_gate_commands.sql"
+  "0027_isolated_manual_gate_commands.sql",
+  "0028_isolated_gate_outcomes.sql"
 ]
