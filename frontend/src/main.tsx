@@ -5,6 +5,7 @@ import {administrator} from "./session";
 import {HistoryView, StatisticsView} from "./dashboard";
 import type {HistoryKind} from "./dashboard";
 import {GateConsole} from "./gate-console";
+import {People} from "./people";
 import "./style.css";
 
 function SignIn({organization, pending}: {organization: number | null; pending: boolean}) {
@@ -35,7 +36,7 @@ function SignIn({organization, pending}: {organization: number | null; pending: 
 }
 
 function Workspace({organization}: {organization:number|null}) {
-  const [view,setView] = useState<"overview"|HistoryKind|"console">("overview");
+  const [view,setView] = useState<"overview"|HistoryKind|"console"|"people">("overview");
   const [consoleEnabled,setConsoleEnabled] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
@@ -44,7 +45,7 @@ function Workspace({organization}: {organization:number|null}) {
     }).catch(() => {});
     return () => controller.abort();
   },[]);
-  const tabs = [["overview","Overview"],["access","Access decisions"],["commands","Gate commands"],["events","Gate events"]] as const;
+  const tabs = [["overview","Overview"],["people","People"],["access","Access decisions"],["commands","Gate commands"],["events","Gate events"]] as const;
   return <section className="workspace">
     <h1>Administration</h1>
     <p className="muted">Organization {organization}</p>
@@ -52,7 +53,7 @@ function Workspace({organization}: {organization:number|null}) {
       {tabs.map(([id,label]) => <button key={id} type="button" onClick={() => setView(id)} aria-current={view === id ? "page" : undefined}>{label}</button>)}
       {consoleEnabled && <button type="button" onClick={() => setView("console")} aria-current={view === "console" ? "page" : undefined}>Manual gate console</button>}
     </nav>
-    {view === "overview" ? <StatisticsView/> : view !== "console" && <HistoryView key={view} kind={view}/>}
+    {view === "overview" ? <StatisticsView/> : view === "people" ? <People/> : view !== "console" && <HistoryView key={view} kind={view}/>}
     {consoleEnabled && <GateConsole active={view === "console"}/>}
   </section>;
 }

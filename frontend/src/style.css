@@ -58,3 +58,10 @@ th { background: #e4eff1; }
 .command-form { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); align-items: end; gap: .85rem; }
 .command-confirm { display: grid; gap: .8rem; overflow-wrap: anywhere; }
 .button-row { display: flex; flex-wrap: wrap; gap: .6rem; }
+.management-section { display: grid; gap: .8rem; min-width: 0; }
+.management-section h3 { margin: 0; }
+.management-section > button, .management-section > .confirm-action { justify-self: start; }
+.editor-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,11rem),1fr)); gap: .8rem; align-items: end; }
+.picker { align-self: start; }
+.compact-notice { margin: 0; max-width: none; }
+.confirm-action { display: grid; gap: .55rem; padding: .65rem; border: 1px solid var(--line); border-radius: .4rem; }

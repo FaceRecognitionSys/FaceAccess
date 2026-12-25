@@ -56,6 +56,9 @@ def run(port, admin, step):
         with api_fixture(port,admin,login=False) as f:
             browser(f,step)
         return
+    if step == 69:
+        people(port,admin)
+        return
     for role in ("manual_gate_simulator","gate_outcome"):
         SERVICE_LOGINS[role] = "fa_step43_"+role
     if step == 68:
@@ -113,6 +116,62 @@ def provision_reports(f, port, admin):
         return initial_call(path,status,bearer=bearer,**fields)
     f.call = call
     return ManualFixture(f,port,admin)
+
+
+def people(port, admin):
+    with api_fixture(port,admin,facilities=True,devices=True,login=False) as f:
+        fixture = provision_reports(f,port,admin)
+        rows(f,"""INSERT INTO faceaccess.app_user(organization_id,role_id,first_name,last_name,username,updated_at)
+            SELECT %s,%s,'Synthetic','Roster','browser-list-'||n,clock_timestamp() FROM generate_series(1,51) n
+            RETURNING user_id""",f.org,f.roles["Visitor"])
+        service = f.clients["user_management"]
+        exercised = []
+
+        class PeopleFailures:
+            def call(self, operation, **fields):
+                # Pace the synthetic operator across the existing admission window.
+                f.now[0] += 15
+                if operation == "list" and fields.get("prefix") == "offline-browser":
+                    raise VerificationUnavailable("Synthetic unavailable read")
+                if operation == "create" and fields.get("username") == "expired-browser":
+                    f.observer.execute("""UPDATE faceaccess.auth_session SET created_at=clock_timestamp()-interval '10 minutes',
+                        mfa_verified_at=clock_timestamp()-interval '5 minutes' WHERE organization_id=%s AND session_id=%s""",
+                        (f.org,fields["sid"]))
+                if operation == "delete":
+                    before = rows(f,"""SELECT email_encrypted,phone_encrypted,email_verified_at,phone_verified_at
+                        FROM faceaccess.app_user WHERE organization_id=%s AND user_id=%s""",f.org,fields["user_id"])[0]
+                    require(before["email_encrypted"] is None and before["phone_encrypted"] is not None
+                            and b"+15550102030" not in bytes(before["phone_encrypted"])
+                            and before["email_verified_at"] is None and before["phone_verified_at"] is None,
+                            "Contact removal, encryption, or unverified channel isolation failed")
+                result = service.call(operation,**fields)
+                if operation == "create" and result is not None:
+                    rows(f,"""INSERT INTO faceaccess.access_log(organization_id,user_id,access_point_id,request_id,occurred_at,
+                        location_time_zone,result,reason_code,authentication_method,liveness_result)
+                        VALUES (%s,%s,%s,gen_random_uuid(),clock_timestamp(),'UTC','DENIED','NO_EFFECTIVE_PERMISSION',
+                            'PASSWORD','NOT_APPLICABLE') RETURNING access_log_id""",f.org,result["user_id"],fixture.point)
+                if operation == "profile" and fields.get("last_name") == "Reply Lost" and result is not None:
+                    exercised.append("lost")
+                    raise VerificationUnavailable("Synthetic response loss after commit")
+                return result
+
+        operator = rows(f,"SELECT user_id,updated_at FROM faceaccess.app_user WHERE organization_id=%s AND user_id=%s",
+                        f.org,f.subject.user_id)[0]
+        browser(f,69,clients=f.clients|{"user_management":PeopleFailures()},scenario={"roles":f.roles,
+                "foreign_user":f.foreign.user_id,"operator":operator["user_id"],"operator_revision":operator["updated_at"].isoformat()})
+        require(exercised == ["lost"],"An uncertain profile update was retried")
+        audits = rows(f,"""SELECT action,metadata::text AS detail FROM faceaccess.audit_log WHERE organization_id=%s
+            AND outcome='SUCCESS' AND action IN ('admin_user_create','admin_user_profile','admin_user_suspend','admin_user_reactivate',
+                'admin_user_soft_delete','admin_user_contact_read','admin_user_contact_write','admin_role_assigned')""",f.org)
+        expected = {"admin_user_create":1,"admin_user_profile":2,"admin_role_assigned":1,"admin_user_contact_read":3,
+                    "admin_user_contact_write":3,"admin_user_suspend":1,"admin_user_reactivate":1,"admin_user_soft_delete":1}
+        require(all(sum(record["action"]==action for record in audits)==count for action,count in expected.items()),
+                "Protected People receipt counts differed")
+        require(all("browser@example.test" not in record["detail"] and "+15550102030" not in record["detail"]
+                    for record in audits),"People audit leaked a contact destination")
+        require(rows(f,"SELECT count(*) AS n FROM faceaccess.access_log WHERE organization_id=%s",f.org)==[{"n":1}],
+                "Soft deletion lost permitted access history")
+        print("69 passed: protected People mutations, uncertain commit, contact encryption and history preservation",flush=True)
 
 
 def gate_console(port, admin):

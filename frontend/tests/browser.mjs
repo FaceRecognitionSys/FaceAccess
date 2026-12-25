@@ -104,6 +104,125 @@ async function navigateReport(name) {
   await page.getByRole("navigation",{name:"Administration sections"}).getByRole("button",{name,exact:true}).click();
 }
 
+async function people() {
+  page.setDefaultTimeout(12000);
+  const button = name => page.getByRole("button",{name,exact:true});
+  const field = name => page.getByLabel(name,{exact:true});
+  const visible = text => page.getByText(text,{exact:true}).waitFor();
+  const notice = text => page.getByRole("status").filter({hasText:text}).waitFor();
+  const query = async prefix => {await field("Search people").fill(prefix);await button("Search users").click();};
+  const selectRole = async (label,name) => {
+    await field(label).locator("option").nth(1).waitFor({state:"attached"});
+    const value = String(config.scenario.roles[name]);
+    const option=field(label).locator(`option[value="${value}"]`);
+    if (!await option.count()) await button(`More ${label.toLowerCase()} options`).click();
+    await option.waitFor({state:"attached"});
+    await field(label).selectOption(value);
+  };
+  await page.goto(config.origin);
+  const login = page.waitForResponse(response => response.url() === endpoint("login"));
+  await signIn(page,config.organization);
+  const access = (await (await login).json()).access_token;
+  await shell(page);
+  await navigateReport("People");
+  await query("browser-list-");
+  await button("Next users page").click();
+  await visible("browser-list-51");
+  assert.equal(await page.getByRole("table",{name:"Users"}).getByRole("row").count(),2);
+  const authorized = {...headers,Authorization:`Bearer ${access}`};
+  assert.equal(await api(page,"users/get",{organization:config.foreign,user_id:config.scenario.foreign_user},authorized),403);
+  assert.equal(await api(page,"users/get",{organization:config.organization,user_id:config.scenario.foreign_user},authorized),403);
+  await button("Add user").click();
+  await page.getByRole("heading",{name:"Create user"}).waitFor();
+  assert.equal(await page.evaluate(() => document.activeElement.textContent),"Create user");
+  await field("First name").fill("Synthetic");
+  await field("Last name").fill("Browser");
+  await field("Username").fill("browser-person");
+  await selectRole("Initial role","Visitor");
+  await button("Create user").click();
+  await page.getByRole("heading",{name:"Profile · browser-person"}).waitFor();
+  await field("Last name").fill("Updated");
+  await button("Save profile").click();
+  await notice("Saved.");
+  await query("browser-person");
+  await visible("Synthetic Updated");
+  const results = page.waitForResponse(response => response.url() === endpoint("users/list"));
+  await query("browser-person");
+  const baseline=(await (await results).json()).users[0];
+  const profile = {organization:config.organization,user_id:baseline.user_id,request_id:crypto.randomUUID(),
+    first_name:"Synthetic",last_name:"Stale",username:"browser-person",expected_updated_at:"2000-01-01T00:00:00Z"};
+  assert.equal(await api(page,"users/profile",profile,authorized),403);
+  assert.equal(await api(page,"users/get",{organization:config.organization,user_id:config.scenario.operator},authorized),403);
+  assert.equal(await api(page,"users/profile",{...profile,user_id:config.scenario.operator,
+    expected_updated_at:config.scenario.operator_revision},authorized),403);
+  await button("Load current role").click();
+  await selectRole("New role","Administrator");
+  await button("Assign role").click();
+  await notice("Request denied");
+  await selectRole("New role","Receptionist/Operator");
+  await button("Assign role").click();
+  await visible(`Active · Role #${config.scenario.roles["Receptionist/Operator"]}`);
+  assert.equal(await api(page,"roles/assign",{organization:config.organization,user_id:baseline.user_id,
+    request_id:crypto.randomUUID(),expected_role_id:config.scenario.roles.Visitor,role_id:config.scenario.roles["Authorized User"]},authorized),403);
+  for (const [channel,label,value] of [["EMAIL","New email","browser@example.test"],
+    ["WHATSAPP","New WhatsApp number","+15550102030"]]) {
+    await field("Contact channel").selectOption(channel);
+    await button("Manage selected channel").click();
+    await field(label).fill(value);
+    const write=page.waitForResponse(response=>response.url()===endpoint("users/contact/write"));
+    await button("Save contact").click();
+    assert.equal((await write).status(),200);
+    await notice("Saved.");
+    assert.equal(await page.getByText(value,{exact:true}).count(),0);
+    assert.equal(await page.evaluate(value => JSON.stringify([localStorage,sessionStorage,location.href]).includes(value),value),false);
+  }
+  await field("Contact channel").selectOption("EMAIL");
+  const contact=page.waitForResponse(response=>response.url()===endpoint("users/contact/read"));
+  await button("Manage selected channel").click();
+  assert.deepEqual(await (await contact).json(),{channel:"EMAIL",present:true,verified:false});
+  await button("Remove contact").click();
+  await button("Confirm remove contact").click();
+  await visible("Email: Missing · WhatsApp: Present · unverified");
+  let attempts=0;
+  page.on("request",request=>{if(request.url()===endpoint("users/profile")) attempts++;});
+  await field("Last name").fill("Reply Lost");
+  await button("Save profile").click();
+  await notice("The result is unknown");
+  assert.equal(await button("Save profile").isDisabled(),true);
+  await button("Reload affected records").click();
+  await notice("Current records loaded");
+  assert.equal(await field("Last name").inputValue(),"Reply Lost");
+  assert.equal(attempts,1);
+  await button("Suspend user").click();
+  await button("Confirm suspend user").click();
+  await visible(`Inactive · Role #${config.scenario.roles["Receptionist/Operator"]}`);
+  await field("Account status").selectOption("inactive");
+  await button("Search users").click();
+  await visible("browser-person");
+  await button("Reactivate user").click();
+  await button("Confirm reactivate user").click();
+  await visible(`Active · Role #${config.scenario.roles["Receptionist/Operator"]}`);
+  await button("Delete user").click();
+  await button("Cancel").click();
+  await button("Delete user").click();
+  await button("Confirm delete user").click();
+  await page.getByRole("heading",{name:"Profile · browser-person"}).waitFor({state:"detached"});
+  await field("Account status").selectOption("active");
+  await query("offline-browser");
+  await notice("service is unavailable");
+  await query("admin");
+  await visible("No matching users.");
+  await button("Add user").click();
+  await field("First name").fill("Synthetic");
+  await field("Last name").fill("Expired");
+  await field("Username").fill("expired-browser");
+  await selectRole("Initial role","Visitor");
+  await button("Create user").click();
+  await notice("Request denied");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
+  console.log("69 passed: Chrome People workflows, paging, both contact channels, protected roles, isolation and fresh MFA");
+}
+
 async function loadReport() {
   const response = page.waitForResponse(result => result.url().includes("/admin/") && result.request().method() === "POST");
   await page.getByRole("button",{name:"Load report"}).click();
@@ -309,6 +428,7 @@ try {
     await dashboard();
     if (config.scenario.without_capability) console.log("67 passed: browser denies reports without view_access_logs");
   } else if (config.step === 68) await gateConsole();
+  else if (config.step === 69) await people();
   else throw new Error("Unknown checkpoint");
 } catch (error) {
   // Avoid test runner diagnostics that reproduce passwords, tokens or browser messages.
