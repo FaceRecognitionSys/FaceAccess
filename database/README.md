@@ -302,3 +302,7 @@ Apply bootstrap `24_gate_outcome_roles.sql` before migration 0028. Use the priva
 ## Isolated gate history (0029)
 
 Apply bootstrap `25_gate_history_roles.sql` before migration 0029. Compose the isolated administrator application with the dedicated private `gate_history` worker. Both endpoints accept a half-open UTC range of at most 31 days. Use the returned opaque UUID with the original endpoint and filters to fetch the next page. The underlying protected read receipt preserves the cursor across service restarts. Each page requires current `view_access_logs` and MFA age below five minutes. [Step 65 design](../docs/DECISIONS.md#step-65-proposed-design)
+
+## Isolated notification preferences and delivery (0030–0031)
+
+Apply bootstrap 26 before 0030 and bootstrap 27 before 0031 on a disposable target. The browser subject preference composition, scoped notification workers, loopback SMTP sink and WhatsApp API fixture are exercised by the documented harness. Tenant-enabled channels and local route configuration are explicit inputs. External transport remains disabled. [Test commands and evidence](../tests/database/README.md#step-76-notification-delivery-acceptance)

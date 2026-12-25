@@ -50,3 +50,7 @@ See the [approved development specification](../docs/Step43ActivationSpecificati
 ## 0030 notification preferences and history
 
 Provision `bootstrap/26_notification_preferences_roles.sql` before applying 0030. The migration adds narrow preference, destination verification and history routines to existing tables. The manifest preserves the migration 0001–0029 prefix.
+
+## 0031 isolated notification delivery
+
+Run `bootstrap/27_notification_delivery_roles.sql` before 0031. The migration preserves the 23 entities. It adds source indexes and separate queue and receipt routines. Provider transport is an isolated background process. Access and gate writers retain their existing APIs.

@@ -317,3 +317,7 @@ The existing password and biometric execution roles can invoke their own decisio
 ## 0030 notification preferences and history
 
 `faceaccess_notify_preferences` executes subject preference reads and revisions, `faceaccess_notify_verify` executes destination snapshot and digest-bound verification, and `faceaccess_notify_history` executes protected administrator history. The non-login owners have scoped column grants and forced tenant RLS. Only the verifier receives the dedicated decrypt-only contact custody channel. Administrator history has no destination, payload or provider credential projection.
+
+## 0031 isolated notification delivery
+
+`faceaccess_notify_delivery` executes source polling, claiming, eligibility revalidation and provider outcome recording. Its owner has forced RLS, scoped source projections and a single encrypted-destination handoff. `faceaccess_notify_receipts` executes the exact route and occurrence reconciliation routine, with no destination grant. Only the separate isolated transport worker has decrypt-only custody. Authenticated callbacks bind signatures and configured routes before worker dispatch.

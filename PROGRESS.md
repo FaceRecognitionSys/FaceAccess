@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 74 — Isolated Biometric Consent and Facial Enrollment Interfaces** (development and isolated testing only) |
 | Overall progress | **73/180 steps completed (40.56%), 107 remaining** |
-| Next task | **Step 76 — Asynchronous Email and WhatsApp Delivery.** Use the tested preferences, verification and history foundation. |
+| Next task | **Step 77 — Alternative Password Authentication interfaces.** Use the verified independent subject and mutual TLS terminal boundaries. |
 | Verification baseline | Fetched GitHub `development` at `4c98df7` with zero divergence. Management approved all three isolated designs at that revision. |
 | Step 72 evidence | Commit `3e4134d`. TypeScript build and Chrome acceptance passed on disposable PostgreSQL 17.12. [Test record](tests/database/README.md#step-72-isolated-roles-browser-acceptance) |
 | Step 73 evidence | Commit `78daeab`. Build, Chrome and actual device TLS 1.3 acceptance passed on disposable PostgreSQL 17.12. [Test record](tests/database/README.md#step-73-isolated-devices-browser-acceptance) |
@@ -79,7 +79,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 | Implemented | Migrations 0001–0029, all 23 application tables, forced RLS, isolated facial enrollment, liveness, private biometric authorization, simulated automatic and manual gate commands, simulated outcomes and gate history, restricted onboarding, private activation and device enrollment flows, separate activation and administrator login worker boundaries, and isolated role, user, facility, plan, subscription and permission management HTTPS routes. |
 | Tested | Initial environment and API as confirmed by the project manager. Disposable PostgreSQL 17.12 migration and privilege suites, isolated activation and consolidated 44.2, 45.2, 46.2 and [47.2](tests/database/README.md#step-472-consolidated-tenant-user-management-api-acceptance) passed. |
 | Approved | The 23-entity architecture, decisions D01–D15 and completion of the [Step 43 specification](docs/Step43ActivationSpecification.md) for development and isolated testing only. Management approved [Step 44 completion](docs/DECISIONS.md#step-44-implementation-design), [Step 45 completion](docs/DECISIONS.md#step-45-implementation-design) and [Step 46 completion](docs/DECISIONS.md#step-46-implementation-design) for isolated development. |
-| Pending | Steps 76–77 delivery and final management verification. O01 production liveness, O04 recognition calibration and capacity, O05/O06 custody and retention, O07 subscription semantics, O09 notification provider settings, O02/O10/O11, O14 dispatch revalidation and hardware safety, and deployment policies remain open. |
+| Pending | Step 77 delivery and final management verification. O01 production liveness, O04 recognition calibration and capacity, O05/O06 custody and retention, O07 subscription semantics, O09 notification provider settings, O02/O10/O11, O14 dispatch revalidation and hardware safety, and deployment policies remain open. |
 | Postponed | Passkeys and persistent pgvector similarity searching. General login/directory lookup, session issuance and recovery deferred from Step 43 by D15. |
 | Pending | External provider assurance and production deployment requirements, including live platform proof and delivery, approved KMS and trusted time, deployed ingress and workload isolation. Production session settings, recovery, future protected mutations and the remaining application and hardware work retain their existing status. [Open decisions](docs/DECISIONS.md#open-decisions). |
 
@@ -144,7 +144,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Step 76 isolated delivery.** Implement queue generation, bounded delivery and authenticated receipts for the two local test channels. Production release gates remain open. [Step 75 design](docs/DECISIONS.md#step-75-proposed-design), [Step 76 design](docs/DECISIONS.md#step-76-proposed-design), [Step 77 design](docs/DECISIONS.md#step-77-proposed-design)
+**Exact next task — Step 77 isolated password fallback interfaces.** Implement independent enrollment and revocation, and a decision-only terminal browser. Production release gates remain open. [Step 75 design](docs/DECISIONS.md#step-75-proposed-design), [Step 76 design](docs/DECISIONS.md#step-76-proposed-design), [Step 77 design](docs/DECISIONS.md#step-77-proposed-design)
 
 ## Change log
 
@@ -284,3 +284,5 @@ The approved plan originally estimated 8–13 engineer-days of isolated delivery
 | 2026-12-25 | Verified `development` at `3e85992` and recorded isolated completion approval for Steps 72–74. Checked the proposed Steps 75–77 against FR32–FR33, the historical roadmap, notification schema and existing terminal interfaces. Reviewed the documentation links and diff. Reused existing test evidence. 73/180 confirmed. |
 
 | 2026-12-25 | Management approved Steps 75–77 at `4c98df7`. Step 75 delivered restricted preference, verification and history operations with migration 0030. The frontend build and isolated HTTPS and Chrome suite passed. | 73/180 confirmed. Step 76 next. [Evidence](tests/database/README.md#step-75-notification-preference-and-history-acceptance) |
+
+| 2026-12-25 | After Step 75 commit `5ce7585`, Step 76 passed migration, queue and local provider verification against PostgreSQL 17.12, including signed receipts and uncertainty handling. | 73/180 confirmed. Step 77 next. [Evidence](tests/database/README.md#step-76-notification-delivery-acceptance) |

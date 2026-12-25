@@ -41,6 +41,8 @@ _ROUTINES = {
     "notify_preferences": frozenset({"subject_notification_preferences", "change_notification_preference"}),
     "notify_verify": frozenset({"notification_destination", "verify_notification_destination"}),
     "notify_history": frozenset({"admin_notification_history"}),
+    "notify_delivery": frozenset({"generate_notifications", "claim_notification", "prepare_notification", "finish_notification"}),
+    "notify_receipts": frozenset({"record_notification_receipt"}),
     "subscription_admin": frozenset({"admin_entitlement_read", "admin_access_plan_change", "admin_subscription_change"}),
     "permission_admin": frozenset({"admin_permission_read", "admin_permission_change"}),
     "device_admin": frozenset({"admin_device_read", "admin_device_change"}),
@@ -117,7 +119,7 @@ class ActivationDatabase:
                 with conn.transaction():
                     conn.execute("SET TRANSACTION ISOLATION LEVEL READ COMMITTED")
                     if self.authority in {"history_reader", "manual_gate", "gate_outcome", "gate_history", "notify_history",
-                                          "notify_preferences", "notify_verify"}:
+                                          "notify_preferences", "notify_verify", "notify_delivery", "notify_receipts"}:
                         conn.execute("SET LOCAL statement_timeout = '2s'")
                     if self.authority in {"recognition_reader", "biometric_authorization"}:
                         timeout = 2000 if statement_timeout_ms is None else min(2000, statement_timeout_ms)

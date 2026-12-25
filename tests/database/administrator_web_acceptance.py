@@ -97,6 +97,10 @@ def run(port, admin, step):
         notifications(port,admin,browser=browser,provide_operator=provide_test_operator,build=FRONTEND/"dist",
                       certificate_pin=certificate_pin)
         return
+    if step == 76:
+        from notification_delivery_acceptance import run as delivery
+        delivery(port,admin,provide_test_operator)
+        return
     for role in ("manual_gate_simulator","gate_outcome"):
         SERVICE_LOGINS[role] = "fa_step43_"+role
     if step == 68:

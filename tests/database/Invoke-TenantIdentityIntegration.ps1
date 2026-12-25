@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$PostgresBin,
-    [ValidateSet(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)][int]$ThroughMigration = 2,
+    [ValidateSet(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31)][int]$ThroughMigration = 2,
     [string]$ActivationPython,
     [switch]$CredentialConstraintsOnly,
     [switch]$FlowConstraintsOnly,
@@ -56,7 +56,7 @@ param(
     [switch]$ManualGateOnly,
     [switch]$GateOutcomeOnly,
     [switch]$GateHistoryOnly,
-    [ValidateSet(66, 67, 68, 69, 70, 71, 72, 73, 74, 75)][int]$BrowserStep,
+    [ValidateSet(66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76)][int]$BrowserStep,
     [switch]$BrowserRegressions
 )
 
@@ -165,6 +165,7 @@ if ([bool]$GateHistoryOnly -ne ($ThroughMigration -ge 29) -or ($GateHistoryOnly 
     throw 'Gate history checks require migration 0029 or later and run separately from biometric acceptance.'
 }
 if ($BrowserStep -eq 75 -and $ThroughMigration -lt 30) { throw 'Notification preference checks require migration 0030.' }
+if ($BrowserStep -eq 76 -and $ThroughMigration -lt 31) { throw 'Notification delivery checks require migration 0031.' }
 if ($BrowserStep -and -not $GateHistoryOnly) {
     throw 'Browser acceptance uses the isolated migration 0029 harness.'
 }
@@ -524,6 +525,9 @@ try {
     if ($ThroughMigration -ge 30) {
         Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database", '-f', 'database/bootstrap/26_notification_preferences_roles.sql'))
     }
+    if ($ThroughMigration -ge 31) {
+        Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database", '-f', 'database/bootstrap/27_notification_delivery_roles.sql'))
+    }
 
     # Send the generated secret on stdin only, with no query or error echo.
     "CREATE ROLE $migrationLogin LOGIN PASSWORD '$migrationPassword'; GRANT faceaccess_migration TO $migrationLogin WITH INHERIT TRUE, SET TRUE, ADMIN FALSE;" |
@@ -547,7 +551,7 @@ try {
         '0019_terminal_password_authentication.sql', '0020_terminal_access_decisions.sql', '0021_administrator_history.sql',
         '0022_access_statistics.sql', '0023_facial_enrollment.sql', '0024_facial_recognition_reads.sql',
         '0025_isolated_biometric_access.sql', '0026_isolated_gate_commands.sql', '0027_isolated_manual_gate_commands.sql',
-        '0028_isolated_gate_outcomes.sql', '0029_isolated_gate_history.sql', '0030_notification_preferences.sql')
+        '0028_isolated_gate_outcomes.sql', '0029_isolated_gate_history.sql', '0030_notification_preferences.sql', '0031_notification_delivery.sql')
     $lastIndex = $ThroughMigration - 1
     if ($manifest.Count -lt $ThroughMigration -or
         ($manifest[0..$lastIndex] -join '|') -cne ($expectedNames[0..$lastIndex] -join '|')) {
@@ -758,6 +762,10 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                                 if ($ThroughMigration -ge 30) {
                                     New-ActivationTestLogins @{ notify_preferences = 'faceaccess_notify_preferences';
                                         notify_verify = 'faceaccess_notify_verify'; notify_history = 'faceaccess_notify_history' }
+                                }
+                                if ($ThroughMigration -ge 31) {
+                                    New-ActivationTestLogins @{ notify_delivery = 'faceaccess_notify_delivery';
+                                        notify_receipts = 'faceaccess_notify_receipts' }
                                 }
                                 if ($BrowserStep -eq 74) {
                                     New-ActivationTestLogins @{ face_enrollment_evidence = 'faceaccess_face_enrollment_evidence';
