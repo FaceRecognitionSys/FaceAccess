@@ -234,12 +234,12 @@ class _PreinitializedCapture:
 
 
 @contextmanager
-def isolated_recognition(models, frames, *, db_options, keys, authorization_db_options=None):
+def isolated_recognition(models, frames, *, db_options, keys, authorization_db_options=None, simulated_commands=False):
     """Run the private synthetic recognition composition with optional isolated decisions."""
     reader = _RecognitionWorker(run_recognition_reader, db_options, response_limit=RECOGNITION_SNAPSHOT_LIMIT)
     custody = _RecognitionWorker(recognition_custody_provider, keys, request_limit=RECOGNITION_REQUEST_LIMIT)
     capture = _PreinitializedCapture(partial(SyntheticChallengeSource, *frames), models)
-    authorization = (_RecognitionWorker(run_biometric_authorization, authorization_db_options,
+    authorization = (_RecognitionWorker(partial(run_biometric_authorization, simulated_commands=simulated_commands), authorization_db_options,
                                          request_limit=2048, response_limit=256)
                      if authorization_db_options is not None else None)
     try:

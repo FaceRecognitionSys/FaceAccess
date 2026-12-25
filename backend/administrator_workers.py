@@ -188,7 +188,7 @@ class _RoleAdministration:
 
 
 def run_login_worker(role, connection, admission_channel, db_options, *, source,
-                     proof_channel=None, custody_channel=None):
+                     proof_channel=None, custody_channel=None, simulated_commands=False):
     """The supervisor gives the password/MFA peer pipe to those workers only."""
     admission_client = PrivateClient(admission_channel)
     admission = RemoteAdmission(admission_client)
@@ -241,7 +241,7 @@ def run_login_worker(role, connection, admission_channel, db_options, *, source,
         elif role == "terminal_proof" and proof_channel is None and custody_channel is None:
             dispatch = TerminalProofConsumer(db)
         elif role == "access_decision" and proof_channel is None and custody_channel is None:
-            dispatch = TerminalAccessDecision(db, admission, source)
+            dispatch = TerminalAccessDecision(db, admission, source, simulated_commands=simulated_commands)
         elif role == "history_reader" and proof_channel is None and custody_channel is None:
             dispatch = HistoryWorker(db, admission, source)
             serve(connection, dispatch, response_limit=HISTORY_RESPONSE_LIMIT)

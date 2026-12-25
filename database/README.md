@@ -282,3 +282,9 @@ The `isolated_recognition` composition accepts a trusted synthetic baseline, a t
 ## Isolated biometric access decisions (0025)
 
 Apply bootstrap `21_biometric_authorization_roles.sql` before migration 0025 on a disposable database. The synthetic composition opts in by taking separate `authorization_db_options` for the execute-only worker, while the reader and custody retain their roles. The private bound handoff contains the verified camera and point, winner and consent references, candidate-set digest and original deadline. The worker uses one authenticated transaction to revalidate, record and consume the attempt. Recognition-only composition still returns an internal match when the authorization worker is absent. The biometric worker exposes no retry or grant-retrieval endpoint. If a commit response is lost, use the protected receipt for authorized operational correlation. The original attempt cannot release another decision. [Focused checks](../tests/database/README.md#step-611-focused-biometric-authorization)
+
+## Isolated gate command management (0026)
+
+Apply bootstrap `22_gate_command_roles.sql` before migration 0026 on a disposable database. The worker assembly can set `simulated_commands=True` on the isolated password access decision worker or the synthetic biometric composition. Startup defaults to decision-only authorization. HTTP and recognition decision responses keep their existing shape.
+
+The separate simulator database identity can call `acknowledge_simulated_open` using the verified TLS controller identity and exact command UUID. Repeating that call can return the recorded status. It cannot create a replacement or alter a terminal command. Use the audit correlation and recorded status after an uncertain commit. The routine does not communicate with hardware or create `gate_event` records. [Expiry and transaction contract](../docs/DECISIONS.md#step-62-proposed-design)

@@ -19,8 +19,9 @@ def authorization_binding(attempt):
 
 
 class BiometricAuthorization:
-    def __init__(self, database):
+    def __init__(self, database, *, simulated_commands=False):
         self._database = database
+        self._routine = "authorize_facial_access_with_simulated_command" if simulated_commands else "authorize_facial_access"
 
     def __call__(self, operation, *, attempt, binding):
         if (operation != "authorize" or not compare_digest(authorization_binding(attempt), binding)
@@ -36,15 +37,16 @@ class BiometricAuthorization:
         if timeout <= 0:
             return None
         return self._database.call(
-            "authorize_facial_access", peer["organization"], peer["device"], bytes.fromhex(peer["fingerprint"]),
+            self._routine, peer["organization"], peer["device"], bytes.fromhex(peer["fingerprint"]),
             cert_until, expires_at, UUID(attempt["id"]), attempt["point"], attempt["snapshot"], attempt["subject"],
             attempt["template"], attempt["revision"], attempt["consent"], statement_timeout_ms=timeout,
         )
 
 
-def run_biometric_authorization(connection, db_options):
+def run_biometric_authorization(connection, db_options, *, simulated_commands=False):
     """Bind the write-only authority to the orchestrator's inherited channel."""
     with ConnectionPool(kwargs=db_options, min_size=0, max_size=1, timeout=2, num_workers=1, open=True,
                         check=ConnectionPool.check_connection) as pool:
         database = ActivationDatabase(pool.connection, "biometric_authorization", scalar=True)
-        serve(connection, BiometricAuthorization(database), request_limit=2048, response_limit=256)
+        serve(connection, BiometricAuthorization(database, simulated_commands=simulated_commands),
+              request_limit=2048, response_limit=256)

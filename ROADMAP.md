@@ -12,8 +12,8 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 61 — Isolated Biometric Access Authorization** (development and isolated testing only) |
 | Overall completion | **60 of 180 steps (33.33%), 120 remaining** |
-| Next step | **Step 62 — Isolated Secure Gate Command Management** (proposed) |
-| Next task | Management review of the proposed Step 62 design. |
+| Next step | **Step 62 — Isolated Secure Gate Command Management** (design approved for isolated development) |
+| Next task | Step 62.2 consolidated isolated acceptance. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–61 extend the verified 40-step baseline to 60 completed steps. Individual earlier completions require their own evidence.
 
@@ -289,12 +289,12 @@ Management approved the design at `8483d12` for isolated development. Advance FR
 
 ## Step 62 — Isolated Secure Gate Command Management
 
-Proposed for management approval. Reuse the command schema and scoped cancellation routines. Connect current password and biometric decisions to one controller-bound automatic `OPEN`, with expiry and simulator-only acknowledgement. Historical Step 62 was zone management, delivered in active Step 48. Physical dispatch, obstacle safety, safe closure and independent emergency egress retain separate acceptance. [Proposed design](docs/DECISIONS.md#step-62-proposed-design)
+Management approved the design at `7d32d12`, conditional on documenting exact expiry limits before implementation. The isolated composition reuses the command schema and scoped cancellation routines with one controller-bound automatic `OPEN` per eligible decision. Historical Step 62 was zone management, delivered in active Step 48. Physical dispatch, obstacle safety, safe closure and independent emergency egress retain separate acceptance. [Approved design](docs/DECISIONS.md#step-62-proposed-design)
 
 | Substep | Deliverable | Status |
 |---|---|---|
-| 62.1 | Private transactional command creation, cancellation and simulator acknowledgement. | Pending design approval. |
-| 62.2 | Consolidated isolated acceptance of revalidation, concurrency, expiry, replay, rollback and compatibility. | Pending. |
+| 62.1 | Private transactional command creation, cancellation and simulator acknowledgement. | Implemented. Focused synthetic PostgreSQL and HTTPS checks passed. [Test evidence](tests/database/README.md#step-621-isolated-gate-command-checks) |
+| 62.2 | Consolidated isolated acceptance of revalidation, concurrency, expiry, replay, rollback and compatibility. | Pending. Next task. |
 
 ## Production release gates
 
@@ -397,3 +397,4 @@ Proposed for management approval. Reuse the command schema and scoped cancellati
 | 2026-12-25 | Management approved the Step 61 design at `8483d12`. Implemented 61.1. Focused PostgreSQL, vision and password authorization checks passed. | Step 61.2 next. 59/180 completed. |
 | 2026-12-25 | Management approved 61.1 at `b8ca70e`. The serial 61.2 suite passed, including ten observed lifecycle orderings, one winning concurrent replay, expiry during lock waits and fail-closed recovery. | Step 61 submitted for isolated completion approval. 59/180 completed. |
 | 2026-12-25 | Management approved Step 61 isolated completion at `fae5f3a`. Reviewed existing gate command infrastructure and proposed Step 62. | 60/180 completed. Step 62 design approval pending. |
+| 2026-12-25 | Management approved the Step 62 design at `7d32d12` conditional on exact expiry limits. Documented the limits and passed focused 62.1 checks on disposable PostgreSQL 17.12. | 62.2 next. 60/180 completed. |

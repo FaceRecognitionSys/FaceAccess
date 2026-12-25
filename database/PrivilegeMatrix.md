@@ -294,4 +294,10 @@ Direct table access, owner assumption, raw context setters, credential access an
 | `faceaccess_biometric_authorization_owner` | Non-login owner under forced RLS. Executes the restricted face snapshot and permission helpers. Reads only the required permission and facility projection and appends a `FACE/PASSED` decision and protected receipt. |
 | `faceaccess_recognition_owner` | Holds the existing encrypted candidate projection. The narrow authorization helper returns the snapshot digest, supporting winner metadata and earliest expiry. |
 
-The biometric login has no direct table, schema creation, owner assumption, ciphertext, password proof, enrollment, session or gate privileges. The new receipt is reserved to its non-login owner and protected against mutation. Password authorization retains its existing grants. [Step 61 design](../docs/DECISIONS.md#step-61-proposed-design)
+At migration 0025, the biometric login has no direct table, schema creation, owner assumption, ciphertext, password proof, enrollment, session or gate privileges. The new receipt is reserved to its non-login owner and protected against mutation. Password authorization retains its existing grants. [Step 61 design](../docs/DECISIONS.md#step-61-proposed-design)
+
+## 0026 isolated gate command privileges
+
+The existing password and biometric execution roles can invoke their own decision-only and simulated-command routines. Their non-login owners can invoke the shared queue helper in the verified tenant transaction. The queue helper is unavailable to service logins and accepts only a granted row from that transaction through the vetted decision routines. The two roles retain independent proof paths.
+
+`faceaccess_gate_simulator` can execute only `acknowledge_simulated_open`. `faceaccess_gate_command_owner` is non-login and subject to forced RLS. It reads the projected device, grant and proof metadata, writes isolated automatic command rows, and can transition those rows only from `PENDING`. Its audit grants cover command queueing, withholding and simulator outcomes. It has no access to password hashes, biometric ciphertext or enrollment digests. Credential and subscription triggers run under their existing lifecycle transaction and tenant lock. [Step 62 design](../docs/DECISIONS.md#step-62-proposed-design)
