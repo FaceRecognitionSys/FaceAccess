@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 80 — Integrated Isolated FYP Demonstration** (development and isolated testing only) |
 | Overall completion | **79 of 180 steps (43.89%), 101 remaining** |
-| Next task | Step 81 — Attended Windows Camera preview, contention and permission checks. |
+| Next task | Joint design approval for Steps 84–86. Resume Step 81 attended preview, contention and permission checks when the operator is available. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -365,10 +365,20 @@ Historical Steps 78–80 covered biometric consent, facial registration and secu
 | Step | Proposed deliverable | Design and acceptance |
 |---|---|---|
 | 81 | **Windows Physical Camera Capture.** Verify an available webcam through supervised bounded capture before any real enrollment. | Management accepted capture, cancellation and reopening evidence at `1418215`. Preview, contention and permission checks remain pending. Device disable and restoration require local administrator access. [Evidence](docs/WindowsCameraVerification.md#attended-attempt) |
-| 82 | **Consent-Controlled Real Facial Enrollment and Recognition Pilot.** Validate real capture and recognition locally using consenting volunteers, disposable custody and a separated evaluation protocol. | Automated preparation accepted. Sign-off packet and offline manifest check ready. Authorized real-face evidence pending. [Protocol](docs/PhysicalBiometricPilot.md) |
-| 83 | **Miniature Gate Architecture and Component Selection.** Review an affordable Windows-compatible tabletop design, part shortlist, power and safety boundaries, and later verification plan. | Architecture provisionally approved. Purchasing list submitted, procurement and bench verification pending. [Hardware package](docs/MiniatureGateArchitecture.md#purchasing-list-for-management-review) |
+| 82 | **Consent-Controlled Real Facial Enrollment and Recognition Pilot.** Validate real capture and recognition locally using consenting volunteers, disposable custody and a separated evaluation protocol. | Management accepted preparation at `3ade84e` for planning. Authorized real-face evidence pending. [Protocol](docs/PhysicalBiometricPilot.md) |
+| 83 | **Miniature Gate Architecture and Component Selection.** Review an affordable Windows-compatible tabletop design, part shortlist, power and safety boundaries, and later verification plan. | Management accepted the shortlist at `9eb2658` for planning. Procurement and bench verification pending. [Hardware package](docs/MiniatureGateArchitecture.md#purchasing-list-for-management-review) |
 
 Historical Steps 81–83 covered similarity search, calibration and unknown-person detection. Search and unknown detection have isolated evidence from Steps 57 and 59. Step 82 advances real-world measurement and preliminary calibration without closing the production gate. Step 81 advances historical camera Step 73 from synthetic to physical capture. Step 83 advances historical component-selection Step 134. Management approved the designs at `6faca7a` subject to physical testing and participant requirements. Physical validation and final management verification retain separate checkpoints. [Repository workflow](AGENTS.md#verification-and-project-tracking)
+
+## Steps 84–86 — Proposed software controller and bench preparation
+
+| Step | Proposed deliverable | Design and acceptance |
+|---|---|---|
+| 84 | **Portable Gate Controller State Machine.** Test firmware-side local safety logic using host inputs and in-memory output intents. | [Controller core](docs/DECISIONS.md#step-84-proposed-design--portable-gate-controller-state-machine) |
+| 85 | **Authenticated Software-Controller Integration.** Exercise an isolated synthetic controller process against the existing command and audit contract. | [Software integration](docs/DECISIONS.md#step-85-proposed-design--authenticated-software-controller-integration) |
+| 86 | **Bench-Readiness Harness and Commissioning Packet.** Provide a reproducible software-only fault run and reviewable criteria for later physical commissioning. | [Bench readiness](docs/DECISIONS.md#step-86-proposed-design--bench-readiness-harness-and-commissioning-packet) |
+
+Historical Steps 84–86 covered multiple-face handling, isolated liveness and facial data lifecycle. Active Steps 57, 60 and 52 respectively established the isolated foundations, with real-world testing and release decisions still gated. The new proposed scopes advance historical Steps 135–145 without requiring a physical controller or volunteer session. Steps 84–86 will run in order after joint design approval. Resume the pending Steps 81–83 checks as their prerequisites become available.
 
 ## Production release gates
 
@@ -495,3 +505,5 @@ Management approved all three designs at `18431d1`. Step 78 passed at `040c682` 
 Management approved isolated completion of Steps 78–80 at `040c682`, `49a0188` and `1506dfd`. Proposed Steps 81–83 for physical camera capture, a consent-controlled recognition pilot and miniature gate component selection. 79/180 confirmed. Joint design approval is pending.
 
 Management approved the conditional designs at `6faca7a`. Step 81 camera preparation is recorded at `c8ae5a4` and Step 82 pilot preparation at `8d34c7a`. Step 83 completed the tabletop architecture, cost and fault review for submission. Attended Step 81 camera verification and Step 82 participant approvals and measurements remain pending. The approved count remains 79/180.
+
+Management accepted Step 82 preparation at `3ade84e` and Step 83's purchasing shortlist at `9eb2658` for planning. Proposed Steps 84–86 for a portable controller core, authenticated software integration and bench-readiness verification. Steps 81–83 remain pending and the approved count stays at 79/180. Joint design approval is pending.
