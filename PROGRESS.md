@@ -2,19 +2,19 @@
 
 **Last updated:** 2026-12-25
 
-**Current phase:** Functional application development | **Implementation status:** Browser sign-in, reports and simulator console approved through Step 68 for isolated development and testing | **Production readiness:** Pending.
+**Current phase:** Functional application development | **Implementation status:** Administration browser workflows approved through Step 71 for isolated development and testing | **Production readiness:** Pending.
 
 ## Verified roadmap checkpoint
 
 | Item | Status |
 |---|---|
-| Latest completed step | **Step 68 — Isolated Manual Gate Console and End-to-End Demonstration** (development and isolated testing only) |
-| Overall progress | **67/180 steps completed (37.22%), 113 remaining** |
-| Next task | **Joint final management verification of Steps 69–71.** Review the three separately tested browser checkpoints and final bundle regression evidence before approving completion. |
-| Verification baseline | Fetched GitHub `development` at `0cf868d` with zero divergence. Management approved the three designs at that commit for isolated development. Steps 66–68 remain the latest approved completions. |
+| Latest completed step | **Step 71 — Isolated Plans, Subscriptions and Access Permissions Interface** (development and isolated testing only) |
+| Overall progress | **70/180 steps completed (38.89%), 110 remaining** |
+| Next task | **Joint management design approval for Steps 72–74.** Step 72 role and capability administration starts after approval. |
+| Verification baseline | Fetched GitHub `development` at `5cca9b0` with zero divergence. Verified all three commits accepted by management. |
 | Step 69 evidence | Commit `48cc366`. TypeScript and Vite build, Chrome acceptance and disposable PostgreSQL 17.12 checks passed. [Test record](tests/database/README.md#step-69-isolated-people-browser-acceptance) |
 | Step 70 evidence | Commit `7f427d5`. Build and Chrome acceptance passed on disposable PostgreSQL 17.12 after correcting bounded Facilities worker responses. [Test record](tests/database/README.md#step-70-isolated-facilities-browser-acceptance) |
-| Step 71 evidence | Browser plan, subscription and grant acceptance passed on disposable PostgreSQL 17.12. [Test record](tests/database/README.md#step-71-isolated-entitlements-browser-acceptance) |
+| Step 71 evidence | Commit `5cca9b0`. Browser plan, subscription and grant acceptance passed on disposable PostgreSQL 17.12. [Test record](tests/database/README.md#step-71-isolated-entitlements-browser-acceptance) |
 | Final browser bundle | `npm run build` and the disposable `-BrowserStep 71 -BrowserRegressions` package passed. The package exercised Steps 71, 66, 67, 68, 69 and 70 serially. The cluster and temporary credentials were removed. [Test record](tests/database/README.md#step-71-isolated-entitlements-browser-acceptance) |
 | Step 66 evidence | Commit `b17ad68`. [Browser acceptance](tests/database/README.md#step-66-isolated-administration-browser-acceptance) passed in Chrome on disposable PostgreSQL 17.12. |
 | Step 67 evidence | Commit `b8de8c3`. [Dashboard browser acceptance](tests/database/README.md#step-67-isolated-administration-dashboard-acceptance) passed in Chrome on disposable PostgreSQL 17.12. |
@@ -75,7 +75,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 | Implemented | Migrations 0001–0029, all 23 application tables, forced RLS, isolated facial enrollment, liveness, private biometric authorization, simulated automatic and manual gate commands, simulated outcomes and gate history, restricted onboarding, private activation and device enrollment flows, separate activation and administrator login worker boundaries, and isolated role, user, facility, plan, subscription and permission management HTTPS routes. |
 | Tested | Initial environment and API as confirmed by the project manager. Disposable PostgreSQL 17.12 migration and privilege suites, isolated activation and consolidated 44.2, 45.2, 46.2 and [47.2](tests/database/README.md#step-472-consolidated-tenant-user-management-api-acceptance) passed. |
 | Approved | The 23-entity architecture, decisions D01–D15 and completion of the [Step 43 specification](docs/Step43ActivationSpecification.md) for development and isolated testing only. Management approved [Step 44 completion](docs/DECISIONS.md#step-44-implementation-design), [Step 45 completion](docs/DECISIONS.md#step-45-implementation-design) and [Step 46 completion](docs/DECISIONS.md#step-46-implementation-design) for isolated development. |
-| Pending | Joint verification of Steps 69–71. O01 production liveness, O04 recognition calibration and capacity, production scheduling, O07 subscription semantics, O02/O10/O11, O14 dispatch revalidation and hardware safety, and deployment policies remain open. |
+| Pending | Joint design approval of Steps 72–74. O01 production liveness, O04 recognition calibration and capacity, production scheduling, O07 subscription semantics, O02/O10/O11, O14 dispatch revalidation and hardware safety, and deployment policies remain open. |
 | Postponed | Passkeys and persistent pgvector similarity searching. General login/directory lookup, session issuance and recovery deferred from Step 43 by D15. |
 | Pending | External provider assurance and production deployment requirements, including live platform proof and delivery, approved KMS and trusted time, deployed ingress and workload isolation. Production session settings, recovery, future protected mutations and the remaining application and hardware work retain their existing status. [Open decisions](docs/DECISIONS.md#open-decisions). |
 
@@ -140,7 +140,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Joint final management verification of Steps 69–71.** Review each tested checkpoint and the final browser suite evidence. Apply completion and progress changes only after an approval. Production release gates remain open. [Step 69 evidence](tests/database/README.md#step-69-isolated-people-browser-acceptance), [Step 70 evidence](tests/database/README.md#step-70-isolated-facilities-browser-acceptance), [Step 71 evidence](tests/database/README.md#step-71-isolated-entitlements-browser-acceptance)
+**Exact next task — Joint design approval for Steps 72–74.** Review the Roles workspace and its delegation controls, Devices workspace and provisioning handoff, and Biometrics workspace with separately authenticated subject consent and enrollment. Once approved, implement and test Step 72 before starting Step 73. Production release gates remain open. [Step 72 design](docs/DECISIONS.md#step-72-proposed-design), [Step 73 design](docs/DECISIONS.md#step-73-proposed-design), [Step 74 design](docs/DECISIONS.md#step-74-proposed-design)
 
 ## Change log
 
@@ -273,3 +273,4 @@ The approved plan originally estimated 8–13 engineer-days of isolated delivery
 | 2026-12-25 | Management approved the Steps 69–71 designs at `0cf868d`. The Step 69 People build and Chrome acceptance passed on disposable PostgreSQL 17.12. Corrected fixture admission pacing and awaited contact responses explicitly. Step 70 next. 67/180 confirmed. |
 | 2026-12-25 | Implemented and verified the Facilities interface after Step 69 commit `48cc366`. Corrected the worker response bound for valid facilities pages. Chrome and PostgreSQL acceptance passed, including scoped automatic OPEN cancellation. Step 71 next. 67/180 confirmed. |
 | 2026-12-25 | Implemented and verified Entitlements after Step 70 commit `7f427d5`. Chrome exercised plan pricing, subscription lifecycle, direct and plan grants, exact periods and local schedules on disposable PostgreSQL 17.12. The final serial browser regressions for Steps 66–70 passed. Submitted the three checkpoints for joint final verification. 67/180 confirmed. |
+| 2026-12-25 | Verified `development` at `5cca9b0` and recorded management approval of isolated Steps 69–71. Cross-checked the proposed Steps 72–74 against the historical roadmap, requirements and existing role, device, consent and enrollment APIs. Checked documentation links and the diff. Existing browser test evidence was reused. 70/180 confirmed. |

@@ -10,12 +10,11 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 68 — Isolated Manual Gate Console and End-to-End Demonstration** (development and isolated testing only) |
-| Overall completion | **67 of 180 steps (37.22%), 113 remaining** |
-| Approved for isolated development | **69 — Isolated User Administration Interface**, **70 — Isolated Facility Administration Interface**, and **71 — Isolated Plans, Subscriptions and Access Permissions Interface** at `0cf868d`. Final management verification is pending. |
-| Next task | Joint final management verification of the tested Steps 69–71 package. |
+| Latest completed step | **Step 71 — Isolated Plans, Subscriptions and Access Permissions Interface** (development and isolated testing only) |
+| Overall completion | **70 of 180 steps (38.89%), 110 remaining** |
+| Next task | Joint management design approval of Steps 72–74. Step 72 is the first execution checkpoint after approval. |
 
-The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–68 extend the verified 40-step baseline to 67 completed steps. Individual earlier completions require their own evidence.
+The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–71 extend the verified 40-step baseline to 70 completed steps. Individual earlier completions require their own evidence.
 
 ## Existing phase summary
 
@@ -325,11 +324,21 @@ Historical Steps 66–68 were permission management, access history and statisti
 
 | Step | Deliverable | Approval |
 |---|---|---|
-| 69 | Isolated User Administration Interface. People search, profiles and lifecycle, existing role assignment and contact channels. | Implemented and passed isolated browser acceptance. Final management verification pending. [Design](docs/DECISIONS.md#step-69-proposed-design) and [test record](tests/database/README.md#step-69-isolated-people-browser-acceptance) |
-| 70 | Isolated Facility Administration Interface. Tenant locations, zones and access points, including safe deactivation. | Implemented and passed isolated browser acceptance. Final management verification pending. [Design](docs/DECISIONS.md#step-70-proposed-design) and [test record](tests/database/README.md#step-70-isolated-facilities-browser-acceptance) |
-| 71 | Isolated Plans, Subscriptions and Access Permissions Interface. Entitlement workflows using the verified People and Facilities selectors. | Implemented and passed isolated browser acceptance. Final management verification pending. [Design](docs/DECISIONS.md#step-71-proposed-design) and [test record](tests/database/README.md#step-71-isolated-entitlements-browser-acceptance) |
+| 69 | Isolated User Administration Interface. People search, profiles and lifecycle, existing role assignment and contact channels. | Management approved isolated completion at `48cc366`. [Test record](tests/database/README.md#step-69-isolated-people-browser-acceptance) |
+| 70 | Isolated Facility Administration Interface. Tenant locations, zones and access points, including safe deactivation. | Management approved isolated completion at `7f427d5`. [Test record](tests/database/README.md#step-70-isolated-facilities-browser-acceptance) |
+| 71 | Isolated Plans, Subscriptions and Access Permissions Interface. Entitlement workflows using the verified People and Facilities selectors. | Management approved isolated completion at `5cca9b0`. [Test record](tests/database/README.md#step-71-isolated-entitlements-browser-acceptance) |
 
-The package advances the historical administration UI work around Steps 121–126. Historical numbering stays intact. Complete and commit each tested step before starting the next, then submit all three for final verification. [Repository workflow](AGENTS.md#verification-and-project-tracking)
+The package advances the historical administration UI work around Steps 121–126. Historical numbering stays intact.
+
+## Steps 72–74 — Proposed administration, device and biometric interfaces
+
+| Step | Proposed isolated deliverable | Design and acceptance |
+|---|---|---|
+| 72 | **Role and Capability Administration Interface.** Custom role definitions, protected system roles and existing People assignment. | Pending management approval. [Design](docs/DECISIONS.md#step-72-proposed-design) |
+| 73 | **Device Administration and Enrollment Interface.** Facility-scoped device lifecycle and one-time authorization through the existing local provisioning and mutual TLS boundary. | Pending management approval. [Design](docs/DECISIONS.md#step-73-proposed-design) |
+| 74 | **Biometric Consent and Facial Enrollment Interfaces.** Administrator metadata/removal and independently authenticated subject consent and synthetic enrollment. | Pending management approval. [Design](docs/DECISIONS.md#step-74-proposed-design) |
+
+Historical Steps 72–74 covered model provisioning, camera integration and face detection. Active Steps 57 and 58 delivered those isolated foundations. The proposed interface scopes reuse them, the Step 45 role backend and the Step 51 device backend. Following joint design approval, implement, verify and commit Steps 72, 73 and 74 in order. Submit all three checkpoints for joint completion verification. [Repository workflow](AGENTS.md#verification-and-project-tracking)
 
 ## Production release gates
 
@@ -442,3 +451,4 @@ The package advances the historical administration UI work around Steps 121–12
 | 2026-12-25 | Management approved the three isolated designs at `f42c266`. Verified Step 66 at `b17ad68` and Step 67 at `b8de8c3` before adding and testing the Step 68 simulator console. | Three separate checkpoints submitted for final management approval. 64/180 confirmed. |
 | 2026-12-25 | Management approved isolated completion of Steps 66–68 at `b17ad68`, `b8de8c3` and `66dcad2`. Proposed the next management interface package. | 67/180 completed. Step 69–71 designs await joint approval. |
 | 2026-12-25 | Management approved the three isolated designs at `0cf868d`. Implemented and tested People at `48cc366` and Facilities at `7f427d5` before Entitlements. The final browser bundle passed Steps 66–71 acceptance and regressions. | Three tested checkpoints submitted for joint final management verification. 67/180 confirmed. |
+| 2026-12-25 | Management approved isolated completion of Steps 69–71 at `48cc366`, `7f427d5` and `5cca9b0`. Proposed Steps 72–74 for role, device and biometric interfaces. | 70/180 confirmed. Joint design approval pending. |
