@@ -7,6 +7,7 @@ import type {HistoryKind} from "./dashboard";
 import {GateConsole} from "./gate-console";
 import {People} from "./people";
 import {Facilities} from "./facilities";
+import {Entitlements} from "./entitlements";
 import "./style.css";
 
 function SignIn({organization, pending}: {organization: number | null; pending: boolean}) {
@@ -37,7 +38,7 @@ function SignIn({organization, pending}: {organization: number | null; pending: 
 }
 
 function Workspace({organization}: {organization:number|null}) {
-  const [view,setView] = useState<"overview"|HistoryKind|"console"|"people"|"facilities">("overview");
+  const [view,setView] = useState<"overview"|HistoryKind|"console"|"people"|"facilities"|"entitlements">("overview");
   const [consoleEnabled,setConsoleEnabled] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
@@ -46,7 +47,7 @@ function Workspace({organization}: {organization:number|null}) {
     }).catch(() => {});
     return () => controller.abort();
   },[]);
-  const tabs = [["overview","Overview"],["people","People"],["facilities","Facilities"],["access","Access decisions"],
+  const tabs = [["overview","Overview"],["people","People"],["facilities","Facilities"],["entitlements","Entitlements"],["access","Access decisions"],
     ["commands","Gate commands"],["events","Gate events"]] as const;
   return <section className="workspace">
     <h1>Administration</h1>
@@ -58,6 +59,7 @@ function Workspace({organization}: {organization:number|null}) {
     {view === "overview" && <StatisticsView/>}
     {view === "people" && <People/>}
     {view === "facilities" && <Facilities/>}
+    {view === "entitlements" && <Entitlements/>}
     {(view === "access" || view === "commands" || view === "events") && <HistoryView key={view} kind={view}/>}
     {consoleEnabled && <GateConsole active={view === "console"}/>}
   </section>;

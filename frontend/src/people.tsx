@@ -16,6 +16,12 @@ export function userPage(value:unknown):Page<Profile> {
   return {items:page.users,next_after:page.next_after};
 }
 
+export function UserPicker({label,name,required=true}: {label:string;name:string;required?:boolean}) {
+  return <AuthorizedPicker<Profile> path="users/list" label={label} name={name} id={user=>user.user_id}
+    text={user=>`${user.first_name} ${user.last_name} · ${user.username}`} scope={{active:true}} decode={userPage}
+    required={required} searchable/>;
+}
+
 function RolePicker({label,value}: {label:string;value?:number}) {
   return <AuthorizedPicker<Role> path="roles/list" label={label} name="role_id" id={item=>item.role_id}
     text={item=>item.name} value={value} decode={value=>{

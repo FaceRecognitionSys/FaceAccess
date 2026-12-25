@@ -63,6 +63,9 @@ def run(port, admin, step):
     if step == 70:
         facilities(port,admin)
         return
+    if step == 71:
+        entitlements(port,admin)
+        return
     for role in ("manual_gate_simulator","gate_outcome"):
         SERVICE_LOGINS[role] = "fa_step43_"+role
     if step == 68:
@@ -236,6 +239,74 @@ def facilities(port, admin):
         print("70 passed: exact facilities receipts, automatic OPEN cancellation, safety commands and history",flush=True)
     with api_fixture(port,admin,facilities=True,omit_capability="manage_locations",login=False) as f:
         browser(f,70,scenario={"without_capability":True})
+
+
+def entitlements(port, admin):
+    with api_fixture(port,admin,facilities=True,subscriptions=True,permissions=True,login=False) as f:
+        checks=UserChecks(port,f.observer,(f.org,))
+        f.observer.execute("""INSERT INTO faceaccess.access_plan(organization_id,name,updated_at)
+            SELECT %s,'Entitlement page '||n,clock_timestamp() FROM generate_series(1,51) n""",(f.org,))
+        users=rows(f,"""INSERT INTO faceaccess.app_user(organization_id,role_id,first_name,last_name,username,updated_at)
+            SELECT %s,%s,'Synthetic','Entitlement',name,clock_timestamp() FROM unnest(ARRAY['entitlement-user','entitlement-other']) name
+            RETURNING user_id,username""",f.org,f.roles["Visitor"])
+        users={user["username"]:user["user_id"] for user in users}
+        site=checks.row("""INSERT INTO faceaccess.location(organization_id,name,address,time_zone,updated_at)
+            VALUES(%s,'Entitlement site','Synthetic','America/New_York',clock_timestamp()) RETURNING location_id""",f.org)["location_id"]
+        zone=checks.row("""INSERT INTO faceaccess.zone(organization_id,location_id,name,updated_at)
+            VALUES(%s,%s,'Entitlement zone',clock_timestamp()) RETURNING zone_id""",f.org,site)["zone_id"]
+        point=checks.row("""INSERT INTO faceaccess.access_point(organization_id,zone_id,name,type,updated_at)
+            VALUES(%s,%s,'Entitlement point','GATE',clock_timestamp()) RETURNING access_point_id""",f.org,zone)["access_point_id"]
+        device=checks.row("""INSERT INTO faceaccess.device(organization_id,access_point_id,name,device_type)
+            VALUES(%s,%s,'Entitlement controller','GATE_CONTROLLER') RETURNING device_id""",f.org,point)["device_id"]
+        commands={}
+        lost=[]
+
+        def receipt(user):
+            log=checks.row("""INSERT INTO faceaccess.access_log(organization_id,user_id,access_point_id,request_id,occurred_at,
+                location_time_zone,result,reason_code,authentication_method,liveness_result)
+                VALUES(%s,%s,%s,gen_random_uuid(),clock_timestamp(),'America/New_York','GRANTED','EFFECTIVE_PERMISSION',
+                    'PASSWORD','NOT_APPLICABLE') RETURNING access_log_id""",f.org,user,point)["access_log_id"]
+            return (point,device,log,None,None,None)
+
+        class EntitlementScenarios:
+            def __init__(self,service):
+                self.service=service
+
+            def call(self,operation,**fields):
+                f.now[0]+=15
+                if fields.get("prefix")=="offline-entitlements":
+                    raise VerificationUnavailable("Synthetic entitlements read outage")
+                if fields.get("name")=="Expired entitlements":
+                    f.observer.execute("""UPDATE faceaccess.auth_session SET created_at=clock_timestamp()-interval '10 minutes',
+                        mfa_verified_at=clock_timestamp()-interval '5 minutes' WHERE organization_id=%s AND session_id=%s""",(f.org,fields["sid"]))
+                result=self.service.call(operation,**fields)
+                if operation=="plan:update" and fields.get("name")=="Browser flexible reconciled" and result is not None:
+                    lost.append(fields["request_id"])
+                    raise VerificationUnavailable("Synthetic lost reply after commit")
+                if operation=="create" and fields.get("zone_id")==zone and fields.get("user_id")==users["entitlement-user"] and result is not None:
+                    subject=users["entitlement-user"]
+                    source=receipt(subject)
+                    other=users["entitlement-other"]
+                    commands.update(automatic=checks.command(subject,source),manual=checks.command(subject,source,source="MANUAL"),
+                        close=checks.command(subject,source,kind="CLOSE",source="MANUAL"),other=checks.command(other,receipt(other)))
+                return result
+
+        clients=f.clients|{name:EntitlementScenarios(f.clients[name]) for name in
+                           ("subscription_management","permission_management","facility_management","user_management")}
+        browser(f,71,clients=clients,scenario={"user":users["entitlement-user"],"zone":zone,"foreign_user":f.foreign.user_id})
+        require(len(lost)==1,"Uncertain plan edit was repeated")
+        require(commands and checks.command_status(commands["automatic"])=="CANCELLED" and all(
+            checks.command_status(commands[label])=="PENDING" for label in ("manual","close","other")),"Grant change cancelled the wrong commands")
+        successful=rows(f,"""SELECT action,count(*) AS n FROM faceaccess.audit_log WHERE organization_id=%s AND outcome='SUCCESS'
+            AND (starts_with(action,'admin_entitlement_') OR starts_with(action,'admin_permission_')) GROUP BY action""",f.org)
+        receipts={row["action"]:row["n"] for row in successful}
+        require(receipts=={"admin_entitlement_plan_create":2,"admin_entitlement_plan_update":2,"admin_entitlement_plan_retire":1,
+            "admin_entitlement_term_create":2,"admin_entitlement_term_renew":2,"admin_entitlement_term_suspend":1,
+            "admin_entitlement_term_revoke":2,"admin_permission_create":2,"admin_permission_update":1,
+            "admin_permission_suspend":1,"admin_permission_revoke":2},"Unexpected protected entitlement receipt counts")
+        print("71 passed: exact entitlement audit receipts, one reconciled write and scoped automatic OPEN cancellation",flush=True)
+    with api_fixture(port,admin,facilities=True,subscriptions=True,permissions=True,omit_capability="manage_access_permissions",login=False) as f:
+        browser(f,71,scenario={"without_capability":True})
 
 
 def gate_console(port, admin):

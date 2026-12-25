@@ -362,6 +362,207 @@ async function facilities() {
   console.log("70 passed: Chrome facilities lifecycle, hierarchy, IANA time zones, filters, stale revisions and service denials");
 }
 
+async function entitlements() {
+  page.setDefaultTimeout(12000);
+  const button=name=>page.getByRole("button",{name,exact:true});
+  const field=name=>page.getByLabel(name,{exact:true});
+  const heading=name=>page.getByRole("heading",{name,exact:true}).waitFor();
+  const cell=name=>page.getByRole("cell",{name,exact:true}).waitFor();
+  const notice=text=>page.getByRole("status").filter({hasText:text}).waitFor();
+  const section=name=>page.getByRole("navigation",{name:"Entitlement sections"}).getByRole("button",{name,exact:true}).click();
+  const submit=async (name,path,status=200)=>{
+    const [reply]=await Promise.all([page.waitForResponse(response=>response.url()===endpoint(path)),button(name).click()]);
+    if(reply.status()!==status) console.error(`Entitlements ${path} returned HTTP ${reply.status()}, expected ${status}`);
+    assert.equal(reply.status(),status);
+    if(status<400) return reply.json();
+  };
+  const choose=async (label,id,prefix)=>{
+    await field(`Find ${label.toLowerCase()}`).fill(prefix);
+    await button(`Find options for ${label.toLowerCase()}`).click();
+    await field(label).locator(`option[value="${id}"]`).waitFor({state:"attached"});
+    await field(label).selectOption(String(id));
+  };
+  const planSearch=async text=>{await field("Search plans").fill(text);await button("Search").click();};
+  const chooseTerm=async (plan,name)=>{
+    await button("Add subscription").click();
+    await choose("Subscription user",config.scenario.user,"entitlement-user");
+    await choose("Subscription plan",plan,name);
+  };
+  const confirm=async (action,path,status=200)=>{
+    await button(action).click();
+    return submit(`Confirm ${action.toLowerCase()}`,path,status);
+  };
+  await page.goto(config.origin);
+  const login=page.waitForResponse(response=>response.url()===endpoint("login"));
+  await signIn(page,config.organization);
+  const access=(await (await login).json()).access_token;
+  const authorized={...headers,Authorization:`Bearer ${access}`};
+  await shell(page);
+  await navigateReport("Entitlements");
+  if(config.scenario.without_capability) {
+    await section("Zone permissions");
+    await notice("Request denied");
+    assert.equal(await page.getByRole("table",{name:"Zone permissions"}).count(),0);
+    console.log("71 passed: Chrome denies zone permissions without manage_access_permissions");
+    return;
+  }
+  const scope={organization:config.organization};
+  await planSearch("Entitlement page");
+  await button("Next page").click();
+  await cell("Entitlement page 51");
+  assert.equal(await page.getByRole("table",{name:"Plans"}).getByRole("row").count(),2);
+  assert.equal(await api(page,"access-plans/list",{organization:config.foreign},authorized),403);
+  await planSearch("No matching browser plan");
+  await page.getByText("No matching plans.",{exact:true}).waitFor();
+  await button("Add plan").focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await page.evaluate(()=>document.activeElement.textContent),"Create plan");
+  await field("Plan name").fill("Browser fixed plan");
+  await field("Duration in days").fill("1");
+  await field("Price").fill("99999999.99");
+  await button("Create plan").click();
+  await page.getByRole("alert").filter({hasText:"both price and currency"}).waitFor();
+  await field("Currency code").fill("usd");
+  assert.equal(await field("Currency code").evaluate(input=>input.validity.patternMismatch),true);
+  await field("Currency code").fill("USD");
+  let fixed=await submit("Create plan","access-plans/create",201);
+  assert.equal(fixed.price,"99999999.99");
+  await heading("Browser fixed plan");
+  await field("Price").fill("0.01");
+  await field("Currency code").fill("EUR");
+  fixed=await submit("Save changes","access-plans/update");
+  assert.equal(fixed.price,"0.01");
+  await button("Add plan").click();
+  await field("Plan name").fill("Browser flexible plan");
+  const flexible=await submit("Create plan","access-plans/create",201);
+  await heading("Browser flexible plan");
+  let updates=0;
+  page.on("request",request=>{if(request.url()===endpoint("access-plans/update")) updates++;});
+  await field("Plan name").fill("Browser flexible reconciled");
+  await submit("Save changes","access-plans/update",503);
+  await notice("result is unknown");
+  assert.equal(await button("Save changes").isDisabled(),true);
+  await button("Reload affected entitlements").click();
+  await heading("Browser flexible reconciled");
+  assert.equal(updates,1);
+
+  await section("Subscriptions");
+  await chooseTerm(fixed.plan_id,"Browser fixed");
+  const term=await submit("Assign subscription","subscriptions/create",201);
+  assert.equal(new Date(term.end_at)-new Date(term.start_at),86400000);
+  await heading(`Subscription #${term.user_access_plan_id}`);
+  await chooseTerm(fixed.plan_id,"Browser fixed");
+  await submit("Assign subscription","subscriptions/create",403);
+  await notice("Request denied");
+  assert.equal(await api(page,"subscriptions/create",{...scope,request_id:crypto.randomUUID(),user_id:config.scenario.foreign_user,
+    plan_id:fixed.plan_id},authorized),403);
+  await choose("Filter by user",config.scenario.user,"entitlement-user");
+  await field("Subscription period").selectOption("CURRENT");
+  await button("Search").click();
+  await button(`View Subscription #${term.user_access_plan_id}`).click();
+  await button("Renew subscription").click();
+  const next=await submit("Confirm renewal","subscriptions/renew",201);
+  assert.equal(next.start_at,term.end_at);
+  assert.equal(next.derived_state,"SCHEDULED");
+  await heading(`Subscription #${next.user_access_plan_id}`);
+  await confirm("Suspend subscription","subscriptions/suspend");
+  await section("Plans");
+  await planSearch("Browser fixed");
+  await button("View Browser fixed plan").click();
+  await confirm("Retire plan","access-plans/retire",403);
+  await notice("Request denied");
+  await section("Subscriptions");
+  await button(`View Subscription #${next.user_access_plan_id}`).click();
+  await confirm("Revoke subscription","subscriptions/revoke");
+  await button(`View Subscription #${term.user_access_plan_id}`).click();
+  await confirm("Revoke subscription","subscriptions/revoke");
+  await chooseTerm(flexible.plan_id,"Browser flexible");
+  const open=await submit("Assign subscription","subscriptions/create",201);
+  assert.equal(open.end_at,null);
+  await heading(`Subscription #${open.user_access_plan_id}`);
+  await button("Renew subscription").click();
+  const finiteEnd=new Date(Date.now()+24*3600000).toISOString();
+  await field("Valid until (exclusive)").fill(finiteEnd);
+  await submit("Confirm renewal","subscriptions/renew",403);
+  await field("Close the indefinite term at renewal").check();
+  const finite=await submit("Confirm renewal","subscriptions/renew",201);
+  assert.equal(Date.parse(finite.end_at),Date.parse(finiteEnd));
+  await button(`View Subscription #${open.user_access_plan_id}`).click();
+  await heading(`Subscription #${open.user_access_plan_id}`);
+  await page.getByText(`Valid from: ${open.start_at} · Valid until: ${finite.start_at}`,{exact:true}).waitFor();
+  await page.getByText("Stored status: Active · Period: Expired",{exact:true}).waitFor();
+  await section("Plans");
+  await planSearch("Browser fixed");
+  await button("View Browser fixed plan").click();
+  const retired=await confirm("Retire plan","access-plans/retire");
+  assert.equal(retired.is_active,false);
+
+  await section("Zone permissions");
+  await button("Add permission").click();
+  await choose("Grant user",config.scenario.user,"entitlement-user");
+  await choose("Grant zone",config.scenario.zone,"Entitlement zone");
+  const direct=await submit("Create permission","access-permissions/create",201);
+  assert.equal(direct.user_id,config.scenario.user);
+  assert.equal(direct.plan_id,null);
+  await heading(`Permission #${direct.permission_id}`);
+  await page.getByText("All day · America/New_York",{exact:true}).waitFor();
+  assert.equal(await field("Grant zone").count(),0);
+  const validity={start_at:null,end_at:null,start_time:null,end_time:null};
+  assert.equal(await api(page,"access-permissions/create",{...scope,...validity,request_id:crypto.randomUUID(),
+    user_id:direct.user_id,plan_id:flexible.plan_id,zone_id:direct.zone_id},authorized),422);
+  assert.equal(await api(page,"access-permissions/create",{...scope,...validity,request_id:crypto.randomUUID(),
+    user_id:config.scenario.foreign_user,zone_id:direct.zone_id},authorized),403);
+  assert.equal(await api(page,"access-permissions/update",{...scope,...validity,request_id:crypto.randomUUID(),
+    permission_id:direct.permission_id,expected_updated_at:direct.updated_at,zone_id:direct.zone_id},authorized),422);
+  const year=new Date().getUTCFullYear()+1;
+  const march14=new Date(Date.UTC(year,2,14));
+  const springDay=String(14-march14.getUTCDay()).padStart(2,"0");
+  const spring=`${year}-03-${springDay}`;
+  await field("Valid from (inclusive)").fill(`${spring}T01:59:59.123456-05:00`);
+  await field("Valid until (exclusive)").fill(`${spring}T03:10:00.654321-04:00`);
+  await field("Daily start (local time)").fill("22:00");
+  await button("Save changes").click();
+  await page.getByRole("alert").filter({hasText:"both daily times"}).waitFor();
+  await field("Daily end (local time)").fill("06:00");
+  const scheduled=await submit("Save changes","access-permissions/update");
+  assert.equal(scheduled.period_state,"SCHEDULED");
+  assert.ok(scheduled.start_at.includes(".123456"));
+  assert.ok(scheduled.end_at.includes(".654321"));
+  await page.locator("[aria-labelledby=entitlement-editor]").getByText(/Overnight · America\/New_York/).waitFor();
+  assert.equal(await api(page,"access-permissions/update",{...scope,...validity,request_id:crypto.randomUUID(),
+    permission_id:direct.permission_id,expected_updated_at:direct.updated_at},authorized),403);
+  await confirm("Revoke permission","access-permissions/revoke");
+  await button("Add permission").click();
+  await field("Grant subject").selectOption("plan");
+  await choose("Grant plan",flexible.plan_id,"Browser flexible");
+  await choose("Grant zone",config.scenario.zone,"Entitlement zone");
+  await field("Daily start (local time)").fill("09:00");
+  await field("Daily end (local time)").fill("17:00");
+  const planGrant=await submit("Create permission","access-permissions/create",201);
+  assert.equal(planGrant.user_id,null);
+  assert.equal(planGrant.plan_id,flexible.plan_id);
+  await heading(`Permission #${planGrant.permission_id}`);
+  await confirm("Suspend permission","access-permissions/suspend");
+  await confirm("Revoke permission","access-permissions/revoke");
+  await field("Subject filter").selectOption("plan");
+  await choose("Filter by plan",flexible.plan_id,"Browser flexible");
+  await field("Permission status").selectOption("REVOKED");
+  await button("Search").click();
+  await cell(`Permission #${planGrant.permission_id}`);
+  assert.equal(await page.getByRole("table",{name:"Zone permissions"}).getByRole("row").count(),2);
+  await section("Plans");
+  await planSearch("offline-entitlements");
+  await notice("service is unavailable");
+  await planSearch("Browser fixed");
+  await cell("Browser fixed plan");
+  await button("Add plan").click();
+  await field("Plan name").fill("Expired entitlements");
+  await submit("Create plan","access-plans/create",403);
+  await notice("Request denied");
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  console.log("71 passed: Chrome plans, subscriptions, UTC and local validity, direct and plan grants, denial and reconciliation");
+}
+
 async function dashboard() {
   await page.goto(config.origin);
   const login = page.waitForResponse(response => response.url() === endpoint("login"));
@@ -563,6 +764,7 @@ try {
   } else if (config.step === 68) await gateConsole();
   else if (config.step === 69) await people();
   else if (config.step === 70) await facilities();
+  else if (config.step === 71) await entitlements();
   else throw new Error("Unknown checkpoint");
 } catch (error) {
   // Avoid test runner diagnostics that reproduce passwords, tokens or browser messages.

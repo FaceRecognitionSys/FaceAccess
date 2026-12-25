@@ -56,7 +56,8 @@ param(
     [switch]$ManualGateOnly,
     [switch]$GateOutcomeOnly,
     [switch]$GateHistoryOnly,
-    [ValidateSet(66, 67, 68, 69, 70)][int]$BrowserStep
+    [ValidateSet(66, 67, 68, 69, 70, 71)][int]$BrowserStep,
+    [switch]$BrowserRegressions
 )
 
 $ErrorActionPreference = 'Stop'
@@ -165,6 +166,9 @@ if ([bool]$GateHistoryOnly -ne ($ThroughMigration -eq 29) -or ($GateHistoryOnly 
 }
 if ($BrowserStep -and -not $GateHistoryOnly) {
     throw 'Browser acceptance uses the isolated migration 0029 harness.'
+}
+if ($BrowserRegressions -and $BrowserStep -ne 71) {
+    throw 'Final administration regressions require BrowserStep 71.'
 }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
@@ -747,7 +751,11 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                             New-ActivationTestLogins @{ manual_gate = 'faceaccess_manual_gate'; manual_gate_simulator = 'faceaccess_manual_gate_simulator';
                                 gate_outcome = 'faceaccess_gate_outcome'; gate_history = 'faceaccess_gate_history'; history_reader = 'faceaccess_history_reader' }
                             if ($BrowserStep) {
-                                & $ActivationPython -B tests/database/administrator_web_acceptance.py $port $admin $BrowserStep
+                                $browserSteps = if ($BrowserRegressions) { @(71, 66, 67, 68, 69, 70) } else { @($BrowserStep) }
+                                foreach ($checkpoint in $browserSteps) {
+                                    & $ActivationPython -B tests/database/administrator_web_acceptance.py $port $admin $checkpoint
+                                    if ($LASTEXITCODE -ne 0) { throw "Browser acceptance failed at Step $checkpoint." }
+                                }
                             } else {
                                 & $ActivationPython -B tests/database/gate_history_acceptance.py $port $admin $PostgresBin
                             }

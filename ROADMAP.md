@@ -13,7 +13,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 | Latest completed step | **Step 68 — Isolated Manual Gate Console and End-to-End Demonstration** (development and isolated testing only) |
 | Overall completion | **67 of 180 steps (37.22%), 113 remaining** |
 | Approved for isolated development | **69 — Isolated User Administration Interface**, **70 — Isolated Facility Administration Interface**, and **71 — Isolated Plans, Subscriptions and Access Permissions Interface** at `0cf868d`. Final management verification is pending. |
-| Next task | Step 71 — Implement and verify Plans, Subscriptions and Access Permissions after the verified Step 70 commit. |
+| Next task | Joint final management verification of the tested Steps 69–71 package. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–68 extend the verified 40-step baseline to 67 completed steps. Individual earlier completions require their own evidence.
 
@@ -327,7 +327,7 @@ Historical Steps 66–68 were permission management, access history and statisti
 |---|---|---|
 | 69 | Isolated User Administration Interface. People search, profiles and lifecycle, existing role assignment and contact channels. | Implemented and passed isolated browser acceptance. Final management verification pending. [Design](docs/DECISIONS.md#step-69-proposed-design) and [test record](tests/database/README.md#step-69-isolated-people-browser-acceptance) |
 | 70 | Isolated Facility Administration Interface. Tenant locations, zones and access points, including safe deactivation. | Implemented and passed isolated browser acceptance. Final management verification pending. [Design](docs/DECISIONS.md#step-70-proposed-design) and [test record](tests/database/README.md#step-70-isolated-facilities-browser-acceptance) |
-| 71 | Isolated Plans, Subscriptions and Access Permissions Interface. Entitlement workflows using the verified People and Facilities selectors. | Design approved. Implementation pending the verified Step 70 commit. [Design and acceptance](docs/DECISIONS.md#step-71-proposed-design) |
+| 71 | Isolated Plans, Subscriptions and Access Permissions Interface. Entitlement workflows using the verified People and Facilities selectors. | Implemented and passed isolated browser acceptance. Final management verification pending. [Design](docs/DECISIONS.md#step-71-proposed-design) and [test record](tests/database/README.md#step-71-isolated-entitlements-browser-acceptance) |
 
 The package advances the historical administration UI work around Steps 121–126. Historical numbering stays intact. Complete and commit each tested step before starting the next, then submit all three for final verification. [Repository workflow](AGENTS.md#verification-and-project-tracking)
 
@@ -441,3 +441,4 @@ The package advances the historical administration UI work around Steps 121–12
 | 2026-12-25 | Management approved isolated completion of Steps 64 and 65 at `1bc650a` and `c02e7a7`. Proposed Steps 66–68 and established the compatible three-step workflow. | 64/180 completed. Three designs await joint approval. |
 | 2026-12-25 | Management approved the three isolated designs at `f42c266`. Verified Step 66 at `b17ad68` and Step 67 at `b8de8c3` before adding and testing the Step 68 simulator console. | Three separate checkpoints submitted for final management approval. 64/180 confirmed. |
 | 2026-12-25 | Management approved isolated completion of Steps 66–68 at `b17ad68`, `b8de8c3` and `66dcad2`. Proposed the next management interface package. | 67/180 completed. Step 69–71 designs await joint approval. |
+| 2026-12-25 | Management approved the three isolated designs at `0cf868d`. Implemented and tested People at `48cc366` and Facilities at `7f427d5` before Entitlements. The final browser bundle passed Steps 66–71 acceptance and regressions. | Three tested checkpoints submitted for joint final management verification. 67/180 confirmed. |
