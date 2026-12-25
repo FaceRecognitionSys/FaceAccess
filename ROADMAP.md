@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 80 — Integrated Isolated FYP Demonstration** (development and isolated testing only) |
 | Overall completion | **79 of 180 steps (43.89%), 101 remaining** |
-| Next task | Joint design approval for Steps 84–86. Resume Step 81 attended preview, contention and permission checks when the operator is available. |
+| Next task | Step 85 — Authenticated software-controller integration. Step 81 attended checks remain pending. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -374,7 +374,7 @@ Historical Steps 81–83 covered similarity search, calibration and unknown-pers
 
 | Step | Proposed deliverable | Design and acceptance |
 |---|---|---|
-| 84 | **Portable Gate Controller State Machine.** Test firmware-side local safety logic using host inputs and in-memory output intents. | [Controller core](docs/DECISIONS.md#step-84-proposed-design--portable-gate-controller-state-machine) |
+| 84 | **Portable Gate Controller State Machine.** Test firmware-side local safety logic using host inputs and in-memory output intents. | Implemented and host-tested. [Evidence](firmware/README.md#step-84-verification) |
 | 85 | **Authenticated Software-Controller Integration.** Exercise an isolated synthetic controller process against the existing command and audit contract. | [Software integration](docs/DECISIONS.md#step-85-proposed-design--authenticated-software-controller-integration) |
 | 86 | **Bench-Readiness Harness and Commissioning Packet.** Provide a reproducible software-only fault run and reviewable criteria for later physical commissioning. | [Bench readiness](docs/DECISIONS.md#step-86-proposed-design--bench-readiness-harness-and-commissioning-packet) |
 
