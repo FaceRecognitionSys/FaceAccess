@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 80 — Integrated Isolated FYP Demonstration** (development and isolated testing only) |
 | Overall completion | **79 of 180 steps (43.89%), 101 remaining** |
-| Next task | Step 81 — Management review of attended webcam evidence and remaining Windows checks. |
+| Next task | Step 81 — Attended Windows Camera preview, contention and permission checks. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -364,7 +364,7 @@ Historical Steps 78–80 covered biometric consent, facial registration and secu
 
 | Step | Proposed deliverable | Design and acceptance |
 |---|---|---|
-| 81 | **Windows Physical Camera Capture.** Verify an available webcam through supervised bounded capture before any real enrollment. | DirectShow capture, cancellation and reopening physically verified. Remaining permission, exclusive-handle and device-disable checks pending. [Evidence](docs/WindowsCameraVerification.md#attended-attempt) |
+| 81 | **Windows Physical Camera Capture.** Verify an available webcam through supervised bounded capture before any real enrollment. | Management accepted capture, cancellation and reopening evidence at `1418215`. Preview, contention and permission checks remain pending. Device disable and restoration require local administrator access. [Evidence](docs/WindowsCameraVerification.md#attended-attempt) |
 | 82 | **Consent-Controlled Real Facial Enrollment and Recognition Pilot.** Validate real capture and recognition locally using consenting volunteers, disposable custody and a separated evaluation protocol. | Automated preparation accepted. Authorized real-face evidence pending. [Protocol](docs/PhysicalBiometricPilot.md) |
 | 83 | **Miniature Gate Architecture and Component Selection.** Review an affordable Windows-compatible tabletop design, part shortlist, power and safety boundaries, and later verification plan. | Architecture provisionally approved. Exact parts and later bench verification pending. [Hardware package](docs/MiniatureGateArchitecture.md) |
 

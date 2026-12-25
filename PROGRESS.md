@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 80 — Integrated Isolated FYP Demonstration** (development and isolated testing only) |
 | Overall progress | **79/180 steps completed (43.89%), 101 remaining** |
-| Next task | **Step 81 — Management review of webcam evidence and remaining Windows checks.** Keep real-face testing gated. |
+| Next task | **Step 81 — Windows Camera preview and contention.** Management accepted the capture evidence at `1418215`. Await the attended preview before testing concurrent access. |
 | Step 81 evidence | DirectShow resolved the pinned build's unavailable Media Foundation backend. Ten repeated 640 × 480 probes passed. Timed cancellation and subsequent reopening passed. Windows Camera preview, permission denial, contention and device-disable checks remain pending. [Attended record](docs/WindowsCameraVerification.md#attended-attempt) |
 | Step 82 evidence | Three focused pilot tests passed. Disposable PostgreSQL 17.12 suites for Steps 58.2–58.3, 59.2 and focused 60.2 passed with synthetic inputs. Real measurements and attended deletion remain pending. [Pilot protocol](docs/PhysicalBiometricPilot.md) |
 | Step 83 evidence | Source-backed tabletop design, interface and power budgets, fault walkthrough and dated Lebanon estimates of $36.79–46.79 before shipping. Windows exposed no attached COM-class device or discoverable ESP-IDF/Arduino CLI. Physical bench work remains pending. [Hardware package](docs/MiniatureGateArchitecture.md) |
@@ -156,7 +156,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Step 81 management review.** Review the successful physical capture, timing, cancellation and reopen evidence and the remaining Windows checks. Step 82 real-face testing requires recorded management, institutional and participant authorization. Step 83 architecture has provisional approval and the separate hardware gates remain open. [Camera evidence](docs/WindowsCameraVerification.md#attended-attempt), [pilot protocol](docs/PhysicalBiometricPilot.md), [hardware package](docs/MiniatureGateArchitecture.md)
+**Exact next task — Step 81 Windows Camera preview and contention.** Observe a blank-target preview and leave the app open for a concurrent bounded probe, then close it and verify recovery. Verify desktop permission denial and restoration separately. Device disable and restoration require a local administrator. Step 82 real-face testing remains gated. [Camera evidence](docs/WindowsCameraVerification.md#attended-attempt), [pilot protocol](docs/PhysicalBiometricPilot.md)
 
 ## Change log
 
@@ -319,3 +319,5 @@ Management accepted Steps 81–82 automated preparation and provisionally approv
 At the attended Step 81 checkpoint, the first confirmed probe returned unavailable. Device status and read-only privacy checks remained enabled. Added bounded diagnostic phases and verified with 36 automated tests. Next action is to review the operator's camera indicator observation and obtain confirmation for one diagnostic retry on a clear target. Step 82 remains gated. Approved progress stays at 79/180.
 
 Found that pinned OpenCV lacked Media Foundation capture support and added backend-aware selection with DirectShow on this host. Attended probes verified 640 × 480 capture, ten repetitions, timeout, timed cancellation and reopening. Submitted the evidence for management review with remaining Windows checks called out. No images were stored and no people were captured. Approved progress stays at 79/180. [Attended record](docs/WindowsCameraVerification.md#attended-attempt)
+
+Management accepted the Step 81 physical capture evidence at `1418215`. The follow-up preflight confirmed `development` matched GitHub, the device status was `OK`, and Windows camera permissions were enabled. The shell has no administrator token. No settings were changed, no new camera probe was run, and no application tests were rerun for this documentation checkpoint. Awaiting the operator's Windows Camera preview before the contention test.
