@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 80 — Integrated Isolated FYP Demonstration** (development and isolated testing only) |
 | Overall completion | **79 of 180 steps (43.89%), 101 remaining** |
-| Next task | Step 86 — Software bench-readiness harness and commissioning packet. Step 81 attended checks remain pending. |
+| Next task | Management verification of the tested Steps 84–86 software-only package. Step 81 attended checks remain pending. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -376,9 +376,9 @@ Historical Steps 81–83 covered similarity search, calibration and unknown-pers
 |---|---|---|
 | 84 | **Portable Gate Controller State Machine.** Test firmware-side local safety logic using host inputs and in-memory output intents. | Implemented and host-tested. [Evidence](firmware/README.md#step-84-verification) |
 | 85 | **Authenticated Software-Controller Integration.** Exercise an isolated synthetic controller process against the existing command and audit contract. | Implemented and passed isolated acceptance. [Evidence](tests/database/README.md#step-85-software-controller-acceptance) |
-| 86 | **Bench-Readiness Harness and Commissioning Packet.** Provide a reproducible software-only fault run and reviewable criteria for later physical commissioning. | [Bench readiness](docs/DECISIONS.md#step-86-proposed-design--bench-readiness-harness-and-commissioning-packet) |
+| 86 | **Bench-Readiness Harness and Commissioning Packet.** Provide a reproducible software-only fault run and reviewable criteria for later physical commissioning. | Clean-checkout bench and demo startup passed. [Evidence](tests/database/README.md#step-86-bench-readiness-acceptance) |
 
-Historical Steps 84–86 covered multiple-face handling, isolated liveness and facial data lifecycle. Active Steps 57, 60 and 52 respectively established the isolated foundations, with real-world testing and release decisions still gated. The new proposed scopes advance historical Steps 135–145 without requiring a physical controller or volunteer session. Steps 84–86 will run in order after joint design approval. Resume the pending Steps 81–83 checks as their prerequisites become available.
+Historical Steps 84–86 covered multiple-face handling, isolated liveness and facial data lifecycle. Active Steps 57, 60 and 52 respectively established the isolated foundations, with real-world testing and release decisions still gated. The approved software scopes advance historical Steps 135–145 without a physical controller or volunteer session. Steps 84–86 passed in order and await final management verification. Resume the pending Steps 81–83 checks as their prerequisites become available.
 
 ## Production release gates
 

@@ -10,8 +10,9 @@
 |---|---|
 | Latest completed step | **Step 80 — Integrated Isolated FYP Demonstration** (development and isolated testing only) |
 | Overall progress | **79/180 steps completed (43.89%), 101 remaining** |
-| Next task | **Step 86 — Software bench-readiness harness and commissioning packet.** Step 81 attended checks remain pending. |
+| Next task | **Management verification of Steps 84–86.** Step 81 attended checks remain pending. |
 | Step 85 evidence | Native host, verified TLS 1.3 and disposable PostgreSQL 17.12 passed the scoped command, replay, fault and history suite. [Evidence](tests/database/README.md#step-85-software-controller-acceptance) |
+| Step 86 evidence | Clean-checkout software bench passed, including the native fault matrix, mutual TLS integration, missing-tool rejection and disposable cleanup. The existing isolated demo passed its protected login and startup smoke check. [Evidence](tests/database/README.md#step-86-bench-readiness-acceptance) |
 | Step 84 evidence | Portable C17 logic compiled with Visual Studio `/W4 /WX` and passed deterministic host tests for timing, position, startup, RESET, STOP, passage, obstacle, fault and offline egress behavior. [Evidence](firmware/README.md#step-84-verification) |
 | Step 81 evidence | DirectShow resolved the pinned build's unavailable Media Foundation backend. Ten repeated 640 × 480 probes passed. Timed cancellation and subsequent reopening passed. Windows Camera preview, permission denial, contention and device-disable checks remain pending. [Attended record](docs/WindowsCameraVerification.md#attended-attempt) |
 | Step 82 evidence | Sign-off packet prepared. Offline preflight accepted a current synthetic manifest and rejected an expired one. Three focused pilot tests passed. Prior disposable database evidence is retained. Real measurements and attended deletion remain pending. [Pilot protocol](docs/PhysicalBiometricPilot.md) |
@@ -158,7 +159,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Step 86 software bench-readiness harness and commissioning packet.** Package the native fault and TLS integration tests and verify cleanup and isolated demo compatibility. Step 81 operator checks and Steps 82–83 physical work remain gated. [Step 86 design](docs/DECISIONS.md#step-86-proposed-design--bench-readiness-harness-and-commissioning-packet)
+**Exact next checkpoint — Management verification of Steps 84–86.** Review the portable controller, mutual TLS integration and clean-checkout bench evidence together. Step 81 attended checks can resume when available. Step 82 requires its approvals before real capture and Step 83 requires separate procurement and bench authorization. [Step 86 evidence](tests/database/README.md#step-86-bench-readiness-acceptance)
 
 ## Change log
 
@@ -335,3 +336,5 @@ Fetched `development` at `9eb2658` with zero divergence and verified the accepte
 Management approved Steps 84–86 at `a166d49` for software-only development. Step 84 passed the strict native Windows build and controller tests. Step 85 is next. Approved progress remains 79/180. [Host evidence](firmware/README.md#step-84-verification)
 
 Step 85 passed the native Windows host, TLS 1.3 and PostgreSQL 17.12 fixture. Seven protected starts and six simulated outcomes reconciled with history, including an intentionally unconsumed receipt. Corrected typed finish validation, stale acknowledgement detection and deadline projection without changing the expiry limit. The disposable cluster was removed. Step 86 is next. Approved progress remains 79/180. [Acceptance evidence](tests/database/README.md#step-85-software-controller-acceptance)
+
+Step 86 passed the clean-checkout bench, missing-compiler and isolated demo startup checks. Corrected Windows path normalization in the build cleanup guard and verified automatic cleanup on the rerun. The commissioning checklist records all physical measurements as pending. Steps 84–86 are submitted for final management verification. Steps 81–83 remain pending and approved progress stays at 79/180. [Bench evidence](tests/database/README.md#step-86-bench-readiness-acceptance) and [commissioning checklist](docs/MiniatureGateCommissioning.md)

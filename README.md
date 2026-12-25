@@ -50,3 +50,5 @@ In the launcher console, `obstacle` and `clear` change the simulator's local sen
 For the repeatable Chrome walkthrough with an injected local WhatsApp outage and database reconciliation, run `pwsh -File ./Start-FaceAccessDemo.ps1 -IsolatedSimulation -Verify` with local Chrome or Edge installed. The test uses the same startup path and removes its disposable environment when finished.
 
 For the separate physical prototype work, see the [attended Windows camera check](docs/WindowsCameraVerification.md), [consent-controlled pilot protocol](docs/PhysicalBiometricPilot.md), and [miniature gate architecture](docs/MiniatureGateArchitecture.md). Keep the synthetic launcher as the default. The real-face pilot needs independent authorization before capture.
+
+For the software-only controller fault matrix and optional mutual TLS integration, run `pwsh -File ./Test-FaceAccessBench.ps1 -Integration`. See the [bench prerequisites](firmware/README.md#step-86-software-bench) and [physical commissioning checklist](docs/MiniatureGateCommissioning.md).
