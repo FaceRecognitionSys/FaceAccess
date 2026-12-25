@@ -24,20 +24,25 @@ class WindowsCamera:
     index: int
     name: str
     selection: str = field(repr=False)
+    backend: int = cv2.CAP_MSMF
 
 
 def windows_cameras():
     from cv2_enumerate_cameras import enumerate_cameras
 
-    return tuple(WindowsCamera(item.index, item.name, sha256(item.path.casefold().encode()).hexdigest())
-                 if item.path else WindowsCamera(item.index, item.name, "")
-                 for item in enumerate_cameras(cv2.CAP_MSMF))
+    backend = next((candidate for candidate in (cv2.CAP_MSMF, cv2.CAP_DSHOW)
+                    if cv2.videoio_registry.hasBackend(candidate)), None)
+    if backend is None:
+        return ()
+    return tuple(WindowsCamera(item.index, item.name,
+                 sha256(f"{backend}:{item.path.casefold()}".encode()).hexdigest() if item.path else "", backend)
+                 for item in enumerate_cameras(backend))
 
 
 def select_windows_camera(selection):
     cameras = windows_cameras()
     if len(cameras) != 1 or not cameras[0].selection or cameras[0].selection != selection:
-        raise OSError("Exactly one selected Media Foundation camera is required")
+        raise OSError("Exactly one selected Windows camera is required")
     return cameras[0]
 
 
@@ -63,7 +68,9 @@ class LocalCameraSource:
         started = monotonic()
         self._camera = cv2.VideoCapture()
         try:
-            if not self._camera.open(self._selection.index, cv2.CAP_MSMF) or self._camera.getBackendName() != "MSMF":
+            backend = self._selection.backend
+            if (not self._camera.open(self._selection.index, backend)
+                    or self._camera.getBackendName() != cv2.videoio_registry.getBackendName(backend)):
                 raise OSError("Local camera unavailable")
             self._camera.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
             self._camera.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)

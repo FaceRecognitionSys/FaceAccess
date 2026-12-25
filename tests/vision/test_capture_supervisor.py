@@ -12,13 +12,14 @@ from multiprocessing import active_children, get_context
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 from uuid import uuid4
 
 from backend.activation_crypto import VerificationUnavailable
 from backend.camera_check import sample
 from backend.capture_supervisor import CaptureOutcome, CaptureSupervisor
-from backend.frame_capture import LocalCameraSource, SyntheticChallengeSource, SyntheticFrameSource, WindowsCamera
+from backend.frame_capture import LocalCameraSource, SyntheticChallengeSource, SyntheticFrameSource, WindowsCamera, windows_cameras
 from backend.recognition_pipeline import _PreinitializedCapture
 
 import cv2
@@ -106,9 +107,27 @@ class ObservedChallengeFactory:
 
 
 class CameraAdapterTests(unittest.TestCase):
-    def test_physical_probe_reports_only_timings_and_dimensions(self):
-        from types import SimpleNamespace
+    def test_pinned_build_can_select_directshow_and_bind_it_to_the_handle(self):
+        enumeration = Mock(return_value=[SimpleNamespace(index=0, name="fixture", path="fixture path")])
+        module = SimpleNamespace(enumerate_cameras=enumeration)
+        with (patch.dict("sys.modules", {"cv2_enumerate_cameras": module}),
+              patch("backend.frame_capture.cv2.videoio_registry.hasBackend", side_effect=lambda backend: backend == cv2.CAP_DSHOW),
+              patch("backend.frame_capture.cv2.VideoCapture") as camera):
+            selected, = windows_cameras()
+            self.assertEqual(selected.backend, cv2.CAP_DSHOW)
+            self.assertTrue(all(call.args == (cv2.CAP_DSHOW,) for call in enumeration.call_args_list))
+            handle = camera.return_value
+            handle.getBackendName.return_value = "DSHOW"
+            handle.get.side_effect = (640.0, 480.0)
+            source = LocalCameraSource(selected, enabled=True)
+            try:
+                source.open()
+            finally:
+                source.close()
+            handle.open.assert_called_once_with(0, cv2.CAP_DSHOW)
+            handle.release.assert_called_once()
 
+    def test_physical_probe_reports_only_timings_and_dimensions(self):
         metrics = [-1.0]*7
         frame = blank()
         reads = []
