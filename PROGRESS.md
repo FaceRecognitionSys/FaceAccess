@@ -10,9 +10,11 @@
 |---|---|
 | Latest completed step | **Step 80 — Integrated Isolated FYP Demonstration** (development and isolated testing only) |
 | Overall progress | **79/180 steps completed (43.89%), 101 remaining** |
-| Next task | **Step 83 — Miniature Gate Architecture and Component Selection.** Attended Step 81 verification and Step 82 real participant evidence remain pending. |
+| Next task | **Step 81 — Attended Windows webcam acceptance.** Run the controlled camera check before any approved real-face pilot. The three-step package is submitted for review. |
 | Step 81 evidence | All 32 automated vision checks passed. Windows and Media Foundation both enumerated the webcam without opening it. [Manual verification and blocker](docs/WindowsCameraVerification.md) |
 | Step 82 evidence | Three focused pilot tests passed. Disposable PostgreSQL 17.12 suites for Steps 58.2–58.3, 59.2 and focused 60.2 passed with synthetic inputs. Real measurements and attended deletion remain pending. [Pilot protocol](docs/PhysicalBiometricPilot.md) |
+| Step 83 evidence | Source-backed tabletop design, interface and power budgets, fault walkthrough and dated Lebanon estimates of $36.79–46.79 before shipping. Windows exposed no attached COM-class device or discoverable ESP-IDF/Arduino CLI. Physical bench work remains pending. [Hardware package](docs/MiniatureGateArchitecture.md) |
+| Final Steps 81–83 regressions | Steps 62.1 and 64 passed on disposable PostgreSQL 17.12. `Start-FaceAccessDemo.ps1 -IsolatedSimulation -Smoke` passed with all four protected interfaces and administrator login. The disposable clusters and credentials were removed. [Simulator evidence](docs/MiniatureGateArchitecture.md#fault-review-and-later-bench-stages) |
 | Step 80 evidence | The local launcher `-Verify` and Chrome passed. Access, command, simulated event and notification reports matched the two decisions, two commands, two events and four notification records in PostgreSQL. Local email delivered while WhatsApp handoff responses were unavailable. [Test record](tests/database/README.md#step-80-integrated-isolated-demonstration) |
 | Final Steps 78–80 regressions | The final frontend build and serial browser and local delivery regressions passed for Steps 66–78. The disposable cluster and credentials were removed. [Test record](tests/database/README.md#step-80-integrated-isolated-demonstration) |
 | Step 79 evidence | Disposable startup and relaunch passed with protected administrator login and four verified HTTPS interfaces. Occupied-port and missing-model rejection passed, with verified cleanup. [Test record](tests/database/README.md#step-79-reproducible-local-startup-acceptance) |
@@ -154,7 +156,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Step 83 component selection and safety design.** Use source documentation, local price estimates and a fault-state review. Preserve Step 81 attended verification and Step 82 participant authorization as prerequisites for the real pilot.
+**Exact next task — Step 81 attended Windows camera acceptance.** Use the enumerated camera, a non-person target, and the documented open/read, failure and cleanup checks. Once verified, proceed with Step 82 only after recorded management, institutional and participant authorization. Step 83’s hardware recommendation awaits management review. [Camera runbook](docs/WindowsCameraVerification.md), [pilot protocol](docs/PhysicalBiometricPilot.md), [hardware package](docs/MiniatureGateArchitecture.md)
 
 ## Change log
 
@@ -309,3 +311,5 @@ Management approved isolated completion of Steps 78–80. Verified all three com
 Management approved the conditional Steps 81–83 designs at `6faca7a`. Step 81 added the approved local camera check and documented attended verification. A device was enumerated without opening it. Step 82 isolated preparation proceeds independently while Step 81 physical verification remains pending. Approved progress stays at 79/180.
 
 After Step 81 checkpoint `c8ae5a4`, Step 82 prepared an opt-in local pilot, guarded source selection, trusted text prompts, and an aggregate reporting and deletion protocol. The authorized volunteer run is pending. [Pilot protocol](docs/PhysicalBiometricPilot.md)
+
+After Step 82 checkpoint `8d34c7a`, Step 83 produced a tabletop component recommendation with dated Lebanon pricing, interface and power budgets, independent safety boundaries, and a bench acceptance plan. Reviewed the fault table against the existing simulator design. No components were purchased, connected or energized. The conditional package is submitted for final verification and 79/180 remains approved. [Hardware package](docs/MiniatureGateArchitecture.md)

@@ -48,3 +48,5 @@ In the launcher console, `obstacle` and `clear` change the simulator's local sen
 6. Enter `obstacle` in the launcher console. In **Manual gate console**, select **Demo gate**, review and confirm a simulated CLOSE with a valid reason. Check **Gate events** for the obstacle outcome. Press Enter in the launcher to stop the profile.
 
 For the repeatable Chrome walkthrough with an injected local WhatsApp outage and database reconciliation, run `pwsh -File ./Start-FaceAccessDemo.ps1 -IsolatedSimulation -Verify` with local Chrome or Edge installed. The test uses the same startup path and removes its disposable environment when finished.
+
+For the separate physical prototype work, see the [attended Windows camera check](docs/WindowsCameraVerification.md), [consent-controlled pilot protocol](docs/PhysicalBiometricPilot.md), and [miniature gate architecture](docs/MiniatureGateArchitecture.md). Keep the synthetic launcher as the default. The real-face pilot needs independent authorization before capture.

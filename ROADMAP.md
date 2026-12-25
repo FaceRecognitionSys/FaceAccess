@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 80 — Integrated Isolated FYP Demonstration** (development and isolated testing only) |
 | Overall completion | **79 of 180 steps (43.89%), 101 remaining** |
-| Next task | Step 83 — Miniature Gate Architecture and Component Selection. Physical capture and participant approvals remain pending. |
+| Next task | Step 81 — Attended Windows webcam acceptance. Submit Steps 81–83 preparation and design evidence for management verification. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -366,7 +366,7 @@ Historical Steps 78–80 covered biometric consent, facial registration and secu
 |---|---|---|
 | 81 | **Windows Physical Camera Capture.** Verify an available webcam through supervised bounded capture before any real enrollment. | Adapter and local diagnostic implemented. Attended physical verification pending. [Runbook](docs/WindowsCameraVerification.md) |
 | 82 | **Consent-Controlled Real Facial Enrollment and Recognition Pilot.** Validate real capture and recognition locally using consenting volunteers, disposable custody and a separated evaluation protocol. | Private profile and protocol prepared. Authorized real-face evidence pending. [Protocol](docs/PhysicalBiometricPilot.md) |
-| 83 | **Miniature Gate Architecture and Component Selection.** Review an affordable Windows-compatible tabletop design, part shortlist, power and safety boundaries, and later verification plan. | [Hardware design](docs/DECISIONS.md#step-83-proposed-design) |
+| 83 | **Miniature Gate Architecture and Component Selection.** Review an affordable Windows-compatible tabletop design, part shortlist, power and safety boundaries, and later verification plan. | Architecture and shortlist submitted. Management and later bench verification pending. [Hardware package](docs/MiniatureGateArchitecture.md) |
 
 Historical Steps 81–83 covered similarity search, calibration and unknown-person detection. Search and unknown detection have isolated evidence from Steps 57 and 59. Step 82 advances real-world measurement and preliminary calibration without closing the production gate. Step 81 advances historical camera Step 73 from synthetic to physical capture. Step 83 advances historical component-selection Step 134. Management approved the designs at `6faca7a` subject to physical testing and participant requirements. Physical validation and final management verification retain separate checkpoints. [Repository workflow](AGENTS.md#verification-and-project-tracking)
 
@@ -493,3 +493,5 @@ Management subsequently approved isolated completion of Steps 75–77 at `5ce758
 Management approved all three designs at `18431d1`. Step 78 passed at `040c682` and Step 79 passed at `49a0188`. Step 80 verified the integrated walkthrough and the package is submitted for joint final verification. The approved count remains 76/180.
 
 Management approved isolated completion of Steps 78–80 at `040c682`, `49a0188` and `1506dfd`. Proposed Steps 81–83 for physical camera capture, a consent-controlled recognition pilot and miniature gate component selection. 79/180 confirmed. Joint design approval is pending.
+
+Management approved the conditional designs at `6faca7a`. Step 81 camera preparation is recorded at `c8ae5a4` and Step 82 pilot preparation at `8d34c7a`. Step 83 completed the tabletop architecture, cost and fault review for submission. Attended Step 81 camera verification and Step 82 participant approvals and measurements remain pending. The approved count remains 79/180.
