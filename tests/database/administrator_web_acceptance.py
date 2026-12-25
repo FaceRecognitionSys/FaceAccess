@@ -106,6 +106,10 @@ def run(port, admin, step):
         terminal(port,admin,browser=browser,provide_operator=provide_test_operator,build=FRONTEND/"dist",
                  certificate_pin=certificate_pin)
         return
+    if step == 78:
+        from facial_terminal_acceptance import run as facial_terminal
+        facial_terminal(port,admin,browser=browser,build=FRONTEND/"dist",certificate_pin=certificate_pin)
+        return
     for role in ("manual_gate_simulator","gate_outcome"):
         SERVICE_LOGINS[role] = "fa_step43_"+role
     if step == 68:

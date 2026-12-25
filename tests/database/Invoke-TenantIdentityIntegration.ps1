@@ -56,7 +56,7 @@ param(
     [switch]$ManualGateOnly,
     [switch]$GateOutcomeOnly,
     [switch]$GateHistoryOnly,
-    [ValidateSet(66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77)][int]$BrowserStep,
+    [ValidateSet(66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78)][int]$BrowserStep,
     [switch]$BrowserRegressions
 )
 
@@ -172,8 +172,8 @@ if ($BrowserStep -eq 77 -and $BrowserRegressions -and $ThroughMigration -lt 31) 
 if ($BrowserStep -and -not $GateHistoryOnly) {
     throw 'Browser acceptance uses the isolated migration 0029 harness.'
 }
-if ($BrowserRegressions -and $BrowserStep -notin @(71, 74, 77)) {
-    throw 'Final administration regressions require BrowserStep 71, 74 or 77.'
+if ($BrowserRegressions -and $BrowserStep -notin @(71, 74, 77, 78)) {
+    throw 'Final administration regressions require BrowserStep 71, 74, 77 or 78.'
 }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'

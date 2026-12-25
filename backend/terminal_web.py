@@ -1,20 +1,23 @@
 """Isolated same-origin password terminal with a fixed mutual TLS upstream."""
 
 import json
+import socket
 import ssl
 from contextlib import closing
 from datetime import datetime, timezone
-from http.client import HTTPSConnection
+from http.client import HTTPException, HTTPSConnection
 from threading import Lock
+from typing import Literal
 
 from fastapi import Request
 from fastapi.responses import JSONResponse
-from pydantic import ValidationError
+from pydantic import BaseModel, ConfigDict, ValidationError
 from starlette.concurrency import run_in_threadpool
 
 from .access_decision import AccessDecisionRecord
 from .activation_browser import _denied, protected_auth_app
 from .administrator_web import create_loopback_web
+from .facial_terminal import FacialTerminalRequest, while_connected
 from .terminal_password import TerminalProofRecord, TerminalVerifyRequest
 
 
@@ -59,10 +62,20 @@ class IsolatedTerminal:
             self.slot.release()
 
 
-def create_terminal_web(origin, build, *, terminal_port, device_context):
+class FacialDecision(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    result: Literal["GRANTED", "DENIED"]
+
+
+def create_terminal_web(origin, build, *, terminal_port, device_context, camera_context=None):
     app = create_loopback_web(origin, build, "terminal.html")
     protected = protected_auth_app(origin)
     terminal = IsolatedTerminal(terminal_port, device_context)
+    camera = IsolatedTerminal(terminal_port, camera_context) if camera_context is not None else None
+
+    @app.get("/configuration.json", include_in_schema=False)
+    async def configuration():
+        return {"synthetic_face": camera is not None}
 
     @protected.post("/terminal/check")
     async def check(request: Request):
@@ -81,6 +94,44 @@ def create_terminal_web(origin, build, *, terminal_port, device_context):
             body.clear()
         status, decision = await run_in_threadpool(terminal.check, payload)
         return JSONResponse(decision) if decision is not None else _denied(status)
+
+    if camera is not None:
+        @protected.post("/terminal/face")
+        async def check_face(request: Request):
+            if request.headers.getlist("authorization"):
+                return _denied()
+            try:
+                attempt = await FacialTerminalRequest.read(request)
+            except ValueError:
+                return _denied(422)
+            if not camera.slot.acquire(blocking=False):
+                return _denied(429)
+            upstream = None
+
+            def interrupt():
+                if upstream is not None:
+                    try:
+                        upstream.shutdown(socket.SHUT_RDWR)
+                    except OSError:
+                        pass
+
+            def check(cancel):
+                nonlocal upstream
+                try:
+                    with closing(HTTPSConnection("127.0.0.1", camera.port, context=camera.context, timeout=6)) as connection:
+                        connection.connect()
+                        upstream = connection.sock
+                        if cancel.is_set():
+                            return 503, None
+                        return camera._post(connection, "/device/access/face", {"request_id": str(attempt)}, FacialDecision)
+                except (OSError, ValueError, HTTPException):
+                    return 503, None
+
+            try:
+                status, decision = await while_connected(request, check, interrupt=interrupt)
+                return JSONResponse(decision.model_dump()) if decision is not None else _denied(status)
+            finally:
+                camera.slot.release()
 
     app.mount("/", protected)
     return app

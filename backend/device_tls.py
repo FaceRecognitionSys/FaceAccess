@@ -17,6 +17,7 @@ from uvicorn.protocols.http.h11_impl import H11Protocol
 from .access_decision import AccessDecisionRecord, AccessDecisionRequest
 from .device_management_api import DeviceEnrollmentRequest, DeviceIdentity, DeviceIdentityRequest
 from .device_management_worker import enrollment_digest
+from .facial_terminal import FacialTerminalRequest, while_connected
 from .terminal_password import TerminalProofRecord, TerminalVerifyRequest
 
 _IDENTITY = re.compile(r"urn:faceaccess:device:([1-9][0-9]{0,18}):([1-9][0-9]{0,18})")
@@ -76,7 +77,7 @@ def _denied(status=403):
     return JSONResponse({"status": "denied"}, status_code=status, headers={"Cache-Control": "no-store"})
 
 
-def create_device_app(identity, *, terminal=None, access_decision=None):
+def create_device_app(identity, *, terminal=None, access_decision=None, facial_recognition=None):
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False)
 
     @app.middleware("http")
@@ -137,12 +138,32 @@ def create_device_app(identity, *, terminal=None, access_decision=None):
         async def authorize_access(request: Request):
             return await dispatch(request, access_decision, "access_decision", AccessDecisionRequest, AccessDecisionRecord)
 
+    if facial_recognition is not None:
+        @app.post("/device/access/face")
+        async def authorize_face(request: Request):
+            try:
+                attempt = await FacialTerminalRequest.read(request)
+            except ValueError:
+                return _denied(422)
+
+            def recognize(cancel):
+                return facial_recognition.recognize(request.scope[_PEER], cancel, attempt_id=attempt)
+
+            outcome = (await while_connected(request, recognize)).outcome
+            if outcome in {"GRANTED", "DENIED"}:
+                return JSONResponse({"result": outcome})
+            if outcome in {"UNKNOWN", "AMBIGUOUS", "INCONCLUSIVE", "SUSPECTED_PRESENTATION_ATTACK"}:
+                return _denied()
+            return _denied(429 if outcome == "BUSY" else 503)
+
     return app
 
 
-def create_device_server(identity, *, port, certificate, private_key, client_ca, terminal=None, access_decision=None):
+def create_device_server(identity, *, port, certificate, private_key, client_ca, terminal=None,
+                         access_decision=None, facial_recognition=None):
     """Load only this listener's server key and dedicated client CA trust anchor."""
-    app = create_device_app(identity, terminal=terminal, access_decision=access_decision)
+    app = create_device_app(identity, terminal=terminal, access_decision=access_decision,
+                            facial_recognition=facial_recognition)
     config = uvicorn.Config(app, host="127.0.0.1", port=port, http=DeviceTLSProtocol,
                             ws="none", lifespan="off", proxy_headers=False, access_log=False, timeout_keep_alive=5,
                             limit_concurrency=32)

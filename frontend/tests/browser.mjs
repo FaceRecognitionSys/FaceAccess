@@ -1196,6 +1196,58 @@ async function terminalPassword() {
   console.log("77 passed: Chrome password setup, explicit confirmation, decision-only terminal, lost reply and revocation");
 }
 
+async function facialTerminal() {
+  const {terminal,withdrawn,access_phrase:password}=config.scenario;
+  await page.goto(terminal);
+  const face=page.getByRole("button",{name:"Check synthetic face access"});
+  const status=text=>page.getByRole("status").filter({hasText:text}).waitFor();
+  const measure=async text=>{
+    const start=performance.now();
+    const reply=page.waitForResponse(response=>response.url().endsWith("/terminal/face"));
+    await face.press("Enter");
+    const response=await reply;
+    await status(text).catch(async ()=>{
+      console.error(`78 expected ${text}; response status ${response.status()}; view status ${await page.getByRole("status").textContent()}`);
+      throw new Error("Facial terminal outcome differed");
+    });
+    if(response.ok()) assert.deepEqual(Object.keys(await response.json()),["result"]);
+    return Math.round(performance.now()-start);
+  };
+  if(withdrawn) {
+    await measure("Try your access password.");
+    await page.getByLabel("Username",{exact:true}).fill("face-visitor");
+    await page.getByLabel("Access password",{exact:true}).fill(password);
+    await page.getByRole("button",{name:"Check access",exact:true}).click();
+    await status("Access decision: granted.");
+    return;
+  }
+  const invalid=await page.evaluate(async ()=>{
+    const headers={"Content-Type":"application/json","X-FaceAccess-Activation":"1"};
+    return (await fetch("/terminal/face",{method:"POST",headers,body:JSON.stringify({request_id:crypto.randomUUID(),tenant:1})})).status;
+  });
+  assert.equal(invalid,422);
+  const denied=await measure("Access decision: denied.");
+  const granted=await measure("Access decision: granted.");
+  await measure("Face access could not be verified.");
+  await face.click();
+  const cancel=page.getByRole("button",{name:"Cancel face check"});
+  await cancel.waitFor();
+  await new Promise(resolve=>setTimeout(resolve,650));
+  const competing=await page.evaluate(async ()=>(await fetch("/terminal/face",{method:"POST",
+    headers:{"Content-Type":"application/json","X-FaceAccess-Activation":"1"},
+    body:JSON.stringify({request_id:crypto.randomUUID()})})).status);
+  assert.equal(competing,429);
+  await cancel.click();
+  await status("Face check cancelled.");
+  assert.equal(await face.isDisabled(),true);
+  await new Promise(resolve=>setTimeout(resolve,650));
+  await page.getByRole("button",{name:"Start a new request"}).click();
+  const timedOut=await measure("Face access is unavailable.");
+  assert.ok(timedOut>=4500 && timedOut<8000);
+  assert.deepEqual(await page.evaluate(()=>[Object.keys(localStorage),Object.keys(sessionStorage),document.cookie]),[[],[],""]);
+  console.log(`78 Chrome timings ms: denied ${denied}, granted ${granted}, timeout ${timedOut}`);
+}
+
 try {
   if (config.step === 66) {
     await authentication();
@@ -1212,6 +1264,7 @@ try {
   else if (config.step === 74) await biometrics();
   else if (config.step === 75) await notifications();
   else if (config.step === 77) await terminalPassword();
+  else if (config.step === 78) await facialTerminal();
   else throw new Error("Unknown checkpoint");
 } catch (error) {
   // Avoid test runner diagnostics that reproduce passwords, tokens or browser messages.

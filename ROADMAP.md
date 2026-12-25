@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 77 — Alternative Password Authentication Interfaces** (development and isolated testing only) |
 | Overall completion | **76 of 180 steps (42.22%), 104 remaining** |
-| Next task | Joint management design approval of Steps 78–80, followed by Step 78 if approved. |
+| Next task | Step 79 — Reproducible Local FYP Startup. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–77 extend the verified 40-step baseline to 76 completed steps. Individual earlier completions require their own evidence.
 
@@ -354,11 +354,11 @@ Historical Steps 75–77 covered alignment, image quality and embedding generati
 
 | Step | Proposed isolated deliverable | Design and acceptance |
 |---|---|---|
-| 78 | **Isolated Facial Recognition Terminal.** Decision-only synthetic face authentication over verified device transport with password fallback. | [Design and acceptance](docs/DECISIONS.md#step-78-proposed-design) |
+| 78 | **Isolated Facial Recognition Terminal.** Decision-only synthetic face authentication over verified device transport with password fallback. | Implemented and tested. [Evidence](tests/database/README.md#step-78-facial-terminal-acceptance) |
 | 79 | **Reproducible Local FYP Startup.** Documented PowerShell launch and teardown for the protected browser interfaces, disposable database, simulation and local notification fixtures. | [Design and acceptance](docs/DECISIONS.md#step-79-proposed-design) |
 | 80 | **Integrated Isolated FYP Demonstration.** Run the browser-to-simulator and history workflow from the documented startup path with synthetic identities. | [Design and acceptance](docs/DECISIONS.md#step-80-proposed-design) |
 
-Historical Steps 78–80 covered biometric consent, facial registration and secure embedding storage. The isolated versions are already delivered in active Steps 52, 58 and 74. The proposed batch advances historical terminal Step 130 and demonstration Step 179. Reproducible startup builds on the historical development setup and gives Step 80 a clean-checkout entry point. Production deployment remains gated. Joint design approval is pending. After approval, finish, verify and commit each step in order before starting the next. [Repository workflow](AGENTS.md#verification-and-project-tracking)
+Historical Steps 78–80 covered biometric consent, facial registration and secure embedding storage. The isolated versions are already delivered in active Steps 52, 58 and 74. This batch advances historical terminal Step 130 and demonstration Step 179. Reproducible startup builds on the historical development setup and gives Step 80 a clean-checkout entry point. Management approved the isolated designs at `18431d1`. Final completion approval remains pending. Finish, verify and commit each step in order. [Repository workflow](AGENTS.md#verification-and-project-tracking)
 
 ## Production release gates
 

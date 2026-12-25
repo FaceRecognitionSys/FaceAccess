@@ -136,7 +136,7 @@ class _RecognitionPipeline:
         self._reader, self._capture, self._custody = reader, capture, custody
         self._authorization = authorization
 
-    def recognize(self, peer, cancel=None):
+    def recognize(self, peer, cancel=None, *, attempt_id=None):
         if not _RECOGNITION_SLOT.acquire(blocking=False):
             return RecognitionResult("BUSY")
         expires_at = datetime.now(timezone.utc)+timedelta(seconds=_ATTEMPT_SECONDS)
@@ -144,7 +144,7 @@ class _RecognitionPipeline:
         try:
             if not isinstance(peer, DevicePeer):
                 return RecognitionResult("UNAVAILABLE")
-            return self._recognize(peer, deadline, expires_at, cancel)
+            return self._recognize(peer, deadline, expires_at, cancel, attempt_id or uuid4())
         except _Stopped as error:
             return RecognitionResult(error.args[0])
         except Exception:
@@ -152,14 +152,14 @@ class _RecognitionPipeline:
         finally:
             _RECOGNITION_SLOT.release()
 
-    def _recognize(self, peer, deadline, expires_at, cancel):
+    def _recognize(self, peer, deadline, expires_at, cancel, attempt_id):
         verified = dict(organization=peer.organization, device=peer.device, fingerprint=peer.fingerprint,
                         not_before=peer.not_before.isoformat(), expires=peer.expires.isoformat())
         snapshot = self._reader.call("snapshot", deadline, cancel, peer=verified, deadline=deadline)
         if snapshot is None or snapshot["status"] != "READY":
             return RecognitionResult("UNAVAILABLE")
 
-        attempt = uuid4().hex
+        attempt = attempt_id.hex
         binding = sha256(json.dumps((attempt, verified, snapshot["point_id"], snapshot["snapshot"],
                                      HEAD_TURN_POLICY, deadline, expires_at.isoformat()),
                                     separators=(",", ":")).encode()).hexdigest()
