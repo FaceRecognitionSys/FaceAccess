@@ -6,30 +6,33 @@ import os
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from hashlib import sha256
+from threading import Event
 from uuid import UUID
 
 from cryptography import x509
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
-from activation_concurrency import SERVICE_LOGINS, require
+from activation_concurrency import SERVICE_LOGINS, connect, require
 from biometric_management_smoke import rows
 from gate_outcome_acceptance import harness_simulation
 from manual_gate_acceptance import ManualFixture
 from user_management_api_smoke import api_fixture, tls_server
+from backend.activation_crypto import VerificationUnavailable
 from backend.administrator_web import create_administrator_web
 
 
 FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
 
 
-def browser(f, step, *, clients=None, scenario=None):
+def browser(f, step, *, clients=None, scenario=None, enable_console=False):
     services = f.clients if clients is None else clients
 
     def app(origin):
-        return create_administrator_web(origin,FRONTEND / "dist",**services)
+        return create_administrator_web(origin,FRONTEND / "dist",enable_gate_console=enable_console,**services)
 
     with tls_server(app,f.root,export_cert=True) as (origin,certificate):
         key = x509.load_pem_x509_certificate(certificate.encode("ascii")).public_key()
@@ -37,8 +40,11 @@ def browser(f, step, *, clients=None, scenario=None):
         remaining = 30 - time.time() % 30
         if remaining < 8:
             time.sleep(remaining+.1)
+        counter = int(time.time())//30
+        codes = {f.otp.generate_otp(counter+offset) for offset in range(-1,3)}
+        invalid_code = next(f"{value:06d}" for value in range(10) if f"{value:06d}" not in codes)
         data = dict(origin=origin, organization=f.org, foreign=f.foreign.organization_id, password=f.phrase,
-                    code=f.otp.now(), step=step, scenario=scenario or {}, certificate_pin=pin)
+                    code=f.otp.generate_otp(counter), invalid_code=invalid_code, step=step, scenario=scenario or {}, certificate_pin=pin)
         env = {key:value for key,value in os.environ.items() if key not in {"PGPASSFILE","PGPASSWORD"}}
         result = subprocess.run(["node","tests/browser.mjs"],input=json.dumps(data),text=True,env=env,
                                 cwd=FRONTEND,timeout=90)
@@ -50,9 +56,12 @@ def run(port, admin, step):
         with api_fixture(port,admin,login=False) as f:
             browser(f,step)
         return
-    require(step == 67,"Browser checkpoint is unavailable")
     for role in ("manual_gate_simulator","gate_outcome"):
         SERVICE_LOGINS[role] = "fa_step43_"+role
+    if step == 68:
+        gate_console(port,admin)
+        return
+    require(step == 67,"Browser checkpoint is unavailable")
     with api_fixture(port,admin,facilities=True,devices=True,manual_gate=True,gate_history=True,
                      history=True,statistics=True,login=False) as f:
         fixture = provision_reports(f,port,admin)
@@ -104,6 +113,72 @@ def provision_reports(f, port, admin):
         return initial_call(path,status,bearer=bearer,**fields)
     f.call = call
     return ManualFixture(f,port,admin)
+
+
+def gate_console(port, admin):
+    with api_fixture(port,admin,facilities=True,devices=True,manual_gate=True,gate_history=True,login=False) as f:
+        fixture = provision_reports(f,port,admin)
+        original = f.clients["manual_gate"]
+        stop = Event()
+        exercised = []
+
+        class BrowserFailures:
+            lost = False
+
+            def call(self, operation, **fields):
+                if fields.get("reason") == "OPERATOR_SAFETY_CHECK":
+                    with connect(port,admin,"browser68_expiry",autocommit=True) as conn:
+                        conn.execute("""UPDATE faceaccess.auth_session SET created_at=clock_timestamp()-interval '10 minutes',
+                            mfa_verified_at=clock_timestamp()-interval '5 minutes' WHERE organization_id=%s AND session_id=%s""",
+                            (f.org,fields["sid"]))
+                result = original.call(operation,**fields)
+                if fields.get("reason") == "END_OF_SERVICE" and result is not None and not self.lost:
+                    self.lost = True
+                    raise VerificationUnavailable("Synthetic lost reply after commit")
+                return result
+
+        def drive_simulator():
+            advance, model = harness_simulation(port,fixture.controller)
+            with connect(port,admin,"browser68_simulator",autocommit=True) as observer:
+                after = 0
+                while not stop.is_set():
+                    pending = observer.execute("""SELECT gate_command_id,command_id,command_type,reason_code FROM faceaccess.gate_command
+                        WHERE organization_id=%s AND access_point_id=%s AND source='MANUAL' AND status='PENDING'
+                        AND gate_command_id>%s ORDER BY gate_command_id""",(f.org,fixture.point,after)).fetchall()
+                    for command in pending:
+                        after = command["gate_command_id"]
+                        if command["reason_code"] == "SERVICE_ACCESS":
+                            continue
+                        command_id = str(command["command_id"])
+                        require(fixture.invoke(fixture.ack_call({"command_id":command_id})) == "ACKNOWLEDGED",
+                                "Browser command did not reach simulator acknowledgement")
+                        model.obstacle(False)
+                        accepted, results = model.begin(command["command_id"])
+                        require(accepted,"Browser command did not start the isolated simulator")
+                        outcome = results[-1] if results else advance()
+                        require(model.record(outcome) == "COMPLETED","Browser command did not reach a simulated outcome")
+                        exercised.append(command["command_type"])
+                    stop.wait(.015)
+
+        outages = BrowserFailures()
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            pending = executor.submit(drive_simulator)
+            try:
+                browser(f,68,clients=f.clients|{"manual_gate":outages},enable_console=True,
+                        scenario={"point":fixture.point,"other_point":fixture.other_point})
+            finally:
+                stop.set()
+                pending.result(timeout=8)
+        require(outages.lost and exercised == ["OPEN","CLOSE","STOP"],"Browser did not exercise all simulator operations")
+        commands = rows(f,"SELECT command_type,status FROM faceaccess.gate_command WHERE organization_id=%s ORDER BY gate_command_id",f.org)
+        require(commands == [{"command_type":operation,"status":"COMPLETED"} for operation in exercised]
+                + [{"command_type":"OPEN","status":"PENDING"}],"Duplicate or denied browser intent created an unexpected command")
+        events = rows(f,"SELECT event_type,provenance FROM faceaccess.gate_event WHERE organization_id=%s ORDER BY gate_event_id",f.org)
+        require(events == [{"event_type":kind,"provenance":"SIMULATED"} for kind in ("GATE_OPENED","GATE_CLOSED","GATE_STOPPED")],
+                "Browser simulation outcome record differed")
+        require(rows(f,"SELECT count(*) AS n FROM faceaccess.access_log WHERE organization_id=%s",f.org) == [{"n":0}],
+                "Manual console issued an automatic access decision")
+        print("68 passed: browser command intents, exact replay binding and three persisted simulated outcomes",flush=True)
 
 
 if __name__ == "__main__":

@@ -63,6 +63,9 @@ async function authentication() {
   const access = (await (await login).json()).access_token;
   assert.ok(access);
   await shell(page);
+  const feature = await page.evaluate(async () => (await fetch("/configuration.json")).json());
+  assert.deepEqual(feature,{gate_console:false});
+  assert.equal(await page.getByRole("button",{name:"Manual gate console"}).count(),0);
   const initialCookie = await cookie();
   assert.ok(initialCookie.httpOnly && initialCookie.secure && initialCookie.sameSite === "Strict" && initialCookie.path === "/");
   assert.deepEqual(await page.evaluate(() => ({local:{...localStorage},session:{...sessionStorage},cookies:document.cookie,url:location.href})),
@@ -193,6 +196,111 @@ async function dashboard() {
   console.log("67 passed: protected browser reports, matching API totals, pages, provenance, scoped filters and failure states");
 }
 
+async function gateConsole() {
+  await page.goto(config.origin);
+  await signIn(page,config.organization,{code:config.invalid_code});
+  await page.getByRole("status").filter({hasText:"Sign-in was denied"}).waitFor();
+  const login = page.waitForResponse(response => response.url() === endpoint("login"));
+  await signIn(page,config.organization);
+  const access = (await (await login).json()).access_token;
+  await shell(page);
+  await navigateReport("Manual gate console");
+  await page.getByText("Simulation only. Commands cannot move physical hardware.",{exact:true}).waitFor();
+  await page.getByRole("button",{name:"Load access points"}).click();
+  await page.getByLabel("Access point",{exact:true}).selectOption(String(config.scenario.point));
+  const submitPath = "gate-commands/manual";
+  const commandHeaders = {...headers,Authorization:`Bearer ${access}`};
+  const body = {organization:config.organization,request_id:crypto.randomUUID(),access_point_id:config.scenario.point,
+    operation:"OPEN",reason:"AUTHORIZED_VISITOR"};
+  assert.equal(await api(page,submitPath,{...body,organization:config.foreign},commandHeaders),403);
+  assert.equal(await api(page,submitPath,{...body,access_point_id:config.scenario.other_point},commandHeaders),403);
+  assert.equal(await api(page,submitPath,{...body,reason:"SECURE_AREA"},commandHeaders),422);
+  assert.equal(await api(page,"start_gate_simulation",body,commandHeaders),404);
+  assert.equal(await api(page,"finish_gate_simulation",body,commandHeaders),404);
+
+  const posted = [];
+  page.on("request",request => {
+    if (request.url() === endpoint(submitPath) && request.method() === "POST") posted.push(request.postDataJSON());
+  });
+
+  async function review(operation, reason) {
+    await page.getByLabel("Operation",{exact:true}).selectOption(operation);
+    assert.equal(await page.getByRole("button",{name:"Review command"}).isEnabled(),false);
+    await page.getByLabel("Reason",{exact:true}).selectOption(reason);
+    await page.getByRole("button",{name:"Review command"}).click();
+    await page.getByRole("heading",{name:`Confirm simulated ${operation}`,exact:true}).waitFor();
+  }
+
+  async function checkCompletion() {
+    const button = page.getByRole("button",{name:"Check command status"});
+    const expected = page.getByRole("heading",{name:"Completed",exact:true});
+    for (let index=0; index<8 && !(await expected.count()); index++) {
+      await button.click();
+      await page.getByRole("status").filter({hasText:"status updated from history"}).waitFor();
+    }
+    await expected.waitFor();
+    await page.getByText(/Simulated outcome recorded at/).waitFor();
+  }
+
+  await review("OPEN","AUTHORIZED_VISITOR");
+  await page.getByRole("button",{name:"Cancel",exact:true}).click();
+  assert.equal(posted.length,0);
+  await review("OPEN","AUTHORIZED_VISITOR");
+  await page.getByRole("button",{name:"Confirm command",exact:true}).evaluate(button => {button.click();button.click();});
+  await page.getByRole("status").filter({hasText:"Command recorded"}).waitFor();
+  assert.equal(posted.length,1);
+  await checkCompletion();
+  await page.getByRole("button",{name:"New command"}).click();
+
+  await review("CLOSE","END_OF_SERVICE");
+  await page.getByRole("button",{name:"Confirm command",exact:true}).click();
+  await page.getByRole("status").filter({hasText:"Command status is unknown"}).waitFor();
+  assert.equal(posted.length,2);
+  await navigateReport("Gate commands");
+  await navigateReport("Manual gate console");
+  assert.equal(posted.length,2);
+  await page.getByRole("button",{name:"Reconcile original request"}).click();
+  await page.getByRole("status").filter({hasText:"Command recorded"}).waitFor();
+  assert.equal(posted.length,3);
+  assert.deepEqual(posted[1],posted[2]);
+  await checkCompletion();
+  await page.getByRole("button",{name:"New command"}).click();
+
+  await review("STOP","UNEXPECTED_MOVEMENT");
+  await page.getByRole("button",{name:"Confirm command",exact:true}).click();
+  await page.getByRole("status").filter({hasText:"Command recorded"}).waitFor();
+  await checkCompletion();
+  await page.getByRole("button",{name:"New command"}).click();
+
+  await review("OPEN","SERVICE_ACCESS");
+  let releaseTimeout;
+  const pause = new Promise(resolve => {releaseTimeout = resolve;});
+  await page.route("**/admin/gate-commands/manual",async route => {
+    await pause;
+    await route.abort().catch(() => {});
+  },{times:1});
+  await page.getByRole("button",{name:"Confirm command",exact:true}).click();
+  await page.getByRole("status").filter({hasText:"Command status is unknown"}).waitFor();
+  assert.equal(posted.length,5);
+  releaseTimeout();
+  await page.getByRole("button",{name:"Reconcile original request"}).click();
+  await page.getByRole("heading",{name:"Expired before a recorded acknowledgement",exact:true}).waitFor();
+  assert.deepEqual(posted[4],posted[5]);
+  await page.getByRole("button",{name:"New command"}).click();
+
+  await navigateReport("Gate events");
+  await page.getByLabel("Event type",{exact:true}).selectOption("GATE_STOPPED");
+  await loadReport();
+  await page.getByRole("cell",{name:"Gate stopped",exact:true}).waitFor();
+  await page.getByRole("cell",{name:"Simulated",exact:true}).waitFor();
+  await navigateReport("Manual gate console");
+  await review("STOP","OPERATOR_SAFETY_CHECK");
+  await page.getByRole("button",{name:"Confirm command",exact:true}).click();
+  await page.getByRole("status").filter({hasText:"fresh MFA"}).waitFor();
+  assert.equal(posted.length,7);
+  console.log("68 passed: real browser manual OPEN/CLOSE/STOP, simulation-only boundary, timeout reconciliation and expiry");
+}
+
 try {
   if (config.step === 66) {
     await authentication();
@@ -200,7 +308,8 @@ try {
   } else if (config.step === 67) {
     await dashboard();
     if (config.scenario.without_capability) console.log("67 passed: browser denies reports without view_access_logs");
-  } else throw new Error("Unknown checkpoint");
+  } else if (config.step === 68) await gateConsole();
+  else throw new Error("Unknown checkpoint");
 } catch (error) {
   // Avoid test runner diagnostics that reproduce passwords, tokens or browser messages.
   const frame = String(error.stack ?? "").split("\n").find(line => line.includes("browser.mjs:"));

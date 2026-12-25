@@ -4,6 +4,7 @@ import {createRoot} from "react-dom/client";
 import {administrator} from "./session";
 import {HistoryView, StatisticsView} from "./dashboard";
 import type {HistoryKind} from "./dashboard";
+import {GateConsole} from "./gate-console";
 import "./style.css";
 
 function SignIn({organization, pending}: {organization: number | null; pending: boolean}) {
@@ -34,15 +35,25 @@ function SignIn({organization, pending}: {organization: number | null; pending: 
 }
 
 function Workspace({organization}: {organization:number|null}) {
-  const [view,setView] = useState<"overview"|HistoryKind>("overview");
+  const [view,setView] = useState<"overview"|HistoryKind|"console">("overview");
+  const [consoleEnabled,setConsoleEnabled] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch("/configuration.json",{cache:"no-store",signal:controller.signal}).then(async response => {
+      if (response.ok && (await response.json()).gate_console === true && !controller.signal.aborted) setConsoleEnabled(true);
+    }).catch(() => {});
+    return () => controller.abort();
+  },[]);
   const tabs = [["overview","Overview"],["access","Access decisions"],["commands","Gate commands"],["events","Gate events"]] as const;
   return <section className="workspace">
     <h1>Administration</h1>
     <p className="muted">Organization {organization}</p>
     <nav className="workspace-nav" aria-label="Administration sections">
       {tabs.map(([id,label]) => <button key={id} type="button" onClick={() => setView(id)} aria-current={view === id ? "page" : undefined}>{label}</button>)}
+      {consoleEnabled && <button type="button" onClick={() => setView("console")} aria-current={view === "console" ? "page" : undefined}>Manual gate console</button>}
     </nav>
-    {view === "overview" ? <StatisticsView/> : <HistoryView key={view} kind={view}/>}
+    {view === "overview" ? <StatisticsView/> : view !== "console" && <HistoryView key={view} kind={view}/>}
+    {consoleEnabled && <GateConsole active={view === "console"}/>}
   </section>;
 }
 

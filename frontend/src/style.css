@@ -53,3 +53,8 @@ caption { padding: .85rem 1rem; text-align: left; font-weight: 700; }
 td, th { padding: .6rem .9rem; border-bottom: 1px solid #d4e0e7; white-space: nowrap; }
 th { background: #e4eff1; }
 .report > button { justify-self: start; }
+[hidden] { display: none !important; }
+.simulation-note { color: #564214; background: #fff2cc; border-left: 4px solid #88621a; padding: .65rem .8rem; }
+.command-form { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); align-items: end; gap: .85rem; }
+.command-confirm { display: grid; gap: .8rem; overflow-wrap: anywhere; }
+.button-row { display: flex; flex-wrap: wrap; gap: .6rem; }

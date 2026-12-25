@@ -10,10 +10,11 @@
 |---|---|
 | Latest completed step | **Step 65 — Isolated Gate Command and Event History** (development and isolated testing only) |
 | Overall progress | **64/180 steps completed (35.56%), 116 remaining** |
-| Next task | **Step 68 — Isolated Manual Gate Console and End-to-End Demonstration.** |
+| Next task | **Final management verification of Steps 66–68.** |
 | Verification baseline | Fetched GitHub `development` at `f42c266` with zero divergence. Management approved the three browser designs at that commit. |
 | Step 66 evidence | Commit `b17ad68`. [Browser acceptance](tests/database/README.md#step-66-isolated-administration-browser-acceptance) passed in Chrome on disposable PostgreSQL 17.12. |
-| Step 67 evidence | [Dashboard browser acceptance](tests/database/README.md#step-67-isolated-administration-dashboard-acceptance) passed in Chrome on disposable PostgreSQL 17.12. |
+| Step 67 evidence | Commit `b8de8c3`. [Dashboard browser acceptance](tests/database/README.md#step-67-isolated-administration-dashboard-acceptance) passed in Chrome on disposable PostgreSQL 17.12. |
+| Step 68 evidence | [Browser gate console acceptance](tests/database/README.md#step-68-isolated-browser-gate-console-acceptance) on disposable PostgreSQL 17.12. |
 | Step 64 evidence | Commit `1bc650a`. [Isolated gate outcome acceptance](tests/database/README.md#step-64-isolated-gate-outcome-acceptance) passed on disposable PostgreSQL 17.12. |
 | Step 65 evidence | [Isolated gate history acceptance](tests/database/README.md#step-65-isolated-gate-history-acceptance) passed on disposable PostgreSQL 17.12. |
 | Step 63 evidence | [Focused and consolidated isolated acceptance](tests/database/README.md#step-63-isolated-manual-gate-acceptance) passed on disposable PostgreSQL 17.12. |
@@ -135,7 +136,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Step 68 isolated manual gate console and demonstration.** Use the tested browser shell and history views, then submit all three checkpoints for final verification. Physical dispatch, production identity assurance, live biometric authorization and hardware safety acceptance remain separate. [Step 68 design](docs/DECISIONS.md#step-68-proposed-design)
+**Exact next task — Final management verification of Steps 66–68.** Review the three isolated browser checkpoints and their evidence before counting them complete. Physical dispatch, production identity assurance, live biometric authorization and hardware safety acceptance remain separate. [Step 66 evidence](tests/database/README.md#step-66-isolated-administration-browser-acceptance), [Step 67 evidence](tests/database/README.md#step-67-isolated-administration-dashboard-acceptance), [Step 68 evidence](tests/database/README.md#step-68-isolated-browser-gate-console-acceptance)
 
 ## Change log
 
@@ -263,3 +264,4 @@ The approved plan originally estimated 8–13 engineer-days of isolated delivery
 | 2026-12-25 | Fetched development at `c02e7a7` and recorded isolated completion of Steps 64 and 65 using accepted evidence. Reviewed the historical frontend plan and existing protected API composition. Proposed Steps 66–68 and recorded the permanent compatible three-step workflow. Checked documentation consistency and `git diff --check`. No code changed or tests reran. 64/180 confirmed. |
 | 2026-12-25 | Fetched `development` at `f42c266`. Implemented and tested Step 66 on disposable infrastructure. Corrected the test fixture import order and Web Locks return typing. The lockfile install, build and Chrome HTTPS suite passed. Step 67 next. 64/180 confirmed. |
 | 2026-12-25 | Implemented Step 67 after verified Step 66 commit `b17ad68`. Corrected filter label associations and the exact browser selector. Chrome acceptance verified API totals, history pages, simulation provenance, authorization and failure states. Step 68 next. 64/180 confirmed. |
+| 2026-12-25 | Implemented Step 68 after verified Step 67 commit `b8de8c3`. Verified the isolated browser command flow and simulated outcomes with real HTTPS and disposable PostgreSQL. Rechecked the Step 66 and 67 suites on the final browser bundle. Submitted the complete package for final verification. 64/180 confirmed. |

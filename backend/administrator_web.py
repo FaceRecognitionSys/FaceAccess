@@ -21,7 +21,7 @@ _WEB_HEADERS = {
 }
 
 
-def create_administrator_web(origin: str, build: Path, **services):
+def create_administrator_web(origin: str, build: Path, *, enable_gate_console: bool = False, **services):
     """Use independently provisioned private clients. No production route mounts this app."""
     parsed = urlsplit(origin)
     if parsed.scheme != "https" or parsed.hostname != "127.0.0.1" or origin != f"https://{parsed.netloc}":
@@ -29,6 +29,11 @@ def create_administrator_web(origin: str, build: Path, **services):
     entry = build / "index.html"
     if not entry.is_file():
         raise ValueError("Build the administration frontend before starting the isolated app")
+    if enable_gate_console:
+        if any(services.get(name) is None for name in ("manual_gate","gate_history","facility_management")):
+            raise ValueError("The isolated console requires private command, history and facility clients")
+    else:
+        services.pop("manual_gate", None)
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None, redirect_slashes=False)
 
     @app.middleware("http")
@@ -44,6 +49,10 @@ def create_administrator_web(origin: str, build: Path, **services):
     @app.get("/", include_in_schema=False)
     async def index():
         return FileResponse(entry, media_type="text/html")
+
+    @app.get("/configuration.json", include_in_schema=False)
+    async def configuration():
+        return {"gate_console": enable_gate_console}
 
     app.mount("/assets", StaticFiles(directory=build / "assets"))
     app.mount("/", create_administrator_app(origin, **services))
