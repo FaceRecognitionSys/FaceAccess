@@ -50,7 +50,8 @@ param(
     [switch]$FacialRecognitionOnly,
     [switch]$RecognitionPipelineOnly,
     [ValidateSet('acceptance','benchmark','benchmark-1000')][string]$RecognitionConsolidated,
-    [switch]$BiometricAuthorizationOnly
+    [switch]$BiometricAuthorizationOnly,
+    [switch]$BiometricAuthorizationAcceptance
 )
 
 $ErrorActionPreference = 'Stop'
@@ -141,7 +142,8 @@ if ($RecognitionConsolidated -and (-not $FacialRecognitionOnly -or $RecognitionP
     throw 'Recognition acceptance and benchmarking require -FacialRecognitionOnly.'
 }
 if ([bool]$BiometricAuthorizationOnly -ne ($ThroughMigration -eq 25) -or
-    ($BiometricAuthorizationOnly -and $RoleAdministrationAcceptance)) {
+    ($BiometricAuthorizationOnly -and $RoleAdministrationAcceptance) -or
+    ($BiometricAuthorizationAcceptance -and -not $BiometricAuthorizationOnly)) {
     throw 'Migration 0025 requires -BiometricAuthorizationOnly and the isolated administrator harness.'
 }
 if ($focusedSuites.Count -gt 1) {
@@ -699,7 +701,11 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                         device_admin = 'faceaccess_device_admin'; device_identity = 'faceaccess_device_identity';
                         recognition_reader = 'faceaccess_recognition_reader'; biometric_authorization = 'faceaccess_biometric_authorization';
                         access_decision = 'faceaccess_access_decision' }
-                    & $ActivationPython -B tests/database/biometric_authorization_smoke.py $port $admin
+                    if ($BiometricAuthorizationAcceptance) {
+                        & $ActivationPython -B tests/database/biometric_authorization_smoke.py $port $admin $PostgresBin
+                    } else {
+                        & $ActivationPython -B tests/database/biometric_authorization_smoke.py $port $admin
+                    }
                 } elseif ($FacialRecognitionOnly) {
                     New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin'; bio_admin = 'faceaccess_bio_admin';
                         bio_evidence = 'faceaccess_bio_evidence'; bio_consent = 'faceaccess_bio_consent';

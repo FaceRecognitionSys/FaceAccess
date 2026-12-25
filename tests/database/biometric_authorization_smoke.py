@@ -148,7 +148,7 @@ def decisions(f, port, pipeline, camera, key, payload, consent, uid, zone, point
     require(replays == [None] and len(receipts(f)) == 3, "A replay released or recorded another decision")
 
 
-def run(port, admin):
+def run(port, admin, pg_bin=None):
     for role in ("recognition_reader", "biometric_authorization", "access_decision"):
         SERVICE_LOGINS[role] = "fa_step43_" + role
     models = Path(os.environ["FACEACCESS_VISION_MODELS"])
@@ -186,19 +186,24 @@ def run(port, admin):
         require(rows(f, """SELECT count(*) AS n,bool_and(relrowsecurity AND relforcerowsecurity) AS forced
             FROM pg_class WHERE relnamespace='faceaccess'::regnamespace AND relkind='r' AND relname<>'schema_migrations'""")
             == [{"n": 23, "forced": True}], "Existing application tables or forced RLS changed")
+        if pg_bin:
+            from biometric_authorization_acceptance import acceptance
+
+            acceptance(f, port, admin, pg_bin, models, settings, camera, zone, key, payload)
     print("61.1 passed: private live match, exact ACLs, atomic grant/denial and audit, stale/expired/substituted denial, "
           "uncertain commit and replay suppression", flush=True)
 
 
 if __name__ == "__main__":
+    step = "61.2" if len(sys.argv) > 3 else "61.1"
     try:
-        run(int(sys.argv[1]), sys.argv[2])
+        run(int(sys.argv[1]), sys.argv[2], *sys.argv[3:])
     except Exception as error:
         traceback.print_tb(error.__traceback__)
         if isinstance(error, AssertionError):
-            print(f"61.1 assertion failed: {error}", file=sys.stderr)
+            print(f"{step} assertion failed: {error}", file=sys.stderr)
         elif isinstance(error, psycopg.Error):
-            print(f"61.1 database SQLSTATE {error.sqlstate} ({error.diag.constraint_name or 'no constraint'})", file=sys.stderr)
+            print(f"{step} database SQLSTATE {error.sqlstate} ({error.diag.constraint_name or 'no constraint'})", file=sys.stderr)
         else:
-            print(f"61.1 failed: {type(error).__name__}", file=sys.stderr)
+            print(f"{step} failed: {type(error).__name__}", file=sys.stderr)
         sys.exit(1)
