@@ -132,3 +132,25 @@ Each latency pair is **p50 / p95 in milliseconds**. All 100 timed attempts per s
 | 1,000 | 1874.055 | 331.718 | 100 | 0 |
 
 All three groups met the isolated two-second p95 target. The largest p95 was 489.273 ms, compared with 2,586.842 ms in the original run. The 100-template group had the slowest one-off cold readiness at 7.742 s, within the eight-second startup bound. Cold startup is outside the admitted-attempt timings. Isolated measurements leave production calibration and capacity open. [NFR01](../../docs/Requirements.md#3-non-functional-requirements)
+
+## Step 60.2 serial liveness benchmark
+
+Use the Step 59 disposable PostgreSQL benchmark command through 0024 with `-FacialRecognitionOnly -RecognitionConsolidated benchmark`. The private entry point now requires the randomized head-turn challenge. Synthetic frames respond to the trusted prompt without human response time. Use one inference slot, one OpenCV thread and one OpenMP/OpenBLAS thread. The harness uses 10 warm-ups and 100 timed attempts at each size and reports all warm-up and timed outcomes separately. The capture stage includes challenge evaluation, all three frame reads, detection and final-frame inference. Compare that stage against the Step 59 preinitialized capture stage to estimate observed challenge overhead. Differences between runs include machine variation.
+
+The serial run used the same Ryzen 7 5800H Windows 11 host, Python 3.11.9, OpenCV 4.13.0, NumPy 2.2.6, psycopg 3.3.3, PostgreSQL 17.12 and pinned YuNet 2023mar and SFace 2021dec models as the Step 59 baseline.
+
+Each pair is **p50 / p95 in milliseconds**.
+
+| Templates | Snapshot | Challenge, capture and inference | Custody IPC and work | Decrypt and validate | Score | Revalidate | End to end |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 9.420 / 11.750 | 636.851 / 780.962 | 1.714 / 2.199 | 0.201 / 0.276 | 0.177 / 0.238 | 9.977 / 12.128 | 658.440 / 803.404 |
+| 100 | 23.127 / 30.064 | 607.138 / 709.022 | 9.651 / 13.059 | 3.442 / 5.320 | 2.106 / 3.512 | 15.673 / 20.789 | 655.417 / 761.921 |
+| 1,000 | 158.013 / 218.074 | 625.898 / 827.707 | 71.437 / 119.351 | 29.325 / 52.132 | 19.436 / 36.304 | 78.920 / 115.297 | 946.372 / 1235.847 |
+
+| Templates | Cold readiness (ms) | First attempt (ms) | Warm-up matches | Timed matches | Other timed outcomes |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 4517.146 | 687.031 | 10 | 100 | 0 |
+| 100 | 4262.726 | 921.561 | 10 | 100 | 0 |
+| 1,000 | 3843.705 | 1024.155 | 10 | 100 | 0 |
+
+Against the optimized Step 59 baseline, observed added capture-stage p50/p95 was **355.901/391.780 ms**, **406.570/412.017 ms** and **395.335/516.114 ms** at the three sizes. End-to-end p95 rose from 401.892 to 803.404 ms, 345.291 to 761.921 ms and 489.273 to 1235.847 ms. All groups met the isolated two-second NFR01 target. These synthetic timings leave human response time, production capacity, calibration and real-world presentation-attack validation open.

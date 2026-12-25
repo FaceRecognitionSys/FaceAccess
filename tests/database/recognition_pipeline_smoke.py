@@ -6,6 +6,7 @@ import secrets
 import sys
 import time
 import traceback
+from dataclasses import replace
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from pathlib import Path
@@ -14,6 +15,8 @@ from unittest.mock import patch
 from uuid import uuid4
 
 import psycopg
+import cv2
+import numpy as np
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from activation_concurrency import SERVICE_LOGINS, require
@@ -190,11 +193,37 @@ def missing_return():
     return None
 
 
+def blur_baseline():
+    return cv2.GaussianBlur(portrait(), (0, 0), sigmaX=3)
+
+
+def multiple_faces():
+    frame = portrait()
+    return np.concatenate((frame, frame[:, ::-1]), axis=1)
+
+
+def invalid_baseline():
+    return np.zeros((16, 16, 3), dtype=np.uint8)
+
+
+def premature_turn():
+    return turned_portrait("RIGHT")
+
+
+def discontinuous_turn(direction):
+    return np.roll(turned_portrait(direction), 145, axis=1)
+
+
 def challenge_denials(f, models, camera, options, key):
     fixtures = (
         (challenge_frames(turn=static_turn), "INCONCLUSIVE"),
         (challenge_frames(turn=reversed_turn), "SUSPECTED_PRESENTATION_ATTACK"),
         (challenge_frames(recenter=missing_return), "INCONCLUSIVE"),
+        (challenge_frames(baseline=premature_turn), "INCONCLUSIVE"),
+        (challenge_frames(turn=discontinuous_turn), "INCONCLUSIVE"),
+        (challenge_frames(baseline=multiple_faces), "INCONCLUSIVE"),
+        (challenge_frames(baseline=blur_baseline), "INCONCLUSIVE"),
+        (challenge_frames(baseline=invalid_baseline), "INCONCLUSIVE"),
     )
     for frames, outcome in fixtures:
         with isolated_recognition(models, frames, db_options=options, keys={(f.org, "recognition-fixture"): key}) as pipeline:
@@ -227,6 +256,11 @@ def run(port, admin):
         with patch.dict(os.environ):
             os.environ.pop("PGPASSFILE", None)
             with isolated_recognition(models, sources, db_options=options, keys={(f.org, "recognition-fixture"): key}) as pipeline:
+                with patch.object(pipeline._custody, "call") as match:
+                    foreign = replace(camera, organization=f.foreign.organization_id)
+                    require(pipeline.recognize(foreign) == RecognitionResult("UNAVAILABLE")
+                            and not entered.is_set(), "Foreign tenant opened challenge capture")
+                    match.assert_not_called()
                 first = pipeline.recognize(camera)
                 require(first == RecognitionResult("UNKNOWN"),
                         f"Empty set did not revalidate as UNKNOWN ({first.outcome}, capture reached={entered.is_set()})")
@@ -252,6 +286,7 @@ def run(port, admin):
                 "Recognition generated entry decisions or gate commands")
     print("59.2 passed: private synthetic pipeline, all scored outcomes, observed lifecycle revalidation, "
           "single admission, total deadline, cancellation and dependency recovery", flush=True)
+    print("60.2 focused challenge checks passed: invalid sequences and frames suppressed matching custody", flush=True)
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 | Latest completed step | **Step 59 — Tenant-Scoped Facial Recognition** (development and isolated testing only) |
 | Overall completion | **58 of 180 steps (32.22%), 122 remaining** |
 | Next step | **Step 60 — Isolated Liveness and Presentation-Attack Detection** (isolated scope approved) |
-| Next task | Step 60.2 consolidated isolated liveness acceptance and benchmarking. |
+| Next task | Management review of Step 60 isolated completion. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) has been recovered and archived as a historical reference. It is not the active implementation plan: in the original list Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The subsequently approved active scopes and evidence for Steps 42–59 remain authoritative. The verified 40-step baseline plus Steps 42–59 gives 58 completed steps. Do not infer individual earlier step statuses or renumber active steps from the recovered historical titles.
 
@@ -275,8 +275,8 @@ Management approved the isolated scope at `3a41b3b` and the design at `4595282`.
 
 | Substep | Deliverable | Status |
 |---|---|---|
-| 60.1 | Implement the private, per-attempt liveness challenge and fail-closed pipeline integration. | Implemented and tested. [Focused verification](tests/database/README.md#step-601-focused-isolated-head-turn-checks) passed. |
-| 60.2 | Verify behavior and latency in isolation using synthetic cases and the Step 59 benchmark protocol. | Pending. Next task. |
+| 60.1 | Implement the private, per-attempt liveness challenge and fail-closed pipeline integration. | Implemented, tested and approved for isolated development at `b595ef4`. [Focused verification](tests/database/README.md#step-601-focused-isolated-head-turn-checks). |
+| 60.2 | Verify behavior and latency in isolation using synthetic cases and the Step 59 benchmark protocol. | Isolated acceptance and benchmark evidence submitted for management review. [Checks](tests/database/README.md#step-602-consolidated-isolated-acceptance), [timings](tests/vision/README.md#step-602-serial-liveness-benchmark). |
 
 ## Production release gates
 
@@ -374,3 +374,4 @@ Management approved the isolated scope at `3a41b3b` and the design at `4595282`.
 | 2026-12-24 | Management approved isolated Step 59 completion at `4f08c9e`. Proposed isolated liveness and presentation-attack detection for Step 60. | 58/180 completed. Step 60 scope pending. |
 | 2026-12-24 | Management approved isolated Step 60 scope at `3a41b3b`. Documented the active RGB design and the 60.1 implementation and 60.2 verification packages. | Design approval pending. 58/180 completed. |
 | 2026-12-25 | Management approved the design at `4595282`. Implemented the private randomized head-turn challenge and recognition gate in 60.1. | Step 60.2 next. 58/180 completed. |
+| 2026-12-25 | Management approved 60.1 at `b595ef4`. Ran the consolidated isolated checks and measured recognition with liveness against the Step 59 baseline. | Step 60 completion awaits management approval. 58/180 completed. |
