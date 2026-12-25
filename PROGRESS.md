@@ -2,16 +2,16 @@
 
 **Last updated:** 2026-12-25
 
-**Current phase:** Functional application development | **Implementation status:** Administration and synthetic subject browser workflows approved through Step 74 for isolated development and testing | **Production readiness:** Pending.
+**Current phase:** Functional application development | **Implementation status:** Approved through Step 77 for isolated development and testing | **Production readiness:** Pending.
 
 ## Verified roadmap checkpoint
 
 | Item | Status |
 |---|---|
-| Latest completed step | **Step 74 — Isolated Biometric Consent and Facial Enrollment Interfaces** (development and isolated testing only) |
-| Overall progress | **73/180 steps completed (40.56%), 107 remaining** |
-| Next task | **Joint final management verification of Steps 75–77.** Review the three tested checkpoints and the final regression evidence. |
-| Verification baseline | Fetched GitHub `development` at `4c98df7` with zero divergence. Management approved all three isolated designs at that revision. |
+| Latest completed step | **Step 77 — Alternative Password Authentication Interfaces** (development and isolated testing only) |
+| Overall progress | **76/180 steps completed (42.22%), 104 remaining** |
+| Next task | **Joint management design approval of Steps 78–80.** After approval, start Step 78 — Isolated Facial Recognition Terminal. |
+| Verification baseline | Fetched GitHub `development` at `5d5405d` with zero divergence. Management approved isolated completion of Steps 75, 76 and 77 at `5ce7585`, `51472cb` and `5d5405d`, respectively. |
 | Step 75 evidence | Commit `5ce7585`. Independent subject preferences, verified destinations, opt-out and administrator history passed HTTPS and Chrome acceptance on disposable PostgreSQL 17.12. [Test record](tests/database/README.md#step-75-notification-preference-and-history-acceptance) |
 | Step 76 evidence | Commit `51472cb`. Local SMTP and WhatsApp contract fixtures, signed receipts, retries and uncertain handoffs passed. The corrected migration rejects receipts for jobs cancelled before handoff. [Test record](tests/database/README.md#step-76-notification-delivery-acceptance) |
 | Step 77 evidence | Chrome verified independent setup and revocation, TLS 1.3 terminal identity, decision-only authorization without biometric consent, and denial of replay. Focused Steps 53.1 and 54.1 also passed on fresh clusters. [Test record](tests/database/README.md#step-77-terminal-password-browser-acceptance) |
@@ -83,7 +83,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 | Implemented | Migrations 0001–0031, all 23 application tables, forced RLS, isolated facial enrollment, liveness, private biometric authorization, simulated automatic and manual gate commands, simulated outcomes and gate history, restricted onboarding, private activation and device enrollment flows, separate activation and administrator login worker boundaries, and isolated administration routes. Steps 75–77 add notification preferences, history and local delivery plus subject password management and a decision-only terminal browser. |
 | Tested | Initial environment and API as confirmed by the project manager. Disposable PostgreSQL 17.12 migration and privilege suites, isolated activation and consolidated 44.2, 45.2, 46.2 and [47.2](tests/database/README.md#step-472-consolidated-tenant-user-management-api-acceptance) passed. |
 | Approved | The 23-entity architecture, decisions D01–D15 and completion of the [Step 43 specification](docs/Step43ActivationSpecification.md) for development and isolated testing only. Management approved [Step 44 completion](docs/DECISIONS.md#step-44-implementation-design), [Step 45 completion](docs/DECISIONS.md#step-45-implementation-design) and [Step 46 completion](docs/DECISIONS.md#step-46-implementation-design) for isolated development. |
-| Pending | Joint final management verification of Steps 75–77. O01 production liveness, O04 recognition calibration and capacity, O05/O06 custody and retention, O07 subscription semantics, O09 notification provider settings, O02/O10/O11, O14 dispatch revalidation and hardware safety, and deployment policies remain open. |
+| Pending | Joint design approval of Steps 78–80. O01 production liveness, O04 recognition calibration and capacity, O05/O06 custody and retention, O07 subscription semantics, O08 hardware integration, O09 notification provider settings, O02/O10/O11, O14 dispatch revalidation and hardware safety, and deployment policies remain open. |
 | Postponed | Passkeys and persistent pgvector similarity searching. General login/directory lookup, session issuance and recovery deferred from Step 43 by D15. |
 | Pending | External provider assurance and production deployment requirements, including live platform proof and delivery, approved KMS and trusted time, deployed ingress and workload isolation. Production session settings, recovery, future protected mutations and the remaining application and hardware work retain their existing status. [Open decisions](docs/DECISIONS.md#open-decisions). |
 
@@ -148,7 +148,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Joint management verification of Steps 75–77.** Review preferences and history, delivery and receipt handling, and the terminal password browser flow. Keep the completion count at 73/180 until management approves. Production release gates remain open. [Step 75 design](docs/DECISIONS.md#step-75-proposed-design), [Step 76 design](docs/DECISIONS.md#step-76-proposed-design), [Step 77 design](docs/DECISIONS.md#step-77-proposed-design)
+**Exact next task — Joint management design approval of Steps 78–80.** After approval, implement and verify the decision-only synthetic facial terminal in Step 78, then package local startup in Step 79 and run the integrated demonstration in Step 80. Final management verification applies to all three checkpoints. [Step 78 design](docs/DECISIONS.md#step-78-proposed-design), [Step 79 design](docs/DECISIONS.md#step-79-proposed-design), [Step 80 design](docs/DECISIONS.md#step-80-proposed-design)
 
 ## Change log
 
@@ -289,3 +289,5 @@ The approved plan originally estimated 8–13 engineer-days of isolated delivery
 | 2026-12-25 | Management approved Steps 75–77 at `4c98df7`. Step 75 delivered restricted preference, verification and history operations with migration 0030. The frontend build and isolated HTTPS and Chrome suite passed. 73/180 confirmed. Step 76 next. [Evidence](tests/database/README.md#step-75-notification-preference-and-history-acceptance) |
 | 2026-12-25 | After Step 75 commit `5ce7585`, Step 76 passed migration, queue and local provider verification against PostgreSQL 17.12, including signed receipts and uncertainty handling. 73/180 confirmed. Step 77 next. [Evidence](tests/database/README.md#step-76-notification-delivery-acceptance) |
 | 2026-12-25 | After Step 76 checkpoint `51472cb`, Step 77 verified consent-independent password fallback, subject revocation, mutual TLS and a single committed decision despite an uncertain reply. Steps 53.1 and 54.1 passed focused regressions. Three tested checkpoints submitted for joint management verification. 73/180 confirmed. |
+
+Management subsequently approved isolated completion of Steps 75–77. Verified the three commits on `development` and recorded 76/180 completed. Reviewed the current terminal, recognition, simulation and startup boundaries against the archived roadmap and requirements, and checked the documentation diff and design links. The recorded browser and database results are reused evidence. This documentation update ran no application tests. Steps 78–80 await joint design approval.
