@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 80 — Integrated Isolated FYP Demonstration** (development and isolated testing only) |
 | Overall completion | **79 of 180 steps (43.89%), 101 remaining** |
-| Next task | Management verification of the tested Steps 84–86 software-only package. Step 81 attended checks remain pending. |
+| Next task | Final completion approval for Steps 84–86 and joint design approval for Steps 87–89. Step 81 attended checks remain pending. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -379,6 +379,18 @@ Historical Steps 81–83 covered similarity search, calibration and unknown-pers
 | 86 | **Bench-Readiness Harness and Commissioning Packet.** Provide a reproducible software-only fault run and reviewable criteria for later physical commissioning. | Clean-checkout bench and demo startup passed. [Evidence](tests/database/README.md#step-86-bench-readiness-acceptance) |
 
 Historical Steps 84–86 covered multiple-face handling, isolated liveness and facial data lifecycle. Active Steps 57, 60 and 52 respectively established the isolated foundations, with real-world testing and release decisions still gated. The approved software scopes advance historical Steps 135–145 without a physical controller or volunteer session. Steps 84–86 passed in order and await final management verification. Resume the pending Steps 81–83 checks as their prerequisites become available.
+
+Management reviewed Steps 84–86 at `9ecc31c`, `a27c2b7` and `1a7a6c2`. The tested package is submitted for final isolated completion approval. The approved count remains 79/180. [Final approval submission](docs/DECISIONS.md#steps-8486-final-approval-submission)
+
+## Steps 87–89 — Proposed software-only firmware package
+
+| Step | Proposed scope | Acceptance |
+|---|---|---|
+| 87 | **ESP32 Firmware Platform.** Adapt the portable core to separate WROOM and C3 build profiles. | Verify clean Windows builds, pinned tools, distinct GPIO maps, repeat-build hashes and inhibited output. |
+| 88 | **Sensor Monitoring and Safety Interface.** Normalize synthetic obstacle, position and cutoff feedback for the existing core. | Verify timing, lost and conflicting inputs, blocked closure, STOP, deliberate reset and offline release in host tests. |
+| 89 | **Controller Diagnostics and Communication.** Add bounded simulated health reporting and recovery through the existing authenticated software profile. | Verify tenant and device isolation, revocation, replay, simulated event provenance, outage recovery and demo compatibility. |
+
+Active Steps 87–89 advance historical Steps 135–138, 140–141 and 143. Historical Steps 87–89 covered recognition accuracy, performance optimization and AI integration. Keep the existing integration and performance evidence and the separate real-world accuracy and calibration gates. This proposal preserves the historical numbering and 180-step denominator. The package awaits joint design approval. [Designs and detailed acceptance](docs/DECISIONS.md#steps-8789-proposed-software-only-firmware-package), [historical roadmap](docs/roadmap-archive-2026-12-21.md)
 
 ## Production release gates
 

@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 80 — Integrated Isolated FYP Demonstration** (development and isolated testing only) |
 | Overall progress | **79/180 steps completed (43.89%), 101 remaining** |
-| Next task | **Management verification of Steps 84–86.** Step 81 attended checks remain pending. |
+| Next task | **Final completion approval for Steps 84–86 and joint design approval for Steps 87–89.** Step 81 attended checks remain pending. |
 | Step 85 evidence | Native host, verified TLS 1.3 and disposable PostgreSQL 17.12 passed the scoped command, replay, fault and history suite. [Evidence](tests/database/README.md#step-85-software-controller-acceptance) |
 | Step 86 evidence | Clean-checkout software bench passed, including the native fault matrix, mutual TLS integration, missing-tool rejection and disposable cleanup. The existing isolated demo passed its protected login and startup smoke check. [Evidence](tests/database/README.md#step-86-bench-readiness-acceptance) |
 | Step 84 evidence | Portable C17 logic compiled with Visual Studio `/W4 /WX` and passed deterministic host tests for timing, position, startup, RESET, STOP, passage, obstacle, fault and offline egress behavior. [Evidence](firmware/README.md#step-84-verification) |
@@ -159,7 +159,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next checkpoint — Management verification of Steps 84–86.** Review the portable controller, mutual TLS integration and clean-checkout bench evidence together. Step 81 attended checks can resume when available. Step 82 requires its approvals before real capture and Step 83 requires separate procurement and bench authorization. [Step 86 evidence](tests/database/README.md#step-86-bench-readiness-acceptance)
+**Exact next checkpoint — Final completion approval for Steps 84–86 and joint design approval for Steps 87–89.** Following design approval, Step 87 begins with pinning the ESP-IDF build environment and verifying separate WROOM and C3 software builds. Step 81 attended checks can resume when available. Step 82 requires its approvals before real capture and Step 83 requires separate procurement and bench authorization. [Final approval submission and proposed designs](docs/DECISIONS.md#steps-8486-final-approval-submission)
 
 ## Change log
 
@@ -338,3 +338,5 @@ Management approved Steps 84–86 at `a166d49` for software-only development. St
 Step 85 passed the native Windows host, TLS 1.3 and PostgreSQL 17.12 fixture. Seven protected starts and six simulated outcomes reconciled with history, including an intentionally unconsumed receipt. Corrected typed finish validation, stale acknowledgement detection and deadline projection without changing the expiry limit. The disposable cluster was removed. Step 86 is next. Approved progress remains 79/180. [Acceptance evidence](tests/database/README.md#step-85-software-controller-acceptance)
 
 Step 86 passed the clean-checkout bench, missing-compiler and isolated demo startup checks. Corrected Windows path normalization in the build cleanup guard and verified automatic cleanup on the rerun. The commissioning checklist records all physical measurements as pending. Steps 84–86 are submitted for final management verification. Steps 81–83 remain pending and approved progress stays at 79/180. [Bench evidence](tests/database/README.md#step-86-bench-readiness-acceptance) and [commissioning checklist](docs/MiniatureGateCommissioning.md)
+
+Fetched `development` at `1a7a6c2` with zero divergence and verified the three reviewed commits in its history. Submitted Steps 84–86 for final completion approval and proposed Steps 87–89 for joint design approval. Reviewed the existing core, TLS deadline and replay contracts, bench evidence and Espressif board and tooling references. This documentation checkpoint reuses prior test evidence. No new application or firmware test ran. Approved progress remains **79/180 (43.89%), with 101 remaining**. [Proposed package](docs/DECISIONS.md#steps-8789-proposed-software-only-firmware-package)
