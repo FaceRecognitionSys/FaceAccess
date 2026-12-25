@@ -76,7 +76,7 @@ def start_subjects(f, port, identities, *, browser_clients=False):
     return PrivateClient(control), partial(post, f, origin, context), server, setup
 
 
-def start_terminal(f, port, *, access_decision=None, certs=None, verify_wrapper=None, facial_recognition=None):
+def start_terminal(f, port, *, access_decision=None, certs=None, verify_wrapper=None, facial_recognition=None, software_gate=None):
     terminal, pid = start_worker(f.stack, port, "terminal_verify", f.limiter)
     consumer, consumer_pid = start_worker(f.stack, port, "terminal_proof", f.limiter)
     require(pid != consumer_pid, "Proof consumer and verifier shared a workload")
@@ -89,7 +89,7 @@ def start_terminal(f, port, *, access_decision=None, certs=None, verify_wrapper=
     verifier = PrivateClient(terminal)
     server = create_device_server(f.device_identity, port=device_port, certificate=certs.server,
                                   private_key=certs.server_key, client_ca=str(certs.ca_path), terminal=verifier if verify_wrapper is None else verify_wrapper(verifier),
-                                  access_decision=access_decision, facial_recognition=facial_recognition)
+                                  access_decision=access_decision, facial_recognition=facial_recognition, software_gate=software_gate)
     thread = Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
     thread.start()
 

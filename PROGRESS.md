@@ -10,7 +10,8 @@
 |---|---|
 | Latest completed step | **Step 80 — Integrated Isolated FYP Demonstration** (development and isolated testing only) |
 | Overall progress | **79/180 steps completed (43.89%), 101 remaining** |
-| Next task | **Step 85 — Authenticated software-controller integration.** Step 81 attended checks remain pending. |
+| Next task | **Step 86 — Software bench-readiness harness and commissioning packet.** Step 81 attended checks remain pending. |
+| Step 85 evidence | Native host, verified TLS 1.3 and disposable PostgreSQL 17.12 passed the scoped command, replay, fault and history suite. [Evidence](tests/database/README.md#step-85-software-controller-acceptance) |
 | Step 84 evidence | Portable C17 logic compiled with Visual Studio `/W4 /WX` and passed deterministic host tests for timing, position, startup, RESET, STOP, passage, obstacle, fault and offline egress behavior. [Evidence](firmware/README.md#step-84-verification) |
 | Step 81 evidence | DirectShow resolved the pinned build's unavailable Media Foundation backend. Ten repeated 640 × 480 probes passed. Timed cancellation and subsequent reopening passed. Windows Camera preview, permission denial, contention and device-disable checks remain pending. [Attended record](docs/WindowsCameraVerification.md#attended-attempt) |
 | Step 82 evidence | Sign-off packet prepared. Offline preflight accepted a current synthetic manifest and rejected an expired one. Three focused pilot tests passed. Prior disposable database evidence is retained. Real measurements and attended deletion remain pending. [Pilot protocol](docs/PhysicalBiometricPilot.md) |
@@ -157,7 +158,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Step 85 authenticated software-controller integration.** Bind the tested portable core to the existing isolated device trust and gate contracts. Step 81 operator checks and Steps 82–83 physical work remain gated. [Step 85 design](docs/DECISIONS.md#step-85-proposed-design--authenticated-software-controller-integration)
+**Exact next task — Step 86 software bench-readiness harness and commissioning packet.** Package the native fault and TLS integration tests and verify cleanup and isolated demo compatibility. Step 81 operator checks and Steps 82–83 physical work remain gated. [Step 86 design](docs/DECISIONS.md#step-86-proposed-design--bench-readiness-harness-and-commissioning-packet)
 
 ## Change log
 
@@ -332,3 +333,5 @@ Finalized the Step 83 purchase-review list, rechecked public unit prices against
 Fetched `development` at `9eb2658` with zero divergence and verified the accepted Step 82 and Step 83 planning checkpoints. The Windows Camera preview prerequisite was unavailable, so no new capture or settings change took place. Reviewed the simulator, mutual TLS boundary, tabletop design, requirements and historical roadmap. Proposed Steps 84–86 with individual acceptance criteria and checked documentation links and the diff. Reused prior evidence. No application tests ran for this documentation change. Approved progress remains 79/180.
 
 Management approved Steps 84–86 at `a166d49` for software-only development. Step 84 passed the strict native Windows build and controller tests. Step 85 is next. Approved progress remains 79/180. [Host evidence](firmware/README.md#step-84-verification)
+
+Step 85 passed the native Windows host, TLS 1.3 and PostgreSQL 17.12 fixture. Seven protected starts and six simulated outcomes reconciled with history, including an intentionally unconsumed receipt. Corrected typed finish validation, stale acknowledgement detection and deadline projection without changing the expiry limit. The disposable cluster was removed. Step 86 is next. Approved progress remains 79/180. [Acceptance evidence](tests/database/README.md#step-85-software-controller-acceptance)

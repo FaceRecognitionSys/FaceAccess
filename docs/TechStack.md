@@ -17,7 +17,7 @@
 | Initial activation state | One private PostgreSQL infrastructure relation in migration 0009, retaining all 23 application entities. Development and isolated testing only. |
 | Initial activation verifiers | Separate Python workers using pinned argon2-cffi, cryptography AES-256-GCM, PyOTP and Psycopg 3. Production identity, KMS, admission and clock providers remain pending. |
 | Camera | Webcam |
-| Gate Controller | ESP32 (C/C++ with Arduino framework, proposed) |
+| Gate Controller | Portable C17 core verified with Windows MSVC. Isolated software integration uses the existing Python TLS 1.3 listener and PostgreSQL simulator routines. ESP32 board and toolchain validation remain subject to physical bench approval. [Controller profiles](../firmware/README.md) |
 | Notifications | Email (SMTP or transactional API), Meta WhatsApp Business Cloud API |
 | API Testing | Postman |
 | Version Control | Git, GitHub |

@@ -18,6 +18,7 @@ from .access_decision import AccessDecisionRecord, AccessDecisionRequest
 from .device_management_api import DeviceEnrollmentRequest, DeviceIdentity, DeviceIdentityRequest
 from .device_management_worker import enrollment_digest
 from .facial_terminal import FacialTerminalRequest, while_connected
+from .software_gate import GateFinish, GateFinishReceipt, GateStart, GateStartReceipt
 from .terminal_password import TerminalProofRecord, TerminalVerifyRequest
 
 _IDENTITY = re.compile(r"urn:faceaccess:device:([1-9][0-9]{0,18}):([1-9][0-9]{0,18})")
@@ -77,7 +78,7 @@ def _denied(status=403):
     return JSONResponse({"status": "denied"}, status_code=status, headers={"Cache-Control": "no-store"})
 
 
-def create_device_app(identity, *, terminal=None, access_decision=None, facial_recognition=None):
+def create_device_app(identity, *, terminal=None, access_decision=None, facial_recognition=None, software_gate=None):
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False)
 
     @app.middleware("http")
@@ -138,6 +139,15 @@ def create_device_app(identity, *, terminal=None, access_decision=None, facial_r
         async def authorize_access(request: Request):
             return await dispatch(request, access_decision, "access_decision", AccessDecisionRequest, AccessDecisionRecord)
 
+    if software_gate is not None:
+        @app.post("/device/simulation/start")
+        async def start_simulation(request: Request):
+            return await dispatch(request, software_gate, "start", GateStart, GateStartReceipt, max_body=512)
+
+        @app.post("/device/simulation/finish")
+        async def finish_simulation(request: Request):
+            return await dispatch(request, software_gate, "finish", GateFinish, GateFinishReceipt, max_body=512)
+
     if facial_recognition is not None:
         @app.post("/device/access/face")
         async def authorize_face(request: Request):
@@ -160,10 +170,10 @@ def create_device_app(identity, *, terminal=None, access_decision=None, facial_r
 
 
 def create_device_server(identity, *, port, certificate, private_key, client_ca, terminal=None,
-                         access_decision=None, facial_recognition=None):
+                         access_decision=None, facial_recognition=None, software_gate=None):
     """Load only this listener's server key and dedicated client CA trust anchor."""
     app = create_device_app(identity, terminal=terminal, access_decision=access_decision,
-                            facial_recognition=facial_recognition)
+                            facial_recognition=facial_recognition, software_gate=software_gate)
     config = uvicorn.Config(app, host="127.0.0.1", port=port, http=DeviceTLSProtocol,
                             ws="none", lifespan="off", proxy_headers=False, access_log=False, timeout_keep_alive=5,
                             limit_concurrency=32)

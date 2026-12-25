@@ -62,10 +62,14 @@ param(
     [switch]$DemoSmoke,
     [switch]$DemoVerify,
     [int]$DemoAdministratorPort,
-    [string]$PilotApprovalFile
+    [string]$PilotApprovalFile,
+    [string]$SoftwareControllerExecutable
 )
 
 $ErrorActionPreference = 'Stop'
+if ($SoftwareControllerExecutable -and (-not $GateOutcomeOnly -or $ThroughMigration -ne 28)) {
+    throw 'Software controller acceptance requires the disposable gate outcome profile.'
+}
 if ($LocalDemo -and ($ThroughMigration -ne 31 -or -not $GateHistoryOnly -or $BrowserStep)) {
     throw 'The isolated demo requires the complete gate history migration prefix and no browser checkpoint.'
 }
@@ -816,9 +820,14 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                         } elseif ($GateOutcomeOnly) {
                             New-ActivationTestLogins @{ manual_gate = 'faceaccess_manual_gate'; manual_gate_simulator = 'faceaccess_manual_gate_simulator';
                                 gate_outcome = 'faceaccess_gate_outcome' }
-                            & $ActivationPython -B tests/database/gate_outcome_acceptance.py $port $admin $PostgresBin
-                            if ($LASTEXITCODE -ne 0) { throw 'Gate outcome acceptance failed.' }
-                            & $ActivationPython -B tests/database/gate_command_smoke.py $port $admin --outcomes
+                            if ($SoftwareControllerExecutable) {
+                                New-ActivationTestLogins @{ software_gate = 'faceaccess_gate_simulator,faceaccess_manual_gate_simulator,faceaccess_gate_outcome' }
+                                & $ActivationPython -B tests/database/software_controller_acceptance.py $port $admin $SoftwareControllerExecutable
+                            } else {
+                                & $ActivationPython -B tests/database/gate_outcome_acceptance.py $port $admin $PostgresBin
+                                if ($LASTEXITCODE -ne 0) { throw 'Gate outcome acceptance failed.' }
+                                & $ActivationPython -B tests/database/gate_command_smoke.py $port $admin --outcomes
+                            }
                         } elseif ($ManualGateOnly) {
                             New-ActivationTestLogins @{ manual_gate = 'faceaccess_manual_gate'; manual_gate_simulator = 'faceaccess_manual_gate_simulator' }
                             & $ActivationPython -B tests/database/manual_gate_acceptance.py $port $admin $PostgresBin

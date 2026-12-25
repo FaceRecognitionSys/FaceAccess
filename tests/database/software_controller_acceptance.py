@@ -1,0 +1,417 @@
+"""Software-only controller, real device TLS and disposable gate transactions."""
+
+import json
+import multiprocessing as mp
+import os
+import ssl
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+from datetime import datetime
+from http.client import HTTPSConnection
+from pathlib import Path
+from struct import pack
+from time import monotonic_ns, sleep
+from types import SimpleNamespace
+from unittest.mock import patch
+from urllib.parse import urlsplit
+from uuid import UUID, uuid4
+
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+from access_decision_smoke import enrollment
+from activation_concurrency import SERVICE_LOGINS, api, connect, require
+from activation_runtime_integration import process, worker_options
+from administrator_login_acceptance import audit_failure
+from backend.activation_runtime import PrivateClient, serve
+from backend.software_gate import run_software_gate
+from biometric_authorization_acceptance import arguments, call
+from biometric_management_smoke import change, rows
+from device_management_smoke import device_call
+from facial_recognition_smoke import camera_listener, grant_consent
+from gate_command_smoke import command_for, device_peer
+from notification_preferences_acceptance import start
+from permission_management_api_smoke import _UNBOUNDED
+from recognition_pipeline_smoke import insert_template
+from role_administration_smoke import permission_denied
+from terminal_password_smoke import enroll_terminal, post, start_terminal
+from user_management_api_smoke import api_fixture
+
+
+def exchange(http, operation, payload):
+    try:
+        http.request("POST", "/device/simulation/"+operation, json.dumps(payload), {"Content-Type": "application/json"})
+        response = http.getresponse()
+        body = response.read(513)
+        require(len(body) <= 512 and response.headers.get("Cache-Control") == "no-store", "Unbounded simulation response")
+        data = json.loads(body)
+        require(response.status == 200 or data == {"status": "denied"}
+                or (response.status, data) == (404, {"detail": "Not Found"}), "Simulation error exposed private values")
+        return {"http": response.status, "body": data}
+    except OSError:
+        http.close()
+        return {"http": 503, "body": {"status": "denied"}}
+
+
+def request(origin, tls, operation, payload):
+    with closing(HTTPSConnection("127.0.0.1", urlsplit(origin).port, context=tls, timeout=3)) as http:
+        return exchange(http, operation, payload)
+
+
+def run_host(connection, executable, origin, server_cert, client_cert, client_key):
+    """The controller uses its client certificate and an independent native process."""
+    require(not any(variable.startswith("PG") for variable in os.environ), "Controller inherited database configuration")
+    context = ssl.create_default_context(cafile=server_cert)
+    context.minimum_version = context.maximum_version = ssl.TLSVersion.TLSv1_3
+    context.load_cert_chain(client_cert, client_key)
+    with (
+        closing(HTTPSConnection("127.0.0.1", urlsplit(origin).port, context=context, timeout=3)) as http,
+        subprocess.Popen([executable], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, stderr=subprocess.DEVNULL) as core,
+    ):
+        staged = None
+        last_exchange = 0
+
+        def dispatch(operation, **fields):
+            nonlocal staged, last_exchange
+            if operation == "sample":
+                ticks = fields["ticks"]
+                if len(ticks) != 12 or any(type(item) is not int or not 0 <= item < 2**64 for item in ticks):
+                    return None
+                if ticks[9] != 0:
+                    receipt, staged = staged, None
+                    if (receipt is None or receipt[:2] != (fields.get("command_id"), ticks[9])
+                            or monotonic_ns() >= receipt[2]):
+                        return None
+                core.stdin.write(" ".join(map(str, ticks))+"\n")
+                core.stdin.flush()
+                reply = core.stdout.readline(28).split()
+                return [int(item) for item in reply] if len(reply) == 5 else None
+            if operation in {"start", "finish"}:
+                if operation == "start":
+                    staged = None
+                if monotonic_ns()-last_exchange >= 3_000_000_000:
+                    http.close()
+                result = exchange(http, operation, fields)
+                last_exchange = monotonic_ns()
+                if operation == "start" and result["http"] == 200:
+                    expires_ns = result["body"]["deadline_ns"]
+                    if monotonic_ns() >= expires_ns:
+                        return {"http": 403, "body": {"status": "denied"}}
+                    staged = fields["command_id"], {"OPEN": 1, "CLOSE": 2, "STOP": 3}[result["body"]["operation"]], expires_ns
+                return result
+            return None
+
+        try:
+            serve(connection, dispatch, request_limit=1024, response_limit=512)
+        finally:
+            core.stdin.close()
+            try:
+                core.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                core.kill()
+                core.wait()
+
+
+def start_host(f, executable, origin, certificates, paths):
+    # Give the test controller TLS files, executable and nothing from libpq.
+    environment = {key: value for key, value in os.environ.items() if key.startswith("PG")}
+    for key in environment:
+        del os.environ[key]
+    try:
+        local, remote = mp.get_context("spawn").Pipe()
+        try:
+            f.stack.enter_context(process(run_host, (remote, str(executable), origin, certificates.server, *paths)))
+        except BaseException:
+            local.close()
+            raise
+        finally:
+            remote.close()
+        f.stack.callback(local.close)
+        return PrivateClient(local)
+    finally:
+        os.environ.update(environment)
+
+
+def enroll_controller(f, certificates, origin, point):
+    item = change(f, "devices/register", 201, access_point_id=point, device_type="GATE_CONTROLLER", name="Software controller")
+    context, fingerprint, paths = certificates.client(f.org, item["device_id"], include_paths=True)
+    token = change(f, "devices/authorize-enrollment", 201, device_id=item["device_id"],
+                   expected_revision=item["revision"], fingerprint=fingerprint)
+    device_call(f, origin, context, "enroll", 204, {"enrollment_secret": token["enrollment_secret"]})
+    return item["device_id"], context, paths
+
+
+def observed_gate(connection, options):
+    from backend import software_gate
+
+    def observe(link, dispatch, **limits):
+        def operation(**fields):
+            try:
+                return dispatch(**fields)
+            except Exception as error:
+                print(f"85 worker denied ({type(error).__name__}, {getattr(error, 'sqlstate', None)})", flush=True)
+                raise
+
+        serve(link, operation, **limits)
+
+    execute = software_gate._routine
+
+    def trace(database, name, values):
+        result = execute(database, name, values)
+        if name.startswith("acknowledge") and result == "ACKNOWLEDGED":
+            count = database.execute("""SELECT pg_stat_get_xact_tuples_inserted(c.oid)
+                FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+                WHERE n.nspname='faceaccess' AND c.relname='audit_log'""").fetchone()[0]
+            print(f"85 acknowledgement write count: {count}", flush=True)
+        elif name == "start_gate_simulation":
+            print(f"85 start receipt present: {result is not None}", flush=True)
+        return result
+
+    with patch.object(software_gate, "serve", observe), patch.object(software_gate, "_routine", trace):
+        run_software_gate(connection, options)
+
+
+def exercise(port, admin, executable):
+    for role in ("software_gate", "recognition_reader", "biometric_authorization", "terminal_setup", "terminal_evidence",
+                 "terminal_verify", "terminal_proof", "access_decision"):
+        SERVICE_LOGINS[role] = "fa_step43_" + role
+    require(executable.is_file(), "Compiled host controller required")
+    with api_fixture(port, admin, facilities=True, devices=True, permissions=True, manual_gate=True) as f:
+        user, password, _ = enrollment(f, port)
+        uid = user["user_id"]
+        gate_options = worker_options(port, "software_gate", "85")
+        link, worker = start(f, observed_gate, (gate_options,))
+        gate_link = SimpleNamespace(call=link.call)
+        certificates, origin, *_ = start_terminal(f, port, software_gate=gate_link)
+        disabled, disabled_origin, _ = camera_listener(f)
+        site = change(f, "facilities/locations/create", 201, name="Software controller site", address="Synthetic", time_zone="UTC")
+        zone = change(f, "facilities/zones/create", 201, location_id=site["location_id"], name="Zone", description=None)["zone_id"]
+        point, other = (change(f, "facilities/access-points/create", 201, zone_id=zone, name=name, type="GATE")["access_point_id"]
+                        for name in ("Point", "Other point"))
+        controller, tls, paths = enroll_controller(f, certificates, origin, point)
+        _, wrong_point, _ = enroll_controller(f, certificates, origin, other)
+        terminal = enroll_terminal(f, certificates, origin, point)
+        digest = change(f, "access-permissions/create", 201, zone_id=zone, user_id=uid, **_UNBOUNDED)
+        host = start_host(f, executable, origin, certificates, paths)
+        time = 10
+
+        def sample(*, opened=False, closed=False, command=0, command_id=None, reset=False, clear=2, connected=True, egress=False):
+            nonlocal time
+            time += 10
+            result = host.call("sample", ticks=[time, time, clear, 1, int(opened), int(closed), 1, 0,
+                                                int(egress), command, int(connected), int(reset)], command_id=command_id)
+            require(isinstance(result, list) and len(result) == 5, "Controller did not emit a bounded result")
+            return result
+
+        def proof():
+            request_id = str(uuid4())
+            item = post(f, origin, terminal.context, "/device/password/verify",
+                        dict(request_id=request_id, username="access-visitor", password=password), 200)
+            return dict(attempt_id=item["attempt_id"], request_id=request_id)
+
+        def automatic():
+            verified = proof()
+            decision = call(port, "access_decision", "software_gate_password", "authorize_terminal_access_with_simulated_command",
+                (f.org, terminal.id, bytes.fromhex(terminal.fingerprint), datetime.fromisoformat(terminal.until),
+                 UUID(verified["attempt_id"]), UUID(verified["request_id"])))
+            require(decision is not None and decision["result"] == "GRANTED", "Verified password proof did not authorize")
+            command = command_for(f, decision["decision_id"])
+            require(len(command) == 1 and command[0]["authentication_method"] == "PASSWORD", "Missing password command")
+            return str(command[0]["command_id"])
+
+        def manual(operation):
+            reason = {"OPEN": "AUTHORIZED_VISITOR", "CLOSE": "SECURE_AREA", "STOP": "UNEXPECTED_MOVEMENT"}[operation]
+            return change(f, "gate-commands/manual", access_point_id=point, operation=operation, reason=reason)["command_id"]
+
+        def start_command(command, operation):
+            before = monotonic_ns()
+            receipt = host.call("start", command_id=command)
+            if receipt["http"] != 200:
+                states = rows(f, """SELECT status,round(extract(epoch FROM expires_at-clock_timestamp())*1000) AS left_ms,
+                    round(extract(epoch FROM expires_at-requested_at)*1000) AS initial_ms FROM faceaccess.gate_command
+                    WHERE organization_id=%s AND command_id=%s""", f.org, UUID(command))
+                print(f"85 denied {operation}: HTTP {receipt['http']}, elapsed {(monotonic_ns()-before)//1000000} ms, gate state {states}", flush=True)
+            require(receipt["http"] == 200 and receipt["body"]["operation"] == operation,
+                    f"Expected a fresh scoped {operation} start, HTTP {receipt['http']}")
+            return receipt["body"]["start_id"]
+
+        def finish(command, start_id, result, expected):
+            fields = dict(command_id=command, start_id=start_id, event_id=str(uuid4()), result=result)
+            exact = {"http": 200, "body": {"status": expected}}
+            require(host.call("finish", **fields) == exact and host.call("finish", **fields) == exact,
+                    "Exact result or its reconciliation differed")
+            require(host.call("finish", **(fields | {"event_id": str(uuid4())}))["http"] == 403,
+                    "Different outcome correlation was accepted")
+            return fields
+
+        def capture_automatic(issue, method):
+            # Observe the committed command as soon as it is visible. The source and
+            # controller are separate workloads with independent response latency.
+            watermark = rows(f, "SELECT coalesce(max(gate_command_id),0) AS id FROM faceaccess.gate_command WHERE organization_id=%s",
+                             f.org)[0]["id"]
+            with ThreadPoolExecutor(max_workers=1) as executor:
+                source = executor.submit(issue)
+                deadline = monotonic_ns() + 8_000_000_000
+                command_rows = []
+                while monotonic_ns() < deadline:
+                    command_rows = rows(f, """SELECT command_id FROM faceaccess.gate_command WHERE organization_id=%s
+                        AND access_point_id=%s AND gate_command_id>%s AND source='AUTOMATIC'""", f.org, point, watermark)
+                    if command_rows or source.done():
+                        break
+                    sleep(.01)
+                if not command_rows:
+                    source.result()
+                    command_rows = rows(f, """SELECT command_id FROM faceaccess.gate_command WHERE organization_id=%s
+                        AND access_point_id=%s AND gate_command_id>%s AND source='AUTOMATIC'""", f.org, point, watermark)
+                require(len(command_rows) == 1, f"Missing isolated {method} command")
+                command = str(command_rows[0]["command_id"])
+                receipt = start_command(command, "OPEN")
+                require(sample(closed=True, command=1, command_id=command)[1] == 1 and sample(opened=True)[2] == 2,
+                        f"Native {method} OPEN failed")
+                return command, receipt, source.result()
+
+        require(sample(closed=True, reset=True)[:2] == [1, 0], "Physical output was not inhibited after reset")
+        unbound = host.call("sample", ticks=[time, time, 2, 1, 0, 1, 1, 0, 0, 1, 1, 0], command_id=str(uuid4()))
+        require(unbound is None, "A command without a fresh receipt reached the native controller")
+        off_controller = enroll_terminal(f, disabled, disabled_origin, point, "TERMINAL")
+        require(request(disabled_origin, off_controller.context, "start", {"command_id": str(uuid4())})["http"] == 404,
+                "Default device composition exposed the simulation endpoint")
+        permission_denied(port, "software_gate", "SELECT * FROM faceaccess.gate_command")
+        permission_denied(port, "software_gate", "SET ROLE faceaccess_gate_outcome_owner")
+
+        fake_tenant, _ = certificates.client(f.foreign.organization_id, controller)
+        wrong_fingerprint, _ = certificates.client(f.org, controller)
+        require(request(origin, certificates.context(), "start", {"command_id": str(uuid4())})["http"] == 503,
+                "Missing device certificate reached a command")
+        require(host.call("start", command_id=str(uuid4()))["http"] == 403, "Host transport warm-up did not fail closed")
+        command, password_start, authorized = capture_automatic(automatic, "PASSWORD")
+        require(command == authorized, "Password decision and observed command differed")
+        wrong_start = dict(command_id=command, start_id=str(uuid4()), event_id=str(uuid4()), result="OPENED")
+        require(request(origin, tls, "finish", wrong_start)["http"] == 403, "Substituted start correlation was accepted")
+        require(request(origin, wrong_point, "finish", wrong_start | {"start_id": password_start})["http"] == 403,
+                "Foreign controller submitted a simulator outcome")
+        finish(command, password_start, "OPENED", "COMPLETED")
+        require(host.call("start", command_id=command)["http"] == 403, "Terminal command regained a start")
+
+        legacy = proof()
+        with connect(port, SERVICE_LOGINS["access_decision"], "software_gate_legacy") as connection:
+            old = api(connection, "authorize_terminal_access", (f.org, terminal.id, bytes.fromhex(terminal.fingerprint),
+                datetime.fromisoformat(terminal.until), UUID(legacy["attempt_id"]), UUID(legacy["request_id"])))
+        decision = old["authorize_terminal_access"]
+        require(decision["result"] == "GRANTED" and not command_for(f, decision["decision_id"]), "Decision-only password queued a command")
+
+        close = manual("CLOSE")
+        close_start = start_command(close, "CLOSE")
+        require(sample(opened=True, command=2, command_id=close)[1] == 2, "Native close did not start")
+        stop = manual("STOP")
+        stop_start = start_command(stop, "STOP")
+        require(sample(command=3, command_id=stop)[2:4] == [4, 4], "STOP did not interrupt local movement")
+        finish(close, close_start, "STOPPED", "FAILED")
+        finish(stop, stop_start, "STOPPED", "COMPLETED")
+        require(sample(opened=True, reset=True)[0] == 2, "Deliberate reset required endpoint proof")
+        close = manual("CLOSE")
+        close_start = start_command(close, "CLOSE")
+        require(sample(opened=True, clear=1, command=2, command_id=close)[3] == 5, "Blocked closing returned a movement intent")
+        finish(close, close_start, "OBSTACLE", "FAILED")
+
+        require(sample(closed=True, reset=True)[0] == 1, "Synthetic endpoint reset failed")
+        consent = grant_consent(f, port, uid)
+        key = AESGCM.generate_key(bit_length=256)
+        insert_template(f, key, uid, consent, pack("<128f", 1, *([0]*127)))
+        camera_certs, camera_origin, peers = camera_listener(f)
+        camera = device_peer(f, camera_certs, camera_origin, peers, point, "CAMERA")
+        require(host.call("start", command_id=str(uuid4()))["http"] == 403, "Face source warm-up did not fail closed")
+        facial, facial_start, face = capture_automatic(lambda: call(port, "biometric_authorization", "software_gate_face",
+            "authorize_facial_access_with_simulated_command", arguments(port, camera, uid)), "FACE")
+        require(face is not None and face["result"] == "GRANTED", "Trusted synthetic facial handoff was denied")
+        linked = command_for(f, face["decision_id"])
+        require(len(linked) == 1 and str(linked[0]["command_id"]) == facial
+                and (linked[0]["device_id"], linked[0]["origin"], linked[0]["access_point_id"], linked[0]["authentication_method"])
+                == (controller, camera.device, point, "FACE"), "Biometric decision and command binding differed")
+        finish(facial, facial_start, "OPENED", "COMPLETED")
+
+        stale = automatic()
+        require(request(origin, tls, "start", {"command_id": stale, "access_point_id": other})["http"] == 422,
+                "Caller selected an access point")
+        for context in (wrong_point, fake_tenant, wrong_fingerprint, terminal.context):
+            require(request(origin, context, "start", {"command_id": stale})["http"] == 403, "Foreign device started a command")
+        change(f, "access-permissions/suspend", permission_id=digest["permission_id"], expected_updated_at=digest["updated_at"])
+        require(host.call("start", command_id=stale)["http"] == 403, "Stale authorization reached the controller")
+        expired = manual("OPEN")
+        sleep(2.05)
+        require(host.call("start", command_id=expired)["http"] == 403, "Expired command started")
+
+        earlier = manual("OPEN")
+        certificate = x509.load_pem_x509_certificate(Path(paths[0]).read_bytes())
+        with connect(port, SERVICE_LOGINS["software_gate"], "85_lost_ack") as connection:
+            acknowledgement = api(connection, "acknowledge_simulated_manual", (f.org, controller,
+                certificate.fingerprint(hashes.SHA256()), certificate.not_valid_after_utc, UUID(earlier)))
+            require(acknowledgement["acknowledge_simulated_manual"] == "ACKNOWLEDGED", "Missing uncertain acknowledgement fixture")
+        require(host.call("start", command_id=earlier)["http"] == 403, "A previously committed acknowledgement released a start")
+
+        with connect(port, admin, "85_contention") as connection:
+            connection.execute("SELECT pg_advisory_xact_lock(%s::bigint)", (f.org,))
+            require(host.call("start", command_id=earlier)["http"] == 403, "Busy tenant did not reject without queueing")
+
+        worker.terminate()
+        worker.join(5)
+        require(not worker.is_alive(), "Fault injection did not stop the adapter")
+        unavailable = manual("OPEN")
+        require(host.call("start", command_id=unavailable)["http"] == 503, "Worker outage acknowledged a command")
+        require(sample(opened=True, connected=False, egress=True)[1:] == [0, 0, 0, 1],
+                "Worker outage interfered with the independent release indication")
+        replacement_link, _ = start(f, run_software_gate, (gate_options,))
+        gate_link.call = replacement_link.call
+        require(sample(closed=True, reset=True)[0] == 1, "Local position proof failed after outage")
+        require(host.call("start", command_id=str(uuid4()))["http"] == 403, "Fresh worker did not recover fail-closed")
+        resumed = manual("OPEN")
+        resumed_start = start_command(resumed, "OPEN")
+        require(sample(closed=True, command=1, command_id=resumed)[1] == 1 and sample(opened=True)[2] == 2,
+                "A fresh manual OPEN failed after recovery")
+        finish(resumed, resumed_start, "OPENED", "COMPLETED")
+
+        pending = manual("OPEN")
+        with audit_failure(f.observer, "step63_manual_ack"):
+            require(host.call("start", command_id=pending)["http"] == 503, "Failed acknowledgement audit released a start")
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(lambda _: request(origin, tls, "start", {"command_id": pending}), range(2)))
+        successful = [item["body"] for item in results if item["http"] == 200]
+        require(len(successful) == 1, "Competing simulated starts did not produce exactly one receipt")
+        lost = successful[0]["start_id"]
+        replacement = start_host(f, executable, origin, certificates, paths)
+        require(replacement.call("start", command_id=pending)["http"] == 403, "Restart replayed an uncertain start")
+
+        revision = rows(f, "SELECT revision FROM faceaccess.device WHERE organization_id=%s AND device_id=%s", f.org, controller)
+        change(f, "devices/retire", device_id=controller, expected_revision=revision[0]["revision"])
+        device_call(f, origin, tls, "identity", 403, {})
+        require(host.call("finish", command_id=pending, start_id=lost, event_id=str(uuid4()), result="OPENED")["http"] == 403,
+                "Revoked credentials could still report an outcome")
+        evidence = rows(f, """SELECT e.event_type,e.provenance,g.source FROM faceaccess.gate_event e
+            JOIN faceaccess.gate_command g USING (organization_id,gate_command_id) WHERE e.organization_id=%s ORDER BY e.gate_event_id""", f.org)
+        require([(row["event_type"], row["provenance"], row["source"]) for row in evidence] == [
+            ("GATE_OPENED", "SIMULATED", "AUTOMATIC"), ("GATE_STOPPED", "SIMULATED", "MANUAL"),
+            ("GATE_STOPPED", "SIMULATED", "MANUAL"), ("OBSTACLE_DETECTED", "SIMULATED", "MANUAL"),
+            ("GATE_OPENED", "SIMULATED", "AUTOMATIC"), ("GATE_OPENED", "SIMULATED", "MANUAL")],
+            "Gate history did not match exact software outcomes")
+        receipts = rows(f, """SELECT action,count(*) AS n FROM faceaccess.audit_log WHERE organization_id=%s
+            AND action IN ('step64_simulation_start','step64_simulation_result') GROUP BY action""", f.org)
+        require({row["action"]: row["n"] for row in receipts} == {"step64_simulation_start": 7, "step64_simulation_result": 6},
+                "Replay or outage changed durable receipt counts")
+        print("85 passed: native host and real TLS 1.3, automatic face/password and manual commands, isolation, expiry, replay, rollback and recovery", flush=True)
+
+
+if __name__ == "__main__":
+    try:
+        exercise(int(sys.argv[1]), sys.argv[2], Path(sys.argv[3]))
+    except Exception as error:
+        import traceback
+
+        traceback.print_tb(error.__traceback__)
+        if isinstance(error, AssertionError):
+            print(f"85 assertion failed: {error}", file=sys.stderr)
+        else:
+            print(f"85 failed safely ({type(error).__name__})", file=sys.stderr)
+        raise SystemExit(1) from None
