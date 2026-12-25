@@ -2,16 +2,16 @@
 
 **Last updated:** 2026-12-25
 
-**Current phase:** Functional backend development | **Implementation status:** Biometric access authorization approved through Step 61 for isolated development and testing | **Production readiness:** Pending.
+**Current phase:** Functional backend development | **Implementation status:** Automatic gate command management approved through Step 62 for isolated development and testing | **Production readiness:** Pending.
 
 ## Verified roadmap checkpoint
 
 | Item | Status |
 |---|---|
-| Latest completed step | **Step 61 — Isolated Biometric Access Authorization** (development and isolated testing only) |
-| Overall progress | **60/180 steps completed (33.33%), 120 remaining** |
-| Next step | **Step 62 — Isolated Secure Gate Command Management. Consolidated acceptance passed. Final management approval pending.** |
-| Verification baseline | Fetched GitHub `development` at `4a50d90` with zero divergence. Management approved Step 62.1 at that commit for isolated development. |
+| Latest completed step | **Step 62 — Isolated Secure Gate Command Management** (development and isolated testing only) |
+| Overall progress | **61/180 steps completed (33.89%), 119 remaining** |
+| Next step | **Step 63 — Isolated Secure Manual Gate Override. Design approval pending.** |
+| Verification baseline | Fetched GitHub `development` at `81397b9` with zero divergence. Management approved Step 62 isolated completion at that commit. |
 | Step 62.2 evidence | [Consolidated gate command acceptance](tests/database/README.md#step-622-consolidated-isolated-gate-command-acceptance) passed serially on disposable PostgreSQL 17.12. |
 | Step 62.1 evidence | [Focused gate command checks](tests/database/README.md#step-621-isolated-gate-command-checks) passed serially on disposable PostgreSQL 17.12 with isolated mutual TLS. |
 | Step 61.2 evidence | [Serial consolidated biometric authorization](tests/database/README.md#step-612-consolidated-biometric-authorization) passed on disposable PostgreSQL 17.12. |
@@ -65,7 +65,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 | Implemented | Migrations 0001–0026, all 23 application tables, forced RLS, isolated facial enrollment, liveness, private biometric authorization and simulated gate command management, restricted onboarding, private activation and device enrollment flows, separate activation and administrator login worker boundaries, and isolated role, user, facility, plan, subscription and permission management HTTPS routes. |
 | Tested | Initial environment and API as confirmed by the project manager. Disposable PostgreSQL 17.12 migration and privilege suites, isolated activation and consolidated 44.2, 45.2, 46.2 and [47.2](tests/database/README.md#step-472-consolidated-tenant-user-management-api-acceptance) passed. |
 | Approved | The 23-entity architecture, decisions D01–D15 and completion of the [Step 43 specification](docs/Step43ActivationSpecification.md) for development and isolated testing only. Management approved [Step 44 completion](docs/DECISIONS.md#step-44-implementation-design), [Step 45 completion](docs/DECISIONS.md#step-45-implementation-design) and [Step 46 completion](docs/DECISIONS.md#step-46-implementation-design) for isolated development. |
-| Proposed / pending approval | Step 62 isolated completion approval. O01 production liveness, O04 recognition calibration and capacity, production scheduling, O07 subscription semantics, O02/O10/O11, O14 dispatch revalidation and hardware safety, and deployment policies remain open. |
+| Proposed / pending approval | Step 63 manual gate override design. O01 production liveness, O04 recognition calibration and capacity, production scheduling, O07 subscription semantics, O02/O10/O11, O14 dispatch revalidation and hardware safety, and deployment policies remain open. |
 | Postponed | Passkeys and persistent pgvector similarity searching. General login/directory lookup, session issuance and recovery deferred from Step 43 by D15. |
 | Pending | External provider assurance and production deployment requirements, including live platform proof and delivery, approved KMS and trusted time, deployed ingress and workload isolation. Production session settings, recovery, future protected mutations and the remaining application and hardware work retain their existing status. [Open decisions](docs/DECISIONS.md#open-decisions). |
 
@@ -130,7 +130,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Final management verification of Step 62.** Review the consolidated isolated evidence before counting Step 62 as complete. Production custody, deployed capture, liveness assurance, calibration, live biometric authorization, dispatch revalidation and physical gate acceptance remain open. [Acceptance evidence](tests/database/README.md#step-622-consolidated-isolated-gate-command-acceptance)
+**Exact next task — Management review of the Step 63 design.** After approval, deliver the manual gate override implementation, focused and consolidated verification, corrections and documentation as one execution package. Keep production biometric authorization, hardware dispatch and physical safety acceptance separate. [Proposed design](docs/DECISIONS.md#step-63-proposed-design)
 
 ## Change log
 
@@ -250,3 +250,4 @@ The approved plan originally estimated 8–13 engineer-days of isolated delivery
 | 2026-12-25 | Fetched development at `fae5f3a` and recorded Step 61 completion for isolated development and testing. Reviewed the command schema, cancellation routines, device verification and both access-decision transactions. Proposed Step 62 with physical dispatch disabled. Checked documentation consistency and `git diff --check`. Reused Step 61 acceptance evidence and ran no new tests. 60/180 confirmed. |
 | 2026-12-25 | Fetched development at `7d32d12`, recorded conditional Step 62 approval and documented exact expiry before implementing migration 0026. Corrected routine ownership and a device eligibility helper grant found on disposable runs. Final focused run passed both decision-only and simulated-command flows, deadline projections, cancellation and audit rollback. Disposable clusters and credentials were removed. Step 62.2 next. 60/180 confirmed. |
 | 2026-12-25 | Fetched development at `4a50d90`, recorded 62.1 approval and added the management-approved one-package workflow to `AGENTS.md`. The final serial suite passed on disposable PostgreSQL 17.12, including six lifecycle race orderings, command and acknowledgement replay, expiry during a lock wait and recovery. Earlier runs exposed fixture timing and rate-window dependencies, corrected without changing service limits or migrations. The disposable clusters and credentials were removed. Step 62 submitted for final isolated completion approval. 60/180 confirmed. |
+| 2026-12-25 | Fetched development at `81397b9` and recorded Step 62 completion for isolated development and testing. Reviewed FR23, the historical roadmap, live administrator authorization, controller bindings and existing cancellation routines. Proposed Step 63 as one execution package. Checked documentation and `git diff --check`. Reused the accepted Step 62 evidence and ran no new tests. 61/180 confirmed. |

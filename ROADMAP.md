@@ -10,12 +10,12 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 61 — Isolated Biometric Access Authorization** (development and isolated testing only) |
-| Overall completion | **60 of 180 steps (33.33%), 120 remaining** |
-| Next step | **Step 62 — Isolated Secure Gate Command Management** (design approved for isolated development) |
-| Next task | Final management verification of Step 62 isolated completion. |
+| Latest completed step | **Step 62 — Isolated Secure Gate Command Management** (development and isolated testing only) |
+| Overall completion | **61 of 180 steps (33.89%), 119 remaining** |
+| Next step | **Step 63 — Isolated Secure Manual Gate Override** (proposed) |
+| Next task | Management review of the Step 63 design. |
 
-The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–61 extend the verified 40-step baseline to 60 completed steps. Individual earlier completions require their own evidence.
+The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–62 extend the verified 40-step baseline to 61 completed steps. Individual earlier completions require their own evidence.
 
 ## Existing phase summary
 
@@ -294,7 +294,13 @@ Management approved the design at `7d32d12`, conditional on documenting exact ex
 | Substep | Deliverable | Status |
 |---|---|---|
 | 62.1 | Private transactional command creation, cancellation and simulator acknowledgement. | Implemented and tested. Management approved isolated development at `4a50d90`. [Test evidence](tests/database/README.md#step-621-isolated-gate-command-checks) |
-| 62.2 | Consolidated isolated acceptance of revalidation, concurrency, expiry, replay, rollback and compatibility. | Passed. Step 62 submitted for final management verification. [Acceptance evidence](tests/database/README.md#step-622-consolidated-isolated-gate-command-acceptance) |
+| 62.2 | Consolidated isolated acceptance of revalidation, concurrency, expiry, replay, rollback and compatibility. | Passed. Management approved isolated completion at `81397b9`. [Acceptance evidence](tests/database/README.md#step-622-consolidated-isolated-gate-command-acceptance) |
+
+## Step 63 — Isolated Secure Manual Gate Override
+
+Proposed for management design approval. Advance FR23 with capability- and MFA-verified manual `OPEN`, `CLOSE` and `STOP`, an explicit reason, bounded command lifetime and audited simulator acknowledgement. Reuse the operator and controller infrastructure and preserve automatic password and biometric commands. Physical dispatch remains disabled. Historical Step 63 was the access-point management API, delivered in active Step 48. [Proposed design](docs/DECISIONS.md#step-63-proposed-design)
+
+Deliver implementation, focused tests, consolidated acceptance, corrections and documentation as one execution package after design approval. Submit the package for final management verification before counting Step 63 complete. [Repository workflow](AGENTS.md#verification-and-project-tracking)
 
 ## Production release gates
 
@@ -399,3 +405,4 @@ Management approved the design at `7d32d12`, conditional on documenting exact ex
 | 2026-12-25 | Management approved Step 61 isolated completion at `fae5f3a`. Reviewed existing gate command infrastructure and proposed Step 62. | 60/180 completed. Step 62 design approval pending. |
 | 2026-12-25 | Management approved the Step 62 design at `7d32d12` conditional on exact expiry limits. Documented the limits and passed focused 62.1 checks on disposable PostgreSQL 17.12. | 62.2 next. 60/180 completed. |
 | 2026-12-25 | Management approved 62.1 at `4a50d90`. Consolidated isolated acceptance passed. Management established one execution package per future main step after design approval, with existing numbered checkpoints and final verification retained. | Step 62 submitted for final management approval. 60/180 completed. |
+| 2026-12-25 | Management approved Step 62 isolated completion at `81397b9`. Reviewed the existing operator, controller and command boundaries and proposed Step 63 for FR23. | 61/180 completed. Step 63 design approval pending. |
