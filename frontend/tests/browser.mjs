@@ -1093,6 +1093,34 @@ async function biometrics() {
   console.log("74 passed: separate subject sign-in, explicit consent and synthetic capture, redacted metadata, failure reconciliation and removal");
 }
 
+async function notifications() {
+  await page.goto(config.origin);
+  await signIn(page,config.organization);
+  await shell(page);
+  await navigateReport("Notifications");
+  await page.getByRole("button",{name:"Next notifications page"}).click();
+  await page.getByRole("cell",{name:"Cancelled",exact:true}).waitFor();
+  assert.equal(await page.getByRole("table",{name:"Notification delivery"}).getByRole("row").count(),2);
+  await page.getByLabel("Channel",{exact:true}).selectOption("WHATSAPP");
+  await page.getByRole("button",{name:"Search notifications"}).click();
+  await page.getByText("No matching notifications.",{exact:true}).waitFor();
+  assert.equal(await page.getByText("subject@example.invalid",{exact:true}).count(),0);
+  const separate=await browser.newContext({viewport:{width:390,height:820}});
+  const subject=await separate.newPage();
+  await subject.goto(config.scenario.subject_origin);
+  await subject.getByLabel("Subject account").fill("subject");
+  await subject.getByLabel("Subject password").fill(config.scenario.phrase);
+  await subject.getByRole("button",{name:"Sign in as subject"}).click();
+  const option=subject.getByRole("button",{name:"WhatsApp for subscription expired",exact:true});
+  await option.click();
+  await subject.getByRole("button",{name:"Confirm preference"}).click();
+  await subject.getByRole("status").filter({hasText:"Preference saved"}).waitFor();
+  assert.equal(await option.getAttribute("aria-pressed"),"true");
+  assert.deepEqual(await subject.evaluate(()=>[Object.keys(localStorage),Object.keys(sessionStorage),document.cookie]),[[],[],""]);
+  await separate.close();
+  console.log("75 passed: Chrome protected, redacted history and independent subject preference update");
+}
+
 try {
   if (config.step === 66) {
     await authentication();
@@ -1107,6 +1135,7 @@ try {
   else if (config.step === 72) await roles();
   else if (config.step === 73) await devices();
   else if (config.step === 74) await biometrics();
+  else if (config.step === 75) await notifications();
   else throw new Error("Unknown checkpoint");
 } catch (error) {
   // Avoid test runner diagnostics that reproduce passwords, tokens or browser messages.

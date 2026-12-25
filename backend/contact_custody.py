@@ -12,7 +12,7 @@ from .activation_runtime import serve
 _KEY_REFERENCE = re.compile(rb"[A-Za-z0-9._-]{1,64}")
 
 
-def contact_key_provider(connection, key, key_ref):
+def contact_key_provider(connection, key, key_ref, *, open_only=False):
     """Serve one inherited contact channel with a dedicated AES-256 key."""
     reference = key_ref.encode("ascii")
     if len(key) != 32 or _KEY_REFERENCE.fullmatch(reference) is None:
@@ -25,20 +25,20 @@ def contact_key_provider(connection, key, key_ref):
                 or channel not in ("EMAIL", "WHATSAPP")):
             raise VerificationUnavailable("Invalid contact binding")
         aad = f"FA_CONTACT_V1|{org}|{user}|{channel}|".encode("ascii") + reference
-        if operation == "seal":
+        if operation == "seal" and not open_only:
             plaintext = value.encode("ascii")
             if not 0 < len(plaintext) <= 254:
                 raise VerificationUnavailable("Invalid contact length")
             nonce = secrets.token_bytes(12)
             envelope = header + nonce + cipher.encrypt(nonce, plaintext, aad)
             return base64.b64encode(envelope).decode("ascii")
-        if operation == "authenticate":
+        if operation == ("open" if open_only else "authenticate"):
             envelope = base64.b64decode(value, validate=True)
             start = len(header)
             if not envelope.startswith(header) or not start + 28 < len(envelope) <= 1024:
                 raise VerificationUnavailable("Invalid contact envelope")
-            cipher.decrypt(envelope[start:start + 12], envelope[start + 12:], aad)
-            return True
+            plaintext = cipher.decrypt(envelope[start:start + 12], envelope[start + 12:], aad)
+            return plaintext.decode("ascii") if open_only else True
         raise VerificationUnavailable("Contact key operation denied")
 
     serve(connection, dispatch)

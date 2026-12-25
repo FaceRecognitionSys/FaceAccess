@@ -123,7 +123,7 @@ def _cookie(response, token, age):
 def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
                              administration=None, user_management=None, facility_management=None, subscription_management=None,
                              permission_management=None, device_management=None, biometric_management=None, history=None,
-                             access_statistics=None, manual_gate=None, gate_history=None):
+                             access_statistics=None, manual_gate=None, gate_history=None, notification_history=None):
     """Explicit isolated app. Accept browser IPC clients, never the proof channel."""
     app = protected_auth_app(origin)
     tokens = AdminTokens(signing_key)
@@ -317,6 +317,13 @@ def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
             app.add_api_route("/admin/biometrics/" + path,
                               service_route(biometric_management, path, request_model, response_model, status),
                               methods=["POST"], name="admin_biometric_" + path.replace("/", "_"))
+
+    if notification_history is not None:
+        from .notification_preferences import HistoryPage, HistoryRequest
+
+        app.add_api_route("/admin/notifications/list",
+                          service_route(notification_history, "list", HistoryRequest, HistoryPage, 200, max_body=2048),
+                          methods=["POST"], name="admin_notification_history")
 
     if history is not None:
         for path, operation, request_model, response_model in HISTORY_ROUTES:

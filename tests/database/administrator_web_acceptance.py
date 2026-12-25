@@ -92,6 +92,11 @@ def run(port, admin, step):
     if step == 74:
         biometrics(port,admin)
         return
+    if step == 75:
+        from notification_preferences_acceptance import run as notifications
+        notifications(port,admin,browser=browser,provide_operator=provide_test_operator,build=FRONTEND/"dist",
+                      certificate_pin=certificate_pin)
+        return
     for role in ("manual_gate_simulator","gate_outcome"):
         SERVICE_LOGINS[role] = "fa_step43_"+role
     if step == 68:

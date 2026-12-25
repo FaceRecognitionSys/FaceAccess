@@ -27,5 +27,6 @@
   "0026_isolated_gate_commands.sql",
   "0027_isolated_manual_gate_commands.sql",
   "0028_isolated_gate_outcomes.sql",
-  "0029_isolated_gate_history.sql"
+  "0029_isolated_gate_history.sql",
+  "0030_notification_preferences.sql"
 ]

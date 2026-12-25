@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 74 — Isolated Biometric Consent and Facial Enrollment Interfaces** (development and isolated testing only) |
 | Overall completion | **73 of 180 steps (40.56%), 107 remaining** |
-| Next task | Joint design approval for Steps 75–77. Step 75 starts the package after approval. |
+| Next task | Step 76 — Asynchronous Email and WhatsApp Delivery, after the tested Step 75 checkpoint. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–74 extend the verified 40-step baseline to 73 completed steps. Individual earlier completions require their own evidence.
 
@@ -344,9 +344,9 @@ Historical Steps 72–74 covered model provisioning, camera integration and face
 
 | Step | Proposed isolated deliverable | Design and acceptance |
 |---|---|---|
-| 75 | **Notification Preferences and History.** Verified destinations, subject choice per event and channel, opt-out cancellation and protected administrator history. | Pending joint design approval. [Design](docs/DECISIONS.md#step-75-proposed-design) |
-| 76 | **Asynchronous Email and WhatsApp Delivery.** Queue production, local provider fixtures, receipts, retries and recovery across both channels. | Pending joint design approval. [Design](docs/DECISIONS.md#step-76-proposed-design) |
-| 77 | **Alternative Password Authentication Interfaces.** Independently authorized password setup and revocation, plus the isolated terminal password path through a verified device and the existing decision-only service. | Pending joint design approval. [Design](docs/DECISIONS.md#step-77-proposed-design) |
+| 75 | **Notification Preferences and History.** Verified destinations, subject choice per event and channel, opt-out cancellation and protected administrator history. | Implemented and tested. [Evidence](tests/database/README.md#step-75-notification-preference-and-history-acceptance) |
+| 76 | **Asynchronous Email and WhatsApp Delivery.** Queue production, local provider fixtures, receipts, retries and recovery across both channels. | Design approved at `4c98df7`. [Design](docs/DECISIONS.md#step-76-proposed-design) |
+| 77 | **Alternative Password Authentication Interfaces.** Independently authorized password setup and revocation, plus the isolated terminal password path through a verified device and the existing decision-only service. | Design approved at `4c98df7`. [Design](docs/DECISIONS.md#step-77-proposed-design) |
 
 Historical Steps 75–77 covered alignment, image quality and embedding generation, delivered in active Step 57. The proposed scopes advance historical notifications Steps 103–113 and 129 and the password option in Steps 98 and 130. Step 76 builds on Step 75. Step 77 reuses existing subject and terminal boundaries independently of provider availability. Implement, verify and commit each sequentially after joint design approval. [Repository workflow](AGENTS.md#verification-and-project-tracking)
 
@@ -464,3 +464,5 @@ Historical Steps 75–77 covered alignment, image quality and embedding generati
 | 2026-12-25 | Management approved isolated completion of Steps 69–71 at `48cc366`, `7f427d5` and `5cca9b0`. Proposed Steps 72–74 for role, device and biometric interfaces. | 70/180 confirmed. Joint design approval pending. |
 | 2026-12-25 | Management approved the isolated Steps 72–74 designs at `9d84fb3`. Roles passed at `3e4134d` and Devices passed at `78daeab` before Biometrics. The final bundle passed Steps 66–74 Chrome acceptance and regressions. | Three tested checkpoints submitted for joint management verification. 70/180 confirmed. |
 | 2026-12-25 | Management approved isolated completion of Steps 72–74 at `3e4134d`, `78daeab` and `3e85992`. Proposed Steps 75–77 for notification management, channel delivery and password fallback. | 73/180 confirmed. Joint design approval pending. |
+
+| 2026-12-25 | Management approved Steps 75–77 at `4c98df7`. Step 75 passed isolated browser and database acceptance. | Step 76 next. Joint final management verification remains pending. 73/180 confirmed. |

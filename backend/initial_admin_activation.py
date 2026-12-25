@@ -38,6 +38,9 @@ _ROUTINES = {
     "manual_gate": frozenset({"admin_manual_gate_command"}),
     "gate_outcome": frozenset({"start_gate_simulation", "finish_gate_simulation", "record_gate_simulation_observation"}),
     "gate_history": frozenset({"admin_gate_command_history", "admin_gate_event_history"}),
+    "notify_preferences": frozenset({"subject_notification_preferences", "change_notification_preference"}),
+    "notify_verify": frozenset({"notification_destination", "verify_notification_destination"}),
+    "notify_history": frozenset({"admin_notification_history"}),
     "subscription_admin": frozenset({"admin_entitlement_read", "admin_access_plan_change", "admin_subscription_change"}),
     "permission_admin": frozenset({"admin_permission_read", "admin_permission_change"}),
     "device_admin": frozenset({"admin_device_read", "admin_device_change"}),
@@ -113,7 +116,8 @@ class ActivationDatabase:
                     raise ActivationTransactionError("Activation requires a fresh transaction")
                 with conn.transaction():
                     conn.execute("SET TRANSACTION ISOLATION LEVEL READ COMMITTED")
-                    if self.authority in {"history_reader", "manual_gate", "gate_outcome", "gate_history"}:
+                    if self.authority in {"history_reader", "manual_gate", "gate_outcome", "gate_history", "notify_history",
+                                          "notify_preferences", "notify_verify"}:
                         conn.execute("SET LOCAL statement_timeout = '2s'")
                     if self.authority in {"recognition_reader", "biometric_authorization"}:
                         timeout = 2000 if statement_timeout_ms is None else min(2000, statement_timeout_ms)

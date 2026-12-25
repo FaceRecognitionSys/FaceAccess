@@ -46,3 +46,7 @@ See the [approved development specification](../docs/Step43ActivationSpecificati
 - Keep the migration history table as owner-only infrastructure, outside the 23 application tables. Preserve it in backups and avoid manual history edits.
 - Rehearse on a disposable PostgreSQL database with synthetic data and separate provisioning, migration and runtime identities. Review forward application, a second run through the runner, interruption handling and an approved recovery procedure. Verify a backup can be restored before changing a shared environment.
 - Use the [database test plan](../tests/database/README.md) as the implementation acceptance checklist. Policy, provider and production choices remain in the [decision register](../docs/DECISIONS.md).
+
+## 0030 notification preferences and history
+
+Provision `bootstrap/26_notification_preferences_roles.sql` before applying 0030. The migration adds narrow preference, destination verification and history routines to existing tables. The manifest preserves the migration 0001–0029 prefix.

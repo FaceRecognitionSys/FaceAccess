@@ -313,3 +313,7 @@ The existing password and biometric execution roles can invoke their own decisio
 ## 0029 isolated gate history privileges
 
 `faceaccess_gate_history` can execute only the two administrator gate history routines. Its non-login owner uses forced tenant RLS and column-level history projections. It may append only protected gate history read receipts. Those receipts hold an opaque paging reference and query fingerprint, with no credentials or raw event metadata in the responses. The role cannot mutate gate commands or events. [Step 65 contract](../docs/DECISIONS.md#step-65-proposed-design)
+
+## 0030 notification preferences and history
+
+`faceaccess_notify_preferences` executes subject preference reads and revisions, `faceaccess_notify_verify` executes destination snapshot and digest-bound verification, and `faceaccess_notify_history` executes protected administrator history. The non-login owners have scoped column grants and forced tenant RLS. Only the verifier receives the dedicated decrypt-only contact custody channel. Administrator history has no destination, payload or provider credential projection.

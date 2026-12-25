@@ -10,6 +10,7 @@ import {Roles} from "./roles";
 import {Facilities} from "./facilities";
 import {Devices} from "./devices";
 import {Biometrics} from "./biometrics";
+import {NotificationHistory} from "./notification-history";
 import {Entitlements} from "./entitlements";
 import "./style.css";
 
@@ -41,7 +42,7 @@ function SignIn({organization, pending}: {organization: number | null; pending: 
 }
 
 function Workspace({organization}: {organization:number|null}) {
-  const [view,setView] = useState<"overview"|HistoryKind|"console"|"people"|"roles"|"facilities"|"devices"|"entitlements"|"biometrics">("overview");
+  const [view,setView] = useState<"overview"|HistoryKind|"console"|"people"|"roles"|"facilities"|"devices"|"entitlements"|"biometrics"|"notifications">("overview");
   const [consoleEnabled,setConsoleEnabled] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
@@ -51,7 +52,7 @@ function Workspace({organization}: {organization:number|null}) {
     return () => controller.abort();
   },[]);
   const tabs = [["overview","Overview"],["people","People"],["roles","Roles"],["facilities","Facilities"],["devices","Devices"],
-    ["entitlements","Entitlements"],["biometrics","Biometrics"],["access","Access decisions"],
+    ["entitlements","Entitlements"],["biometrics","Biometrics"],["notifications","Notifications"],["access","Access decisions"],
     ["commands","Gate commands"],["events","Gate events"]] as const;
   return <section className="workspace">
     <h1>Administration</h1>
@@ -66,6 +67,7 @@ function Workspace({organization}: {organization:number|null}) {
     {view === "facilities" && <Facilities/>}
     {view === "devices" && <Devices/>}
     {view === "biometrics" && <Biometrics/>}
+    {view === "notifications" && <NotificationHistory/>}
     {view === "entitlements" && <Entitlements/>}
     {(view === "access" || view === "commands" || view === "events") && <HistoryView key={view} kind={view}/>}
     {consoleEnabled && <GateConsole active={view === "console"}/>}
