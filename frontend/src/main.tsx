@@ -1,0 +1,54 @@
+import {useEffect, useSyncExternalStore} from "react";
+import type {FormEvent} from "react";
+import {createRoot} from "react-dom/client";
+import {administrator} from "./session";
+import "./style.css";
+
+function SignIn({organization, pending}: {organization: number | null; pending: boolean}) {
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    const organization = Number(fields.get("organization"));
+    if (!Number.isSafeInteger(organization) || organization <= 0 || pending) return;
+    const username = String(fields.get("username"));
+    const password = String(fields.get("password"));
+    const code = String(fields.get("code"));
+    (form.elements.namedItem("password") as HTMLInputElement).value = "";
+    (form.elements.namedItem("code") as HTMLInputElement).value = "";
+    void administrator.login(organization,username,password,code);
+  }
+
+  return <form className="panel sign-in" onSubmit={submit}>
+    <h1>Administrator sign-in</h1>
+    <label>Organization ID<input name="organization" inputMode="numeric" pattern="[1-9][0-9]{0,15}"
+      defaultValue={organization ?? ""} required /></label>
+    <label>Username<input name="username" autoComplete="username" maxLength={100} required /></label>
+    <label>Password<input name="password" type="password" autoComplete="current-password" maxLength={128} required /></label>
+    <label>Authenticator code<input name="code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6}
+      autoComplete="one-time-code" required /></label>
+    <button className="primary" disabled={pending}>{pending ? "Please wait…" : "Sign in"}</button>
+  </form>;
+}
+
+function App() {
+  const session = useSyncExternalStore(administrator.subscribe,administrator.snapshot);
+  useEffect(() => { void administrator.restore(); }, []);
+
+  return <>
+    <a className="skip" href="#content">Skip to content</a>
+    <header className="topbar">
+      <div className="identity"><span className="brand-mark" aria-hidden="true">F</span><span>FaceAccess</span></div>
+      {session.signedIn && <button type="button" onClick={() => void administrator.logout()}>Sign out</button>}
+    </header>
+    <main id="content" tabIndex={-1} className="layout">
+      <p role="status" className={session.notice ? "notice" : "sr-only"}>{session.notice}</p>
+      {session.signedIn ? <section className="workspace">
+        <h1>Administration</h1>
+        <p className="muted">Organization {session.organization}</p>
+      </section> : <SignIn key={session.organization} organization={session.organization} pending={session.pending} />}
+    </main>
+  </>;
+}
+
+createRoot(document.getElementById("root")!).render(<App />);

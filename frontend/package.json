@@ -1,0 +1,18 @@
+{
+  "name": "faceaccess-admin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "dependencies": {"react": "19.3.1", "react-dom": "19.3.1"},
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "playwright-core": "1.57.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.6"
+  },
+  "engines": {"node": ">=22.12.0"}
+}

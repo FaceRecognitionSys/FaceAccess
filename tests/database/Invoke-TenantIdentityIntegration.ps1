@@ -55,7 +55,8 @@ param(
     [switch]$GateCommandOnly,
     [switch]$ManualGateOnly,
     [switch]$GateOutcomeOnly,
-    [switch]$GateHistoryOnly
+    [switch]$GateHistoryOnly,
+    [ValidateSet(66, 67, 68)][int]$BrowserStep
 )
 
 $ErrorActionPreference = 'Stop'
@@ -161,6 +162,9 @@ if ([bool]$GateOutcomeOnly -ne ($ThroughMigration -eq 28) -or ($GateOutcomeOnly 
 }
 if ([bool]$GateHistoryOnly -ne ($ThroughMigration -eq 29) -or ($GateHistoryOnly -and $BiometricAuthorizationAcceptance)) {
     throw 'Gate history checks require migration 0029 and run separately from biometric acceptance.'
+}
+if ($BrowserStep -and -not $GateHistoryOnly) {
+    throw 'Browser acceptance uses the isolated migration 0029 harness.'
 }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
@@ -742,7 +746,11 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                         if ($GateHistoryOnly) {
                             New-ActivationTestLogins @{ manual_gate = 'faceaccess_manual_gate'; manual_gate_simulator = 'faceaccess_manual_gate_simulator';
                                 gate_outcome = 'faceaccess_gate_outcome'; gate_history = 'faceaccess_gate_history'; history_reader = 'faceaccess_history_reader' }
-                            & $ActivationPython -B tests/database/gate_history_acceptance.py $port $admin $PostgresBin
+                            if ($BrowserStep) {
+                                & $ActivationPython -B tests/database/administrator_web_acceptance.py $port $admin $BrowserStep
+                            } else {
+                                & $ActivationPython -B tests/database/gate_history_acceptance.py $port $admin $PostgresBin
+                            }
                         } elseif ($GateOutcomeOnly) {
                             New-ActivationTestLogins @{ manual_gate = 'faceaccess_manual_gate'; manual_gate_simulator = 'faceaccess_manual_gate_simulator';
                                 gate_outcome = 'faceaccess_gate_outcome' }

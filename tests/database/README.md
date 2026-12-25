@@ -1073,3 +1073,13 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 The fixture uses disposable PostgreSQL 17.12, a protected HTTPS operator session, legacy history rows and an actual Step 64 synthetic completion. It exercises both history endpoints, page and filter boundaries, cursor binding, live MFA and capability checks, representative plans, protected receipts, rollback and restart recovery. No hardware adapter is used.
 
 The final run passed. Migration 0029 reran with no pending migrations. Both endpoints returned 50 plus seven records across identical timestamps, with inclusive lower and exclusive upper boundaries. Live capability, expired MFA after an observed lock wait, different tenant, endpoint, filters, time range and fabricated cursor checks passed. Both tenant/time and tenant/point/time indexes were observed for commands and events in representative owner-role plans. Injected audit failure rolled back the read receipt, and existing cursors worked after PostgreSQL and the private worker were replaced. Authorization history remained separate, and history reads left command, event, access and session records unchanged. The first run caught a fixture parameter collision between command status and HTTP response status, corrected before the final pass. The disposable cluster and credentials were removed. Step 65 awaits final management approval.
+
+## Step 66 isolated administration browser acceptance
+
+Install and build the frontend using the [workspace instructions](../../frontend/README.md). From the repository root run the disposable browser harness.
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 29 -AdministratorLoginOnly -RoleAdministrationOnly -BiometricAuthorizationOnly -GateHistoryOnly -BrowserStep 66 -ActivationPython $python
+```
+
+Node 22.20.0 and npm 10.9.3 reproduced the pinned build using `npm ci --offline --ignore-scripts --no-audit --no-fund` and `npm run build`. Chrome 159.0.8154.113 used the real protected API and independently authenticated workers on disposable PostgreSQL 17.12. The suite passed keyboard and mobile layout checks, wrong origin and missing CSRF denial, wrong tenant denial, real TOTP sign-in, generic failure and recovery, cookie attributes, storage checks, two-tab refresh rotation, logout, server-side revocation and late refresh fencing. The first fixture run required an import order correction. The harness removed the cluster and its temporary credentials.

@@ -12,8 +12,8 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 65 — Isolated Gate Command and Event History** (development and isolated testing only) |
 | Overall completion | **64 of 180 steps (35.56%), 116 remaining** |
-| Pending design approval | **66 — Isolated React Administration Shell and Sign-in**, **67 — Isolated Administration Dashboard and History Views**, and **68 — Isolated Manual Gate Console and End-to-End Demonstration** |
-| Next task | Joint management review of all three designs. |
+| Approved execution package | **66 — Isolated React Administration Shell and Sign-in**, **67 — Isolated Administration Dashboard and History Views**, and **68 — Isolated Manual Gate Console and End-to-End Demonstration** |
+| Next task | Step 67 browser dashboard and history. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–65 extend the verified 40-step baseline to 64 completed steps. Individual earlier completions require their own evidence.
 
@@ -315,9 +315,9 @@ Historical Steps 64 and 65 were access-plan and subscription management, deliver
 
 | Step | Deliverable | Checkpoint |
 |---|---|---|
-| 66 | Isolated React Administration Shell and Sign-in. Establish the protected HTTPS browser composition and reuse the existing operator authentication. | Pending joint design approval. [Design and acceptance](docs/DECISIONS.md#step-66-proposed-design) |
-| 67 | Isolated Administration Dashboard and History Views. Present authorization statistics, access decisions and gate outcomes through existing APIs. | Pending joint design approval. Starts after the tested Step 66 commit. [Design and acceptance](docs/DECISIONS.md#step-67-proposed-design) |
-| 68 | Isolated Manual Gate Console and End-to-End Demonstration. Use the existing authorized command API and read simulated outcomes through gate history. | Pending joint design approval. Starts after the tested Step 67 commit. [Design and acceptance](docs/DECISIONS.md#step-68-proposed-design) |
+| 66 | Isolated React Administration Shell and Sign-in. Establish the protected HTTPS browser composition and reuse the existing operator authentication. | Implemented and tested in Chrome with disposable PostgreSQL. [Evidence](tests/database/README.md#step-66-isolated-administration-browser-acceptance) |
+| 67 | Isolated Administration Dashboard and History Views. Present authorization statistics, access decisions and gate outcomes through existing APIs. | Design approved at `f42c266`. Implementation next. [Design](docs/DECISIONS.md#step-67-proposed-design) |
+| 68 | Isolated Manual Gate Console and End-to-End Demonstration. Use the existing authorized command API and read simulated outcomes through gate history. | Design approved at `f42c266`. Starts after the tested Step 67 commit. [Design](docs/DECISIONS.md#step-68-proposed-design) |
 
 Historical Steps 66–68 were permission management, access history and statistics APIs, delivered in active Steps 50, 55 and 56. The proposed browser work uses those contracts and later simulator APIs. Submit separate tested commits and evidence together for final verification. [Repository workflow](AGENTS.md#verification-and-project-tracking)
 

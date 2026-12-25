@@ -91,4 +91,6 @@ The isolated active RGB challenge uses the pinned YuNet five-point landmarks, Op
 
 ## Pending Decisions
 
+The isolated administration browser workspace pins React, TypeScript and Vite in `frontend/package-lock.json`. It serves a static build and existing administrator APIs on the same loopback HTTPS origin. Browser acceptance uses Playwright Core and local Chromium with a disposable certificate pin. [Workspace and build](../frontend/README.md)
+
 Production anti-spoofing validation and solution approval, TOTP compatibility/production policies and recovery process, MFA key provider, identity proofing provider/channel, ingress limiting, email provider, WhatsApp business account/number and approved templates, exact hardware configuration and dependency versions remain to be selected or approved. The activation-first architecture is approved; the exact implementation specification, tested production settings and verification are pending. WhatsApp provider charges may apply. The proposed ESP32 programming framework may be revised during hardware prototyping. See [DECISIONS.md](DECISIONS.md) and [DatabaseSchema.md](DatabaseSchema.md) for the approved database baseline, outstanding decisions and security enforcement responsibilities.

@@ -32,7 +32,8 @@ from role_administration_smoke import permission_denied
 
 @contextmanager
 def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissions=False, devices=False,
-                biometrics=False, history=False, statistics=False, manual_gate=False, gate_history=False, omit_capability=None):
+                biometrics=False, history=False, statistics=False, manual_gate=False, gate_history=False, omit_capability=None,
+                login=True):
     verify_target_environment(port)
     require(admin.startswith("fa_test_"), "Unexpected disposable login")
     SERVICE_LOGINS.update({role: f"fa_step43_{role}" for role in ("login_password", "login_mfa", "login_session", "role_admin", "user_admin")})
@@ -124,9 +125,11 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissio
             clients["gate_history"] = PrivateClient(gate_history_channel, response_limit=HISTORY_RESPONSE_LIMIT)
         origin, context = stack.enter_context(tls_server(partial(create_administrator_app, **clients), root))
         request = partial(post, origin, context)
-        issued, refresh = request("login", {"organization": org, "username": "admin", "password": phrase, "code": otp.now()}, status=200)
-        token = issued["access_token"]
-        request("probe", {"organization": org}, token=token, status=403 if omit_capability == "view_audit_logs" else 204)
+        token = refresh = None
+        if login:
+            issued, refresh = request("login", {"organization": org, "username": "admin", "password": phrase, "code": otp.now()}, status=200)
+            token = issued["access_token"]
+            request("probe", {"organization": org}, token=token, status=403 if omit_capability == "view_audit_logs" else 204)
 
         def call(path, status=200, *, bearer=token, **fields):
             now[0] += 300
@@ -138,7 +141,7 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissio
         yield SimpleNamespace(
             observer=observer, stack=stack, root=root, directory=target["data"], org=org, subject=subject, foreign=foreign,
             roles=roles, phc=phc, phrase=phrase, key=key, key_ref=key_ref, key_process=key_process, worker=worker,
-            clients=clients, origin=origin, context=context, request=request, call=call, token=token, refresh=refresh,
+            clients=clients, origin=origin, context=context, request=request, call=call, token=token, refresh=refresh, otp=otp,
             limiter=limiter, now=now, manual_gate_channel=manual_channel, gate_history_channel=gate_history_channel,
             facility_channel=channels.get("facility"), subscription_channel=channels.get("subscription"),
             permission_channel=channels.get("permission"),
