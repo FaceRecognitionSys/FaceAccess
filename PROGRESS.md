@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 80 — Integrated Isolated FYP Demonstration** (development and isolated testing only) |
 | Overall progress | **79/180 steps completed (43.89%), 101 remaining** |
-| Next task | **Step 81 — Attended Windows webcam acceptance.** Run the controlled camera check before any approved real-face pilot. The three-step package is submitted for review. |
+| Next task | **Step 81 — Attended Windows webcam acceptance.** Run the controlled camera check before any approved real-face pilot. Management accepted the automated preparation and provisionally approved the hardware architecture. |
 | Step 81 evidence | All 32 automated vision checks passed. Windows and Media Foundation both enumerated the webcam without opening it. [Manual verification and blocker](docs/WindowsCameraVerification.md) |
 | Step 82 evidence | Three focused pilot tests passed. Disposable PostgreSQL 17.12 suites for Steps 58.2–58.3, 59.2 and focused 60.2 passed with synthetic inputs. Real measurements and attended deletion remain pending. [Pilot protocol](docs/PhysicalBiometricPilot.md) |
 | Step 83 evidence | Source-backed tabletop design, interface and power budgets, fault walkthrough and dated Lebanon estimates of $36.79–46.79 before shipping. Windows exposed no attached COM-class device or discoverable ESP-IDF/Arduino CLI. Physical bench work remains pending. [Hardware package](docs/MiniatureGateArchitecture.md) |
@@ -156,7 +156,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Step 81 attended Windows camera acceptance.** Use the enumerated camera, a non-person target, and the documented open/read, failure and cleanup checks. Once verified, proceed with Step 82 only after recorded management, institutional and participant authorization. Step 83’s hardware recommendation awaits management review. [Camera runbook](docs/WindowsCameraVerification.md), [pilot protocol](docs/PhysicalBiometricPilot.md), [hardware package](docs/MiniatureGateArchitecture.md)
+**Exact next task — Step 81 attended Windows camera acceptance.** Use the enumerated camera, a non-person target, and the documented open/read, failure and cleanup checks. Step 82 real-face testing requires recorded management, institutional and participant authorization. Step 83 architecture has provisional approval and the separate hardware gates remain open. [Camera runbook](docs/WindowsCameraVerification.md), [pilot protocol](docs/PhysicalBiometricPilot.md), [hardware package](docs/MiniatureGateArchitecture.md)
 
 ## Change log
 
@@ -313,3 +313,5 @@ Management approved the conditional Steps 81–83 designs at `6faca7a`. Step 81 
 After Step 81 checkpoint `c8ae5a4`, Step 82 prepared an opt-in local pilot, guarded source selection, trusted text prompts, and an aggregate reporting and deletion protocol. The authorized volunteer run is pending. [Pilot protocol](docs/PhysicalBiometricPilot.md)
 
 After Step 82 checkpoint `8d34c7a`, Step 83 produced a tabletop component recommendation with dated Lebanon pricing, interface and power budgets, independent safety boundaries, and a bench acceptance plan. Reviewed the fault table against the existing simulator design. No components were purchased, connected or energized. The conditional package is submitted for final verification and 79/180 remains approved. [Hardware package](docs/MiniatureGateArchitecture.md)
+
+Management accepted Steps 81–82 automated preparation and provisionally approved the Step 83 architecture. Fetched `development` at `88eeb3b` with zero divergence. The pinned OpenCV 4.13.0 environment enumerated the USB2.0 HD UVC WebCam on Windows build 26300, and an invalid selection returned the expected refusal. The camera remained closed pending confirmation of a clear target. No application tests were rerun because this checkpoint only changes documentation. Approved progress remains 79/180.
