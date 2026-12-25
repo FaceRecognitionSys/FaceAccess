@@ -2,16 +2,16 @@
 
 **Last updated:** 2026-12-25
 
-**Current phase:** Functional backend development | **Implementation status:** Automatic and manual gate command management approved through Step 63 for isolated development and testing | **Production readiness:** Pending.
+**Current phase:** Functional application development | **Implementation status:** Gate simulation and history approved through Step 65 for isolated development and testing | **Production readiness:** Pending.
 
 ## Verified roadmap checkpoint
 
 | Item | Status |
 |---|---|
-| Latest completed step | **Step 63 — Isolated Secure Manual Gate Override** (development and isolated testing only) |
-| Overall progress | **62/180 steps completed (34.44%), 118 remaining** |
-| Next task | **Final management verification of Steps 64 and 65.** Both passed isolated acceptance. |
-| Verification baseline | Fetched GitHub `development` at `406db2d` with zero divergence. Management approved both designs at that commit. |
+| Latest completed step | **Step 65 — Isolated Gate Command and Event History** (development and isolated testing only) |
+| Overall progress | **64/180 steps completed (35.56%), 116 remaining** |
+| Next task | **Joint design approval for Steps 66–68.** The proposed sequence is React sign-in and shell, dashboard and history, then manual simulator console. |
+| Verification baseline | Fetched GitHub `development` at `c02e7a7` with zero divergence. Management approved isolated completion of Steps 64 and 65 at `1bc650a` and `c02e7a7`. |
 | Step 64 evidence | Commit `1bc650a`. [Isolated gate outcome acceptance](tests/database/README.md#step-64-isolated-gate-outcome-acceptance) passed on disposable PostgreSQL 17.12. |
 | Step 65 evidence | [Isolated gate history acceptance](tests/database/README.md#step-65-isolated-gate-history-acceptance) passed on disposable PostgreSQL 17.12. |
 | Step 63 evidence | [Focused and consolidated isolated acceptance](tests/database/README.md#step-63-isolated-manual-gate-acceptance) passed on disposable PostgreSQL 17.12. |
@@ -68,7 +68,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 | Implemented | Migrations 0001–0029, all 23 application tables, forced RLS, isolated facial enrollment, liveness, private biometric authorization, simulated automatic and manual gate commands, simulated outcomes and gate history, restricted onboarding, private activation and device enrollment flows, separate activation and administrator login worker boundaries, and isolated role, user, facility, plan, subscription and permission management HTTPS routes. |
 | Tested | Initial environment and API as confirmed by the project manager. Disposable PostgreSQL 17.12 migration and privilege suites, isolated activation and consolidated 44.2, 45.2, 46.2 and [47.2](tests/database/README.md#step-472-consolidated-tenant-user-management-api-acceptance) passed. |
 | Approved | The 23-entity architecture, decisions D01–D15 and completion of the [Step 43 specification](docs/Step43ActivationSpecification.md) for development and isolated testing only. Management approved [Step 44 completion](docs/DECISIONS.md#step-44-implementation-design), [Step 45 completion](docs/DECISIONS.md#step-45-implementation-design) and [Step 46 completion](docs/DECISIONS.md#step-46-implementation-design) for isolated development. |
-| Proposed / pending approval | Final isolated completion approval of Steps 64 and 65. O01 production liveness, O04 recognition calibration and capacity, production scheduling, O07 subscription semantics, O02/O10/O11, O14 dispatch revalidation and hardware safety, and deployment policies remain open. |
+| Proposed / pending approval | Joint approval of the Step 66–68 browser designs. O01 production liveness, O04 recognition calibration and capacity, production scheduling, O07 subscription semantics, O02/O10/O11, O14 dispatch revalidation and hardware safety, and deployment policies remain open. |
 | Postponed | Passkeys and persistent pgvector similarity searching. General login/directory lookup, session issuance and recovery deferred from Step 43 by D15. |
 | Pending | External provider assurance and production deployment requirements, including live platform proof and delivery, approved KMS and trusted time, deployed ingress and workload isolation. Production session settings, recovery, future protected mutations and the remaining application and hardware work retain their existing status. [Open decisions](docs/DECISIONS.md#open-decisions). |
 
@@ -133,7 +133,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Final management verification of Steps 64 and 65.** Review each isolated test record and commit before counting either step. Production biometric authorization, hardware dispatch and physical safety acceptance remain separate. [Step 64 evidence](tests/database/README.md#step-64-isolated-gate-outcome-acceptance), [Step 65 evidence](tests/database/README.md#step-65-isolated-gate-history-acceptance)
+**Exact next task — Joint design approval of Steps 66–68.** After approval, start Step 66’s isolated browser shell and sign-in. Verify and commit it before Step 67, and verify and commit Step 67 before Step 68. Submit all three evidence records together. Physical dispatch, production identity assurance, live biometric authorization and hardware safety acceptance remain separate. [Step 66 design](docs/DECISIONS.md#step-66-proposed-design), [Step 67 design](docs/DECISIONS.md#step-67-proposed-design), [Step 68 design](docs/DECISIONS.md#step-68-proposed-design)
 
 ## Change log
 
@@ -258,3 +258,4 @@ The approved plan originally estimated 8–13 engineer-days of isolated delivery
 | 2026-12-25 | Fetched development at `af300c3` and recorded isolated Step 63 completion using the accepted test evidence. Reviewed the original roadmap, gate event schema, existing acknowledgement and history paths, and remaining requirements. Proposed sequential Steps 64 and 65 and updated `AGENTS.md` for optional compatible batching. Documentation consistency and `git diff --check` checked. No code changed or tests reran. 62/180 confirmed. |
 | 2026-12-25 | Fetched development at `406db2d` and recorded approval of both designs. Implemented and tested Step 64 gate simulation and event recording with migration 0028 on disposable PostgreSQL 17.12. Step 65 next. Both steps require final verification. 62/180 confirmed. |
 | 2026-12-25 | Completed Step 65 after the separate Step 64 commit `1bc650a`. Migration 0029 reran cleanly. The final HTTPS/PostgreSQL suite passed pagination, provenance, authorization, representative plans, audit rollback and recovery. Corrected a fixture argument collision between the command status filter and the expected HTTP status. Disposable clusters and credentials were removed. Submitted both steps for final verification. 62/180 confirmed. |
+| 2026-12-25 | Fetched development at `c02e7a7` and recorded isolated completion of Steps 64 and 65 using accepted evidence. Reviewed the historical frontend plan and existing protected API composition. Proposed Steps 66–68 and recorded the permanent compatible three-step workflow. Checked documentation consistency and `git diff --check`. No code changed or tests reran. 64/180 confirmed. |

@@ -10,12 +10,12 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 63 — Isolated Secure Manual Gate Override** (development and isolated testing only) |
-| Overall completion | **62 of 180 steps (34.44%), 118 remaining** |
-| Pending approval | **64 — Isolated Gate Outcome Simulation and Event Recording** and **65 — Isolated Gate Command and Event History** |
-| Next task | Final management verification of both tested steps. |
+| Latest completed step | **Step 65 — Isolated Gate Command and Event History** (development and isolated testing only) |
+| Overall completion | **64 of 180 steps (35.56%), 116 remaining** |
+| Pending design approval | **66 — Isolated React Administration Shell and Sign-in**, **67 — Isolated Administration Dashboard and History Views**, and **68 — Isolated Manual Gate Console and End-to-End Demonstration** |
+| Next task | Joint management review of all three designs. |
 
-The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–63 extend the verified 40-step baseline to 62 completed steps. Individual earlier completions require their own evidence.
+The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–65 extend the verified 40-step baseline to 64 completed steps. Individual earlier completions require their own evidence.
 
 ## Existing phase summary
 
@@ -302,14 +302,24 @@ Management approved the design at `c14aac0` for isolated development. The packag
 
 Implementation, focused checks, consolidated acceptance, corrections and documentation formed one execution package. Management approved isolated completion at `af300c3`. [Test evidence](tests/database/README.md#step-63-isolated-manual-gate-acceptance)
 
-## Steps 64 and 65 — Proposed combined execution
+## Steps 64 and 65 — Isolated gate outcomes and history
 
 | Step | Scope | Checkpoint |
 |---|---|---|
-| 64 | Isolated Gate Outcome Simulation and Event Recording. Extend the existing simulator acknowledgement to synthetic outcomes, audited event persistence and safe replay handling. | Implemented and tested in isolation at `1bc650a`. Final approval pending. [Test evidence](tests/database/README.md#step-64-isolated-gate-outcome-acceptance) |
-| 65 | Isolated Gate Command and Event History. Use the verified Step 64 event model and Step 55 read patterns for two restricted history endpoints. | Implemented and tested in isolation. Final approval pending. [Test evidence](tests/database/README.md#step-65-isolated-gate-history-acceptance) |
+| 64 | Isolated Gate Outcome Simulation and Event Recording. Extend the existing simulator acknowledgement to synthetic outcomes, audited event persistence and safe replay handling. | Management approved isolated completion at `1bc650a`. [Test evidence](tests/database/README.md#step-64-isolated-gate-outcome-acceptance) |
+| 65 | Isolated Gate Command and Event History. Use the verified Step 64 event model and Step 55 read patterns for two restricted history endpoints. | Management approved isolated completion at `c02e7a7`. [Test evidence](tests/database/README.md#step-65-isolated-gate-history-acceptance) |
 
-Historical Steps 64 and 65 were access-plan and subscription management, delivered in active Step 49. The proposed scopes advance the gate simulation and reporting work without reopening those completed APIs. Both steps require final management verification before either is counted. Physical hardware dispatch and production safety acceptance remain separate.
+Historical Steps 64 and 65 were access-plan and subscription management, delivered in active Step 49. Physical hardware dispatch and production safety acceptance remain separate.
+
+## Steps 66–68 — Proposed administration browser package
+
+| Step | Deliverable | Checkpoint |
+|---|---|---|
+| 66 | Isolated React Administration Shell and Sign-in. Establish the protected HTTPS browser composition and reuse the existing operator authentication. | Pending joint design approval. [Design and acceptance](docs/DECISIONS.md#step-66-proposed-design) |
+| 67 | Isolated Administration Dashboard and History Views. Present authorization statistics, access decisions and gate outcomes through existing APIs. | Pending joint design approval. Starts after the tested Step 66 commit. [Design and acceptance](docs/DECISIONS.md#step-67-proposed-design) |
+| 68 | Isolated Manual Gate Console and End-to-End Demonstration. Use the existing authorized command API and read simulated outcomes through gate history. | Pending joint design approval. Starts after the tested Step 67 commit. [Design and acceptance](docs/DECISIONS.md#step-68-proposed-design) |
+
+Historical Steps 66–68 were permission management, access history and statistics APIs, delivered in active Steps 50, 55 and 56. The proposed browser work uses those contracts and later simulator APIs. Submit separate tested commits and evidence together for final verification. [Repository workflow](AGENTS.md#verification-and-project-tracking)
 
 ## Production release gates
 
@@ -418,3 +428,4 @@ Historical Steps 64 and 65 were access-plan and subscription management, deliver
 | 2026-12-25 | Management approved the Step 63 design at `c14aac0`. Implemented and tested the isolated manual override as one execution package. | 61/180 completed. Final Step 63 management verification pending. |
 | 2026-12-25 | Management approved Step 63 isolated completion at `af300c3`. Proposed Step 64 gate simulation and event recording, followed by Step 65 gate history. Recorded the approved optional two-step workflow. | 62/180 completed. Both designs await management approval. |
 | 2026-12-25 | Management approved both isolated designs at `406db2d`. Step 64 was implemented, verified and committed at `1bc650a` before Step 65. The Step 65 isolated history suite then passed. | Both steps submitted for final management approval. 62/180 confirmed. |
+| 2026-12-25 | Management approved isolated completion of Steps 64 and 65 at `1bc650a` and `c02e7a7`. Proposed Steps 66–68 and established the compatible three-step workflow. | 64/180 completed. Three designs await joint approval. |
