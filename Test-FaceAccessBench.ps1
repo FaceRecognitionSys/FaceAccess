@@ -36,7 +36,7 @@ $profile = if ($Integration) { 'native fault matrix and loopback mutual TLS inte
 Write-Host "FaceAccess software-only bench | $profile | revision $revision | clean worktree: $(-not $changes)"
 
 function Build-Host([string]$Source, [string]$Executable, [string]$Options = '') {
-    $compile = 'call "{0}" >nul && cl /nologo /std:c17 /W4 /WX /I"{1}\firmware" "{1}\firmware\gate_controller.c" "{1}\firmware\gate_platform.c" "{1}\tests\firmware\{2}" /Fe{3} {4}' -f $vcvars, $PSScriptRoot, $Source, $Executable, $Options
+    $compile = 'call "{0}" >nul && cl /nologo /std:c17 /W4 /WX /I"{1}\firmware" "{1}\firmware\gate_controller.c" "{1}\firmware\gate_platform.c" "{1}\firmware\gate_monitor.c" "{1}\tests\firmware\{2}" /Fe{3} {4}' -f $vcvars, $PSScriptRoot, $Source, $Executable, $Options
     & cmd.exe /d /v:off /c $compile
     if ($LASTEXITCODE -ne 0) { throw 'Native controller compilation failed.' }
 }
@@ -56,6 +56,9 @@ try {
             & (Join-Path $build 'gate-platform-test.exe')
             if ($LASTEXITCODE -ne 0) { throw "The $target host profile failed." }
         }
+        Build-Host 'gate_monitor_test.c' 'gate-monitor-test.exe'
+        & (Join-Path $build 'gate-monitor-test.exe')
+        if ($LASTEXITCODE -ne 0) { throw 'The sensor monitoring fault matrix failed.' }
         if ($Integration) { Build-Host 'gate_host.c' 'gate-host.exe' }
     }
     finally { Pop-Location }

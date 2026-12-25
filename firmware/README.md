@@ -40,3 +40,9 @@ pwsh -NoProfile -File ./Test-FaceAccessBench.ps1 -Integration
 ```
 
 The console identifies the revision, worktree state and selected profile. The tests cover startup inhibition, position, sensor and cutoff faults, timing, STOP and local release in both connected and disconnected cases. The integrated profile adds TLS controller binding, a worker outage, replay rejection and recovery. Temporary database and build directories are removed on exit. See the [commissioning checklist](../docs/MiniatureGateCommissioning.md) for measurements and approvals still required for hardware.
+
+## Step 88 sensor monitoring
+
+The software adapter accepts an injected timestamped feedback snapshot. It maps a proved beam to clear or blocked, and maps unknown inputs, missing power, failed proof, contradictory endpoints and cutoff loss to an invalid snapshot. Missing, future, regressing and stale timestamps fail closed. A sample exactly 100 ms old is within the existing core limit. A sampling gap beyond that limit faults the controller. A distinct valid clear reading starts a 20 ms settling interval. Obstruction and sensor faults bypass that filter. A fault stays latched until fresh proved clearance and one endpoint are present and the operator makes a new local reset press. A held reset cannot clear a fault later. STOP and independent release remain available even if all feedback is missing.
+
+`pwsh -NoProfile -File ./Test-FaceAccessBench.ps1` passed the new sensor matrix, portable controller regression and both native target-profile checks with strict MSVC warnings. The software-only ESP-IDF startup calls the same monitor with no sample. Target compilation and all board measurements remain pending. The settling interval is a host test setting.

@@ -2,13 +2,15 @@
 #include "esp_idf_version.h"
 #include "esp_timer.h"
 #include "board_profile.h"
-#include "gate_platform.h"
+#include "gate_monitor.h"
+
+#include <stddef.h>
 
 #if ESP_IDF_VERSION != ESP_IDF_VERSION_VAL(5, 5, 7)
 #error "FaceAccess requires ESP-IDF v5.5.7"
 #endif
 
-static gate_platform platform;
+static gate_monitor monitor;
 
 static uint64_t monotonic_ms(void)
 {
@@ -17,6 +19,6 @@ static uint64_t monotonic_ms(void)
 
 void app_main(void)
 {
-    gate_platform_init(&platform, monotonic_ms);
-    gate_platform_sample(&platform, (gate_sensors){0}, GATE_NO_COMMAND, false, false);
+    gate_monitor_init(&monitor, monotonic_ms);
+    gate_monitor_sample(&monitor, NULL, GATE_NO_COMMAND, false, false, false);
 }
