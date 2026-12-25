@@ -60,6 +60,7 @@ param(
     [switch]$BrowserRegressions,
     [switch]$LocalDemo,
     [switch]$DemoSmoke,
+    [switch]$DemoVerify,
     [int]$DemoAdministratorPort
 )
 
@@ -67,7 +68,7 @@ $ErrorActionPreference = 'Stop'
 if ($LocalDemo -and ($ThroughMigration -ne 31 -or -not $GateHistoryOnly -or $BrowserStep)) {
     throw 'The isolated demo requires the complete gate history migration prefix and no browser checkpoint.'
 }
-if ($DemoSmoke -and -not $LocalDemo) { throw 'Demo smoke requires the isolated demo profile.' }
+if (($DemoSmoke -or $DemoVerify) -and -not $LocalDemo) { throw 'Demo checks require the isolated demo profile.' }
 $focusedSuites = @($CredentialConstraintsOnly, $FlowConstraintsOnly, $OriginalBindingOnly, $IdentityChallengeOnly, $FlowClaimsOnly, $PasswordProofOnly, $FirstCounterOnly, $ConcurrentActivationOnly, $RollbackReconciliationOnly, $CancellationCleanupOnly, $AuditIsolationOnly, $ServiceContextOnly, $ActivationBrowserOnly, $ActivationRuntimeOnly, $ActivationEndToEndOnly, $AdministratorLoginOnly) | Where-Object { $_ }
 if ($AdministratorAcceptance -and -not $AdministratorLoginOnly) { throw 'Administrator acceptance requires -AdministratorLoginOnly.' }
 if ($RoleAdministrationAcceptance -and -not $RoleAdministrationOnly) { throw 'Role administration acceptance requires -RoleAdministrationOnly.' }
@@ -605,7 +606,7 @@ try {
         '-f', 'database/bootstrap/03_provision_extensions.sql')
     Invoke-Pg psql $extensionBootstrap
     if ($fullActivationSuite) { Invoke-Pg psql $extensionBootstrap }
-    $versions = if ($AdministratorLoginOnly) { 9..$ThroughMigration } elseif ($focusedSuites.Count -gt 0 -and -not $CredentialConstraintsOnly) { @(9) } else { 2..$ThroughMigration }
+    $versions = if ($LocalDemo) { @($ThroughMigration) } elseif ($AdministratorLoginOnly) { 9..$ThroughMigration } elseif ($focusedSuites.Count -gt 0 -and -not $CredentialConstraintsOnly) { @(9) } else { 2..$ThroughMigration }
     foreach ($version in $versions) {
         ConvertTo-Json -InputObject $manifest[0..($version - 1)] |
             Set-Content -LiteralPath (Join-Path $migrations 'manifest.json') -Encoding utf8
@@ -742,7 +743,7 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                 $previousHistory = $history
                 continue
             }
-            if ($history.Count -ne $version -or ($previousHistory -join '|') -cne ($history[0..($version - 2)] -join '|')) {
+            if ($history.Count -ne $version -or (-not $LocalDemo -and ($previousHistory -join '|') -cne ($history[0..($version - 2)] -join '|'))) {
                 throw 'Administrator login migration changed the prior migration history.'
             }
             & $runner -Database $database -Psql $psql
@@ -790,11 +791,12 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                                         face_enrollment = 'faceaccess_face_enrollment' }
                                 }
                                 if ($LocalDemo) {
-                                    $demoMode = if ($DemoSmoke) { 'smoke' } else { 'interactive' }
+                                    $demoMode = if ($DemoVerify) { 'verify' } elseif ($DemoSmoke) { 'smoke' } else { 'interactive' }
                                     & $ActivationPython -B tests/database/local_demo.py $port $admin $DemoAdministratorPort $demoMode
                                     if ($LASTEXITCODE -ne 0) { throw 'Isolated application composition failed.' }
                                 }
-                                $browserSteps = if ($BrowserStep) { @($BrowserStep) } else { @() }
+                                $browserSteps = @()
+                                if ($BrowserStep) { $browserSteps += $BrowserStep }
                                 if ($BrowserRegressions) { $browserSteps += @(66..($BrowserStep - 1)) }
                                 foreach ($checkpoint in $browserSteps) {
                                     & $ActivationPython -B tests/database/administrator_web_acceptance.py $port $admin $checkpoint

@@ -177,6 +177,8 @@ def application(port, admin, *, administrator_port=0):
 
         f.stack.callback(stop_simulation)
         history, preferences, verification, smtp, whatsapp = delivery_fixtures(f, port, uid, phrase)
+        # Finish the synthetic provisioning window before admitting any reviewer traffic.
+        f.now[0] += 300
         build = FRONTEND / "dist"
         apps = {
             "Administrator": partial(create_administrator_web, build=build, notification_history=history,
@@ -205,6 +207,11 @@ def main():
         print("FaceAccess isolated simulation ready on loopback.", flush=True)
         for name, (origin, _) in listeners.items():
             print(f"{name}: {origin}", flush=True)
+        if sys.argv[4] == "verify":
+            from local_demo_acceptance import verify
+
+            verify(f, listeners, state)
+            return
         if sys.argv[4] == "smoke":
             from administrator_login_smoke import post
 

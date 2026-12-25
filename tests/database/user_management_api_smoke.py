@@ -56,9 +56,8 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissio
                              (org, roles["Administrator"], omit_capability))
 
         now = [time.monotonic()]
-        offset = [0]
-        limiter = SharedAdmission(monotonic=(lambda: time.monotonic()+offset[0]) if realtime else (lambda: now[0]))
-        offset[0] = 300
+        initial = now[0]
+        limiter = SharedAdmission(monotonic=(lambda: time.monotonic()+now[0]-initial) if realtime else (lambda: now[0]))
         now[0] += 300
         peer_password, peer_mfa = mp.Pipe()
         password, ppid = start_worker(stack, port, "login_password", limiter, proof=peer_password)

@@ -6,11 +6,13 @@ param(
     [string]$Python = (Join-Path $env:LOCALAPPDATA 'FaceAccess\vision\cpython311-win64\Scripts\python.exe'),
     [string]$Models = (Join-Path $env:LOCALAPPDATA 'FaceAccess\vision\models\48b10fa505aeb51fbd127fc60a5c660040e823b7'),
     [ValidateRange(0,65535)][int]$AdministratorPort = 0,
-    [switch]$Smoke
+    [switch]$Smoke,
+    [switch]$Verify
 )
 
 $ErrorActionPreference = 'Stop'
 if (-not $IsolatedSimulation) { throw 'Select the disposable profile explicitly with -IsolatedSimulation.' }
+if ($Smoke -and $Verify) { throw 'Select either basic startup smoke or integrated verification.' }
 $Python = (Resolve-Path -LiteralPath $Python).Path
 $PostgresBin = (Resolve-Path -LiteralPath $PostgresBin).Path
 $Models = (Resolve-Path -LiteralPath $Models).Path
@@ -34,7 +36,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed.' }
     & tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin $PostgresBin -ThroughMigration 31 `
         -AdministratorLoginOnly -RoleAdministrationOnly -BiometricAuthorizationOnly -GateHistoryOnly `
-        -ActivationPython $Python -LocalDemo -DemoSmoke:$Smoke -DemoAdministratorPort $AdministratorPort
+        -ActivationPython $Python -LocalDemo -DemoSmoke:$Smoke -DemoVerify:$Verify -DemoAdministratorPort $AdministratorPort
 }
 finally {
     Pop-Location

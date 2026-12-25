@@ -1248,6 +1248,126 @@ async function facialTerminal() {
   console.log(`78 Chrome timings ms: denied ${denied}, granted ${granted}, timeout ${timedOut}`);
 }
 
+async function isolatedDemo() {
+  context.setDefaultTimeout(15_000);
+  const scenario=config.scenario;
+  const button=(view,name)=>view.getByRole("button",{name,exact:true});
+  const field=(view,name)=>view.getByLabel(name,{exact:true});
+  const status=(view,text)=>view.getByRole("status").filter({hasText:text}).waitFor();
+  const request=async (view,path,action,expected=200)=>{
+    const [reply]=await Promise.all([view.waitForResponse(response=>response.url().endsWith(path)),action()]);
+    if(reply.status()!==expected) console.error(`80 route ${path} returned ${reply.status()}, expected ${expected}`);
+    assert.equal(reply.status(),expected,`${path} returned ${reply.status()}`);
+    return expected===204?null:reply.json();
+  };
+  await page.goto(config.origin);
+  await signIn(page,config.organization);
+  await shell(page);
+  await navigateReport("People");
+  await button(page,"Add user").click();
+  await field(page,"First name").fill("Synthetic");
+  await field(page,"Last name").fill("Walkthrough");
+  await field(page,"Username").fill("walkthrough");
+  const roles=field(page,"Initial role");
+  await roles.locator("option").nth(1).waitFor({state:"attached"});
+  const visitor=roles.locator(`option[value="${scenario.visitor_role}"]`);
+  if(!(await visitor.count())) await button(page,"More initial role options").click();
+  await visitor.waitFor({state:"attached"});
+  await roles.selectOption(String(scenario.visitor_role));
+  await request(page,"/admin/users/create",()=>button(page,"Create user").click(),201);
+  await page.getByRole("heading",{name:"Profile · walkthrough"}).waitFor();
+  await navigateReport("Entitlements");
+  await button(page,"Zone permissions").click();
+  await button(page,"Add permission").click();
+  for(const [label,id,query] of [["grant user",scenario.user,"reviewer"],["grant zone",scenario.zone,"Demo zone"]]) {
+    await field(page,`Find ${label}`).fill(query);
+    await button(page,`Find options for ${label}`).click();
+    const picker=field(page,label[0].toUpperCase()+label.slice(1));
+    await picker.locator(`option[value="${id}"]`).waitFor({state:"attached"});
+    await picker.selectOption(String(id));
+  }
+  await request(page,"/admin/access-permissions/create",()=>button(page,"Create permission").click(),201);
+
+  const subject=await context.newPage();
+  await subject.goto(scenario.subject_origin);
+  async function subjectSignIn(flow) {
+    await button(subject,flow).click();
+    await field(subject,"Subject account").fill("reviewer");
+    await field(subject,"Subject password").fill(scenario.phrase);
+    await button(subject,"Sign in as subject").click();
+    await status(subject,"Subject signed in");
+  }
+  async function review() {
+    await button(subject,"Review action").click();
+    await button(subject,"Confirm and apply").waitFor();
+  }
+  await subjectSignIn("Consent");
+  await review();
+  const consent=await request(subject,"/biometrics/consents/grant",()=>button(subject,"Confirm and apply").click(),201);
+  await subjectSignIn("Synthetic capture");
+  await field(subject,"Consent ID").fill(String(consent.consent_id));
+  await review();
+  const template=await request(subject,"/biometrics/templates/enroll",()=>button(subject,"Confirm and apply").click(),201);
+  assert.equal(template.embedding_dimension,128);
+  assert.ok(!Object.hasOwn(template,"embedding_encrypted"));
+  await subjectSignIn("Access password");
+  await review();
+  await field(subject,"New access password").fill(scenario.access_phrase);
+  await button(subject,"Confirm and apply").click();
+  await status(subject,"Access password enrolled.");
+
+  const terminal=await context.newPage();
+  await terminal.goto(scenario.terminal);
+  await button(terminal,"Check synthetic face access").click();
+  await status(terminal,"Access decision: granted.");
+
+  await subjectSignIn("Consent");
+  await field(subject,"Consent action").selectOption("withdraw");
+  await field(subject,"Consent ID").fill(String(consent.consent_id));
+  await review();
+  await request(subject,"/biometrics/consents/withdraw",()=>button(subject,"Confirm and apply").click());
+  await button(terminal,"Check synthetic face access").click();
+  await status(terminal,"Try your access password.");
+  await field(terminal,"Username").fill("reviewer");
+  await field(terminal,"Access password").fill(scenario.access_phrase);
+  await button(terminal,"Check access").click();
+  await status(terminal,"Access decision: granted.");
+
+  await navigateReport("Manual gate console");
+  await request(page,"/admin/facilities/access-points/list",()=>button(page,"Load access points").click());
+  await field(page,"Access point").selectOption(String(scenario.point));
+  await field(page,"Operation").selectOption("CLOSE");
+  await field(page,"Reason").selectOption("SECURE_AREA");
+  await button(page,"Review command").click();
+  await button(page,"Confirm command").click();
+  await status(page,"Command recorded");
+  await new Promise(resolve=>setTimeout(resolve,700));
+  await navigateReport("Gate events");
+  const events=await request(page,"/admin/gate-history/events/list",()=>button(page,"Load report").click());
+  await page.getByRole("cell",{name:"Gate opened",exact:true}).waitFor();
+  await page.getByRole("cell",{name:"Obstacle detected",exact:true}).waitFor();
+  await navigateReport("Access decisions");
+  const access=await request(page,"/admin/access-history/list",()=>button(page,"Load report").click());
+  await page.getByRole("cell",{name:"Granted",exact:true}).first().waitFor();
+  await navigateReport("Gate commands");
+  const commands=await request(page,"/admin/gate-history/commands/list",()=>button(page,"Load report").click());
+  await page.getByRole("cell",{name:"Simulated",exact:true}).first().waitFor();
+  await navigateReport("Notifications");
+  let notifications;
+  for(let index=0;index<10;index++) {
+    notifications=await request(page,"/admin/notifications/list",()=>button(page,"Search notifications").click());
+    if(notifications.items.filter(item=>["SENT","FAILED"].includes(item.status)).length===4) break;
+    await new Promise(resolve=>setTimeout(resolve,400));
+  }
+  await page.getByRole("cell",{name:"Sent",exact:true}).first().waitFor();
+  assert.equal(await page.getByText("reviewer@example.invalid",{exact:true}).count(),0);
+  console.log("80 history "+JSON.stringify({access:access.items.map(item=>[item.access_log_id,item.result,item.authentication_method]),
+    commands:commands.items.map(item=>[item.gate_command_id,item.source,item.status]),
+    events:events.items.map(item=>[item.gate_event_id,item.event_type,item.provenance]),
+    notifications:notifications.items.map(item=>[item.notification_id,item.channel,item.status])}));
+  console.log("80 passed: Chrome MFA, People, grant, subject consent and capture, terminal and simulated outcomes, password fallback and history");
+}
+
 try {
   if (config.step === 66) {
     await authentication();
@@ -1265,6 +1385,7 @@ try {
   else if (config.step === 75) await notifications();
   else if (config.step === 77) await terminalPassword();
   else if (config.step === 78) await facialTerminal();
+  else if (config.step === 80) await isolatedDemo();
   else throw new Error("Unknown checkpoint");
 } catch (error) {
   // Avoid test runner diagnostics that reproduce passwords, tokens or browser messages.
