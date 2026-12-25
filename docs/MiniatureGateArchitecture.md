@@ -39,6 +39,22 @@ USD estimates for Lebanon, checked 2026-12-25. These are planning estimates, bef
 | Physical cutoff, suitable protection, connections and level interface | 1 set | $5–8 | Planning allowance. Select DC-rated parts against measured peak current and exact module interfaces. |
 | **Preferred planning subtotal** | | **$36.79–46.79** | Working ceiling $50 before delivery, subject to management approval. |
 
+## Purchasing list for management review
+
+Select one controller and one actuator option. The preferred package stays within the $50 pre-delivery ceiling at the quoted and estimated prices. Reusing a compatible controller brings the estimate to **$24.80–34.80**. Substituting the listed ESP32-C3 brings it to **$29.80–39.80**, conditional on confirming its actual pin and USB interfaces. Record shipping and any revised allowances in the approval before placing an order.
+
+| Qty | Preferred item to quote | Acceptance before purchase |
+|---:|---|---|
+| 1 | ESP32-WROOM-32 DevKitC-style board, $11.99 | Check inventory first. Confirm module marking, board revision, 3.3 V GPIO, required exposed pins, USB port and Windows USB-to-UART driver. The supplier listing verifies the MCU and logic level. The exact board header layout remains a receiving check. [Local listing](https://abouelzahab.com/catalog/ard-esp32-devkitc-development-board-esp32-devkitc-development-board) |
+| 1 | ElectroSlab C058 SG90 positional servo, $2.00 | Supplier must confirm exact angle, input threshold, voltage and peak current. Match it to the lightweight arm and the 1.5 A design ceiling. [Local listing](https://electroslab.com/products/servo-sg90-9g-120-degree) |
+| 1 pair | Short-range opposed IR break beam, $8–12 reserve | Obtain a local quote for an open-collector pair comparable to Adafruit 2167. Verify logic interface, target span and proof-test capability. Local stock of the preferred pair is unconfirmed. [Reference part](https://www.adafruit.com/product/2167) |
+| 2 | BEC 10022429 SPDT end-position switches, $0.80 total | Confirm stock and low-level contact suitability for the feedback input. [Local listing](https://bec-lb.com/products/micro-limit-switch-3pins-1a-125v) |
+| 1 | BEC 10170021 enclosed 5 V DC, 2 A supply, $4.00 | Confirm regulated output, connector, polarity and appropriate compliance markings. Reserve 0.5 A of the nominal 2 A budget for margin. [Local listing](https://bec-lb.com/products/adapter-5v-2a) |
+| 1 set | USB data cable, mounts, light arm and guard, $5–8 | Match cable to board, confirm the guarded model is light enough for the proposed test, and reuse inventory where possible. Planning allowance. |
+| 1 set | DC-rated local cutoff, protection, connectors and level interface, $5–8 | Confirm DC ratings, safe initial state and suitability for the selected supply and load. Planning allowance. |
+
+Prices were rechecked against public listings on 2026-12-25. The controller and 5 V supply were listed in stock. The servo and end-position switches had order pages, with availability to be confirmed before an order. The preferred beam and both materials allowances remain estimates. Review the shortlist, exact parts and total delivered quote before procurement. USB enumeration, GPIO observation, current and safe cutoff behavior are later bench acceptance checks.
+
 ## Interfaces and power review
 
 | Boundary | Candidate interface and acceptance |
