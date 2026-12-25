@@ -33,10 +33,10 @@ class _RecognitionCustody:
         if len(sealed) != 540:
             raise VerificationUnavailable("Invalid recognition envelope")
         plaintext = self._keys[org, key_ref].decrypt(sealed[:12], sealed[12:], aad)
-        return TemplateCandidate(org, subject, plaintext)
+        return TemplateCandidate(org, subject, plaintext, template_id=template_id)
 
     def __call__(self, operation, *, org, query_embedding, templates):
-        if (operation != "match" or not _positive_id(org) or not isinstance(templates, list)
+        if (operation not in {"match", "match_for_authorization"} or not _positive_id(org) or not isinstance(templates, list)
                 or len(templates) > _MAX_TEMPLATES or not isinstance(query_embedding, str)
                 or len(query_embedding) != 684):
             raise VerificationUnavailable("Invalid recognition request")
@@ -51,7 +51,10 @@ class _RecognitionCustody:
             del query
         if result.outcome is MatchOutcome.INVALID_INPUT:
             raise VerificationUnavailable("Invalid recognition embedding")
-        return {"outcome": result.outcome.value, "subject_id": result.subject_id}
+        response = {"outcome": result.outcome.value, "subject_id": result.subject_id}
+        if operation == "match_for_authorization":
+            response["template_id"] = result.template_id
+        return response
 
 
 def recognition_custody_provider(connection, keys):

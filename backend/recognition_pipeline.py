@@ -5,15 +5,17 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from functools import partial
 from hashlib import sha256
 from multiprocessing import get_context
 from threading import Lock
 from time import monotonic
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from .activation_crypto import VerificationUnavailable
 from .activation_runtime import PrivateClient
+from .biometric_authorization import authorization_binding, run_biometric_authorization
 from .capture_supervisor import CaptureOutcome, CaptureResult, run_preinitialized_capture
 from .device_tls import DevicePeer
 from .frame_capture import SyntheticChallengeSource
@@ -30,6 +32,7 @@ _RECOGNITION_SLOT = Lock()
 class RecognitionResult:
     outcome: str
     subject: tuple[int, int] | None = field(default=None, repr=False)
+    decision_id: str | None = None
 
 
 class _Stopped(Exception):
@@ -129,17 +132,19 @@ class _RecognitionWorker:
 
 
 class _RecognitionPipeline:
-    def __init__(self, reader, capture, custody):
+    def __init__(self, reader, capture, custody, authorization):
         self._reader, self._capture, self._custody = reader, capture, custody
+        self._authorization = authorization
 
     def recognize(self, peer, cancel=None):
         if not _RECOGNITION_SLOT.acquire(blocking=False):
             return RecognitionResult("BUSY")
+        expires_at = datetime.now(timezone.utc)+timedelta(seconds=_ATTEMPT_SECONDS)
         deadline = monotonic()+_ATTEMPT_SECONDS
         try:
             if not isinstance(peer, DevicePeer):
                 return RecognitionResult("UNAVAILABLE")
-            return self._recognize(peer, deadline, cancel)
+            return self._recognize(peer, deadline, expires_at, cancel)
         except _Stopped as error:
             return RecognitionResult(error.args[0])
         except Exception:
@@ -147,7 +152,7 @@ class _RecognitionPipeline:
         finally:
             _RECOGNITION_SLOT.release()
 
-    def _recognize(self, peer, deadline, cancel):
+    def _recognize(self, peer, deadline, expires_at, cancel):
         verified = dict(organization=peer.organization, device=peer.device, fingerprint=peer.fingerprint,
                         not_before=peer.not_before.isoformat(), expires=peer.expires.isoformat())
         snapshot = self._reader.call("snapshot", deadline, cancel, peer=verified, deadline=deadline)
@@ -156,12 +161,14 @@ class _RecognitionPipeline:
 
         attempt = uuid4().hex
         binding = sha256(json.dumps((attempt, verified, snapshot["point_id"], snapshot["snapshot"],
-                                     HEAD_TURN_POLICY, deadline), separators=(",", ":")).encode()).hexdigest()
+                                     HEAD_TURN_POLICY, deadline, expires_at.isoformat()),
+                                    separators=(",", ":")).encode()).hexdigest()
         captured = self._capture.capture(cancel, deadline=deadline, attempt=attempt, binding=binding)
         if captured.outcome is not CaptureOutcome.CHALLENGE_PASSED:
             return RecognitionResult(captured.outcome.value)
         try:
-            matched = self._custody.call("match", deadline, cancel, org=peer.organization,
+            operation = "match_for_authorization" if self._authorization else "match"
+            matched = self._custody.call(operation, deadline, cancel, org=peer.organization,
                 query_embedding=base64.b64encode(captured.payload).decode("ascii"), templates=snapshot["templates"])
         finally:
             del captured
@@ -170,6 +177,8 @@ class _RecognitionPipeline:
         if outcome == "MATCH":
             if type(subject) is not int or not any(row["subject"] == subject for row in snapshot["templates"]):
                 return RecognitionResult("UNAVAILABLE")
+            if self._authorization:
+                return self._authorize(verified, snapshot, matched, attempt, deadline, expires_at, cancel)
         elif outcome not in {"UNKNOWN", "AMBIGUOUS"} or subject is not None:
             return RecognitionResult("UNAVAILABLE")
 
@@ -178,6 +187,23 @@ class _RecognitionPipeline:
             return RecognitionResult("UNAVAILABLE")
         _remaining(deadline, cancel)
         return RecognitionResult(outcome, (peer.organization, subject) if outcome == "MATCH" else None)
+
+    def _authorize(self, peer, snapshot, match, attempt_id, deadline, expires_at, cancel):
+        winner = next((row for row in snapshot["templates"]
+                       if row["template_id"] == match["template_id"] and row["subject"] == match["subject_id"]), None)
+        if winner is None:
+            return RecognitionResult("UNAVAILABLE")
+        attempt = dict(id=attempt_id, peer=peer, point=snapshot["point_id"], snapshot=snapshot["snapshot"],
+                       subject=winner["subject"], template=winner["template_id"], revision=winner["revision"],
+                       consent=winner["consent"], policy=HEAD_TURN_POLICY, liveness="CHALLENGE_PASSED",
+                       deadline=deadline, expires_at=expires_at.isoformat())
+        result = self._authorization.call("authorize", deadline, cancel, attempt=attempt,
+                                          binding=authorization_binding(attempt))
+        if result is None or set(result) != {"result", "decision_id"} or result["result"] not in {"GRANTED", "DENIED"}:
+            return RecognitionResult("UNAVAILABLE")
+        decision = str(UUID(result["decision_id"]))
+        _remaining(deadline, cancel)
+        return RecognitionResult(result["result"], decision_id=decision)
 
 
 class _PreinitializedCapture:
@@ -208,21 +234,28 @@ class _PreinitializedCapture:
 
 
 @contextmanager
-def isolated_recognition(models, frames, *, db_options, keys):
-    """Run trusted synthetic sources with separate reader and custody processes."""
+def isolated_recognition(models, frames, *, db_options, keys, authorization_db_options=None):
+    """Run the private synthetic recognition composition with optional isolated decisions."""
     reader = _RecognitionWorker(run_recognition_reader, db_options, response_limit=RECOGNITION_SNAPSHOT_LIMIT)
     custody = _RecognitionWorker(recognition_custody_provider, keys, request_limit=RECOGNITION_REQUEST_LIMIT)
     capture = _PreinitializedCapture(partial(SyntheticChallengeSource, *frames), models)
+    authorization = (_RecognitionWorker(run_biometric_authorization, authorization_db_options,
+                                         request_limit=2048, response_limit=256)
+                     if authorization_db_options is not None else None)
     try:
         startup_deadline = monotonic()+8
         reader.start()
         custody.start()
         capture.worker.start()
+        if authorization:
+            authorization.start()
         reader.wait_started(startup_deadline)
         custody.wait_started(startup_deadline)
         if capture.worker.call("ready", startup_deadline, None) != {"ready": True}:
             raise VerificationUnavailable("Recognition capture startup failed")
-        yield _RecognitionPipeline(reader, capture, custody)
+        if authorization:
+            authorization.wait_started(startup_deadline)
+        yield _RecognitionPipeline(reader, capture, custody, authorization)
     finally:
         try:
             reader.close()
@@ -230,4 +263,8 @@ def isolated_recognition(models, frames, *, db_options, keys):
             try:
                 custody.close()
             finally:
-                capture.worker.close()
+                try:
+                    capture.worker.close()
+                finally:
+                    if authorization:
+                        authorization.close()

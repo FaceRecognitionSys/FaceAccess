@@ -48,6 +48,7 @@ class TemplateCandidate:
     model_name: str = "SFace"
     model_version: str = "2021dec"
     dimension: int = _DIMENSION
+    template_id: int | None = None
 
 
 class MatchOutcome(str, Enum):
@@ -61,22 +62,23 @@ class MatchOutcome(str, Enum):
 class MatchResult:
     outcome: MatchOutcome
     subject_id: int | None = field(default=None, repr=False)
+    template_id: int | None = field(default=None, repr=False)
 
 
 def _positive_id(value: int) -> bool:
     return type(value) is int and 0 < value < 2**63
 
 
-def _rank(subject_scores: dict[int, float]) -> MatchResult:
+def _rank(subject_scores: dict[int, tuple[float, int | None]]) -> MatchResult:
     if not subject_scores:
         return MatchResult(MatchOutcome.UNKNOWN)
-    ranked = sorted(subject_scores.items(), key=lambda subject_score: subject_score[1], reverse=True)
-    best_subject, best = ranked[0]
+    ranked = sorted(subject_scores.items(), key=lambda subject_score: subject_score[1][0], reverse=True)
+    best_subject, (best, template) = ranked[0]
     if best < _THRESHOLD:
         return MatchResult(MatchOutcome.UNKNOWN)
-    if len(ranked) > 1 and best < ranked[1][1] + _AMBIGUITY_MARGIN:
+    if len(ranked) > 1 and best < ranked[1][1][0] + _AMBIGUITY_MARGIN:
         return MatchResult(MatchOutcome.AMBIGUOUS)
-    return MatchResult(MatchOutcome.MATCH, best_subject)
+    return MatchResult(MatchOutcome.MATCH, best_subject, template)
 
 
 def match_templates(tenant_id: int, query_payload: bytes,
@@ -88,17 +90,20 @@ def match_templates(tenant_id: int, query_payload: bytes,
         return MatchResult(MatchOutcome.INVALID_INPUT)
     try:
         query = _decode_embedding(query_payload)
-        subject_scores: dict[int, float] = {}
+        subject_scores: dict[int, tuple[float, int | None]] = {}
         for candidate in snapshot:
             if (not isinstance(candidate, TemplateCandidate) or not _positive_id(candidate.tenant_id)
                     or candidate.tenant_id != tenant_id or not _positive_id(candidate.subject_id)
                     or type(candidate.model_name) is not str or candidate.model_name != "SFace"
                     or type(candidate.model_version) is not str or candidate.model_version != "2021dec"
-                    or type(candidate.dimension) is not int or candidate.dimension != _DIMENSION):
+                    or type(candidate.dimension) is not int or candidate.dimension != _DIMENSION
+                    or candidate.template_id is not None and not _positive_id(candidate.template_id)):
                 return MatchResult(MatchOutcome.INVALID_INPUT)
             score = float(np.dot(query, _decode_embedding(candidate.payload)))
-            if candidate.subject_id not in subject_scores or score > subject_scores[candidate.subject_id]:
-                subject_scores[candidate.subject_id] = score
+            prior = subject_scores.get(candidate.subject_id)
+            # Database candidates are ordered by template ID. Ties keep the first template.
+            if prior is None or score > prior[0]:
+                subject_scores[candidate.subject_id] = (score, candidate.template_id)
         return _rank(subject_scores)
     except ValueError:
         return MatchResult(MatchOutcome.INVALID_INPUT)

@@ -46,13 +46,13 @@ class MatchingTests(unittest.TestCase):
 
     def test_threshold_and_margin_at_adjacent_float_boundaries(self):
         threshold = 0.363
-        self.assertIs(_rank({5: math.nextafter(threshold, 0.0)}).outcome, MatchOutcome.UNKNOWN)
-        self.assertIs(_rank({5: threshold}).outcome, MatchOutcome.MATCH)
-        self.assertIs(_rank({5: math.nextafter(threshold, 1.0)}).outcome, MatchOutcome.MATCH)
-        self.assertIs(_rank({5: math.nextafter(0.5, 0.0), 8: 0.45}).outcome, MatchOutcome.AMBIGUOUS)
-        self.assertIs(_rank({5: 0.50, 8: 0.45}).outcome, MatchOutcome.MATCH)
-        self.assertIs(_rank({5: math.nextafter(0.5, 1.0), 8: 0.45}).outcome, MatchOutcome.MATCH)
-        self.assertIs(_rank({5: 0.90, 8: 0.90}).outcome, MatchOutcome.AMBIGUOUS)
+        self.assertIs(_rank({5: (math.nextafter(threshold, 0.0), 10)}).outcome, MatchOutcome.UNKNOWN)
+        self.assertIs(_rank({5: (threshold, 10)}).outcome, MatchOutcome.MATCH)
+        self.assertIs(_rank({5: (math.nextafter(threshold, 1.0), 10)}).outcome, MatchOutcome.MATCH)
+        self.assertIs(_rank({5: (math.nextafter(0.5, 0.0), 10), 8: (0.45, 11)}).outcome, MatchOutcome.AMBIGUOUS)
+        self.assertIs(_rank({5: (0.50, 10), 8: (0.45, 11)}).outcome, MatchOutcome.MATCH)
+        self.assertIs(_rank({5: (math.nextafter(0.5, 1.0), 10), 8: (0.45, 11)}).outcome, MatchOutcome.MATCH)
+        self.assertIs(_rank({5: (0.90, 10), 8: (0.90, 11)}).outcome, MatchOutcome.AMBIGUOUS)
 
     def test_duplicate_subjects_rank_by_best_template(self):
         query = synthetic_vector("basis-0")

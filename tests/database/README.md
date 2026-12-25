@@ -997,3 +997,15 @@ The serial focused run on PostgreSQL 17.12 verified a valid challenge followed b
 The lifecycle suite with liveness enabled passed all eight committed orderings against withdrawal, renewal, removal and deletion. Exact consent expiry, an observed expiry during a lock wait, a changed candidate set with an unchanged winner, database restart, cleanup and redaction also passed. The password history row remained identical and the authentication session count remained constant. The Step 54.1 terminal fallback regression from 60.1 was reused. The outage fixture's expected connection timeout surfaced during the restart test, and a fresh attempt recovered.
 
 The four liveness-specific vision tests passed, including exact final-frame acceptance just before the deadline, rejection at equality, non-increasing sample times, both turn directions and stale or substituted replies. The first vision run caught an error in the new clock test fixture, corrected before rerunning. An interrupted full rerun passed 27 of 29 checks and hit two unchanged legacy capture deadlines. Both legacy checks then passed a targeted serial rerun with the original limits. The benchmark and both database acceptance clusters were removed.
+
+## Step 61.1 focused biometric authorization
+
+Use the pinned models, synthetic identities and frames, and disposable keys and database.
+
+```powershell
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 25 -AdministratorLoginOnly -RoleAdministrationOnly -BiometricAuthorizationOnly -ActivationPython $visionPython
+```
+
+The focused run passed on disposable PostgreSQL 17.12. Migration 0025 applied once and reran with no pending migrations. The fixture exercised real mutual TLS identity, private capture, liveness, custody and the authorization worker. It verified bound `GRANTED` and `DENIED` decisions, selection of the supporting template, redacted receipt shape, exact role permissions, stale candidate sets, expired or substituted inputs, audit rollback and replay after an injected lost response following a committed grant. It also verified 23 application tables with forced RLS and zero new gate commands or dashboard sessions. The initial runs exposed a missing audit helper execution grant and a fixture connection that depended on a password file cleared for private worker startup. The final run passed after both corrections.
+
+The Step 54.1 focused terminal password regression passed separately on disposable PostgreSQL 17.12. `python -B -m unittest discover -s tests/vision -v` passed all 29 tests using the pinned models. The harness stopped the clusters and removed their directories and credentials. Consolidated concurrency and recovery acceptance remain pending in 61.2.

@@ -45,6 +45,7 @@ _ROUTINES = {
     "face_enrollment_evidence": frozenset({"record_facial_enrollment_evidence"}),
     "face_enrollment": frozenset({"preflight_facial_enrollment", "persist_facial_enrollment"}),
     "recognition_reader": frozenset({"snapshot_facial_recognition", "revalidate_facial_recognition"}),
+    "biometric_authorization": frozenset({"authorize_facial_access"}),
     "terminal_evidence": frozenset({"record_terminal_password_evidence"}),
     "terminal_setup": frozenset({"apply_terminal_password"}),
     "terminal_verify": frozenset({"begin_terminal_password", "finish_terminal_password"}),
@@ -111,7 +112,7 @@ class ActivationDatabase:
                     conn.execute("SET TRANSACTION ISOLATION LEVEL READ COMMITTED")
                     if self.authority == "history_reader":
                         conn.execute("SET LOCAL statement_timeout = '2s'")
-                    if self.authority == "recognition_reader":
+                    if self.authority in {"recognition_reader", "biometric_authorization"}:
                         timeout = 2000 if statement_timeout_ms is None else min(2000, statement_timeout_ms)
                         if timeout <= 0:
                             raise ActivationTransactionError("Recognition deadline expired")

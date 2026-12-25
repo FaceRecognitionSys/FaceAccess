@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$PostgresBin,
-    [ValidateSet(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24)][int]$ThroughMigration = 2,
+    [ValidateSet(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25)][int]$ThroughMigration = 2,
     [string]$ActivationPython,
     [switch]$CredentialConstraintsOnly,
     [switch]$FlowConstraintsOnly,
@@ -49,7 +49,8 @@ param(
     [switch]$FacialEnrollmentAcceptance,
     [switch]$FacialRecognitionOnly,
     [switch]$RecognitionPipelineOnly,
-    [ValidateSet('acceptance','benchmark','benchmark-1000')][string]$RecognitionConsolidated
+    [ValidateSet('acceptance','benchmark','benchmark-1000')][string]$RecognitionConsolidated,
+    [switch]$BiometricAuthorizationOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -138,6 +139,10 @@ if ($RecognitionPipelineOnly -and -not $FacialRecognitionOnly) {
 }
 if ($RecognitionConsolidated -and (-not $FacialRecognitionOnly -or $RecognitionPipelineOnly)) {
     throw 'Recognition acceptance and benchmarking require -FacialRecognitionOnly.'
+}
+if ([bool]$BiometricAuthorizationOnly -ne ($ThroughMigration -eq 25) -or
+    ($BiometricAuthorizationOnly -and $RoleAdministrationAcceptance)) {
+    throw 'Migration 0025 requires -BiometricAuthorizationOnly and the isolated administrator harness.'
 }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
@@ -464,9 +469,14 @@ try {
             '-f', 'database/bootstrap/19_facial_enrollment_roles.sql'))
     }
 
-    if ($FacialRecognitionOnly) {
+    if ($ThroughMigration -ge 24) {
         Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database",
             '-f', 'database/bootstrap/20_facial_recognition_roles.sql'))
+    }
+
+    if ($BiometricAuthorizationOnly) {
+        Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database",
+            '-f', 'database/bootstrap/21_biometric_authorization_roles.sql'))
     }
 
     # Send the generated secret on stdin only, with no query or error echo.
@@ -489,7 +499,8 @@ try {
         '0013_tenant_user_management.sql', '0014_tenant_facility_management.sql', '0015_tenant_subscription_management.sql',
         '0016_tenant_permission_management.sql', '0017_tenant_device_management.sql', '0018_tenant_biometric_management.sql',
         '0019_terminal_password_authentication.sql', '0020_terminal_access_decisions.sql', '0021_administrator_history.sql',
-        '0022_access_statistics.sql', '0023_facial_enrollment.sql', '0024_facial_recognition_reads.sql')
+        '0022_access_statistics.sql', '0023_facial_enrollment.sql', '0024_facial_recognition_reads.sql',
+        '0025_isolated_biometric_access.sql')
     $lastIndex = $ThroughMigration - 1
     if ($manifest.Count -lt $ThroughMigration -or
         ($manifest[0..$lastIndex] -join '|') -cne ($expectedNames[0..$lastIndex] -join '|')) {
@@ -681,7 +692,15 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
             New-ActivationOnboardingTestLogins
             if ($RoleAdministrationOnly) {
                 New-ActivationTestLogins @{ role_admin = 'faceaccess_role_admin' }
-                if ($FacialRecognitionOnly) {
+                if ($BiometricAuthorizationOnly) {
+                    New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin'; bio_admin = 'faceaccess_bio_admin';
+                        bio_evidence = 'faceaccess_bio_evidence'; bio_consent = 'faceaccess_bio_consent';
+                        facility_admin = 'faceaccess_facility_admin'; permission_admin = 'faceaccess_permission_admin';
+                        device_admin = 'faceaccess_device_admin'; device_identity = 'faceaccess_device_identity';
+                        recognition_reader = 'faceaccess_recognition_reader'; biometric_authorization = 'faceaccess_biometric_authorization';
+                        access_decision = 'faceaccess_access_decision' }
+                    & $ActivationPython -B tests/database/biometric_authorization_smoke.py $port $admin
+                } elseif ($FacialRecognitionOnly) {
                     New-ActivationTestLogins @{ user_admin = 'faceaccess_user_admin'; bio_admin = 'faceaccess_bio_admin';
                         bio_evidence = 'faceaccess_bio_evidence'; bio_consent = 'faceaccess_bio_consent';
                         facility_admin = 'faceaccess_facility_admin'; device_admin = 'faceaccess_device_admin';

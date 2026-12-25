@@ -285,3 +285,13 @@ The `faceaccess_access_decision` service can execute `authorize_terminal_access`
 | Recognition custody and matcher | Accept bounded jobs over the dedicated private channel. Use only tenant-scoped recognition decryption keys and return internal outcomes. Operate without a database login. |
 
 Direct table access, owner assumption, raw context setters, credential access and application writes are outside the reader's grants. Existing enrollment, administrator and device services keep their separate grants. [Step 59 design](../docs/DECISIONS.md#step-59-implementation-design)
+
+## 0025 isolated biometric access privileges
+
+| Principal | Authority |
+|---|---|
+| `faceaccess_biometric_authorization` | Executes only `authorize_facial_access` with the private worker's attempt binding. |
+| `faceaccess_biometric_authorization_owner` | Non-login owner under forced RLS. Executes the restricted face snapshot and permission helpers. Reads only the required permission and facility projection and appends a `FACE/PASSED` decision and protected receipt. |
+| `faceaccess_recognition_owner` | Holds the existing encrypted candidate projection. The narrow authorization helper returns the snapshot digest, supporting winner metadata and earliest expiry. |
+
+The biometric login has no direct table, schema creation, owner assumption, ciphertext, password proof, enrollment, session or gate privileges. The new receipt is reserved to its non-login owner and protected against mutation. Password authorization retains its existing grants. [Step 61 design](../docs/DECISIONS.md#step-61-proposed-design)
