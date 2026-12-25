@@ -23,6 +23,7 @@ from .activation_runtime import (
 )
 from .history_worker import HistoryWorker
 from .facility_management_worker import FacilityManagement
+from .manual_gate import ManualGateManagement
 from .initial_admin_activation import ActivationDatabase
 from .permission_management_worker import PermissionManagement
 from .device_management_worker import DeviceAdministration, DeviceVerification
@@ -212,6 +213,8 @@ def run_login_worker(role, connection, admission_channel, db_options, *, source,
             return
         elif role == "facility_admin" and proof_channel is None and custody_channel is None:
             dispatch = FacilityManagement(db, admission, source)
+        elif role == "manual_gate" and proof_channel is None and custody_channel is None:
+            dispatch = ManualGateManagement(db, admission, source)
             serve(connection, dispatch, response_limit=USER_ADMIN_RESPONSE_LIMIT)
             return
         elif role == "subscription_admin" and proof_channel is None and custody_channel is None:

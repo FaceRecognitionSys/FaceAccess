@@ -12,8 +12,8 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 62 — Isolated Secure Gate Command Management** (development and isolated testing only) |
 | Overall completion | **61 of 180 steps (33.89%), 119 remaining** |
-| Next step | **Step 63 — Isolated Secure Manual Gate Override** (proposed) |
-| Next task | Management review of the Step 63 design. |
+| Next step | **Step 63 — Isolated Secure Manual Gate Override** (implemented and tested in isolation) |
+| Next task | Final management verification of the Step 63 package. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–62 extend the verified 40-step baseline to 61 completed steps. Individual earlier completions require their own evidence.
 
@@ -298,9 +298,9 @@ Management approved the design at `7d32d12`, conditional on documenting exact ex
 
 ## Step 63 — Isolated Secure Manual Gate Override
 
-Proposed for management design approval. Advance FR23 with capability- and MFA-verified manual `OPEN`, `CLOSE` and `STOP`, an explicit reason, bounded command lifetime and audited simulator acknowledgement. Reuse the operator and controller infrastructure and preserve automatic password and biometric commands. Physical dispatch remains disabled. Historical Step 63 was the access-point management API, delivered in active Step 48. [Proposed design](docs/DECISIONS.md#step-63-proposed-design)
+Management approved the design at `c14aac0` for isolated development. The package advances FR23 with capability- and MFA-verified manual `OPEN`, `CLOSE` and `STOP`, operation-specific reasons, bounded command lifetime and audited simulator acknowledgement. Physical dispatch remains disabled. Historical Step 63 was the access-point management API, delivered in active Step 48. [Approved design](docs/DECISIONS.md#step-63-proposed-design)
 
-Deliver implementation, focused tests, consolidated acceptance, corrections and documentation as one execution package after design approval. Submit the package for final management verification before counting Step 63 complete. [Repository workflow](AGENTS.md#verification-and-project-tracking)
+Implementation, focused checks, consolidated acceptance, corrections and documentation form one execution package. Step 63 is submitted for final management verification. [Test evidence](tests/database/README.md#step-63-isolated-manual-gate-acceptance)
 
 ## Production release gates
 
@@ -406,3 +406,4 @@ Deliver implementation, focused tests, consolidated acceptance, corrections and 
 | 2026-12-25 | Management approved the Step 62 design at `7d32d12` conditional on exact expiry limits. Documented the limits and passed focused 62.1 checks on disposable PostgreSQL 17.12. | 62.2 next. 60/180 completed. |
 | 2026-12-25 | Management approved 62.1 at `4a50d90`. Consolidated isolated acceptance passed. Management established one execution package per future main step after design approval, with existing numbered checkpoints and final verification retained. | Step 62 submitted for final management approval. 60/180 completed. |
 | 2026-12-25 | Management approved Step 62 isolated completion at `81397b9`. Reviewed the existing operator, controller and command boundaries and proposed Step 63 for FR23. | 61/180 completed. Step 63 design approval pending. |
+| 2026-12-25 | Management approved the Step 63 design at `c14aac0`. Implemented and tested the isolated manual override as one execution package. | 61/180 completed. Final Step 63 management verification pending. |

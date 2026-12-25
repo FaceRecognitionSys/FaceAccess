@@ -19,6 +19,7 @@ from .permission_management_api import PERMISSION_ROUTES
 from .device_management_api import DEVICE_ROUTES
 from .biometric_management_api import BIO_ADMIN_ROUTES
 from .history_api import HISTORY_ROUTES
+from .manual_gate import ManualGateRecord, ManualGateRequest
 from .subscription_management_api import SUBSCRIPTION_ROUTES
 from .user_management_api import Identifier, TenantRequest, USER_ROUTES
 
@@ -121,7 +122,7 @@ def _cookie(response, token, age):
 def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
                              administration=None, user_management=None, facility_management=None, subscription_management=None,
                              permission_management=None, device_management=None, biometric_management=None, history=None,
-                             access_statistics=None):
+                             access_statistics=None, manual_gate=None):
     """Explicit isolated app. Accept browser IPC clients, never the proof channel."""
     app = protected_auth_app(origin)
     tokens = AdminTokens(signing_key)
@@ -327,5 +328,10 @@ def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
                           service_route(access_statistics, "statistics", AccessStatisticsRequest,
                                         AccessStatisticsResponse, 200, max_body=4096),
                           methods=["POST"], name="admin_access_statistics")
+
+    if manual_gate is not None:
+        app.add_api_route("/admin/gate-commands/manual",
+                          service_route(manual_gate, "manual_gate", ManualGateRequest, ManualGateRecord, 200, max_body=1024),
+                          methods=["POST"], name="admin_manual_gate")
 
     return app

@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$PostgresBin,
-    [ValidateSet(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26)][int]$ThroughMigration = 2,
+    [ValidateSet(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27)][int]$ThroughMigration = 2,
     [string]$ActivationPython,
     [switch]$CredentialConstraintsOnly,
     [switch]$FlowConstraintsOnly,
@@ -52,7 +52,8 @@ param(
     [ValidateSet('acceptance','benchmark','benchmark-1000')][string]$RecognitionConsolidated,
     [switch]$BiometricAuthorizationOnly,
     [switch]$BiometricAuthorizationAcceptance,
-    [switch]$GateCommandOnly
+    [switch]$GateCommandOnly,
+    [switch]$ManualGateOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -145,10 +146,13 @@ if ($RecognitionConsolidated -and (-not $FacialRecognitionOnly -or $RecognitionP
 if ([bool]$BiometricAuthorizationOnly -ne ($ThroughMigration -ge 25) -or
     ($BiometricAuthorizationOnly -and $RoleAdministrationAcceptance) -or
     ($BiometricAuthorizationAcceptance -and -not $BiometricAuthorizationOnly)) {
-    throw 'Migrations 0025 and 0026 require -BiometricAuthorizationOnly and the isolated administrator harness.'
+    throw 'Migrations 0025 through 0027 require -BiometricAuthorizationOnly and the isolated administrator harness.'
 }
 if ([bool]$GateCommandOnly -ne ($ThroughMigration -eq 26) -or ($GateCommandOnly -and $BiometricAuthorizationAcceptance)) {
     throw 'Gate command checks require migration 0026 and run separately from biometric acceptance.'
+}
+if ([bool]$ManualGateOnly -ne ($ThroughMigration -eq 27) -or ($ManualGateOnly -and $BiometricAuthorizationAcceptance)) {
+    throw 'Manual gate checks require migration 0027 and run separately from biometric acceptance.'
 }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
@@ -488,6 +492,10 @@ try {
         Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database",
             '-f', 'database/bootstrap/22_gate_command_roles.sql'))
     }
+    if ($ManualGateOnly) {
+        Invoke-Pg psql ($adminConnection + @('-v', "faceaccess_database=$database",
+            '-f', 'database/bootstrap/23_manual_gate_roles.sql'))
+    }
 
     # Send the generated secret on stdin only, with no query or error echo.
     "CREATE ROLE $migrationLogin LOGIN PASSWORD '$migrationPassword'; GRANT faceaccess_migration TO $migrationLogin WITH INHERIT TRUE, SET TRUE, ADMIN FALSE;" |
@@ -510,7 +518,7 @@ try {
         '0016_tenant_permission_management.sql', '0017_tenant_device_management.sql', '0018_tenant_biometric_management.sql',
         '0019_terminal_password_authentication.sql', '0020_terminal_access_decisions.sql', '0021_administrator_history.sql',
         '0022_access_statistics.sql', '0023_facial_enrollment.sql', '0024_facial_recognition_reads.sql',
-        '0025_isolated_biometric_access.sql', '0026_isolated_gate_commands.sql')
+        '0025_isolated_biometric_access.sql', '0026_isolated_gate_commands.sql', '0027_isolated_manual_gate_commands.sql')
     $lastIndex = $ThroughMigration - 1
     if ($manifest.Count -lt $ThroughMigration -or
         ($manifest[0..$lastIndex] -join '|') -cne ($expectedNames[0..$lastIndex] -join '|')) {
@@ -709,12 +717,20 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                         device_admin = 'faceaccess_device_admin'; device_identity = 'faceaccess_device_identity';
                         recognition_reader = 'faceaccess_recognition_reader'; biometric_authorization = 'faceaccess_biometric_authorization';
                         access_decision = 'faceaccess_access_decision' }
-                    if ($GateCommandOnly) {
+                    if ($GateCommandOnly -or $ManualGateOnly) {
                         New-ActivationTestLogins @{ gate_simulator = 'faceaccess_gate_simulator';
                             terminal_setup = 'faceaccess_terminal_setup'; terminal_evidence = 'faceaccess_terminal_evidence';
                             terminal_verify = 'faceaccess_terminal_verify'; terminal_proof = 'faceaccess_terminal_proof';
                             subscription_admin = 'faceaccess_subscription_admin' }
-                        & $ActivationPython -B tests/database/gate_command_smoke.py $port $admin $PostgresBin
+                        if ($ManualGateOnly) {
+                            New-ActivationTestLogins @{ manual_gate = 'faceaccess_manual_gate'; manual_gate_simulator = 'faceaccess_manual_gate_simulator' }
+                            & $ActivationPython -B tests/database/manual_gate_acceptance.py $port $admin $PostgresBin
+                            if ($LASTEXITCODE -ne 0) { throw 'Manual gate command acceptance failed.' }
+                            & $ActivationPython -B tests/database/gate_command_smoke.py $port $admin
+                            if ($LASTEXITCODE -ne 0) { throw 'Automatic gate command compatibility failed.' }
+                        } else {
+                            & $ActivationPython -B tests/database/gate_command_smoke.py $port $admin $PostgresBin
+                        }
                     } elseif ($BiometricAuthorizationAcceptance) {
                         & $ActivationPython -B tests/database/biometric_authorization_smoke.py $port $admin $PostgresBin
                     } else {

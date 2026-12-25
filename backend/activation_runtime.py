@@ -31,6 +31,7 @@ _ROLE_OPERATIONS = {
     "role_admin": {"role_admin"},
     "user_admin": {"user_admin"},
     "facility_admin": {"facility_admin"},
+    "manual_gate": {"manual_gate"},
     "subscription_admin": {"subscription_admin"},
     "permission_admin": {"permission_admin"},
     "device_admin": {"device_admin"},

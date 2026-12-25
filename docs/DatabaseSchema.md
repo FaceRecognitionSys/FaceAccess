@@ -570,6 +570,8 @@ Hold the shared lock through the bounded authenticated handoff to the controller
 
 Migration 0026 implements the isolated command subset. It uses existing proof columns and a unique partial index for automatic `OPEN` commands by tenant and access log. Isolated expiry is half-open and bounded to two seconds and the original proof and authorization deadlines. A command targets one enrolled controller at the original point. The simulator routine repeats current eligibility checks under the tenant lock. Terminal states clear proof references and retain authorization and command history. Simulator acknowledgement is an audited database transition. Physical dispatch and movement remain separate. [Expiry and simulator contract](DECISIONS.md#step-62-proposed-design)
 
+Migration 0027 adds an isolated manual authorization path. It persists the command with `requested_by` and `operator_session_id` and its protected audit receipt in the same transaction. The receipt reserves the tenant request UUID across cancellation and expiry. Manual commands use a two-second maximum bounded by the original JWT, live session and five-minute MFA window. Session revocation cancels pending manual commands, and terminal transitions clear the command's session reference. A separate simulator routine checks the verified target controller and point before acknowledging. [Manual command contract](DECISIONS.md#step-63-proposed-design)
+
 ## 6. Biometric encryption and consent concurrency
 
 **DB:** `BYTEA` ciphertext, tenant/user/consent triple FK, one open consent per purpose, positive model dimensions and RLS. These structural constraints prevent an inconsistent owner relationship. Current consent and authorization are transactional APP constraints.

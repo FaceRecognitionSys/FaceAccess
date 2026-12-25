@@ -288,3 +288,9 @@ Apply bootstrap `21_biometric_authorization_roles.sql` before migration 0025 on 
 Apply bootstrap `22_gate_command_roles.sql` before migration 0026 on a disposable database. The worker assembly can set `simulated_commands=True` on the isolated password access decision worker or the synthetic biometric composition. Startup defaults to decision-only authorization. HTTP and recognition decision responses keep their existing shape.
 
 The separate simulator database identity can call `acknowledge_simulated_open` using the verified TLS controller identity and exact command UUID. Repeating that call can return the recorded status. It cannot create a replacement or alter a terminal command. Use the audit correlation and recorded status after an uncertain commit. The routine does not communicate with hardware or create `gate_event` records. [Expiry and transaction contract](../docs/DECISIONS.md#step-62-proposed-design)
+
+## Isolated manual gate override (0027)
+
+Apply bootstrap `23_manual_gate_roles.sql` before migration 0027 on a disposable database. Compose the administrator app with a private `manual_gate` client to expose `POST /admin/gate-commands/manual`. The request contains `organization`, `access_point_id`, `request_id`, `operation` and `reason`. Current operator authority and fresh MFA are checked in the database. Use the same request UUID and authorization binding to reconcile a lost response. The protected receipt provides the original command ID, status and deadline while the session remains authorized.
+
+The separate simulator login acknowledges a manual command by verified controller identity and command UUID. It does not contact hardware or create physical events. Automatic decision-only and simulated-command compositions keep their existing options. [Step 63 contract](../docs/DECISIONS.md#step-63-proposed-design)
