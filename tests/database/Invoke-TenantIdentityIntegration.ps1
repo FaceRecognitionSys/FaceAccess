@@ -56,7 +56,7 @@ param(
     [switch]$ManualGateOnly,
     [switch]$GateOutcomeOnly,
     [switch]$GateHistoryOnly,
-    [ValidateSet(66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76)][int]$BrowserStep,
+    [ValidateSet(66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77)][int]$BrowserStep,
     [switch]$BrowserRegressions
 )
 
@@ -166,11 +166,14 @@ if ([bool]$GateHistoryOnly -ne ($ThroughMigration -ge 29) -or ($GateHistoryOnly 
 }
 if ($BrowserStep -eq 75 -and $ThroughMigration -lt 30) { throw 'Notification preference checks require migration 0030.' }
 if ($BrowserStep -eq 76 -and $ThroughMigration -lt 31) { throw 'Notification delivery checks require migration 0031.' }
+if ($BrowserStep -eq 77 -and $BrowserRegressions -and $ThroughMigration -lt 31) {
+    throw 'The Steps 75–77 regression package requires migration 0031.'
+}
 if ($BrowserStep -and -not $GateHistoryOnly) {
     throw 'Browser acceptance uses the isolated migration 0029 harness.'
 }
-if ($BrowserRegressions -and $BrowserStep -notin @(71, 74)) {
-    throw 'Final administration regressions require BrowserStep 71 or 74.'
+if ($BrowserRegressions -and $BrowserStep -notin @(71, 74, 77)) {
+    throw 'Final administration regressions require BrowserStep 71, 74 or 77.'
 }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
@@ -767,7 +770,7 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                                     New-ActivationTestLogins @{ notify_delivery = 'faceaccess_notify_delivery';
                                         notify_receipts = 'faceaccess_notify_receipts' }
                                 }
-                                if ($BrowserStep -eq 74) {
+                                if ($BrowserStep -eq 74 -or ($BrowserRegressions -and $BrowserStep -ge 74)) {
                                     New-ActivationTestLogins @{ face_enrollment_evidence = 'faceaccess_face_enrollment_evidence';
                                         face_enrollment = 'faceaccess_face_enrollment' }
                                 }

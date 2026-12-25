@@ -65,7 +65,7 @@ def browser(f, step, *, clients=None, scenario=None, enable_console=False):
                     code=f.otp.generate_otp(counter), invalid_code=invalid_code, step=step, scenario=scenario or {}, certificate_pin=pin)
         env = {key:value for key,value in os.environ.items() if key not in {"PGPASSFILE","PGPASSWORD"}}
         result = subprocess.run(["node","tests/browser.mjs"],input=json.dumps(data),text=True,env=env,
-                                cwd=FRONTEND,timeout=125 if step==74 else 90)
+                                cwd=FRONTEND,timeout=125 if step in (74,77) else 90)
         require(result.returncode == 0,f"Browser acceptance failed at Step {step}")
 
 
@@ -100,6 +100,11 @@ def run(port, admin, step):
     if step == 76:
         from notification_delivery_acceptance import run as delivery
         delivery(port,admin,provide_test_operator)
+        return
+    if step == 77:
+        from terminal_web_acceptance import run as terminal
+        terminal(port,admin,browser=browser,provide_operator=provide_test_operator,build=FRONTEND/"dist",
+                 certificate_pin=certificate_pin)
         return
     for role in ("manual_gate_simulator","gate_outcome"):
         SERVICE_LOGINS[role] = "fa_step43_"+role

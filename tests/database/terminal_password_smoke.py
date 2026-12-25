@@ -55,7 +55,7 @@ def post(f, origin, context, path, body, expected, *, token=None):
         return data
 
 
-def start_subjects(f, port, identities):
+def start_subjects(f, port, identities, *, browser_clients=False):
     provider, peer = mp.Pipe()
     control, control_peer = mp.Pipe()
     f.stack.callback(provider.close)
@@ -68,12 +68,15 @@ def start_subjects(f, port, identities):
     control_peer.close()
     setup, pid = start_worker(f.stack, port, "terminal_setup", f.limiter)
     require(server.pid != pid, "Subject and setup authorities shared a workload")
+    if browser_clients:
+        return dict(terminal_control=PrivateClient(control),terminal_provider=PrivateClient(provider),
+                    terminal_lifecycle=PrivateClient(setup))
     origin, context = f.stack.enter_context(tls_server(partial(create_terminal_subject_app,
         provider=PrivateClient(provider), lifecycle=PrivateClient(setup)), f.root))
     return PrivateClient(control), partial(post, f, origin, context), server, setup
 
 
-def start_terminal(f, port, *, access_decision=None, certs=None):
+def start_terminal(f, port, *, access_decision=None, certs=None, verify_wrapper=None):
     terminal, pid = start_worker(f.stack, port, "terminal_verify", f.limiter)
     consumer, consumer_pid = start_worker(f.stack, port, "terminal_proof", f.limiter)
     require(pid != consumer_pid, "Proof consumer and verifier shared a workload")
@@ -83,8 +86,9 @@ def start_terminal(f, port, *, access_decision=None, certs=None):
     sock.bind(("127.0.0.1", 0))
     sock.listen()
     device_port = sock.getsockname()[1]
+    verifier = PrivateClient(terminal)
     server = create_device_server(f.device_identity, port=device_port, certificate=certs.server,
-                                  private_key=certs.server_key, client_ca=str(certs.ca_path), terminal=PrivateClient(terminal),
+                                  private_key=certs.server_key, client_ca=str(certs.ca_path), terminal=verifier if verify_wrapper is None else verify_wrapper(verifier),
                                   access_decision=access_decision)
     thread = Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
     thread.start()

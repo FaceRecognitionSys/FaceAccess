@@ -9,7 +9,8 @@ const browserPath = process.env.FACEACCESS_TEST_BROWSER ?? [
 ].find(existsSync);
 
 const browser = await chromium.launch({executablePath:browserPath,headless:true,chromiumSandbox:true,
-  args:[`--ignore-certificate-errors-spki-list=${[config.certificate_pin,config.scenario.subject_pin].filter(Boolean).join(",")}`]});
+  args:[`--ignore-certificate-errors-spki-list=${[config.certificate_pin,config.scenario.subject_pin,config.scenario.terminal_pin,
+    config.scenario.other_pin,config.scenario.camera_pin].filter(Boolean).join(",")}`]});
 const context = await browser.newContext({viewport:{width:390,height:820}});
 const page = await context.newPage();
 const headers = {Origin:config.origin,"X-FaceAccess-Activation":"1","Content-Type":"application/json"};
@@ -1121,6 +1122,80 @@ async function notifications() {
   console.log("75 passed: Chrome protected, redacted history and independent subject preference update");
 }
 
+async function terminalPassword() {
+  const context=await browser.newContext({viewport:{width:390,height:820}});
+  const subject=await context.newPage();
+  const screen=await context.newPage();
+  const scenario=config.scenario;
+  await subject.goto(scenario.subject_origin);
+  const subjectButton=name=>subject.getByRole("button",{name,exact:true});
+  const subjectStatus=text=>subject.getByRole("status").filter({hasText:text}).waitFor();
+  async function subjectSignIn(account,password) {
+    await subjectButton("Access password").click();
+    await subject.getByLabel("Subject account").fill(account);
+    await subject.getByLabel("Subject password").fill(password);
+    await subjectButton("Sign in as subject").click();
+    await subjectStatus("Subject signed in.");
+  }
+  async function review(action) {
+    await subject.getByLabel("Password action").selectOption(action);
+    await subjectButton("Review action").click();
+    await subject.getByRole("heading",{name:action==="enroll"?"Enroll access password":"Revoke access password",exact:true}).waitFor();
+  }
+  await subjectSignIn("protected-subject",scenario.protected_phrase);
+  await review("enroll");
+  await subject.getByLabel("New access password").fill(scenario.access_phrase);
+  await subjectButton("Confirm and apply").click();
+  await subjectStatus("request was denied");
+  await subjectSignIn("terminal-subject",scenario.subject_phrase);
+  await review("enroll");
+  await subjectButton("Cancel").click();
+  assert.equal(await subject.getByLabel("New access password").count(),0);
+  await review("enroll");
+  await subject.getByLabel("New access password").fill(scenario.access_phrase);
+  await subjectButton("Confirm and apply").click();
+  await subjectStatus("Access password enrolled.");
+
+  const checkButton=screen.getByRole("button",{name:"Check access",exact:true});
+  const status=text=>screen.getByRole("status").filter({hasText:text}).waitFor();
+  const submit=async (origin,phrase,text,{navigate=true,duplicate=false}={})=>{
+    if(navigate) await screen.goto(origin);
+    await screen.getByLabel("Username",{exact:true}).fill("terminal-browser");
+    await screen.getByLabel("Access password",{exact:true}).fill(phrase);
+    if(duplicate) await screen.evaluate(()=>{
+      const form=document.querySelector("form");
+      form.requestSubmit();
+      form.requestSubmit();
+    });
+    else await checkButton.click();
+    await status(text);
+    assert.ok((await screen.getByLabel("Access password",{exact:true}).inputValue())==="");
+  };
+  await screen.goto(scenario.terminal);
+  const substituted=await screen.evaluate(async ()=>(
+    await fetch("/terminal/check",{method:"POST",headers:{"Content-Type":"application/json","X-FaceAccess-Activation":"1"},
+      body:JSON.stringify({request_id:crypto.randomUUID(),username:"terminal-browser",password:"Synthetic",access_point_id:1})})
+  ).status);
+  assert.equal(substituted,422);
+  await submit(scenario.terminal,"Synthetic incorrect password","Authentication could not be verified.",{navigate:false});
+  let posts=0;
+  screen.on("request",request=>{if(request.url().endsWith("/terminal/check")) posts++;});
+  await submit(scenario.terminal,scenario.access_phrase,"Access decision: granted.",{navigate:false,duplicate:true});
+  assert.equal(posts,1);
+  await submit(scenario.other,scenario.access_phrase,"Access decision: denied.");
+  await submit(scenario.camera,scenario.access_phrase,"Authentication could not be verified.");
+  await screen.goto(scenario.terminal);
+  await submit(scenario.terminal,scenario.access_phrase,"result is unknown",{navigate:false});
+  assert.equal(await checkButton.isDisabled(),true);
+  assert.deepEqual(await screen.evaluate(()=>[Object.keys(localStorage),Object.keys(sessionStorage),document.cookie]),[[],[],""]);
+  await review("revoke");
+  await subjectButton("Confirm and apply").click();
+  await subjectStatus("Access password revoked.");
+  await submit(scenario.terminal,scenario.access_phrase,"Authentication could not be verified.");
+  await context.close();
+  console.log("77 passed: Chrome password setup, explicit confirmation, decision-only terminal, lost reply and revocation");
+}
+
 try {
   if (config.step === 66) {
     await authentication();
@@ -1136,6 +1211,7 @@ try {
   else if (config.step === 73) await devices();
   else if (config.step === 74) await biometrics();
   else if (config.step === 75) await notifications();
+  else if (config.step === 77) await terminalPassword();
   else throw new Error("Unknown checkpoint");
 } catch (error) {
   // Avoid test runner diagnostics that reproduce passwords, tokens or browser messages.

@@ -11,6 +11,7 @@ from .activation_browser import _denied, protected_auth_app
 from .administrator_web import create_loopback_web
 from .biometric_subject import _TOKEN, create_subject_consent_app
 from .facial_enrollment import create_subject_enrollment_app
+from .terminal_password import create_terminal_subject_app
 from .user_management_api import Correlation, Identifier
 
 
@@ -24,7 +25,7 @@ class SignIn(SubjectInput):
 
 
 class Intent(SubjectInput):
-    action: Literal["grant", "renew", "withdraw", "enroll"]
+    action: Literal["grant", "renew", "withdraw", "enroll", "revoke"]
     consent_id: Identifier | None = None
     policy_version: Literal["isolated-v1"] | None = None
 
@@ -47,9 +48,9 @@ class SubjectToken(SubjectInput):
 
 class Presentation(SubjectInput):
     challenge: Correlation
-    purpose: Literal["FACE_ENTRY"]
-    policy_version: Literal["isolated-v1"] | None
-    policy: str = Field(max_length=1024)
+    purpose: Literal["FACE_ENTRY", "TERMINAL_PASSWORD_ENROLL", "TERMINAL_PASSWORD_REVOKE"]
+    policy_version: Literal["isolated-v1"] | None = None
+    policy: str | None = Field(default=None, max_length=1024)
     term_days: Literal[30] | None = None
     authorization: str | None = Field(default=None, max_length=255)
     operation: Literal["enroll"] | None = None
@@ -61,7 +62,7 @@ class Evidence(SubjectInput):
     request_id: Correlation | None = None
 
 
-def _control_routes(origin, consent_control, enrollment_control):
+def _control_routes(origin, consent_control, enrollment_control, terminal_control=None):
     app = protected_auth_app(origin)
 
     def route(client, allowed, operation, model, output):
@@ -100,10 +101,15 @@ def _control_routes(origin, consent_control, enrollment_control):
                 return _denied(503)
         return handler
 
-    for channel, client, allowed in (
+    scopes = (
         ("consent", consent_control, {"grant", "renew", "withdraw"}),
         ("enrollment", enrollment_control, {"enroll"}),
-    ):
+    )
+    if terminal_control is not None:
+        scopes += (("terminal-password", terminal_control, {"enroll", "revoke"}),)
+    for channel, client, allowed in scopes:
+        if client is None:
+            continue
         for operation, model, output in (
             ("authenticate", SignIn, SubjectToken), ("view", Intent, Presentation), ("confirm", Confirm, Evidence),
         ):
@@ -112,12 +118,30 @@ def _control_routes(origin, consent_control, enrollment_control):
     return app
 
 
-def create_subject_web(origin, build, *, consent_control, consent_provider, consent_worker,
-                       enrollment_control, enrollment_worker):
+def create_subject_web(origin, build, *, consent_control=None, consent_provider=None, consent_worker=None,
+                       enrollment_control=None, enrollment_worker=None, terminal_control=None, terminal_provider=None,
+                       terminal_lifecycle=None):
     """Explicit loopback entry point for the synthetic subject workflow."""
     app = create_loopback_web(origin, build, "subject.html")
-    app.mount("/subject", _control_routes(origin, consent_control, enrollment_control))
-    subjects = create_subject_consent_app(origin, consent_provider, consent_worker)
-    subjects.router.routes.extend(create_subject_enrollment_app(origin, enrollment_worker).router.routes)
+    for workflow in ((consent_control,consent_provider,consent_worker),(enrollment_control,enrollment_worker),
+                     (terminal_control,terminal_provider,terminal_lifecycle)):
+        configured = tuple(client is not None for client in workflow)
+        if any(configured) and not all(configured):
+            raise ValueError("Each isolated subject workflow needs its independent provider and worker")
+    terminal_enabled = terminal_control is not None
+    app.mount("/subject", _control_routes(origin, consent_control, enrollment_control, terminal_control))
+
+    @app.get("/subject-configuration.json", include_in_schema=False)
+    async def configuration():
+        return {"terminal_password": terminal_enabled, "consent": consent_control is not None,
+                "enrollment": enrollment_control is not None}
+
+    subjects = protected_auth_app(origin)
+    if consent_control is not None:
+        subjects.router.routes.extend(create_subject_consent_app(origin, consent_provider, consent_worker).router.routes)
+    if enrollment_control is not None:
+        subjects.router.routes.extend(create_subject_enrollment_app(origin, enrollment_worker).router.routes)
+    if terminal_enabled:
+        subjects.router.routes.extend(create_terminal_subject_app(origin, terminal_provider, terminal_lifecycle).router.routes)
     app.mount("/", subjects)
     return app

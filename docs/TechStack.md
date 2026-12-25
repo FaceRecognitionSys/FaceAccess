@@ -79,11 +79,15 @@ Step 58.2 connects synthetic capture to independent subject verification and a s
 
 ## Notification Integration
 
-- Use one notification service with email and WhatsApp delivery adapters. A PostgreSQL-backed job table and background worker are proposed for durable asynchronous processing; the worker must not block physical access decisions.
+- Use one PostgreSQL-backed background notification service. Steps 75–76 add independent verified preferences and exercise SMTP plus the WhatsApp request contract using loopback fixtures. The access and gate request paths have no provider dependency.
 - Use recipient channel/event preferences, opt-in timestamps, approved WhatsApp templates where required, and valid email/phone destinations (phone numbers in E.164 format).
 - Verify provider webhook signatures and update delivery status idempotently. Use bounded retries for transient failures, respecting opt-out and provider limits.
 - Keep API tokens, sender settings and webhook secrets in environment variables or a secret manager; configure enabled channels and provider settings per organization through deployment configuration for the first release, without committing credentials. Do not transmit biometric data.
 - Official WhatsApp documentation: https://developers.facebook.com/documentation/business-messaging/whatsapp/overview/
+
+## Isolated Password Terminal
+
+The terminal browser uses a separate loopback HTTPS composition and a fixed connection to the device listener with mutual TLS 1.3. It reuses the password and decision workers, with independent subject authorization for setup and revocation. [Step 77 acceptance](../tests/database/README.md#step-77-terminal-password-browser-acceptance)
 
 ## Step 60 isolated liveness design
 
