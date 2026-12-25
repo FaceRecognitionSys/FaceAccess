@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 71 — Isolated Plans, Subscriptions and Access Permissions Interface** (development and isolated testing only) |
 | Overall completion | **70 of 180 steps (38.89%), 110 remaining** |
-| Next task | Joint management design approval of Steps 72–74. Step 72 is the first execution checkpoint after approval. |
+| Next task | Step 73 — Device Administration and Enrollment after the tested Step 72 commit. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–71 extend the verified 40-step baseline to 70 completed steps. Individual earlier completions require their own evidence.
 
@@ -334,9 +334,9 @@ The package advances the historical administration UI work around Steps 121–12
 
 | Step | Proposed isolated deliverable | Design and acceptance |
 |---|---|---|
-| 72 | **Role and Capability Administration Interface.** Custom role definitions, protected system roles and existing People assignment. | Pending management approval. [Design](docs/DECISIONS.md#step-72-proposed-design) |
-| 73 | **Device Administration and Enrollment Interface.** Facility-scoped device lifecycle and one-time authorization through the existing local provisioning and mutual TLS boundary. | Pending management approval. [Design](docs/DECISIONS.md#step-73-proposed-design) |
-| 74 | **Biometric Consent and Facial Enrollment Interfaces.** Administrator metadata/removal and independently authenticated subject consent and synthetic enrollment. | Pending management approval. [Design](docs/DECISIONS.md#step-74-proposed-design) |
+| 72 | **Role and Capability Administration Interface.** Custom role definitions, protected system roles and existing People assignment. | Implemented and tested. Final management verification pending. [Test record](tests/database/README.md#step-72-isolated-roles-browser-acceptance) |
+| 73 | **Device Administration and Enrollment Interface.** Facility-scoped device lifecycle and one-time authorization through the existing local provisioning and mutual TLS boundary. | Design approved at `9d84fb3`. [Design](docs/DECISIONS.md#step-73-proposed-design) |
+| 74 | **Biometric Consent and Facial Enrollment Interfaces.** Administrator metadata/removal and independently authenticated subject consent and synthetic enrollment. | Design approved at `9d84fb3`. [Design](docs/DECISIONS.md#step-74-proposed-design) |
 
 Historical Steps 72–74 covered model provisioning, camera integration and face detection. Active Steps 57 and 58 delivered those isolated foundations. The proposed interface scopes reuse them, the Step 45 role backend and the Step 51 device backend. Following joint design approval, implement, verify and commit Steps 72, 73 and 74 in order. Submit all three checkpoints for joint completion verification. [Repository workflow](AGENTS.md#verification-and-project-tracking)
 

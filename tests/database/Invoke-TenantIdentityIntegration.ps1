@@ -56,7 +56,7 @@ param(
     [switch]$ManualGateOnly,
     [switch]$GateOutcomeOnly,
     [switch]$GateHistoryOnly,
-    [ValidateSet(66, 67, 68, 69, 70, 71)][int]$BrowserStep,
+    [ValidateSet(66, 67, 68, 69, 70, 71, 72)][int]$BrowserStep,
     [switch]$BrowserRegressions
 )
 

@@ -1121,3 +1121,7 @@ Existing Step 49.2, Step 50.2 and Step 54.2 suites remain the evidence for exact
 The final production bundle passed `-BrowserStep 71 -BrowserRegressions` in Chrome on disposable PostgreSQL 17.12. Steps 66–70 verified sign-in and refresh, dashboard reads, simulator-only manual gate outcomes, People and Facilities in sequence after the Entitlements scenario. The Windows loopback listener logged socket resets during the console run. All assertions and cluster cleanup passed. No schema or migration files were changed.
 
 A focused repeat of `-BrowserStep 71` also passed with explicit keyboard activation, the empty plan results state, and the server-derived expiry of the closed indefinite predecessor. Its disposable cluster and credentials were removed.
+
+## Step 72 isolated Roles browser acceptance
+
+The production build and `-BrowserStep 72` passed in Chrome on disposable PostgreSQL 17.12. The browser used server role paging, inspected a protected system role, created and updated a custom role, assigned it in People and verified that deletion required removal of the user reference. It exercised stale and foreign IDs, reserved delegation denial, missing capability, expired MFA and a lost reply after commit. PostgreSQL confirmed one committed edit, exact successful audit receipts and revocation of both seeded affected session families. Reuse Step 45.2 evidence for lock ordering, rollback, last-administrator protections and live authorization after role changes. The disposable cluster and temporary credentials were removed.

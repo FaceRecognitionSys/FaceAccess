@@ -754,6 +754,97 @@ async function gateConsole() {
   console.log("68 passed: real browser manual OPEN/CLOSE/STOP, simulation-only boundary, timeout reconciliation and expiry");
 }
 
+async function roles() {
+  page.setDefaultTimeout(12000);
+  const button=name=>page.getByRole("button",{name,exact:true});
+  const field=name=>page.getByLabel(name,{exact:true});
+  const status=text=>page.getByRole("status").filter({hasText:text}).waitFor();
+  const heading=name=>page.getByRole("heading",{name,exact:true}).waitFor();
+  const call=async (action,path,code=200)=>{
+    const [reply]=await Promise.all([page.waitForResponse(response=>response.url()===endpoint(path)),button(action).click()]);
+    if (reply.status()!==code) console.error(`Roles ${path}: ${reply.status()} expected ${code}`);
+    assert.equal(reply.status(),code);
+    if(code<400) return reply.json();
+  };
+  await page.goto(config.origin);
+  const login=page.waitForResponse(response=>response.url()===endpoint("login"));
+  await signIn(page,config.organization);
+  const access=(await (await login).json()).access_token;
+  const authorized={...headers,Authorization:`Bearer ${access}`};
+  await shell(page);
+  await navigateReport("Roles");
+  if(config.scenario.without_capability) {
+    await status("Request denied");
+    assert.equal(await page.getByRole("table",{name:"Roles"}).count(),0);
+    console.log("72 passed: missing manage_roles denies the workspace");
+    return;
+  }
+  await button("View Administrator").click();
+  assert.equal(await button("Save role").count(),0);
+  await button("Next roles page").click();
+  await button("View Visitor").waitFor();
+  await button("Add role").click();
+  await heading("Create role");
+  await field("Role name").fill("Browser custom role");
+  await field("View access logs").check();
+  assert.equal(await field("Manage roles (reserved)").isDisabled(),true);
+  const role=(await call("Create role","roles/create")).target_id;
+  let name="Browser custom role";
+  await button(`View ${name}`).waitFor();
+  const spec={name,description:null,capabilities:["view_access_logs"]};
+  const scope={organization:config.organization,role_id:role};
+  const direct=(action,fields)=>api(page,"roles/"+action,{...scope,request_id:crypto.randomUUID(),...fields},authorized);
+  assert.equal(await direct("update",{role_id:config.scenario.foreign_role,expected:spec,proposed:spec}),403);
+  assert.equal(await direct("update",{expected:spec,proposed:{...spec,capabilities:["manage_roles"]}}),403);
+  assert.equal(await direct("update",{expected:{...spec,name:"Stale"},proposed:spec}),403);
+  const assign=async (roleId)=>{
+    await navigateReport("People");
+    await button("View role-member").click();
+    await button("Load current role").click();
+    const picker=field("New role");
+    await picker.locator("option").nth(1).waitFor({state:"attached"});
+    const target=picker.locator(`option[value="${roleId}"]`);
+    if(!await target.count()) await button("More new role options").click();
+    await target.waitFor({state:"attached"});
+    await picker.selectOption(String(roleId));
+    await call("Assign role","roles/assign");
+    await page.getByText(`Active · Role #${roleId}`,{exact:true}).waitFor();
+  };
+  const open=async ()=>{
+    await navigateReport("Roles");
+    await button("Next roles page").click();
+    await button(`View ${name}`).click();
+    await heading(name);
+  };
+  await assign(role);
+  await open();
+  await button("Delete role").click();
+  await call("Confirm delete role","roles/delete",403);
+  assert.equal(await button("Save role").isDisabled(),true);
+  await button("Reload roles").click();
+  await status("Current records loaded");
+  await field("Role name").fill("Browser role committed");
+  await field("Manage facilities").check();
+  await button("Save role").click();
+  await call("Confirm capability changes","roles/update",503);
+  await status("result is unknown");
+  assert.equal(await button("Save role").isDisabled(),true);
+  await button("Reload roles").click();
+  name="Browser role committed";
+  await heading(name);
+  await assign(config.scenario.roles.Visitor);
+  await open();
+  await button("Delete role").click();
+  await call("Confirm delete role","roles/delete");
+  await button(`View ${name}`).waitFor({state:"detached"});
+  await button("Add role").click();
+  await field("Role name").fill("Expired browser role");
+  await call("Create role","roles/create",403);
+  await status("Request denied");
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  console.log("72 passed: Chrome role paging, protected roles, stale and foreign denial, People assignment and fresh MFA");
+}
+
 try {
   if (config.step === 66) {
     await authentication();
@@ -765,6 +856,7 @@ try {
   else if (config.step === 69) await people();
   else if (config.step === 70) await facilities();
   else if (config.step === 71) await entitlements();
+  else if (config.step === 72) await roles();
   else throw new Error("Unknown checkpoint");
 } catch (error) {
   // Avoid test runner diagnostics that reproduce passwords, tokens or browser messages.

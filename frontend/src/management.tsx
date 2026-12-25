@@ -44,7 +44,7 @@ export function useAdminRead<T>() {
   return {value,message,load,clear};
 }
 
-export function useAdminMutation() {
+export function useAdminMutation(reloadOnDenial=false) {
   const active = useRef<AbortController|null>(null);
   const blocked = useRef(false);
   const [uncertain,setUncertain] = useState(false);
@@ -69,7 +69,13 @@ export function useAdminMutation() {
         blocked.current = true;
         setUncertain(true);
         setMessage("The result is unknown. Reload current records before deciding whether to submit a new change.");
-      } else setMessage(managementError(error));
+      } else {
+        if (reloadOnDenial && error.status===403) {
+          blocked.current=true;
+          setUncertain(true);
+        }
+        setMessage(managementError(error));
+      }
       return undefined;
     } finally {
       active.current = null;

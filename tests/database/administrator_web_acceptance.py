@@ -20,6 +20,7 @@ from activation_concurrency import SERVICE_LOGINS, connect, require
 from biometric_management_smoke import rows
 from gate_outcome_acceptance import harness_simulation
 from manual_gate_acceptance import ManualFixture
+from role_administration_acceptance import family, state_is
 from user_management_api_smoke import api_fixture, tls_server
 from user_management_smoke import UserChecks
 from backend.activation_crypto import VerificationUnavailable
@@ -65,6 +66,9 @@ def run(port, admin, step):
         return
     if step == 71:
         entitlements(port,admin)
+        return
+    if step == 72:
+        roles(port,admin)
         return
     for role in ("manual_gate_simulator","gate_outcome"):
         SERVICE_LOGINS[role] = "fa_step43_"+role
@@ -307,6 +311,48 @@ def entitlements(port, admin):
         print("71 passed: exact entitlement audit receipts, one reconciled write and scoped automatic OPEN cancellation",flush=True)
     with api_fixture(port,admin,facilities=True,subscriptions=True,permissions=True,omit_capability="manage_access_permissions",login=False) as f:
         browser(f,71,scenario={"without_capability":True})
+
+
+def roles(port, admin):
+    with api_fixture(port,admin,login=False) as f:
+        user = rows(f,"""INSERT INTO faceaccess.app_user(organization_id,role_id,first_name,last_name,username,updated_at)
+            VALUES(%s,%s,'Synthetic','Role member','role-member',clock_timestamp()) RETURNING user_id""",
+            f.org,f.roles["Visitor"])[0]["user_id"]
+        foreign_role = rows(f,"SELECT role_id FROM faceaccess.role WHERE organization_id=%s ORDER BY role_id LIMIT 1",
+                            f.foreign.organization_id)[0]["role_id"]
+        service = f.clients["administration"]
+        lost = []
+        sessions = []
+
+        class RoleScenarios:
+            def call(self, operation, **fields):
+                f.now[0] += 15
+                proposed = fields.get("proposed")
+                name = proposed.get("name") if isinstance(proposed,dict) else None
+                if name == "Expired browser role":
+                    f.observer.execute("""UPDATE faceaccess.auth_session SET created_at=clock_timestamp()-interval '10 minutes',
+                        mfa_verified_at=clock_timestamp()-interval '5 minutes' WHERE organization_id=%s AND session_id=%s""",
+                        (f.org,fields["sid"]))
+                if operation == "assign" and fields["target"] == user:
+                    sessions.append(family(f.observer,f.org,user,"PASSWORD_TOTP"))
+                result = service.call(operation,**fields)
+                if operation == "update" and name == "Browser role committed" and result is not None:
+                    lost.append(fields["request_id"])
+                    raise VerificationUnavailable("Synthetic lost role reply after commit")
+                return result
+
+        browser(f,72,clients=f.clients|{"administration":RoleScenarios()},
+                scenario={"roles":f.roles,"foreign_role":foreign_role,"user":user})
+        require(len(lost)==1 and len(sessions)==2 and state_is(f.observer,f.org,sessions,True),
+                "Role repeat or affected session family revocation differed")
+        receipts = rows(f,"""SELECT action,count(*) AS n FROM faceaccess.audit_log WHERE organization_id=%s AND outcome='SUCCESS'
+            AND action IN ('admin_role_created','admin_role_updated','admin_role_deleted','admin_role_assigned') GROUP BY action""",f.org)
+        require({row["action"]:row["n"] for row in receipts}==
+                {"admin_role_created":1,"admin_role_updated":1,"admin_role_deleted":1,"admin_role_assigned":2},
+                "Unexpected successful role receipts")
+        print("72 passed: exact role receipts, affected session family revocation and one committed lost reply",flush=True)
+    with api_fixture(port,admin,omit_capability="manage_roles",login=False) as f:
+        browser(f,72,scenario={"without_capability":True})
 
 
 def gate_console(port, admin):
