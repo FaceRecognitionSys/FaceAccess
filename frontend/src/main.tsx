@@ -1,7 +1,9 @@
-import {useEffect, useSyncExternalStore} from "react";
+import {useEffect, useState, useSyncExternalStore} from "react";
 import type {FormEvent} from "react";
 import {createRoot} from "react-dom/client";
 import {administrator} from "./session";
+import {HistoryView, StatisticsView} from "./dashboard";
+import type {HistoryKind} from "./dashboard";
 import "./style.css";
 
 function SignIn({organization, pending}: {organization: number | null; pending: boolean}) {
@@ -31,6 +33,19 @@ function SignIn({organization, pending}: {organization: number | null; pending: 
   </form>;
 }
 
+function Workspace({organization}: {organization:number|null}) {
+  const [view,setView] = useState<"overview"|HistoryKind>("overview");
+  const tabs = [["overview","Overview"],["access","Access decisions"],["commands","Gate commands"],["events","Gate events"]] as const;
+  return <section className="workspace">
+    <h1>Administration</h1>
+    <p className="muted">Organization {organization}</p>
+    <nav className="workspace-nav" aria-label="Administration sections">
+      {tabs.map(([id,label]) => <button key={id} type="button" onClick={() => setView(id)} aria-current={view === id ? "page" : undefined}>{label}</button>)}
+    </nav>
+    {view === "overview" ? <StatisticsView/> : <HistoryView key={view} kind={view}/>}
+  </section>;
+}
+
 function App() {
   const session = useSyncExternalStore(administrator.subscribe,administrator.snapshot);
   useEffect(() => { void administrator.restore(); }, []);
@@ -43,10 +58,8 @@ function App() {
     </header>
     <main id="content" tabIndex={-1} className="layout">
       <p role="status" className={session.notice ? "notice" : "sr-only"}>{session.notice}</p>
-      {session.signedIn ? <section className="workspace">
-        <h1>Administration</h1>
-        <p className="muted">Organization {session.organization}</p>
-      </section> : <SignIn key={session.organization} organization={session.organization} pending={session.pending} />}
+      {session.signedIn ? <Workspace key={session.organization} organization={session.organization}/>
+        : <SignIn key={session.organization} organization={session.organization} pending={session.pending} />}
     </main>
   </>;
 }

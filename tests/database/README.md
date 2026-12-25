@@ -1083,3 +1083,9 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 ```
 
 Node 22.20.0 and npm 10.9.3 reproduced the pinned build using `npm ci --offline --ignore-scripts --no-audit --no-fund` and `npm run build`. Chrome 159.0.8154.113 used the real protected API and independently authenticated workers on disposable PostgreSQL 17.12. The suite passed keyboard and mobile layout checks, wrong origin and missing CSRF denial, wrong tenant denial, real TOTP sign-in, generic failure and recovery, cookie attributes, storage checks, two-tab refresh rotation, logout, server-side revocation and late refresh fencing. The first fixture run required an import order correction. The harness removed the cluster and its temporary credentials.
+
+## Step 67 isolated administration dashboard acceptance
+
+Build the frontend, then run the Step 66 disposable browser command with `-BrowserStep 67`. The test uses a genuinely activated browser session and seeded decisions and history, including a Step 64 outcome created through the real command and simulator routines. It compares protected API results and browser views and checks that reads preserve command, event and session counts.
+
+The Chrome run on disposable PostgreSQL 17.12 passed. It reconciled 52 decisions with the API response (51 granted, one denied), exercised the IANA reporting zone, filtered and empty views, and paged identical timestamps as 50 plus two rows. The command and event views showed the simulated outcome, separately from authorization. Changed filters discarded a pending result. Foreign tenant and substituted cursor requests were denied, and the browser displayed dependency unavailability, stale MFA and missing capability states. Corrections covered explicit field labels and an exact browser selector. The disposable cluster and credentials were removed.

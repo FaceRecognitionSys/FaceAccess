@@ -97,14 +97,115 @@ async function authentication() {
   assert.equal(await page.evaluate(() => performance.getEntriesByType("resource").some(entry => new URL(entry.name).origin !== location.origin)),false);
 }
 
+async function navigateReport(name) {
+  await page.getByRole("navigation",{name:"Administration sections"}).getByRole("button",{name,exact:true}).click();
+}
+
+async function loadReport() {
+  const response = page.waitForResponse(result => result.url().includes("/admin/") && result.request().method() === "POST");
+  await page.getByRole("button",{name:"Load report"}).click();
+  return response;
+}
+
+async function dashboard() {
+  await page.goto(config.origin);
+  const login = page.waitForResponse(response => response.url() === endpoint("login"));
+  await signIn(page,config.organization);
+  const access = (await (await login).json()).access_token;
+  await shell(page);
+  if (config.scenario.without_capability) {
+    await loadReport();
+    await page.getByRole("status").filter({hasText:"Access denied"}).waitFor();
+    await navigateReport("Gate events");
+    assert.equal((await loadReport()).status(),403);
+    await page.getByRole("status").filter({hasText:"Access denied"}).waitFor();
+    return;
+  }
+  const {point,day,next_day,command} = config.scenario;
+  await page.getByLabel("From (inclusive)").fill(day);
+  await page.getByLabel("To (exclusive)").fill(next_day);
+  await page.getByLabel("Reporting time zone").fill("America/New_York");
+  await page.getByLabel("Access point ID").fill(String(point));
+  await page.getByLabel("Authentication method").selectOption("PASSWORD");
+  await page.getByLabel("Breakdown").selectOption("authentication_method");
+  const stats = await (await loadReport()).json();
+  assert.equal(stats.totals.total,52);
+  assert.equal(stats.totals.granted,51);
+  assert.equal(stats.totals.denied,1);
+  await page.getByText("Daily authorization decisions · America/New_York",{exact:true}).waitFor();
+  assert.deepEqual(await page.locator(".metric dd").allTextContents(),[String(stats.totals.total),String(stats.totals.granted),String(stats.totals.denied)]);
+  await page.getByLabel("Access point ID").fill("999998");
+  await loadReport();
+  await page.getByText("No authorization decisions in this range.",{exact:true}).waitFor();
+
+  await navigateReport("Access decisions");
+  await page.getByLabel("From (inclusive)").fill(`${day}T00:00`);
+  await page.getByLabel("To (exclusive)").fill(`${next_day}T00:00`);
+  await page.getByLabel("Authentication method").selectOption("PASSWORD");
+  const initial = await (await loadReport()).json();
+  assert.equal(initial.items.length,50);
+  await page.getByRole("button",{name:"Next page"}).click();
+  await page.getByRole("table").getByRole("row").nth(2).waitFor();
+  assert.equal(await page.getByRole("table").getByRole("row").count(),3);
+  assert.equal(await page.getByRole("button",{name:"Next page"}).count(),0);
+  await page.getByLabel("Decision",{exact:true}).selectOption("DENIED");
+  assert.equal(await page.getByRole("table").count(),0);
+  await loadReport();
+  await page.getByRole("cell",{name:"Denied",exact:true}).waitFor();
+
+  await navigateReport("Gate commands");
+  await page.getByLabel("Command status").selectOption("COMPLETED");
+  const commands = await (await loadReport()).json();
+  await page.getByRole("cell",{name:command,exact:true}).waitFor();
+  await page.getByRole("cell",{name:"Simulated",exact:true}).waitFor();
+  const slow = page.waitForRequest(request => request.url() === endpoint("gate-history/commands/list"));
+  let release;
+  const held = new Promise(resolve => {release = resolve;});
+  await page.route("**/admin/gate-history/commands/list",async route => {
+    await held;
+    await route.fulfill({status:200,json:commands}).catch(() => {});
+  },{times:1});
+  await page.getByRole("button",{name:"Load report"}).click();
+  await slow;
+  await page.getByLabel("Command status").selectOption("PENDING");
+  release();
+  await page.getByRole("status").filter({hasText:"Filters changed"}).waitFor();
+  assert.equal(await page.getByRole("table").count(),0);
+
+  await navigateReport("Gate events");
+  await page.getByLabel("Event type").selectOption("GATE_OPENED");
+  await loadReport();
+  await page.getByRole("cell",{name:"Gate opened",exact:true}).waitFor();
+  await page.getByRole("cell",{name:"Simulated",exact:true}).waitFor();
+  await page.getByLabel("Event type").selectOption("GATE_FAULT");
+  const events = await (await loadReport()).json();
+  assert.ok(events.next_cursor);
+  assert.equal(await api(page,"gate-history/events/list",{organization:config.foreign,from_at:`${day}T00:00:00Z`,
+    to_at:`${next_day}T00:00:00Z`,event_type:"GATE_FAULT",cursor:events.next_cursor},{...headers,Authorization:`Bearer ${access}`}),403);
+  assert.equal(await api(page,"gate-history/events/list",{organization:config.organization,from_at:`${day}T00:00:00Z`,
+    to_at:`${next_day}T00:00:00Z`,event_type:"GATE_OPENED",cursor:events.next_cursor},{...headers,Authorization:`Bearer ${access}`}),403);
+  await page.route("**/admin/gate-history/events/list",route => route.fulfill({status:503,contentType:"application/json",body:'{"status":"denied"}'}),{times:1});
+  await loadReport();
+  await page.getByRole("status").filter({hasText:"service is unavailable"}).waitFor();
+  await page.getByLabel("Device ID").fill("999999");
+  assert.equal((await loadReport()).status(),403);
+  await page.getByRole("status").filter({hasText:"fresh MFA"}).waitFor();
+  console.log("67 passed: protected browser reports, matching API totals, pages, provenance, scoped filters and failure states");
+}
+
 try {
-  if (config.step !== 66) throw new Error("Unknown checkpoint");
-  await authentication();
-  console.log("66 passed: Chrome HTTPS sign-in, MFA, CSRF, isolation, concurrent refresh, logout fencing and browser storage");
+  if (config.step === 66) {
+    await authentication();
+    console.log("66 passed: Chrome HTTPS sign-in, MFA, CSRF, isolation, concurrent refresh, logout fencing and browser storage");
+  } else if (config.step === 67) {
+    await dashboard();
+    if (config.scenario.without_capability) console.log("67 passed: browser denies reports without view_access_logs");
+  } else throw new Error("Unknown checkpoint");
 } catch (error) {
   // Avoid test runner diagnostics that reproduce passwords, tokens or browser messages.
   const frame = String(error.stack ?? "").split("\n").find(line => line.includes("browser.mjs:"));
-  console.error(`Browser acceptance failed (${error.name}) ${frame?.trim() ?? ""}`);
+  const networkCode = String(error.message).match(/net::ERR_[A-Z_]+/)?.[0] ?? "";
+  console.error(`Browser acceptance failed (${error.name}) ${networkCode} ${frame?.trim() ?? ""}`);
   process.exitCode = 1;
 } finally {
   await browser.close();
