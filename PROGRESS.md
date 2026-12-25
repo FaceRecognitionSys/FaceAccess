@@ -2,19 +2,19 @@
 
 **Last updated:** 2026-12-25
 
-**Current phase:** Functional application development | **Implementation status:** Gate simulation and history approved through Step 65 for isolated development and testing | **Production readiness:** Pending.
+**Current phase:** Functional application development | **Implementation status:** Browser sign-in, reports and simulator console approved through Step 68 for isolated development and testing | **Production readiness:** Pending.
 
 ## Verified roadmap checkpoint
 
 | Item | Status |
 |---|---|
-| Latest completed step | **Step 65 — Isolated Gate Command and Event History** (development and isolated testing only) |
-| Overall progress | **64/180 steps completed (35.56%), 116 remaining** |
-| Next task | **Final management verification of Steps 66–68.** |
-| Verification baseline | Fetched GitHub `development` at `f42c266` with zero divergence. Management approved the three browser designs at that commit. |
+| Latest completed step | **Step 68 — Isolated Manual Gate Console and End-to-End Demonstration** (development and isolated testing only) |
+| Overall progress | **67/180 steps completed (37.22%), 113 remaining** |
+| Next task | **Joint design approval for Steps 69–71.** User administration, facilities and entitlements interfaces. |
+| Verification baseline | Fetched GitHub `development` at `66dcad2` with zero divergence. Management approved Steps 66–68 at `b17ad68`, `b8de8c3` and `66dcad2`. |
 | Step 66 evidence | Commit `b17ad68`. [Browser acceptance](tests/database/README.md#step-66-isolated-administration-browser-acceptance) passed in Chrome on disposable PostgreSQL 17.12. |
 | Step 67 evidence | Commit `b8de8c3`. [Dashboard browser acceptance](tests/database/README.md#step-67-isolated-administration-dashboard-acceptance) passed in Chrome on disposable PostgreSQL 17.12. |
-| Step 68 evidence | [Browser gate console acceptance](tests/database/README.md#step-68-isolated-browser-gate-console-acceptance) on disposable PostgreSQL 17.12. |
+| Step 68 evidence | Commit `66dcad2`. [Browser gate console acceptance](tests/database/README.md#step-68-isolated-browser-gate-console-acceptance) passed on disposable PostgreSQL 17.12. |
 | Step 64 evidence | Commit `1bc650a`. [Isolated gate outcome acceptance](tests/database/README.md#step-64-isolated-gate-outcome-acceptance) passed on disposable PostgreSQL 17.12. |
 | Step 65 evidence | [Isolated gate history acceptance](tests/database/README.md#step-65-isolated-gate-history-acceptance) passed on disposable PostgreSQL 17.12. |
 | Step 63 evidence | [Focused and consolidated isolated acceptance](tests/database/README.md#step-63-isolated-manual-gate-acceptance) passed on disposable PostgreSQL 17.12. |
@@ -71,7 +71,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 | Implemented | Migrations 0001–0029, all 23 application tables, forced RLS, isolated facial enrollment, liveness, private biometric authorization, simulated automatic and manual gate commands, simulated outcomes and gate history, restricted onboarding, private activation and device enrollment flows, separate activation and administrator login worker boundaries, and isolated role, user, facility, plan, subscription and permission management HTTPS routes. |
 | Tested | Initial environment and API as confirmed by the project manager. Disposable PostgreSQL 17.12 migration and privilege suites, isolated activation and consolidated 44.2, 45.2, 46.2 and [47.2](tests/database/README.md#step-472-consolidated-tenant-user-management-api-acceptance) passed. |
 | Approved | The 23-entity architecture, decisions D01–D15 and completion of the [Step 43 specification](docs/Step43ActivationSpecification.md) for development and isolated testing only. Management approved [Step 44 completion](docs/DECISIONS.md#step-44-implementation-design), [Step 45 completion](docs/DECISIONS.md#step-45-implementation-design) and [Step 46 completion](docs/DECISIONS.md#step-46-implementation-design) for isolated development. |
-| Proposed / pending approval | Final isolated completion verification for the Step 66–68 package. O01 production liveness, O04 recognition calibration and capacity, production scheduling, O07 subscription semantics, O02/O10/O11, O14 dispatch revalidation and hardware safety, and deployment policies remain open. |
+| Proposed / pending approval | Joint approval of Step 69–71 administration designs. O01 production liveness, O04 recognition calibration and capacity, production scheduling, O07 subscription semantics, O02/O10/O11, O14 dispatch revalidation and hardware safety, and deployment policies remain open. |
 | Postponed | Passkeys and persistent pgvector similarity searching. General login/directory lookup, session issuance and recovery deferred from Step 43 by D15. |
 | Pending | External provider assurance and production deployment requirements, including live platform proof and delivery, approved KMS and trusted time, deployed ingress and workload isolation. Production session settings, recovery, future protected mutations and the remaining application and hardware work retain their existing status. [Open decisions](docs/DECISIONS.md#open-decisions). |
 
@@ -136,7 +136,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Final management verification of Steps 66–68.** Review the three isolated browser checkpoints and their evidence before counting them complete. Physical dispatch, production identity assurance, live biometric authorization and hardware safety acceptance remain separate. [Step 66 evidence](tests/database/README.md#step-66-isolated-administration-browser-acceptance), [Step 67 evidence](tests/database/README.md#step-67-isolated-administration-dashboard-acceptance), [Step 68 evidence](tests/database/README.md#step-68-isolated-browser-gate-console-acceptance)
+**Exact next task — Joint management approval of Steps 69–71.** Once approved, implement and verify the People workspace, then Facilities, then Plans, Subscriptions and Access Permissions, with a separate tested commit for each. Submit all three checkpoints together. Physical dispatch, production identity assurance, live biometric authorization and hardware safety acceptance remain separate. [Step 69 design](docs/DECISIONS.md#step-69-proposed-design), [Step 70 design](docs/DECISIONS.md#step-70-proposed-design), [Step 71 design](docs/DECISIONS.md#step-71-proposed-design)
 
 ## Change log
 
@@ -265,3 +265,4 @@ The approved plan originally estimated 8–13 engineer-days of isolated delivery
 | 2026-12-25 | Fetched `development` at `f42c266`. Implemented and tested Step 66 on disposable infrastructure. Corrected the test fixture import order and Web Locks return typing. The lockfile install, build and Chrome HTTPS suite passed. Step 67 next. 64/180 confirmed. |
 | 2026-12-25 | Implemented Step 67 after verified Step 66 commit `b17ad68`. Corrected filter label associations and the exact browser selector. Chrome acceptance verified API totals, history pages, simulation provenance, authorization and failure states. Step 68 next. 64/180 confirmed. |
 | 2026-12-25 | Implemented Step 68 after verified Step 67 commit `b8de8c3`. Verified the isolated browser command flow and simulated outcomes with real HTTPS and disposable PostgreSQL. Rechecked the Step 66 and 67 suites on the final browser bundle. Submitted the complete package for final verification. 64/180 confirmed. |
+| 2026-12-25 | Fetched `development` at `66dcad2` and recorded isolated completion of Steps 66–68 using their accepted browser evidence. Reviewed the existing user, role, facilities, subscription and permission APIs and historical interface plan. Proposed three sequential administration interfaces. Checked documentation consistency and `git diff --check`. No code changed or tests reran. 67/180 confirmed. |
