@@ -16,6 +16,7 @@ from unittest.mock import patch
 from uuid import uuid4
 
 from backend.activation_crypto import VerificationUnavailable
+from backend.camera_check import sample
 from backend.capture_supervisor import CaptureOutcome, CaptureSupervisor
 from backend.frame_capture import LocalCameraSource, SyntheticChallengeSource, SyntheticFrameSource, WindowsCamera
 from backend.recognition_pipeline import _PreinitializedCapture
@@ -105,6 +106,21 @@ class ObservedChallengeFactory:
 
 
 class CameraAdapterTests(unittest.TestCase):
+    def test_physical_probe_reports_only_timings_and_dimensions(self):
+        from types import SimpleNamespace
+
+        metrics = [-1.0]*7
+        frame = blank()
+        reads = []
+        source = SimpleNamespace(dimensions=(640, 480), open_ms=25.0, read_ms=3.5,
+                                 open=lambda: None, read=lambda: reads.append(True) or frame)
+        with patch("backend.camera_check.monotonic", return_value=1):
+            result = sample(metrics, source, None, 2)
+        self.assertIs(result.outcome, CaptureOutcome.PROBED)
+        self.assertIsNone(result.payload)
+        self.assertEqual(len(reads), 3)
+        self.assertEqual(metrics, [640, 480, 25.0, 3.5, 3.5, 3.5, 4])
+
     def test_physical_camera_is_disabled_by_default(self):
         with patch("backend.frame_capture.cv2.VideoCapture") as camera:
             with self.assertRaises(OSError):

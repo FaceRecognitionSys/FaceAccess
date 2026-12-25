@@ -25,3 +25,7 @@ Verify the following in the same controlled setting:
 4. Cancel a repeated run with Ctrl+C. Check that the child exits and the camera can reopen. The automated suite uses mock camera handles and synthetic stalls to cover denied frames, enforced process termination and non-queuing admission.
 
 Windows and Media Foundation both enumerated `USB2.0 HD UVC WebCam` on the development host. Its index was 0 and an identity path was available. The capture test requires an operator to verify the scene is clear of people and to observe the camera indicator, restart and timing behavior. Physical open/read and recognition latency are pending.
+
+### Attended attempt
+
+After operator confirmation, the first diagnostic returned `UNAVAILABLE` in **422.0 ms** on Windows build 26300 with OpenCV 4.13.0. It returned no frame, resolution or open/read timings, so 422.0 ms is the elapsed failed attempt, not successful capture latency. Windows continued to report the device as `OK`, and the queried desktop camera privacy settings returned `Allow`. The cause of the failed probe and the operator's camera-indicator observation are pending. The diagnostic now reports the last reached phase on an unavailable result. All 36 automated vision tests passed, including a regression that checks the three-frame numeric report and absence of image payload. A fresh attended confirmation is required before retrying. Repeat capture, cancellation, camera release and recovery have no physical evidence yet.

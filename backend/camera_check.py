@@ -14,7 +14,9 @@ from .frame_capture import LocalCameraSource, select_windows_camera, windows_cam
 
 
 def sample(metrics, source, _load_pipeline, deadline):
+    metrics[6] = 0
     source.open()
+    metrics[6] = 1
     metrics[:3] = (*source.dimensions, source.open_ms)
     for index in range(3):
         if monotonic() >= deadline:
@@ -22,6 +24,7 @@ def sample(metrics, source, _load_pipeline, deadline):
         frame = source.read()
         del frame
         metrics[3+index] = source.read_ms
+        metrics[6] = index+2
     return CaptureResult(CaptureOutcome.PROBED)
 
 
@@ -43,18 +46,20 @@ def main():
         return 1
     cancel = Event()
     previous = signal(SIGINT, lambda *_: cancel.set())
-    metrics = get_context("spawn").RawArray("d", 6)
+    metrics = get_context("spawn").RawArray("d", 7)
     supervisor = CaptureSupervisor(partial(LocalCameraSource, selected, enabled=True), Path("."),
                                    capture_mode=partial(sample, metrics))
     try:
         for _ in range(args.repeat):
-            metrics[:] = [-1]*6
+            metrics[:] = [-1]*7
             started = monotonic()
             result = supervisor.capture(cancel)
             output = {"outcome": result.outcome.value, "elapsed_ms": round((monotonic()-started)*1000, 1)}
             if result.outcome is CaptureOutcome.PROBED:
                 output.update(width=int(metrics[0]), height=int(metrics[1]), open_ms=round(metrics[2], 1),
-                              read_ms=[round(value, 1) for value in metrics[3:]])
+                              read_ms=[round(value, 1) for value in metrics[3:6]])
+            elif result.outcome is CaptureOutcome.UNAVAILABLE:
+                output["last_phase"] = ("worker_start", "camera_open", "camera_opened", "read_1", "read_2", "read_3")[int(metrics[6])+1]
             print(json.dumps(output), flush=True)
             if cancel.is_set() or result.outcome is not CaptureOutcome.PROBED:
                 return 1
