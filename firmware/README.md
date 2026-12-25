@@ -1,5 +1,15 @@
 # Portable gate controller
 
+## Step 87 ESP-IDF build profiles
+
+The software image uses ESP-IDF v5.5.7 and the tool and Python constraint versions selected by its installer. Use the exported IDF environment to run `pwsh -NoProfile -File firmware/esp32/Build-SoftwareProfiles.ps1 -OutputDirectory <fresh-directory>`. The command builds both targets and reports tool versions, image sizes and SHA-256 digests for images and effective configurations. Run it from two clean, distinct checkout paths to compare image hashes. Retain the exact exported environment and dependency inventory with the build evidence. [Pinned ESP-IDF release](https://github.com/espressif/esp-idf/releases/tag/v5.5.7)
+
+The WROOM DevKitC profile retains the five Step 83 sensor signal reservations. The C3 DevKitM-1 reference profile reserves separate signals and retains the board's USB-to-UART interface. The C3 proof-test reservation shares an external JTAG function, so independent use of that JTAG interface would require a map revision. The compiled profiles reserve signal names only. The adapter reads a monotonic clock and holds its output in memory. Actual board variants, signal levels and pin measurements remain commissioning checks. [Board comparison](../docs/DECISIONS.md#step-87--esp32-firmware-platform)
+
+The Windows host bench passed the existing controller matrix and startup inhibition checks for both profile definitions. Disposable compiler probes rejected an unsupported target and overlapping signal reservations. The build script's missing-SDK preflight rejected an unconfigured shell before creating an output directory. These are host checks. The firmware image and reproducibility results require the pinned cross-toolchain run.
+
+The official v5.5.7 release archive is 284,700,372 bytes with SHA-256 `78d691644a0033ccf36e4e4e5efd59466afe5a5a91af6435939d72654b2d6709`. GitHub reports release commit `90072eb93770b5edeea9fe97456a240fc71645fd`. The Windows host lacked ESP-IDF and both official full transfers stalled. The direct Git archive transfer and ranged mirror recovery also did not yield a complete SDK. Resume with a verified complete archive and the official tools for both targets. Run the build command from two clean checkouts with different paths and compare the image digests. [Official release and digest](https://api.github.com/repos/espressif/esp-idf/releases/tags/v5.5.7)
+
 The C17 controller receives caller-supplied monotonic milliseconds, a timestamped sensor snapshot and one normalized command. It emits only a state, an in-memory movement intent, a separate independent release indication and bounded results. It has no clock, network, database, GPIO, driver, or physical output dependency.
 
 - Startup is inhibited. A deliberate local reset needs one proved endpoint, fresh sensors, valid cutoff and proved clearance. A reset consumes that update without admitting movement. Faults stay latched until the same local checks pass. Clock regression, future or stale samples, invalid inputs, contradictory or disappearing endpoints, cutoff loss, and unexpected return to a departed endpoint inhibit motion.

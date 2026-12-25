@@ -1,0 +1,41 @@
+#Requires -Version 7.0
+param(
+    [Parameter(Mandatory)][string]$OutputDirectory,
+    [string]$SourceDirectory = $PSScriptRoot
+)
+
+$ErrorActionPreference = 'Stop'
+if (-not $env:IDF_PATH) { throw 'Activate the pinned ESP-IDF v5.5.7 environment first.' }
+$idf = Join-Path $env:IDF_PATH 'tools/idf.py'
+$version = & python $idf --version
+if ($LASTEXITCODE -ne 0 -or $version -notmatch '^ESP-IDF v5\.5\.7$') {
+    throw 'The firmware profiles require ESP-IDF v5.5.7.'
+}
+$source = (Resolve-Path -LiteralPath $SourceDirectory).Path
+$output = [IO.Path]::GetFullPath($OutputDirectory)
+if (Test-Path -LiteralPath $output) { throw 'Select a fresh output directory.' }
+New-Item -ItemType Directory -Path $output | Out-Null
+
+Write-Host $version
+python --version
+cmake --version | Select-Object -First 1
+ninja --version
+foreach ($target in @('esp32', 'esp32c3')) {
+    $build = Join-Path $output $target
+    $sdkconfig = Join-Path $build 'sdkconfig'
+    & python $idf -C $source -B $build -D "IDF_TARGET=$target" -D "SDKCONFIG=$sdkconfig" build
+    if ($LASTEXITCODE -ne 0) { throw "Build failed for $target." }
+    $compiler = Select-String -LiteralPath (Join-Path $build 'CMakeCache.txt') -Pattern '^CMAKE_C_COMPILER:[^=]+=(.+)$' |
+        Select-Object -First 1
+    if (-not $compiler) { throw "Missing compiler provenance for $target." }
+    $compilerPath = $compiler.Matches[0].Groups[1].Value
+    & $compilerPath --version | Select-Object -First 1
+    if ($LASTEXITCODE -ne 0) { throw "Could not verify compiler for $target." }
+    $image = Get-Item -LiteralPath (Join-Path $build 'faceaccess_controller.bin')
+    [pscustomobject]@{
+        Target = $target
+        Bytes = $image.Length
+        ImageSHA256 = (Get-FileHash -LiteralPath $image.FullName).Hash
+        ConfigSHA256 = (Get-FileHash -LiteralPath $sdkconfig).Hash
+    }
+}

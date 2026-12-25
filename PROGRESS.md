@@ -1,16 +1,17 @@
 # FaceAccess — Project Progress
 
-**Last updated:** 2026-12-25
+**Last updated:** 2026-12-26
 
-**Current phase:** Functional application development | **Implementation status:** Approved through Step 80 for isolated development and testing | **Production readiness:** Pending.
+**Current phase:** Functional application development | **Latest approved checkpoint:** Step 86 for isolated development and testing | **Production readiness:** Pending.
 
 ## Verified roadmap checkpoint
 
 | Item | Status |
 |---|---|
-| Latest completed step | **Step 80 — Integrated Isolated FYP Demonstration** (development and isolated testing only) |
-| Overall progress | **79/180 steps completed (43.89%), 101 remaining** |
-| Next task | **Final completion approval for Steps 84–86 and joint design approval for Steps 87–89.** Step 81 attended checks remain pending. |
+| Latest completed step | **Step 86 — Bench-readiness harness and commissioning packet** (isolated software approval). Steps 81–83 remain open. |
+| Overall progress | **82/180 steps completed (45.56%), 98 remaining** |
+| Next task | **Step 87 — Obtain the verified v5.5.7 cross-toolchain, then build and compare WROOM and C3 images from two clean Windows checkouts.** |
+| Step 87 evidence | Native host profiles, core fault matrix, rejected unsupported target and overlapping pins, and missing-SDK preflight passed. Official SDK transfers failed to yield a full installation, so both cross-builds and reproducibility remain pending. Steps 88–89 await verified Step 87 acceptance. [Build evidence](firmware/README.md#step-87-esp-idf-build-profiles) |
 | Step 85 evidence | Native host, verified TLS 1.3 and disposable PostgreSQL 17.12 passed the scoped command, replay, fault and history suite. [Evidence](tests/database/README.md#step-85-software-controller-acceptance) |
 | Step 86 evidence | Clean-checkout software bench passed, including the native fault matrix, mutual TLS integration, missing-tool rejection and disposable cleanup. The existing isolated demo passed its protected login and startup smoke check. [Evidence](tests/database/README.md#step-86-bench-readiness-acceptance) |
 | Step 84 evidence | Portable C17 logic compiled with Visual Studio `/W4 /WX` and passed deterministic host tests for timing, position, startup, RESET, STOP, passage, obstacle, fault and offline egress behavior. [Evidence](firmware/README.md#step-84-verification) |
@@ -159,7 +160,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next checkpoint — Final completion approval for Steps 84–86 and joint design approval for Steps 87–89.** Following design approval, Step 87 begins with pinning the ESP-IDF build environment and verifying separate WROOM and C3 software builds. Step 81 attended checks can resume when available. Step 82 requires its approvals before real capture and Step 83 requires separate procurement and bench authorization. [Final approval submission and proposed designs](docs/DECISIONS.md#steps-8486-final-approval-submission)
+**Exact next checkpoint — Step 87 dual-target firmware build verification.** Steps 88 and 89 follow in sequence after separate verified commits. Step 81 attended checks can resume when available. Step 82 requires its approvals before real capture and Step 83 requires separate procurement and bench authorization. [Approved designs](docs/DECISIONS.md#steps-8789-proposed-software-only-firmware-package)
 
 ## Change log
 
@@ -340,3 +341,7 @@ Step 85 passed the native Windows host, TLS 1.3 and PostgreSQL 17.12 fixture. Se
 Step 86 passed the clean-checkout bench, missing-compiler and isolated demo startup checks. Corrected Windows path normalization in the build cleanup guard and verified automatic cleanup on the rerun. The commissioning checklist records all physical measurements as pending. Steps 84–86 are submitted for final management verification. Steps 81–83 remain pending and approved progress stays at 79/180. [Bench evidence](tests/database/README.md#step-86-bench-readiness-acceptance) and [commissioning checklist](docs/MiniatureGateCommissioning.md)
 
 Fetched `development` at `1a7a6c2` with zero divergence and verified the three reviewed commits in its history. Submitted Steps 84–86 for final completion approval and proposed Steps 87–89 for joint design approval. Reviewed the existing core, TLS deadline and replay contracts, bench evidence and Espressif board and tooling references. This documentation checkpoint reuses prior test evidence. No new application or firmware test ran. Approved progress remains **79/180 (43.89%), with 101 remaining**. [Proposed package](docs/DECISIONS.md#steps-8789-proposed-software-only-firmware-package)
+
+On 2026-12-26, management approved isolated software completion of Step 84 at `9ecc31c`, Step 85 at `a27c2b7` and Step 86 at `1a7a6c2`. Management approved the Steps 87–89 software-only designs at `869e2bb`. Approved progress is **82/180 (45.56%), with 98 remaining**. Steps 81–83 retain their outstanding prerequisites.
+
+Step 87 added the ESP-IDF project, separate software-only pin profiles, a monotonic adapter with in-memory output, and a dual-target build and checksum command. `pwsh -NoProfile -File ./Test-FaceAccessBench.ps1` passed. Compiler probes rejected an unsupported target and a duplicate reservation. The installer could not be reached with a complete SDK archive. The GitHub transfer timed out after receiving less than 11 MB of the 284.7 MB archive. The official mirror, tagged clone and ranged retries did not complete. Cross-toolchain acceptance is still open. The Step 87 checkpoint is partial, and Steps 88–89 have not started. [Build and recovery notes](firmware/README.md#step-87-esp-idf-build-profiles)

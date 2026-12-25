@@ -35,8 +35,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Could not check the worktree for test provenan
 $profile = if ($Integration) { 'native fault matrix and loopback mutual TLS integration' } else { 'native fault matrix' }
 Write-Host "FaceAccess software-only bench | $profile | revision $revision | clean worktree: $(-not $changes)"
 
-function Build-Host([string]$Source, [string]$Executable) {
-    $compile = 'call "{0}" >nul && cl /nologo /std:c17 /W4 /WX /I"{1}\firmware" "{1}\firmware\gate_controller.c" "{1}\tests\firmware\{2}" /Fe{3}' -f $vcvars, $PSScriptRoot, $Source, $Executable
+function Build-Host([string]$Source, [string]$Executable, [string]$Options = '') {
+    $compile = 'call "{0}" >nul && cl /nologo /std:c17 /W4 /WX /I"{1}\firmware" "{1}\firmware\gate_controller.c" "{1}\firmware\gate_platform.c" "{1}\tests\firmware\{2}" /Fe{3} {4}' -f $vcvars, $PSScriptRoot, $Source, $Executable, $Options
     & cmd.exe /d /v:off /c $compile
     if ($LASTEXITCODE -ne 0) { throw 'Native controller compilation failed.' }
 }
@@ -51,6 +51,11 @@ try {
         Build-Host 'gate_controller_test.c' 'gate-test.exe'
         & (Join-Path $build 'gate-test.exe')
         if ($LASTEXITCODE -ne 0) { throw 'The native controller fault matrix failed.' }
+        foreach ($target in @('ESP32', 'ESP32C3')) {
+            Build-Host 'gate_platform_test.c' 'gate-platform-test.exe' "/DCONFIG_IDF_TARGET_$target"
+            & (Join-Path $build 'gate-platform-test.exe')
+            if ($LASTEXITCODE -ne 0) { throw "The $target host profile failed." }
+        }
         if ($Integration) { Build-Host 'gate_host.c' 'gate-host.exe' }
     }
     finally { Pop-Location }
