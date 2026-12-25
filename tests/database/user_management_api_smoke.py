@@ -33,7 +33,7 @@ from role_administration_smoke import permission_denied
 @contextmanager
 def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissions=False, devices=False,
                 biometrics=False, history=False, statistics=False, manual_gate=False, gate_history=False, omit_capability=None,
-                login=True):
+                login=True, realtime=False):
     verify_target_environment(port)
     require(admin.startswith("fa_test_"), "Unexpected disposable login")
     SERVICE_LOGINS.update({role: f"fa_step43_{role}" for role in ("login_password", "login_mfa", "login_session", "role_admin", "user_admin")})
@@ -56,7 +56,9 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissio
                              (org, roles["Administrator"], omit_capability))
 
         now = [time.monotonic()]
-        limiter = SharedAdmission(monotonic=lambda: now[0])
+        offset = [0]
+        limiter = SharedAdmission(monotonic=(lambda: time.monotonic()+offset[0]) if realtime else (lambda: now[0]))
+        offset[0] = 300
         now[0] += 300
         peer_password, peer_mfa = mp.Pipe()
         password, ppid = start_worker(stack, port, "login_password", limiter, proof=peer_password)

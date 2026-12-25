@@ -57,10 +57,17 @@ param(
     [switch]$GateOutcomeOnly,
     [switch]$GateHistoryOnly,
     [ValidateSet(66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78)][int]$BrowserStep,
-    [switch]$BrowserRegressions
+    [switch]$BrowserRegressions,
+    [switch]$LocalDemo,
+    [switch]$DemoSmoke,
+    [int]$DemoAdministratorPort
 )
 
 $ErrorActionPreference = 'Stop'
+if ($LocalDemo -and ($ThroughMigration -ne 31 -or -not $GateHistoryOnly -or $BrowserStep)) {
+    throw 'The isolated demo requires the complete gate history migration prefix and no browser checkpoint.'
+}
+if ($DemoSmoke -and -not $LocalDemo) { throw 'Demo smoke requires the isolated demo profile.' }
 $focusedSuites = @($CredentialConstraintsOnly, $FlowConstraintsOnly, $OriginalBindingOnly, $IdentityChallengeOnly, $FlowClaimsOnly, $PasswordProofOnly, $FirstCounterOnly, $ConcurrentActivationOnly, $RollbackReconciliationOnly, $CancellationCleanupOnly, $AuditIsolationOnly, $ServiceContextOnly, $ActivationBrowserOnly, $ActivationRuntimeOnly, $ActivationEndToEndOnly, $AdministratorLoginOnly) | Where-Object { $_ }
 if ($AdministratorAcceptance -and -not $AdministratorLoginOnly) { throw 'Administrator acceptance requires -AdministratorLoginOnly.' }
 if ($RoleAdministrationAcceptance -and -not $RoleAdministrationOnly) { throw 'Role administration acceptance requires -RoleAdministrationOnly.' }
@@ -394,6 +401,14 @@ try {
 
     foreach ($entry in $savedEnvironment) { Remove-Item -LiteralPath ('Env:' + $entry.Name) }
     New-Item -ItemType Directory -Path $cluster | Out-Null
+    if ($LocalDemo) {
+        $account = [Security.Principal.WindowsIdentity]::GetCurrent().User
+        $acl = Get-Acl -LiteralPath $cluster
+        $acl.SetAccessRuleProtection($true, $false)
+        $rule = [Security.AccessControl.FileSystemAccessRule]::new($account, 'FullControl', 'ContainerInherit,ObjectInherit', 'None', 'Allow')
+        $acl.SetAccessRule($rule)
+        Set-Acl -LiteralPath $cluster -AclObject $acl
+    }
     $adminPassword = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
     $migrationPassword = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
     [IO.File]::WriteAllLines($passwordFile, [string[]]@($adminPassword), [Text.Encoding]::ASCII)
@@ -761,7 +776,7 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                         if ($GateHistoryOnly) {
                             New-ActivationTestLogins @{ manual_gate = 'faceaccess_manual_gate'; manual_gate_simulator = 'faceaccess_manual_gate_simulator';
                                 gate_outcome = 'faceaccess_gate_outcome'; gate_history = 'faceaccess_gate_history'; history_reader = 'faceaccess_history_reader' }
-                            if ($BrowserStep) {
+                            if ($BrowserStep -or $LocalDemo) {
                                 if ($ThroughMigration -ge 30) {
                                     New-ActivationTestLogins @{ notify_preferences = 'faceaccess_notify_preferences';
                                         notify_verify = 'faceaccess_notify_verify'; notify_history = 'faceaccess_notify_history' }
@@ -770,11 +785,16 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                                     New-ActivationTestLogins @{ notify_delivery = 'faceaccess_notify_delivery';
                                         notify_receipts = 'faceaccess_notify_receipts' }
                                 }
-                                if ($BrowserStep -eq 74 -or ($BrowserRegressions -and $BrowserStep -ge 74)) {
+                                if ($LocalDemo -or $BrowserStep -eq 74 -or ($BrowserRegressions -and $BrowserStep -ge 74)) {
                                     New-ActivationTestLogins @{ face_enrollment_evidence = 'faceaccess_face_enrollment_evidence';
                                         face_enrollment = 'faceaccess_face_enrollment' }
                                 }
-                                $browserSteps = @($BrowserStep)
+                                if ($LocalDemo) {
+                                    $demoMode = if ($DemoSmoke) { 'smoke' } else { 'interactive' }
+                                    & $ActivationPython -B tests/database/local_demo.py $port $admin $DemoAdministratorPort $demoMode
+                                    if ($LASTEXITCODE -ne 0) { throw 'Isolated application composition failed.' }
+                                }
+                                $browserSteps = if ($BrowserStep) { @($BrowserStep) } else { @() }
                                 if ($BrowserRegressions) { $browserSteps += @(66..($BrowserStep - 1)) }
                                 foreach ($checkpoint in $browserSteps) {
                                     & $ActivationPython -B tests/database/administrator_web_acceptance.py $port $admin $checkpoint
