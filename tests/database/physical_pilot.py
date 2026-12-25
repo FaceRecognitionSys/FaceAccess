@@ -142,7 +142,11 @@ def run(port, admin, approval_path):
 
 if __name__ == "__main__":
     try:
-        run(int(sys.argv[1]), sys.argv[2], sys.argv[3])
+        if len(sys.argv) == 3 and sys.argv[1] == "--check-approval":
+            approval_from_file(sys.argv[2])
+            print("Pilot manifest format and expiry passed. Verify source approvals separately.", flush=True)
+        else:
+            run(int(sys.argv[1]), sys.argv[2], sys.argv[3])
     except (EOFError, KeyboardInterrupt):
         print("Physical pilot stopped.", flush=True)
     except Exception as error:

@@ -15,6 +15,25 @@ The operator holds the approvals offline and creates a current-user-only JSON fi
 
 The participant sets and controls their passphrase. Create the PHC using the existing `backend.activation_crypto.create_password_hash` helper with private input and write it directly to the approval file without printing it or storing the raw passphrase. Use participant aliases only. Keep the file and any operational notes out of shell transcripts, synced folders, repository fixtures and logs.
 
+### Sign-off packet for the named operator
+
+Keep a dated record of each item outside Git. Use a new session window and references if the protocol, operator or cohort changes.
+
+| Sign-off | Required record |
+|---|---|
+| Management | Written authorization specifically for real-face capture, approved protocol revision, date and location, named operator, cohort and trial ceilings, scope of allowed evidence, retention deadline and criteria for stopping. |
+| Institution | Written ethics approval or authorized written determination, plus explicit permission for the selected room and data handling where applicable. Record the institutional contact for withdrawal or a privacy incident. |
+| Participants | Adult eligibility confirmed privately. Explicit opt-in for each activity, with enrollment and evaluation separate. Explain transient camera frames, encrypted templates, aggregated scores, deletion deadline, password fallback and how to withdraw without penalty. Each unknown probe participant explicitly consents to evaluation without enrollment. |
+| Camera and room | Final Step 81 acceptance, local device selection, unobstructed room with no incidental faces or reflections, 640 × 480 verified operating mode, and a dry walkthrough of stop and cleanup using synthetic evidence. |
+| Test freeze | Target four enrolled adult volunteers and two unknown adult volunteers, five attempts per person. Freeze the planned lighting/pose conditions, ordering, cohort size and outcome definitions. Record deviations and unavailable cases explicitly. Use the baseline threshold and ambiguity margin for the entire cohort. |
+
+Validate the private manifest before the session using the pinned Python executable. This check reads only the manifest, does not initialize a database or open a camera, and emits no roster or approval values. The operator still checks the underlying approvals.
+
+```powershell
+$pilotPython = Join-Path $env:LOCALAPPDATA 'FaceAccess\vision\cpython311-win64\Scripts\python.exe'
+& $pilotPython -B tests/database/physical_pilot.py --check-approval '<private local approval file>'
+```
+
 ## Attended execution
 
 After the external approvals and the attended camera verification are documented, run from a Windows terminal with the [local setup prerequisites](../README.md#run-the-isolated-fyp-application) and the optional camera wheel installed. Use the Windows console directly so interactive passphrases remain hidden and the operator can interrupt execution.
@@ -32,6 +51,8 @@ The physical profile starts its own disposable PostgreSQL cluster and independen
 - The console returns aggregate counts and nearest-rank p50/p95 for the recognition action including the local challenge. Keep that timing distinct from browser-to-result latency. The already recorded synthetic browser baseline remains available. Measure browser-to-result on an approved real pilot interface before comparing it to production NFR01. Human movement, sample size and local lighting make this pilot unsuitable as evidence of production liveness assurance or representative accuracy.
 - Support subject withdrawal at any time through the independent provider. Verify template removal on withdrawal. If someone withdraws from the evaluation or asks to remove their evaluation data, discard the aggregate run rather than trying to recover identities from its totals. Keep no participant-level results in Git. End the session immediately when work is finished and verify that the disposable PostgreSQL cluster, credentials and key-holding process are gone. Store no copies or backups of the disposable database. Keep only authorized aggregate metrics. Handle approval records separately under the institution's policy.
 
-No management participant authorization file or attended camera acceptance was supplied for this delivery. The hardware profile has not been run with real subjects. Accuracy, false acceptance, false rejection, real latency and attended erasure evidence remain pending.
+Management accepted the successful Step 81 capture evidence. Final Step 81 Windows checks and Step 82 participant and protocol authorizations remain pending. The hardware profile has not been run with real subjects. Accuracy, false acceptance, false rejection, real latency and attended erasure evidence remain pending.
 
 The focused `test_physical_pilot.py` suite passed three checks for approval deadlines and distinct cohorts, private prompt sequencing, and aggregate denominators and percentiles. The disposable PostgreSQL 17.12 enrollment regression passed using `-ThroughMigration 23 -AdministratorLoginOnly -RoleAdministrationOnly -FacialEnrollmentOnly -FacialEnrollmentAcceptance`. The synthetic recognition pipeline regression used the private pilot composition with the challenge fixture and passed with `-ThroughMigration 24 -AdministratorLoginOnly -RoleAdministrationOnly -FacialRecognitionOnly -RecognitionPipelineOnly`. Both clusters stopped and were removed. Instructions for the pinned test environment are in [vision setup](../tests/vision/README.md).
+
+The offline manifest check accepted a current synthetic fixture and rejected the same fixture after expiry. The three focused pilot tests passed again. The fixture was removed and no real approval data, database, or webcam was used.
