@@ -574,6 +574,8 @@ Migration 0027 adds an isolated manual authorization path. It persists the comma
 
 Migration 0028 adds `gate_event.provenance`. Historical events default to `UNSPECIFIED`, and the restricted simulator writes `SIMULATED`. `GATE_STOPPED` represents a simulated stop. A protected unique start receipt binds an accepted command to simulation before its original deadline. The protected outcome receipt links that start to one event and one terminal transition. Unlinked simulated observations retain their verified controller and point without an access-decision link. [Simulation contract](DECISIONS.md#step-64-proposed-design)
 
+Migration 0029 adds read-only gate history under separate privileges. Tenant/time and tenant/point/time indexes support descending keyset pagination. The protected read receipt stores a query fingerprint and final row key for each continuation page. Command projections preserve distinct acknowledgement and completion timestamps, and event projections preserve explicit provenance and nullable historical links. [Gate history contract](DECISIONS.md#step-65-proposed-design)
+
 ## 6. Biometric encryption and consent concurrency
 
 **DB:** `BYTEA` ciphertext, tenant/user/consent triple FK, one open consent per purpose, positive model dimensions and RLS. These structural constraints prevent an inconsistent owner relationship. Current consent and authorization are transactional APP constraints.

@@ -43,6 +43,7 @@ _ROLE_OPERATIONS = {
     "terminal_proof": set(),
     "access_decision": {"access_decision"},
     "history_reader": {"history_reader"},
+    "gate_history": {"gate_history"},
     "enrollment": {"initial_enrollment"},
     "mfa": {"totp_setup", "totp_verify"},
 }

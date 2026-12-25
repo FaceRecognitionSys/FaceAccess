@@ -26,5 +26,6 @@
   "0025_isolated_biometric_access.sql",
   "0026_isolated_gate_commands.sql",
   "0027_isolated_manual_gate_commands.sql",
-  "0028_isolated_gate_outcomes.sql"
+  "0028_isolated_gate_outcomes.sql",
+  "0029_isolated_gate_history.sql"
 ]

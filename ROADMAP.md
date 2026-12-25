@@ -12,8 +12,8 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 63 — Isolated Secure Manual Gate Override** (development and isolated testing only) |
 | Overall completion | **62 of 180 steps (34.44%), 118 remaining** |
-| Next steps | **64 — Isolated Gate Outcome Simulation and Event Recording**, then **65 — Isolated Gate Command and Event History** (approved designs) |
-| Next task | Implement and verify Step 65 using the tested Step 64 checkpoint. |
+| Pending approval | **64 — Isolated Gate Outcome Simulation and Event Recording** and **65 — Isolated Gate Command and Event History** |
+| Next task | Final management verification of both tested steps. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–63 extend the verified 40-step baseline to 62 completed steps. Individual earlier completions require their own evidence.
 
@@ -306,8 +306,8 @@ Implementation, focused checks, consolidated acceptance, corrections and documen
 
 | Step | Scope | Checkpoint |
 |---|---|---|
-| 64 | Isolated Gate Outcome Simulation and Event Recording. Extend the existing simulator acknowledgement to synthetic outcomes, audited event persistence and safe replay handling. | Implemented and tested in isolation. Final approval pending. [Test evidence](tests/database/README.md#step-64-isolated-gate-outcome-acceptance) |
-| 65 | Isolated Gate Command and Event History. Use the verified Step 64 event model and Step 55 read patterns for two restricted history endpoints. | Design approved at `406db2d`. Implementation next, with separate commit and evidence. [Design and acceptance](docs/DECISIONS.md#step-65-proposed-design) |
+| 64 | Isolated Gate Outcome Simulation and Event Recording. Extend the existing simulator acknowledgement to synthetic outcomes, audited event persistence and safe replay handling. | Implemented and tested in isolation at `1bc650a`. Final approval pending. [Test evidence](tests/database/README.md#step-64-isolated-gate-outcome-acceptance) |
+| 65 | Isolated Gate Command and Event History. Use the verified Step 64 event model and Step 55 read patterns for two restricted history endpoints. | Implemented and tested in isolation. Final approval pending. [Test evidence](tests/database/README.md#step-65-isolated-gate-history-acceptance) |
 
 Historical Steps 64 and 65 were access-plan and subscription management, delivered in active Step 49. The proposed scopes advance the gate simulation and reporting work without reopening those completed APIs. Both steps require final management verification before either is counted. Physical hardware dispatch and production safety acceptance remain separate.
 
@@ -417,3 +417,4 @@ Historical Steps 64 and 65 were access-plan and subscription management, deliver
 | 2026-12-25 | Management approved Step 62 isolated completion at `81397b9`. Reviewed the existing operator, controller and command boundaries and proposed Step 63 for FR23. | 61/180 completed. Step 63 design approval pending. |
 | 2026-12-25 | Management approved the Step 63 design at `c14aac0`. Implemented and tested the isolated manual override as one execution package. | 61/180 completed. Final Step 63 management verification pending. |
 | 2026-12-25 | Management approved Step 63 isolated completion at `af300c3`. Proposed Step 64 gate simulation and event recording, followed by Step 65 gate history. Recorded the approved optional two-step workflow. | 62/180 completed. Both designs await management approval. |
+| 2026-12-25 | Management approved both isolated designs at `406db2d`. Step 64 was implemented, verified and committed at `1bc650a` before Step 65. The Step 65 isolated history suite then passed. | Both steps submitted for final management approval. 62/180 confirmed. |

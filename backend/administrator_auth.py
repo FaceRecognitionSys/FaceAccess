@@ -19,6 +19,7 @@ from .permission_management_api import PERMISSION_ROUTES
 from .device_management_api import DEVICE_ROUTES
 from .biometric_management_api import BIO_ADMIN_ROUTES
 from .history_api import HISTORY_ROUTES
+from .gate_history import GATE_HISTORY_ROUTES
 from .manual_gate import ManualGateRecord, ManualGateRequest
 from .subscription_management_api import SUBSCRIPTION_ROUTES
 from .user_management_api import Identifier, TenantRequest, USER_ROUTES
@@ -122,7 +123,7 @@ def _cookie(response, token, age):
 def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
                              administration=None, user_management=None, facility_management=None, subscription_management=None,
                              permission_management=None, device_management=None, biometric_management=None, history=None,
-                             access_statistics=None, manual_gate=None):
+                             access_statistics=None, manual_gate=None, gate_history=None):
     """Explicit isolated app. Accept browser IPC clients, never the proof channel."""
     app = protected_auth_app(origin)
     tokens = AdminTokens(signing_key)
@@ -333,5 +334,11 @@ def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
         app.add_api_route("/admin/gate-commands/manual",
                           service_route(manual_gate, "manual_gate", ManualGateRequest, ManualGateRecord, 200, max_body=1024),
                           methods=["POST"], name="admin_manual_gate")
+
+    if gate_history is not None:
+        for kind, request_model, response_model in GATE_HISTORY_ROUTES:
+            app.add_api_route(f"/admin/gate-history/{kind}/list",
+                              service_route(gate_history, kind, request_model, response_model, 200, max_body=4096),
+                              methods=["POST"], name=f"admin_gate_history_{kind}")
 
     return app

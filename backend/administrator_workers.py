@@ -22,6 +22,7 @@ from .activation_runtime import (
     HISTORY_RESPONSE_LIMIT, PrivateClient, RemoteAdmission, RemoteCustody, TrustedClock, USER_ADMIN_RESPONSE_LIMIT, serve,
 )
 from .history_worker import HistoryWorker
+from .gate_history import GateHistoryWorker
 from .facility_management_worker import FacilityManagement
 from .manual_gate import ManualGateManagement
 from .initial_admin_activation import ActivationDatabase
@@ -245,6 +246,9 @@ def run_login_worker(role, connection, admission_channel, db_options, *, source,
             dispatch = TerminalProofConsumer(db)
         elif role == "access_decision" and proof_channel is None and custody_channel is None:
             dispatch = TerminalAccessDecision(db, admission, source, simulated_commands=simulated_commands)
+        elif role == "gate_history" and proof_channel is None and custody_channel is None:
+            serve(connection, GateHistoryWorker(db, admission, source), response_limit=HISTORY_RESPONSE_LIMIT)
+            return
         elif role == "history_reader" and proof_channel is None and custody_channel is None:
             dispatch = HistoryWorker(db, admission, source)
             serve(connection, dispatch, response_limit=HISTORY_RESPONSE_LIMIT)

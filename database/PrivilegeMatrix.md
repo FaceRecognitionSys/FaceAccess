@@ -309,3 +309,7 @@ The existing password and biometric execution roles can invoke their own decisio
 ## 0028 isolated gate outcome privileges
 
 `faceaccess_gate_outcome` can execute the private start, finish and observation routines. It has no table access, acknowledgement authority or owner membership. The non-login owner sees only current-tenant acknowledged or finalized commands, simulator receipts and simulated event projections under forced RLS. It can insert simulated events, append protected start and outcome receipts and finalize acknowledged commands. It has no access-decision, physical telemetry or notification writes. [Step 64 contract](../docs/DECISIONS.md#step-64-proposed-design)
+
+## 0029 isolated gate history privileges
+
+`faceaccess_gate_history` can execute only the two administrator gate history routines. Its non-login owner uses forced tenant RLS and column-level history projections. It may append only protected gate history read receipts. Those receipts hold an opaque paging reference and query fingerprint, with no credentials or raw event metadata in the responses. The role cannot mutate gate commands or events. [Step 65 contract](../docs/DECISIONS.md#step-65-proposed-design)

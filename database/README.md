@@ -298,3 +298,7 @@ The separate simulator login acknowledges a manual command by verified controlle
 ## Isolated gate outcome simulation (0028)
 
 Apply bootstrap `24_gate_outcome_roles.sql` before migration 0028. Use the private `gate_outcome` authority with one serialized `GateSimulation` per verified controller and point, a monotonic clock and synthetic observations. The existing simulator roles acknowledge first. Only a fresh start receipt allows the model to begin. Completion atomically records terminal state, the simulated event and a protected audit receipt. Preserve the same command, start and event IDs for outcome reconciliation. The five-second reporting window starts at acknowledgement. The model does not dispatch hardware, update live point state or send notifications. [Step 64 design](../docs/DECISIONS.md#step-64-proposed-design)
+
+## Isolated gate history (0029)
+
+Apply bootstrap `25_gate_history_roles.sql` before migration 0029. Compose the isolated administrator application with the dedicated private `gate_history` worker. Both endpoints accept a half-open UTC range of at most 31 days. Use the returned opaque UUID with the original endpoint and filters to fetch the next page. The underlying protected read receipt preserves the cursor across service restarts. Each page requires current `view_access_logs` and MFA age below five minutes. [Step 65 design](../docs/DECISIONS.md#step-65-proposed-design)
