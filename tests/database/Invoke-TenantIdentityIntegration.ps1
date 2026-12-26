@@ -56,7 +56,7 @@ param(
     [switch]$ManualGateOnly,
     [switch]$GateOutcomeOnly,
     [switch]$GateHistoryOnly,
-    [ValidateSet('90','91','92','93','combined')][string]$AccessControlAcceptance,
+    [ValidateSet('90','91','92','93','94','combined')][string]$AccessControlAcceptance,
     [ValidateSet(66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78)][int]$BrowserStep,
     [switch]$BrowserRegressions,
     [switch]$LocalDemo,

@@ -7,7 +7,9 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from functools import partial
 from pathlib import Path
+from threading import Event
 from types import SimpleNamespace
+from unittest.mock import patch
 from uuid import UUID, uuid4
 
 import jwt
@@ -16,8 +18,9 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from access_decision_smoke import assert_decision, enrollment
 from activation_concurrency import SERVICE_LOGINS, api, connect, require
 from activation_runtime_integration import worker_options
+from administrator_login_acceptance import audit_failure
 from administrator_login_smoke import start_worker
-from backend.activation_crypto import new_token
+from backend.activation_crypto import VerificationUnavailable, new_token
 from backend.activation_runtime import PrivateClient
 from backend.device_tls import DevicePeer
 from backend.recognition_pipeline import isolated_recognition
@@ -67,9 +70,11 @@ def fixture(port, admin):
             authorization_db_options=worker_options(port, "biometric_authorization", "access_accept"),
             keys={(f.org, "recognition-fixture"): key}))
         worker, _ = start_worker(f.stack, port, "access_decision", f.limiter)
-        certs, origin, *_ = start_terminal(f, port, access_decision=PrivateClient(worker), facial_recognition=pipeline)
+        decision = PrivateClient(worker)
+        certs, origin, *_ = start_terminal(f, port, access_decision=decision, facial_recognition=pipeline)
         yield SimpleNamespace(f=f, uid=uid, zone=zone, site=site, point=point, certs=certs, origin=origin,
-                              password=password, consent=consent, consent_change=consent_change,
+                              password=password, consent=consent, consent_change=consent_change, pipeline=pipeline,
+                              decision=decision,
                               terminal=enroll_terminal(f, certs, origin, point),
                               camera=enroll_terminal(f, certs, origin, point, "CAMERA"))
 
@@ -99,10 +104,12 @@ def password_result(s, expected, *, terminal=None, time_zone="UTC"):
     return value
 
 
-def face_result(s, expected, *, camera=None, time_zone="UTC"):
+def face_result(s, expected, *, camera=None, time_zone="UTC", attempt=None, submit=True):
     camera = camera or s.camera
-    attempt = uuid4()
-    require(face(s, attempt, context=camera.context) == {"result": expected}, "Facial response differed or exposed private fields")
+    attempt = attempt or uuid4()
+    if submit:
+        require(face(s, attempt, context=camera.context) == {"result": expected},
+                "Facial response differed or exposed private fields")
     result = rows(s.f, """SELECT a.user_id,a.device_id,a.access_point_id,a.result,a.authentication_method,
         a.liveness_result,a.location_time_zone,a.reason_code,b.outcome,b.metadata FROM faceaccess.access_log a
         JOIN faceaccess.audit_log b USING (organization_id,request_id) WHERE a.organization_id=%s
@@ -410,10 +417,105 @@ def verify_schedules(s, port):
           flush=True)
 
 
+def revoke_under_decision(s, port, *, biometric):
+    grant = direct(s)
+    claims = jwt.decode(s.f.token, options={"verify_signature": False})
+    binding = (s.f.org, int(claims["sid"]), s.f.subject.user_id, claims["exp"])
+    arguments = (*binding, "revoke", uuid4(), grant["permission_id"], datetime.fromisoformat(grant["updated_at"]),
+                 None, None, None, None, None, None, None)
+    attempt = uuid4()
+    ready, submit = Event(), Event()
+    authorization = s.pipeline._authorization
+    original = authorization.call
+
+    def hold_after_capture(*args, **kwargs):
+        ready.set()
+        require(submit.wait(3), "Permission transaction did not release the biometric handoff")
+        return original(*args, **kwargs)
+
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        with patch.object(authorization, "call", side_effect=hold_after_capture):
+            if biometric:
+                pending = executor.submit(face, s, attempt)
+                require(ready.wait(4), "Facial request did not reach the authorization handoff")
+                label = "runtime_biometric_authorization_access_accept"
+            else:
+                value = proof(s)
+                label = "runtime_access_decision_441"
+            with connect(port, SERVICE_LOGINS["permission_admin"], "decision_revoke_leader") as leader:
+                revoked = api(leader, "admin_permission_change", arguments)["admin_permission_change"]
+                require(revoked and revoked["status"] == "REVOKED", "Could not stage revocation")
+                if biometric:
+                    submit.set()
+                else:
+                    pending = executor.submit(authorize, s, value)
+                wait_for_advisory(s.f, label)
+            response = pending.result(timeout=8)
+    if biometric:
+        require(response == {"result": "DENIED"}, "Face decision did not see the committed revocation")
+        face_result(s, "DENIED", attempt=attempt, submit=False)
+    else:
+        assert_decision(s.f, response, value, s.uid, s.terminal.id, s.point, "DENIED", zone="UTC")
+
+
+def verify_decision_engine(s, port):
+    initial = counts(s.f)
+    pair(s, "no effective permission", "DENIED")
+    revoke_under_decision(s, port, biometric=False)
+    revoke_under_decision(s, port, biometric=True)
+    direct(s)
+    pair(s, "current subject and facility", "GRANTED")
+    for biometric, action in ((False, "step54_access_decision"), (True, "step61_biometric_access_decision")):
+        before = counts(s.f)
+        value = proof(s) if not biometric else None
+        with audit_failure(s.f.observer, action):
+            if biometric:
+                face(s, uuid4(), 503)
+            else:
+                authorize(s, value, 503)
+        require(counts(s.f) == before, "Audit failure committed a decision, command or session")
+        if not biometric:
+            require(not rows(s.f, """SELECT 1 FROM faceaccess.audit_log WHERE organization_id=%s
+                AND action='term53_consumed' AND request_id=%s""", s.f.org, value["attempt_id"]),
+                "Audit failure committed password proof consumption")
+
+    before = counts(s.f)
+    value = proof(s)
+    with patch.object(s.decision, "call", side_effect=VerificationUnavailable("Synthetic decision worker outage")):
+        authorize(s, value, 503)
+    with patch.object(s.pipeline._authorization, "call",
+                      side_effect=VerificationUnavailable("Synthetic biometric worker outage")):
+        face(s, uuid4(), 503)
+    require(counts(s.f) == before, "Unavailable dependency committed a decision, command or session")
+    pair(s, "fresh attempts after recovery", "GRANTED")
+
+    terminal, camera = enrolled_point(s, s.zone, "Inactive point fixture")
+    value = proof(s, terminal)
+    point = s.f.call("facilities/access-points/get", access_point_id=terminal.point)
+    change(s.f, "facilities/access-points/deactivate", access_point_id=terminal.point,
+           expected_updated_at=point["updated_at"])
+    authorize(s, value, 403, context=terminal.context)
+    face(s, uuid4(), 503, context=camera.context)
+    value = proof(s)
+    user = s.f.call("users/get", user_id=s.uid)
+    suspended = change(s.f, "users/suspend", user_id=s.uid, expected_updated_at=user["updated_at"])
+    authorize(s, value, 403)
+    face(s, uuid4(), 403)
+    change(s.f, "users/reactivate", user_id=s.uid, expected_updated_at=suspended["updated_at"])
+    direct(s)
+    s.consent_change("withdraw", s.consent)
+    face(s, uuid4(), 403)
+    password_result(s, "GRANTED")
+    require(counts(s.f) == initial | {"access_decisions": initial["access_decisions"] + 9},
+            "Step 94 created unexpected decisions, commands or sessions")
+    print("94 passed: nine decisions, both observed revocation waits, audit rollback, dependency recovery and lifecycle denial",
+          flush=True)
+
+
 if __name__ == "__main__":
     port, admin, selection = int(sys.argv[1]), sys.argv[2], sys.argv[3]
     cases = {"90": identity, "91": verify_permissions, "92": partial(verify_subscriptions, admin=admin),
-             "93": verify_schedules}
+             "93": verify_schedules, "94": verify_decision_engine}
     for step in ("90", "91", "92") if selection == "combined" else (selection,):
         with fixture(port, admin) as scenario:
             cases[step](scenario, port)
