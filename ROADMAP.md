@@ -386,7 +386,7 @@ Management approved Steps 84–86 as complete for isolated software implementati
 
 | Step | Proposed scope | Acceptance |
 |---|---|---|
-| 87 | **ESP32 Firmware Platform.** Adapt the portable core to separate WROOM and C3 build profiles. | Host checks passed. Clean cross-builds and repeat-build hashes remain pending due to SDK transfer failures. [Evidence and build command](firmware/README.md#step-87-esp-idf-build-profiles) |
+| 87 | **ESP32 Firmware Platform.** Adapt the portable core to separate WROOM and C3 build profiles. | Host checks passed and the SDK source archive verified. Windows compiler installation, clean cross-builds and repeat-build hashes remain pending. [Evidence and build command](firmware/README.md#step-87-esp-idf-build-profiles) |
 | 88 | **Sensor Monitoring and Safety Interface.** Normalize synthetic obstacle, position and cutoff feedback for the existing core. | Implemented and verified on Windows host. Both ESP-IDF target regressions remain pending. [Evidence](firmware/README.md#step-88-sensor-monitoring) |
 | 89 | **Controller Diagnostics and Communication.** Add bounded simulated health reporting and recovery through the existing authenticated software profile. | Host mutual TLS, replay, revocation, simulated history, recovery and demo regression passed. [Evidence](tests/database/README.md#step-89-host-controller-diagnostics-acceptance) |
 
