@@ -60,6 +60,8 @@ The software adapter accepts an injected timestamped feedback snapshot. It maps 
 
 `pwsh -NoProfile -File ./Test-FaceAccessBench.ps1` passed the new sensor matrix, portable controller regression and both native target-profile checks with strict MSVC warnings. The software-only ESP-IDF startup calls the same monitor with no sample. Target compilation and all board measurements remain pending. The settling interval is a host test setting.
 
+For the separate target regression images, add `-SensorRegression` to `Build-SoftwareProfiles.ps1` and pass `--sensor-regression` to `Verify-SoftwareProfiles.py`. Both firmware profiles link the existing deterministic sensor matrix in this mode. The verifier requires the boot and sensor markers. Tests use injected feedback and leave physical sensor timing, cutoff and egress performance for commissioning.
+
 ## Step 89 private controller diagnostics
 
 The isolated composition binds one diagnostics reporter to a transport-verified controller. The communications pump probes the existing mutual TLS device identity endpoint and checks the exact enrolled tenant, controller, point and device type before attempting a report. The health snapshot contains only bounded link status and queue depth. The sensor path only offers events to an in-memory buffer. The communications workload owns network and database work.

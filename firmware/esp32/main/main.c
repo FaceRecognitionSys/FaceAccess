@@ -14,6 +14,10 @@
 
 static gate_monitor monitor;
 
+#ifdef FACEACCESS_SENSOR_REGRESSION
+void gate_monitor_verify(void);
+#endif
+
 static uint64_t monotonic_ms(void)
 {
     return (uint64_t)esp_timer_get_time() / 1000;
@@ -31,5 +35,9 @@ void app_main(void)
     }
     printf("FACEACCESS BOOT PASS %s pins %d,%d,%d,%d,%d\n",
            CONFIG_IDF_TARGET, BOARD_OPEN, BOARD_CLOSED, BOARD_OBSTACLE, BOARD_CUTOFF, BOARD_PROOF);
+#ifdef FACEACCESS_SENSOR_REGRESSION
+    gate_monitor_verify();
+    puts("FACEACCESS SENSOR PASS");
+#endif
     fflush(stdout);
 }

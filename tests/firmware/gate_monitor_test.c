@@ -3,6 +3,10 @@
 #include <assert.h>
 #include <stdio.h>
 
+#ifdef NDEBUG
+#error "Sensor regression requires enabled assertions"
+#endif
+
 static uint64_t now;
 
 static uint64_t clock_ms(void)
@@ -116,11 +120,18 @@ static void reset_and_outage(void)
     assert(tick(&monitor, &feedback, GATE_NO_COMMAND, false).state == GATE_FAULT);
 }
 
-int main(void)
+void gate_monitor_verify(void)
 {
     closure_and_bounce();
     input_faults();
     reset_and_outage();
+}
+
+#ifndef FACEACCESS_SENSOR_REGRESSION
+int main(void)
+{
+    gate_monitor_verify();
     puts("88 passed: sensor validity, chatter, timing, inhibit, STOP, offline release and reset");
     return 0;
 }
+#endif

@@ -1,7 +1,8 @@
 #Requires -Version 7.0
 param(
     [Parameter(Mandatory)][string]$OutputDirectory,
-    [string]$SourceDirectory = $PSScriptRoot
+    [string]$SourceDirectory = $PSScriptRoot,
+    [switch]$SensorRegression
 )
 
 $ErrorActionPreference = 'Stop'
@@ -25,7 +26,8 @@ ninja --version
 foreach ($target in @('esp32', 'esp32c3')) {
     $build = Join-Path $output $target
     $sdkconfig = Join-Path $build 'sdkconfig'
-    & python $idf -C $source -B $build -D "IDF_TARGET=$target" -D "SDKCONFIG=$sdkconfig" build
+    $regression = if ($SensorRegression) { 'ON' } else { 'OFF' }
+    & python $idf -C $source -B $build -D "IDF_TARGET=$target" -D "SDKCONFIG=$sdkconfig" -D "FACEACCESS_SENSOR_REGRESSION=$regression" build
     if ($LASTEXITCODE -ne 0) { throw "Build failed for $target." }
     if (-not (Select-String -LiteralPath $sdkconfig -Pattern ('^CONFIG_IDF_TARGET="{0}"$' -f $target) -Quiet) -or
         -not (Select-String -LiteralPath $sdkconfig -Pattern '^CONFIG_APP_REPRODUCIBLE_BUILD=y$' -Quiet)) {
