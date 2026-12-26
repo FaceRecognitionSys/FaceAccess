@@ -36,6 +36,15 @@ python firmware/esp32/Verify-SoftwareProfiles.py <new-build-directory>
 
 The verifier starts QEMU with disposable flash and eFuse files, networking disabled and no physical serial connection. It requires the startup inhibition and exact board-map marker from each virtual target. It stops the emulator after the marker or timeout. Runtime proof uses injected data and leaves all electrical and hardware acceptance pending. [Espressif Windows QEMU support](https://docs.espressif.com/projects/esp-idf/en/v5.5.5/esp32c3/api-guides/tools/qemu.html)
 
+Two clean, detached Windows checkouts of `7cfa71f` at distinct paths produced identical firmware, bootloader, partition table and effective configuration files for each target. The application ELFs contained no temporary checkout paths. Both release-profile QEMU boots reported startup in HOLD followed by fault/HOLD with missing feedback. Both reported the expected pins in open endpoint, closed endpoint, obstacle, cutoff and proof order.
+
+| Target | App bytes | Application SHA-256 in both builds | Effective configuration SHA-256 in both builds | QEMU pins |
+| --- | ---: | --- | --- | --- |
+| ESP32-WROOM (`esp32`) | 137,328 | `6e7fedc939d0b31bfaf1299428650cf2a90513ca93bdf4b6e51ccbfc1d14f0d1` | `397121f005f52f1c53448c0d2164c5624e58d333ab498fe48199f062e72f1e09` | 32, 33, 25, 26, 27 |
+| ESP32-C3 (`esp32c3`) | 140,256 | `f6ac1fd90ae959f0cf91dc96cc08c4a918dcee8a949899e06285ecbedc44e886` | `03c29fd5b5666b07a0ee31610e9a171fed7e441f409681e6fb684755c2fe41b5` | 0, 1, 3, 10, 4 |
+
+Both configurations had `CONFIG_APP_REPRODUCIBLE_BUILD=y` and the expected `CONFIG_IDF_TARGET`. The verified SDK Python environment included esptool 4.14.0, esp-idf-kconfig 2.6.0 and idf-component-manager 2.5.3. These results cover the pinned Windows build environment and the two simulated target profiles. They leave physical board identity and electrical compatibility for commissioning.
+
 The C17 controller receives caller-supplied monotonic milliseconds, a timestamped sensor snapshot and one normalized command. It emits only a state, an in-memory movement intent, a separate independent release indication and bounded results. It has no clock, network, database, GPIO, driver, or physical output dependency.
 
 - Startup is inhibited. A deliberate local reset needs one proved endpoint, fresh sensors, valid cutoff and proved clearance. A reset consumes that update without admitting movement. Faults stay latched until the same local checks pass. Clock regression, future or stale samples, invalid inputs, contradictory or disappearing endpoints, cutoff loss, and unexpected return to a departed endpoint inhibit motion.

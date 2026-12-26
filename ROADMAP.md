@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 86 — Bench-readiness harness and commissioning packet** (isolated software approval). Steps 81–83 remain open. |
 | Overall completion | **82 of 180 steps (45.56%), 98 remaining** |
-| Next task | Finish Step 87 dual-target software build and reproducibility verification after the pinned cross-toolchain is available. |
+| Next task | Run the Step 88 sensor fault matrix in both emulated ESP32 profiles and submit the software package for management verification. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -386,7 +386,7 @@ Management approved Steps 84–86 as complete for isolated software implementati
 
 | Step | Proposed scope | Acceptance |
 |---|---|---|
-| 87 | **ESP32 Firmware Platform.** Adapt the portable core to separate WROOM and C3 build profiles. | Host checks passed and the SDK source archive verified. Windows compiler installation, clean cross-builds and repeat-build hashes remain pending. [Evidence and build command](firmware/README.md#step-87-esp-idf-build-profiles) |
+| 87 | **ESP32 Firmware Platform.** Adapt the portable core to separate WROOM and C3 build profiles. | Verified SDK and compilers, reproducible firmware across two Windows checkouts, and both QEMU startup and pin-map checks. Management approval pending. [Evidence and build command](firmware/README.md#step-87-esp-idf-build-profiles) |
 | 88 | **Sensor Monitoring and Safety Interface.** Normalize synthetic obstacle, position and cutoff feedback for the existing core. | Implemented and verified on Windows host. Both ESP-IDF target regressions remain pending. [Evidence](firmware/README.md#step-88-sensor-monitoring) |
 | 89 | **Controller Diagnostics and Communication.** Add bounded simulated health reporting and recovery through the existing authenticated software profile. | Host mutual TLS, replay, revocation, simulated history, recovery and demo regression passed. [Evidence](tests/database/README.md#step-89-host-controller-diagnostics-acceptance) |
 
