@@ -16,6 +16,15 @@ Resuming the official mirror ZIP across timeout and DNS failures recovered the f
 
 Windows ZIP extraction verified the SDK Git revision and matched its tool manifest to the upstream revision. With a local `IDF_TOOLS_PATH` and an explicit Windows Python 3.11 executable, run the release's `tools/idf_tools.py install --targets=esp32,esp32c3` and `tools/idf_tools.py install-python-env` from the extracted SDK. The target parser was checked with the quoted comma-separated value. Export the isolated SDK environment and run `idf_tools.py check` and `idf_tools.py check-python-dependencies` before the build. The partial downloads remain outside the checkout for resumption.
 
+For software boot verification, install the release-pinned `qemu-xtensa` and `qemu-riscv32` tools through `idf_tools.py` and use the same exported environment.
+
+```powershell
+pwsh -NoProfile -File firmware/esp32/Build-SoftwareProfiles.ps1 -OutputDirectory <new-build-directory>
+python firmware/esp32/Verify-SoftwareProfiles.py <new-build-directory>
+```
+
+The verifier starts QEMU with disposable flash and eFuse files, networking disabled and no physical serial connection. It requires the startup inhibition and exact board-map marker from each virtual target. It stops the emulator after the marker or timeout. Runtime proof uses injected data and leaves all electrical and hardware acceptance pending. [Espressif Windows QEMU support](https://docs.espressif.com/projects/esp-idf/en/v5.5.5/esp32c3/api-guides/tools/qemu.html)
+
 The C17 controller receives caller-supplied monotonic milliseconds, a timestamped sensor snapshot and one normalized command. It emits only a state, an in-memory movement intent, a separate independent release indication and bounded results. It has no clock, network, database, GPIO, driver, or physical output dependency.
 
 - Startup is inhibited. A deliberate local reset needs one proved endpoint, fresh sensors, valid cutoff and proved clearance. A reset consumes that update without admitting movement. Faults stay latched until the same local checks pass. Clock regression, future or stale samples, invalid inputs, contradictory or disappearing endpoints, cutoff loss, and unexpected return to a departed endpoint inhibit motion.

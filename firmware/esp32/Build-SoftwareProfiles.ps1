@@ -11,6 +11,8 @@ $version = & python $idf --version
 if ($LASTEXITCODE -ne 0 -or $version -notmatch '^ESP-IDF v5\.5\.7$') {
     throw 'The firmware profiles require ESP-IDF v5.5.7.'
 }
+& python (Join-Path $env:IDF_PATH 'tools/idf_tools.py') check-python-dependencies
+if ($LASTEXITCODE -ne 0) { throw 'The ESP-IDF Python dependencies are incompatible.' }
 $source = (Resolve-Path -LiteralPath $SourceDirectory).Path
 $output = [IO.Path]::GetFullPath($OutputDirectory)
 if (Test-Path -LiteralPath $output) { throw 'Select a fresh output directory.' }
@@ -25,6 +27,10 @@ foreach ($target in @('esp32', 'esp32c3')) {
     $sdkconfig = Join-Path $build 'sdkconfig'
     & python $idf -C $source -B $build -D "IDF_TARGET=$target" -D "SDKCONFIG=$sdkconfig" build
     if ($LASTEXITCODE -ne 0) { throw "Build failed for $target." }
+    if (-not (Select-String -LiteralPath $sdkconfig -Pattern ('^CONFIG_IDF_TARGET="{0}"$' -f $target) -Quiet) -or
+        -not (Select-String -LiteralPath $sdkconfig -Pattern '^CONFIG_APP_REPRODUCIBLE_BUILD=y$' -Quiet)) {
+        throw "Unexpected target or reproducibility configuration for $target."
+    }
     $compiler = Select-String -LiteralPath (Join-Path $build 'CMakeCache.txt') -Pattern '^CMAKE_C_COMPILER:[^=]+=(.+)$' |
         Select-Object -First 1
     if (-not $compiler) { throw "Missing compiler provenance for $target." }
