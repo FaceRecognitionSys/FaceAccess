@@ -10,9 +10,9 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 86 — Bench-readiness harness and commissioning packet** (isolated software approval). Steps 81–83 remain open. |
-| Overall completion | **82 of 180 steps (45.56%), 98 remaining** |
-| Next task | Management verification of the Steps 87–89 isolated software package. Resume Steps 81–83 as their physical and approval prerequisites become available. |
+| Latest completed step | **Step 89 — Controller Diagnostics and Communication** (isolated software approval). Steps 81–83 remain open. |
+| Overall completion | **85 of 180 steps (47.22%), 95 remaining** |
+| Next task | Management review of the proposed Steps 90–92 designs together. After approval, start Step 90. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -386,11 +386,23 @@ Management approved Steps 84–86 as complete for isolated software implementati
 
 | Step | Proposed scope | Acceptance |
 |---|---|---|
-| 87 | **ESP32 Firmware Platform.** Adapt the portable core to separate WROOM and C3 build profiles. | Verified SDK and compilers, reproducible firmware across two Windows checkouts, and both QEMU startup and pin-map checks. Management approval pending. [Evidence and build command](firmware/README.md#step-87-esp-idf-build-profiles) |
-| 88 | **Sensor Monitoring and Safety Interface.** Normalize synthetic obstacle, position and cutoff feedback for the existing core. | Prior host matrix and both QEMU target regressions passed. Physical commissioning and management approval pending. [Evidence](firmware/README.md#step-88-sensor-monitoring) |
-| 89 | **Controller Diagnostics and Communication.** Add bounded simulated health reporting and recovery through the existing authenticated software profile. | Host mutual TLS, replay, revocation, simulated history, recovery and demo regression passed. Focused post-adapter integration verified. Management approval pending. [Evidence](tests/database/README.md#step-89-host-controller-diagnostics-acceptance) |
+| 87 | **ESP32 Firmware Platform.** Adapt the portable core to separate WROOM and C3 build profiles. | Management approved isolated completion. Verified SDK and compilers, reproducible firmware across two Windows checkouts, and both QEMU startup and pin-map checks at `fe0bf8c`. [Evidence and build command](firmware/README.md#step-87-esp-idf-build-profiles) |
+| 88 | **Sensor Monitoring and Safety Interface.** Normalize synthetic obstacle, position and cutoff feedback for the existing core. | Management approved isolated completion. Prior host matrix and both QEMU target regressions passed at `dda08c1`. Physical commissioning remains open. [Evidence](firmware/README.md#step-88-sensor-monitoring) |
+| 89 | **Controller Diagnostics and Communication.** Add bounded simulated health reporting and recovery through the existing authenticated software profile. | Management approved isolated completion. Host mutual TLS, replay, revocation, simulated history, recovery and demo regression passed. Focused post-adapter integration recorded at `d692541`. [Evidence](tests/database/README.md#step-89-host-controller-diagnostics-acceptance) |
 
 Active Steps 87–89 advance historical Steps 135–138, 140–141 and 143. Historical Steps 87–89 covered recognition accuracy, performance optimization and AI integration. Keep the existing integration and performance evidence and the separate real-world accuracy and calibration gates. Management approved the software-only designs at `869e2bb`. The historical numbering and 180-step denominator remain in force. [Designs and detailed acceptance](docs/DECISIONS.md#steps-8789-proposed-software-only-firmware-package), [historical roadmap](docs/roadmap-archive-2026-12-21.md)
+
+## Steps 90–92 — Proposed access-control acceptance package
+
+The original Phase 6 defines these exact numbers and titles. Earlier steps delivered the underlying features in isolation. The proposed scope adds targeted verification at the current terminal and authorization boundaries. The designs await joint management approval. [Original roadmap](docs/roadmap-archive-2026-12-21.md#phase-6--access-control), [designs and acceptance criteria](docs/DECISIONS.md#steps-9092-proposed-access-control-acceptance-package)
+
+| Step | Original title | Proposed acceptance focus |
+|---|---|---|
+| 90 | **Identity verification** | Verify that password and synthetic facial evidence reach the same tenant-bound decision boundary with the correct subject, device, point and provenance. |
+| 91 | **Access permission verification** | Verify equivalent access results across both identity paths for combinations of direct and subscription-backed permissions, including revocation and tenant or zone mismatch. |
+| 92 | **Subscription validity verification** | Verify that the current term contributes only during its valid interval and that renewal, expiry and revocation preserve independent grants and invalidate dependent simulated entry. |
+
+Complete, verify, document and commit each step in order once all three designs are approved. Use synthetic data and disposable infrastructure. Steps 81–83, physical commissioning and production release gates remain open.
 
 ## Production release gates
 

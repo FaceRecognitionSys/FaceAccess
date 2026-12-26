@@ -2,18 +2,18 @@
 
 **Last updated:** 2026-12-26
 
-**Current phase:** Functional application development | **Latest approved checkpoint:** Step 86 for isolated development and testing | **Production readiness:** Pending.
+**Current phase:** Functional application development | **Latest approved checkpoint:** Step 89 for isolated development and testing | **Production readiness:** Pending.
 
 ## Verified roadmap checkpoint
 
 | Item | Status |
 |---|---|
-| Latest completed step | **Step 86 — Bench-readiness harness and commissioning packet** (isolated software approval). Steps 81–83 remain open. |
-| Overall progress | **82/180 steps completed (45.56%), 98 remaining** |
-| Next task | **Management review of the isolated Step 87–89 package.** Resume Steps 81–83 as their existing physical and approval prerequisites become available. |
-| Step 87 evidence | Both official compilers and the exported Windows SDK verified. Two clean builds per target matched by image and effective configuration SHA-256. Both images passed startup inhibition and exact GPIO-map checks in QEMU. Awaiting management approval. [Build evidence](firmware/README.md#step-87-esp-idf-build-profiles) |
-| Step 88 evidence | Previously verified host fault matrix passed on both ESP32 targets in QEMU using injected feedback. Physical sensor and emergency release measurements remain pending. Awaiting management approval. [Sensor evidence](firmware/README.md#step-88-sensor-monitoring) |
-| Step 89 evidence | Focused post-adapter TLS 1.3 and disposable PostgreSQL 17.12 regression passed, with bounded recovery, replay and revocation checks, and one simulated event after a lost reply. Prior isolated startup evidence is retained. Awaiting management approval. [Integration evidence](tests/database/README.md#step-89-host-controller-diagnostics-acceptance) |
+| Latest completed step | **Step 89 — Controller Diagnostics and Communication** (isolated software approval). Steps 81–83 remain open. |
+| Overall progress | **85/180 steps completed (47.22%), 95 remaining** |
+| Next task | **Obtain joint management approval for Steps 90–92.** Start Step 90 identity verification acceptance after approval. |
+| Step 87 evidence | Both official compilers and the exported Windows SDK verified. Two clean builds per target matched by image and effective configuration SHA-256. Both images passed startup inhibition and exact GPIO-map checks in QEMU. Management approved isolated completion. [Build evidence](firmware/README.md#step-87-esp-idf-build-profiles) |
+| Step 88 evidence | Previously verified host fault matrix passed on both ESP32 targets in QEMU using injected feedback. Physical sensor and emergency release measurements remain pending. Management approved isolated completion. [Sensor evidence](firmware/README.md#step-88-sensor-monitoring) |
+| Step 89 evidence | Focused post-adapter TLS 1.3 and disposable PostgreSQL 17.12 regression passed, with bounded recovery, replay and revocation checks, and one simulated event after a lost reply. Prior isolated startup evidence is retained. Management approved isolated completion. [Integration evidence](tests/database/README.md#step-89-host-controller-diagnostics-acceptance) |
 | Step 85 evidence | Native host, verified TLS 1.3 and disposable PostgreSQL 17.12 passed the scoped command, replay, fault and history suite. [Evidence](tests/database/README.md#step-85-software-controller-acceptance) |
 | Step 86 evidence | Clean-checkout software bench passed, including the native fault matrix, mutual TLS integration, missing-tool rejection and disposable cleanup. The existing isolated demo passed its protected login and startup smoke check. [Evidence](tests/database/README.md#step-86-bench-readiness-acceptance) |
 | Step 84 evidence | Portable C17 logic compiled with Visual Studio `/W4 /WX` and passed deterministic host tests for timing, position, startup, RESET, STOP, passage, obstacle, fault and offline egress behavior. [Evidence](firmware/README.md#step-84-verification) |
@@ -162,7 +162,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Management verification of Steps 87–89.** Review Step 87 reproducibility and boot evidence at `fe0bf8c`, Step 88's dual-target QEMU sensor evidence and Step 89's post-adapter integration at `d692541`. The approved count stays at 82/180. Steps 81–83 retain their physical and approval prerequisites. [Approved designs](docs/DECISIONS.md#steps-8789-proposed-software-only-firmware-package)
+**Exact next task — Joint review of the Steps 90–92 designs.** Once approved, implement and run Step 90 identity binding acceptance through the existing isolated terminal and authorization paths. Record separate evidence and a commit before starting Step 91. Steps 81–83 retain their physical and approval prerequisites. [Proposed designs](docs/DECISIONS.md#steps-9092-proposed-access-control-acceptance-package)
 
 ## Change log
 
@@ -367,3 +367,7 @@ Step 87 recovered both pinned compiler archives, checked their SHA-256 and verif
 Step 87 passed the two-checkout Windows comparison at `7cfa71f`. A shorter path for the verified RISC-V toolchain resolved a multilib header lookup failure. Mapping the portable source paths corrected non-reproducible embedded ELF digests. WROOM application images were 137,328 bytes and C3 images were 140,256 bytes. Each target reproduced its application, bootloader, partition table and effective configuration hashes. Both QEMU profiles passed startup inhibition and exact signal-map checks. Existing successful native tests were reused. The software evidence awaits management approval. [Verified builds](firmware/README.md#step-87-esp-idf-build-profiles)
 
 Step 88 passed both emulated ESP32 sensor regressions at `7cfa71f`. `Build-SoftwareProfiles.ps1 -SensorRegression` built both test images. `Verify-SoftwareProfiles.py --sensor-regression` verified both boot and sensor markers and exited successfully. This covers the timestamp, obstacle, endpoint, cutoff, STOP, deliberate reset and independent release logic with injected feedback. Previous host results remain part of the evidence. Steps 87–89 are submitted for isolated software approval. No hardware was purchased, flashed or activated. [Target sensor evidence](firmware/README.md#step-88-sensor-monitoring)
+
+On 2026-12-26, management approved isolated completion of Steps 87–89 at checkpoint `dda08c1`. The approval uses Step 87 evidence at `fe0bf8c`, Step 88 evidence at `dda08c1` and Step 89 evidence at `d692541`. Approved progress is **85/180 (47.22%), with 95 remaining**. Steps 81–83 and physical commissioning retain their prior status.
+
+Compared the archived Phase 6 entries with the implemented terminal, permission and subscription flows and their acceptance records. Proposed focused acceptance of the existing flows under the original Step 90–92 titles. Updated the repository guidance for preserving original step identities when related functionality exists. Verified the original titles, checkpoint arithmetic, documentation references, file scope and diff hygiene. This documentation-only submission carries forward prior results. No new implementation or application tests. [Proposed designs](docs/DECISIONS.md#steps-9092-proposed-access-control-acceptance-package)
