@@ -11,6 +11,7 @@ from psycopg import sql
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .activation_runtime import serve
+from .controller_diagnostics import Observation
 
 
 class GateStart(BaseModel):
@@ -70,16 +71,32 @@ class SoftwareGate:
 
     def __call__(self, operation, *, org, device, fingerprint, certificate_expiry, **values):
         peer = org, device, bytes.fromhex(fingerprint), datetime.fromisoformat(certificate_expiry)
-        command = UUID(values["command_id"])
         with self._connect() as connection:
+            if operation == "observe":
+                event = Observation(UUID(values["event_id"]), values["kind"], values["sampled_ns"])
+                return self._observe(connection, peer, event)
             if operation == "start":
+                command = UUID(values["command_id"])
                 return self._start(connection, peer, command)
             if operation == "finish":
+                command = UUID(values["command_id"])
                 identifiers = UUID(values["start_id"]), UUID(values["event_id"])
                 with connection.transaction():
                     status = _routine(connection, "finish_gate_simulation", (*peer, command, *identifiers, values["result"]))
                 return {"status": status} if status in {"COMPLETED", "FAILED"} else None
         return None
+
+    @staticmethod
+    def _observe(connection, peer, event):
+        # This operation is private IPC. The caller supplies a peer captured by trusted TLS.
+        if not event.current(monotonic_ns()):
+            return False
+        with connection.transaction():
+            if not connection.execute("SELECT pg_try_advisory_xact_lock(%s::bigint)", (peer[0],)).fetchone()[0]:
+                return None
+            if not event.current(monotonic_ns()):
+                return False
+            return _routine(connection, "record_gate_simulation_observation", (*peer, event.event_id, event.kind))
 
     @staticmethod
     def _start(connection, peer, command):

@@ -15,6 +15,7 @@ from starlette.concurrency import run_in_threadpool
 from uvicorn.protocols.http.h11_impl import H11Protocol
 
 from .access_decision import AccessDecisionRecord, AccessDecisionRequest
+from .controller_diagnostics import ControllerDiagnostics
 from .device_management_api import DeviceEnrollmentRequest, DeviceIdentity, DeviceIdentityRequest
 from .device_management_worker import enrollment_digest
 from .facial_terminal import FacialTerminalRequest, while_connected
@@ -76,6 +77,19 @@ class DeviceTLSProtocol(H11Protocol):
 
 def _denied(status=403):
     return JSONResponse({"status": "denied"}, status_code=status, headers={"Cache-Control": "no-store"})
+
+
+def bind_controller_diagnostics(peer: DevicePeer, access_point_id, probe_identity, worker, **options):
+    """Compose local diagnostics using the peer captured by the trusted TLS listener."""
+    if not isinstance(peer, DevicePeer):
+        raise ValueError("Verified controller required")
+
+    def record(event):
+        return worker.call("observe", org=peer.organization, device=peer.device, fingerprint=peer.fingerprint,
+                           certificate_expiry=peer.expires.isoformat(), event_id=str(event.event_id),
+                           kind=event.kind, sampled_ns=event.sampled_ns)
+
+    return ControllerDiagnostics((peer.organization, peer.device, access_point_id), probe_identity, record, **options)
 
 
 def create_device_app(identity, *, terminal=None, access_decision=None, facial_recognition=None, software_gate=None):

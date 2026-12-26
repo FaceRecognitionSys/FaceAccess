@@ -8,7 +8,8 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
-from datetime import datetime
+from datetime import datetime, timedelta
+from dataclasses import replace
 from http.client import HTTPSConnection
 from pathlib import Path
 from struct import pack
@@ -27,6 +28,8 @@ from activation_concurrency import SERVICE_LOGINS, api, connect, require
 from activation_runtime_integration import process, worker_options
 from administrator_login_acceptance import audit_failure
 from backend.activation_runtime import PrivateClient, serve
+from backend.controller_diagnostics import BUFFER_LIMIT, LIFETIME_NS, MAX_ATTEMPTS, RETRY_NS, ControllerDiagnostics, Observation
+from backend.device_tls import bind_controller_diagnostics
 from backend.software_gate import run_software_gate
 from biometric_authorization_acceptance import arguments, call
 from biometric_management_smoke import change, rows
@@ -174,6 +177,98 @@ def observed_gate(connection, options):
         run_software_gate(connection, options)
 
 
+def diagnostics_checks(f, certificates, origin, peers, point, worker):
+    device, tls, _ = enroll_controller(f, certificates, origin, point)
+    device_call(f, origin, tls, "test-recognition-peer", 200, {})
+    peer = peers[-1]
+    clock = [monotonic_ns()]
+    probes = []
+    dropped = []
+    outage = [False]
+    retired = [False]
+
+    def probe():
+        probes.append(clock[0])
+        if outage[0]:
+            raise OSError("simulated transport outage")
+        if retired[0]:
+            device_call(f, origin, tls, "identity", 403, {})
+            return {}
+        return device_call(f, origin, tls, "identity", 200, {})
+
+    class LostReceipt:
+        def call(self, operation, **fields):
+            result = worker.call(operation, **fields)
+            if not dropped:
+                dropped.append(result)
+                raise OSError("simulated lost observation reply")
+            return result
+
+    reporter = bind_controller_diagnostics(peer, point, probe, LostReceipt(), clock=lambda: clock[0])
+    observation = Observation(uuid4(), "OBSTACLE_DETECTED", clock[0])
+    require(reporter.offer(observation) and not reporter.offer(observation), "Pending replay entered the diagnostics buffer")
+    require(not reporter.offer(replace(observation, event_id=uuid4(), sampled_ns=clock[0]-LIFETIME_NS)),
+            "Observation at its deadline was queued")
+    require(not reporter.offer(replace(observation, event_id=uuid4(), sampled_ns=clock[0]+1)),
+            "Future observation was queued")
+    reporter.pump()
+    require(dropped == [True] and reporter.health() == {"link": "OFFLINE", "pending": 1}, "Lost reply recovery did not queue one retry")
+    reporter.pump()
+    require(len(probes) == 1, "Probe backoff did not hold")
+    clock[0] += RETRY_NS
+    reporter.pump()
+    require(reporter.health() == {"link": "ONLINE", "pending": 0}, "Exact replay did not reconcile after reconnect")
+    require(not reporter.offer(replace(observation, kind="EMERGENCY_EGRESS")), "Recent ID accepted a substituted event")
+    history = rows(f, """SELECT access_point_id,device_id,event_type,provenance,gate_command_id FROM faceaccess.gate_event
+        WHERE organization_id=%s AND event_id=%s""", f.org, observation.event_id)
+    require(history == [dict(access_point_id=point, device_id=device, event_type="OBSTACLE_DETECTED",
+                             provenance="SIMULATED", gate_command_id=None)], "Observation receipt produced unexpected history")
+
+    fields = dict(org=peer.organization, device=peer.device, fingerprint=peer.fingerprint,
+                  certificate_expiry=peer.expires.isoformat(), event_id=str(observation.event_id),
+                  kind=observation.kind, sampled_ns=monotonic_ns())
+    require(worker.call("observe", **(fields | {"org": f.foreign.organization_id})) is False, "Foreign tenant reported an observation")
+    require(worker.call("observe", **(fields | {"device": device+10000})) is False, "Substituted device reported an observation")
+    require(worker.call("observe", **(fields | {"certificate_expiry": (peer.not_before-timedelta(seconds=1)).isoformat()})) is False,
+            "Expired peer reported an observation")
+    require(worker.call("observe", **(fields | {"kind": "EMERGENCY_EGRESS"})) is False, "History accepted a changed receipt")
+    require(worker.call("observe", **(fields | {"sampled_ns": monotonic_ns()-LIFETIME_NS})) is False,
+            "Private worker accepted a stale message")
+
+    for _ in range(BUFFER_LIMIT):
+        require(reporter.offer(Observation(uuid4(), "PASSAGE_DETECTED", clock[0])), "Buffer did not accept its bounded capacity")
+    require(not reporter.offer(Observation(uuid4(), "PASSAGE_DETECTED", clock[0])), "Buffer grew beyond its limit")
+    outage[0] = True
+    clock[0] += RETRY_NS
+    reporter.pump()
+    require(reporter.health() == {"link": "OFFLINE", "pending": BUFFER_LIMIT}, "Outage lost unexpired observations")
+    clock[0] += LIFETIME_NS
+    outage[0] = False
+    reporter.pump()
+    require(reporter.health() == {"link": "ONLINE", "pending": 0}, "Expired backlog survived reconnect")
+
+    current = [0]
+    attempts = []
+    exact_peer = dict(organization_id=f.org, device_id=device, access_point_id=point, device_type="GATE_CONTROLLER")
+    limited = ControllerDiagnostics((f.org, device, point), lambda: exact_peer,
+                                    lambda event: attempts.append(event.event_id), clock=lambda: current[0])
+    require(limited.offer(Observation(uuid4(), "PASSAGE_DETECTED", 0)), "Retry fixture refused a fresh observation")
+    for _ in range(MAX_ATTEMPTS + 2):
+        limited.pump()
+        current[0] += 1_000_000_000
+    require(len(attempts) == MAX_ATTEMPTS and len(set(attempts)) == 1 and limited.health()["pending"] == 0,
+            "Uncertain reports exceeded the retry cap or changed identity")
+
+    revision = rows(f, "SELECT revision FROM faceaccess.device WHERE organization_id=%s AND device_id=%s", f.org, device)
+    change(f, "devices/retire", device_id=device, expected_revision=revision[0]["revision"])
+    retired[0] = True
+    clock[0] += RETRY_NS
+    reporter.pump()
+    require(reporter.health() == {"link": "DENIED", "pending": 0}, "Revoked controller was reported online")
+    require(worker.call("observe", **(fields | {"sampled_ns": monotonic_ns()})) is False, "Revoked peer reconciled a report")
+    print("89 passed: authenticated health, bounded recovery, tenant/device isolation, replay and simulated history", flush=True)
+
+
 def exercise(port, admin, executable):
     for role in ("software_gate", "recognition_reader", "biometric_authorization", "terminal_setup", "terminal_evidence",
                  "terminal_verify", "terminal_proof", "access_decision"):
@@ -186,7 +281,7 @@ def exercise(port, admin, executable):
         link, worker = start(f, observed_gate, (gate_options,))
         gate_link = SimpleNamespace(call=link.call)
         certificates, origin, *_ = start_terminal(f, port, software_gate=gate_link)
-        disabled, disabled_origin, _ = camera_listener(f)
+        disabled, disabled_origin, diagnostic_peers = camera_listener(f)
         site = change(f, "facilities/locations/create", 201, name="Software controller site", address="Synthetic", time_zone="UTC")
         zone = change(f, "facilities/zones/create", 201, location_id=site["location_id"], name="Zone", description=None)["zone_id"]
         point, other = (change(f, "facilities/access-points/create", 201, zone_id=zone, name=name, type="GATE")["access_point_id"]
@@ -401,6 +496,11 @@ def exercise(port, admin, executable):
         require({row["action"]: row["n"] for row in receipts} == {"step64_simulation_start": 7, "step64_simulation_result": 6},
                 "Replay or outage changed durable receipt counts")
         print("85 passed: native host and real TLS 1.3, automatic face/password and manual commands, isolation, expiry, replay, rollback and recovery", flush=True)
+        counts_sql = """SELECT (SELECT count(*) FROM faceaccess.access_log WHERE organization_id=%s) AS decisions,
+            (SELECT count(*) FROM faceaccess.gate_command WHERE organization_id=%s) AS commands"""
+        baseline = rows(f, counts_sql, f.org, f.org)
+        diagnostics_checks(f, disabled, disabled_origin, diagnostic_peers, other, replacement_link)
+        require(rows(f, counts_sql, f.org, f.org) == baseline, "Diagnostics granted access or created a command")
 
 
 if __name__ == "__main__":
