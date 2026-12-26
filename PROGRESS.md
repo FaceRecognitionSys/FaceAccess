@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 92 — Subscription validity verification** (isolated software approval). Steps 81–83 remain open. |
 | Overall progress | **88/180 steps completed (48.89%), 92 remaining** |
-| Next task | **Step 95 — Access granted workflow.** Reconcile both automatic OPEN paths through simulated outcomes and protected history. |
+| Next task | **Combined Steps 93–95 and affected regressions.** The three focused runs passed. |
 | Steps 90–92 evidence | Isolated completion approved at `14ab7e3`, `ae3080d` and `f1d9d0f`. Combined PostgreSQL 17.12 and simulator regression approved at `8c34f07`. [Acceptance record](tests/database/README.md#steps-9092-access-control-acceptance) |
 | Step 87 evidence | Both official compilers and the exported Windows SDK verified. Two clean builds per target matched by image and effective configuration SHA-256. Both images passed startup inhibition and exact GPIO-map checks in QEMU. Management approved isolated completion. [Build evidence](firmware/README.md#step-87-esp-idf-build-profiles) |
 | Step 88 evidence | Previously verified host fault matrix passed on both ESP32 targets in QEMU using injected feedback. Physical sensor and emergency release measurements remain pending. Management approved isolated completion. [Sensor evidence](firmware/README.md#step-88-sensor-monitoring) |
@@ -163,7 +163,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Step 95 access granted workflow.** The Step 93 and Step 94 focused runs passed. Verify both simulated entry paths, replay, expiry and protected history. Steps 81–83 retain their prerequisites. [Approved designs](docs/DECISIONS.md#steps-9395-proposed-access-control-acceptance-package)
+**Exact next task — Combined Steps 93–95 and affected regressions.** All three focused runs passed. Run the package together and check earlier access-control and simulator contracts before management review. Steps 81–83 retain their prerequisites. [Approved designs](docs/DECISIONS.md#steps-9395-proposed-access-control-acceptance-package)
 
 ## Change log
 
@@ -388,3 +388,5 @@ Compared the original Step 93–95 titles and requirements with the verified sch
 Management approved the Steps 93–95 designs at `d49bab7`. Recorded the management timing baselines of 6 minutes for Steps 90–92 execution and 2 minutes for the Steps 93–95 design. Step 93's focused run passed in 64.8 seconds after a 200.6-second cancelled attempt that used a full-day DST scan. Six paired-route decisions and receipts, 12 time boundaries and both DST transitions passed. Final approval pending at **88/180**. [Evidence](tests/database/README.md#steps-9395-access-control-acceptance)
 
 Step 94 passed its focused run in 70.0 seconds. Verified nine decisions and receipts, two observed permission lock waits, subject and point eligibility, consent withdrawal and fallback, audit rollback and dependency recovery. Final management verification pending at **88/180**. [Evidence](tests/database/README.md#steps-9395-access-control-acceptance)
+
+Step 95 passed its focused run in 77.8 seconds following two fixture corrections for protected history filtering and UTC bounds. Both simulated OPEN paths reconciled through protected history, duplicate calls added no movement, and the expired OPEN could not start. The decision-only control generated zero commands. Final management verification pending at **88/180**. [Evidence](tests/database/README.md#steps-9395-access-control-acceptance)

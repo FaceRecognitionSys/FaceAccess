@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 92 — Subscription validity verification** (isolated software approval). Steps 81–83 remain open. |
 | Overall completion | **88 of 180 steps (48.89%), 92 remaining** |
-| Next task | Step 95 — Access granted workflow. The Step 93 and Step 94 focused runs passed. |
+| Next task | Combined Steps 93–95 regression and affected regressions before final management verification. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -410,7 +410,7 @@ Management approved the three isolated checkpoints and the combined PostgreSQL 1
 |---|---|---|
 | 93 | **Zone and schedule verification** | Six live decisions and protected receipts, 12 exact boundary checks, overnight scheduling and both DST transitions passed. Final management verification pending. |
 | 94 | **Access decision engine** | Nine decisions reconciled. Both methods observed committed concurrent revocations and passed lifecycle, audit rollback and dependency recovery checks. Final management verification pending. |
-| 95 | **Access granted workflow** | Reconcile successful authorization through simulated OPEN, acknowledgement, start, outcome and protected history. Verify expiry and one-use transitions. |
+| 95 | **Access granted workflow** | Both credential paths completed a simulated OPEN with protected history. Replays and expiry produced no further movement. Final management verification pending. |
 
 Management approved the three designs at `d49bab7`. The package uses the original Phase 6 numbering and existing isolated fixtures. Execute, test, document and commit each step in order, followed by the combined regression and final management verification. [Original roadmap](docs/roadmap-archive-2026-12-21.md#phase-6--access-control), [approved designs](docs/DECISIONS.md#steps-9395-proposed-access-control-acceptance-package)
 

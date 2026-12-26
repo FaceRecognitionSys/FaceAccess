@@ -19,7 +19,7 @@ from access_decision_smoke import assert_decision, enrollment
 from activation_concurrency import SERVICE_LOGINS, api, connect, require
 from activation_runtime_integration import worker_options
 from administrator_login_acceptance import audit_failure
-from administrator_login_smoke import start_worker
+from administrator_login_smoke import observed_worker, start_worker
 from backend.activation_crypto import VerificationUnavailable, new_token
 from backend.activation_runtime import PrivateClient
 from backend.device_tls import DevicePeer
@@ -29,6 +29,7 @@ from biometric_management_smoke import change, rows, subject_provider
 from facial_enrollment_smoke import confirm
 from facial_recognition_smoke import camera_listener
 from gate_command_smoke import acknowledge, assert_binding, device_peer
+from gate_history_acceptance import COMMANDS, EVENTS, read, window
 from gate_outcome_acceptance import harness_simulation
 from permission_management_api_smoke import _UNBOUNDED
 from recognition_consolidated import reference
@@ -40,13 +41,14 @@ from user_management_api_smoke import api_fixture
 
 
 @contextmanager
-def fixture(port, admin):
+def fixture(port, admin, *, gate_history=False):
     for role in ("recognition_reader", "biometric_authorization", "access_decision",
                  "terminal_setup", "terminal_evidence", "terminal_verify", "terminal_proof"):
         SERVICE_LOGINS[role] = "fa_step43_" + role
     models = Path(os.environ["FACEACCESS_VISION_MODELS"])
     key = AESGCM.generate_key(bit_length=256)
-    with api_fixture(port, admin, facilities=True, devices=True, permissions=True, subscriptions=True) as f:
+    with api_fixture(port, admin, facilities=True, devices=True, permissions=True, subscriptions=True,
+                     gate_history=gate_history) as f:
         user, password, _ = enrollment(f, port)
         uid = user["user_id"]
         site = change(f, "facilities/locations/create", 201, name="Synthetic acceptance",
@@ -65,16 +67,17 @@ def fixture(port, admin):
 
         consent = consent_change("grant")["consent_id"]
         insert_template(f, key, uid, consent, reference(models))
-        pipeline = f.stack.enter_context(isolated_recognition(models, challenge_frames(),
+        recognition_options = dict(
             db_options=worker_options(port, "recognition_reader", "access_accept"),
             authorization_db_options=worker_options(port, "biometric_authorization", "access_accept"),
-            keys={(f.org, "recognition-fixture"): key}))
+            keys={(f.org, "recognition-fixture"): key})
+        pipeline = f.stack.enter_context(isolated_recognition(models, challenge_frames(), **recognition_options))
         worker, _ = start_worker(f.stack, port, "access_decision", f.limiter)
         decision = PrivateClient(worker)
         certs, origin, *_ = start_terminal(f, port, access_decision=decision, facial_recognition=pipeline)
         yield SimpleNamespace(f=f, uid=uid, zone=zone, site=site, point=point, certs=certs, origin=origin,
                               password=password, consent=consent, consent_change=consent_change, pipeline=pipeline,
-                              decision=decision,
+                              decision=decision, models=models, recognition_options=recognition_options,
                               terminal=enroll_terminal(f, certs, origin, point),
                               camera=enroll_terminal(f, certs, origin, point, "CAMERA"))
 
@@ -512,10 +515,123 @@ def verify_decision_engine(s, port):
           flush=True)
 
 
+def assert_completed_open(s, controller, command, simulation):
+    audit = rows(s.f, """SELECT action,outcome,request_id,occurred_at,metadata FROM faceaccess.audit_log
+        WHERE organization_id=%s AND target_type='gate_command' AND target_id=%s AND action IN
+        ('step62_command_queued','step62_simulator_ack','step64_simulation_start','step64_simulation_result')
+        ORDER BY audit_log_id""", s.f.org, command["gate_command_id"])
+    require([item["action"] for item in audit] ==
+            ["step62_command_queued", "step62_simulator_ack", "step64_simulation_start", "step64_simulation_result"]
+            and all(item["outcome"] == "SUCCESS" for item in audit), "Simulator audit chain duplicated or incomplete")
+    queued, acknowledged, started, finished = audit
+    require(queued["occurred_at"] == command["requested_at"] and acknowledged["request_id"] == command["command_id"]
+            and queued["occurred_at"] <= acknowledged["occurred_at"] <= started["occurred_at"] < command["expires_at"]
+            and started["request_id"] == simulation.start and finished["request_id"] == command["command_id"]
+            and finished["metadata"] == dict(event_id=str(simulation.event), start_id=str(simulation.start), result="OPENED"),
+            "Simulator audit times or correlations differed")
+    scope = window(queued["occurred_at"].astimezone(timezone.utc)-timedelta(seconds=1),
+                   finished["occurred_at"].astimezone(timezone.utc)+timedelta(seconds=1))
+    filters = dict(scope, access_point_id=s.point, device_id=controller.device)
+    commands = read(s.f, COMMANDS, **filters, command_type="OPEN", status="COMPLETED")["items"]
+    item, = [record for record in commands if UUID(record["command_id"]) == command["command_id"]]
+    require(item["gate_command_id"] == command["gate_command_id"] and item["source"] == "AUTOMATIC"
+            and item["access_point_id"] == s.point and item["device_id"] == controller.device
+            and item["provenance"] == "SIMULATED"
+            and datetime.fromisoformat(item["requested_at"]) == queued["occurred_at"]
+            and datetime.fromisoformat(item["acknowledged_at"]) == acknowledged["occurred_at"]
+            and datetime.fromisoformat(item["completed_at"]) == finished["occurred_at"],
+            "Protected command history lost the authorized simulation binding")
+    events = s.f.call(EVENTS, **filters, event_type="GATE_OPENED")["items"]
+    linked = [event for event in events if event["gate_command_id"] == item["gate_command_id"]]
+    require(len(linked) == 1 and UUID(linked[0]["event_id"]) == simulation.event
+            and linked[0]["access_point_id"] == s.point and linked[0]["device_id"] == controller.device
+            and linked[0]["provenance"] == "SIMULATED"
+            and datetime.fromisoformat(linked[0]["occurred_at"]) == finished["occurred_at"],
+            "Protected history did not contain one linked simulated event")
+
+
+def verify_granted_workflow(s, port):
+    SERVICE_LOGINS["gate_simulator"] = "fa_step43_gate_simulator"
+    initial = counts(s.f)
+    direct(s)
+    pair(s, "decision-only grant", "GRANTED")
+    require(counts(s.f) == initial | {"access_decisions": initial["access_decisions"] + 2},
+            "Default authorization created a command or session")
+    controller_certs, controller_origin, peers = camera_listener(s.f)
+    controller = device_peer(s.f, controller_certs, controller_origin, peers, s.point, "GATE_CONTROLLER")
+    worker, _ = start_worker(s.f.stack, port, "access_decision", s.f.limiter,
+                             entry=partial(observed_worker, simulated_commands=True))
+    pipeline = s.f.stack.enter_context(isolated_recognition(s.models, challenge_frames(),
+        simulated_commands=True, **s.recognition_options))
+    _, origin, *_ = start_terminal(s.f, port, certs=s.certs, access_decision=PrivateClient(worker),
+                                   facial_recognition=pipeline)
+    simulator = SimpleNamespace(**vars(s))
+    simulator.origin = origin
+    for method in ("PASSWORD", "FACE"):
+        advance, model = harness_simulation(port, controller)
+        if method == "PASSWORD":
+            value = proof(simulator)
+            response = authorize(simulator, value)
+            decision = response["decision_id"]
+            device = s.terminal
+        else:
+            attempt = uuid4()
+            require(face(simulator, attempt) == {"result": "GRANTED"}, "Face did not authorize the simulator")
+            receipt = rows(s.f, """SELECT request_id FROM faceaccess.audit_log WHERE organization_id=%s
+                AND action='step61_biometric_access_decision' AND metadata->>'attempt_id'=%s""", s.f.org, str(attempt))
+            require(len(receipt) == 1, "Face grant did not create exactly one protected decision receipt")
+            decision = receipt[0]["request_id"]
+            device = s.camera
+        command = assert_binding(s.f, decision, controller, device.id, s.point, method)
+        require(acknowledge(port, controller, command["command_id"]) == "ACKNOWLEDGED", "OPEN was not acknowledged")
+        require(model.begin(command["command_id"]) == (True, ()), "Acknowledged OPEN failed to start")
+        outcome = advance()
+        require(outcome is not None and outcome.result == "OPENED" and model.record(outcome) == "COMPLETED",
+                "Simulated OPEN failed to complete")
+        if method == "PASSWORD":
+            assert_decision(s.f, response, value, s.uid, device.id, s.point, "GRANTED", zone="UTC")
+            authorize(simulator, value, 403)
+        else:
+            face_result(simulator, "GRANTED", attempt=attempt, submit=False)
+            face(simulator, attempt, 503)
+        require(acknowledge(port, controller, command["command_id"]) == "COMPLETED"
+                and model.begin(command["command_id"]) == (False, ()) and model.record(outcome) == "COMPLETED",
+                "Simulator replay changed terminal results")
+        assert_completed_open(s, controller, command, outcome)
+
+    value = proof(simulator)
+    response = authorize(simulator, value)
+    assert_decision(s.f, response, value, s.uid, s.terminal.id, s.point, "GRANTED", zone="UTC")
+    command = assert_binding(s.f, response["decision_id"], controller, s.terminal.id, s.point, "PASSWORD")
+    deadline = command["expires_at"]
+    with connect(port, s.f.observer.info.user, "granted_workflow_deadline") as conn:
+        conn.execute("SELECT faceaccess.set_tenant_context(%s)", (s.f.org,))
+        conn.execute("SET LOCAL ROLE faceaccess_gate_command_owner")
+        for instant, expected in ((deadline-timedelta(microseconds=1), deadline), (deadline, None)):
+            result = conn.execute("""SELECT faceaccess_auth_internal.gate_proof_end(
+                %s,%s,%s,NULL,NULL,NULL,%s,%s) AS deadline""",
+                (s.f.org, command["access_log_id"], command["password_credential_id"], instant, deadline)).fetchone()
+            require(result["deadline"] == expected, "OPEN deadline equality did not fail closed")
+    wait_for_clock(s.f.observer, deadline)
+    require(acknowledge(port, controller, command["command_id"]) == "EXPIRED", "Expired OPEN was acknowledged")
+    _, model = harness_simulation(port, controller)
+    require(model.begin(command["command_id"]) == (False, ()), "Expired OPEN started")
+    require(not rows(s.f, """SELECT 1 FROM faceaccess.audit_log WHERE organization_id=%s AND target_type='gate_command'
+        AND target_id=%s AND action IN ('step64_simulation_start','step64_simulation_result')""",
+        s.f.org, command["gate_command_id"]), "Expired OPEN produced a movement receipt")
+    require(rows(s.f, "SELECT count(*) AS n FROM faceaccess.gate_event WHERE organization_id=%s",
+                 s.f.org) == [{"n": 2}], "Expected exactly two simulated OPEN events")
+    require(counts(s.f) == initial | {"access_decisions": initial["access_decisions"] + 5,
+                                     "commands": initial["commands"] + 3}, "Unexpected decision or command count")
+    print("95 passed: two end-to-end simulated OPENs, protected history, replay, exact and live expiry, decision-only parity",
+          flush=True)
+
+
 if __name__ == "__main__":
     port, admin, selection = int(sys.argv[1]), sys.argv[2], sys.argv[3]
     cases = {"90": identity, "91": verify_permissions, "92": partial(verify_subscriptions, admin=admin),
-             "93": verify_schedules, "94": verify_decision_engine}
-    for step in ("90", "91", "92") if selection == "combined" else (selection,):
-        with fixture(port, admin) as scenario:
+             "93": verify_schedules, "94": verify_decision_engine, "95": verify_granted_workflow}
+    groups = {"combined": ("90", "91", "92"), "combined-93-95": ("93", "94", "95")}
+    for step in groups.get(selection, (selection,)):
+        with fixture(port, admin, gate_history=step == "95") as scenario:
             cases[step](scenario, port)
