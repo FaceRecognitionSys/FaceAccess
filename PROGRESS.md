@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 92 — Subscription validity verification** (isolated software approval). Steps 81–83 remain open. |
 | Overall progress | **88/180 steps completed (48.89%), 92 remaining** |
-| Next task | **Combined Steps 93–95 and affected regressions.** The three focused runs passed. |
+| Next task | **Final management verification of Steps 93–95.** Focused, combined and affected regression suites passed. |
 | Steps 90–92 evidence | Isolated completion approved at `14ab7e3`, `ae3080d` and `f1d9d0f`. Combined PostgreSQL 17.12 and simulator regression approved at `8c34f07`. [Acceptance record](tests/database/README.md#steps-9092-access-control-acceptance) |
 | Step 87 evidence | Both official compilers and the exported Windows SDK verified. Two clean builds per target matched by image and effective configuration SHA-256. Both images passed startup inhibition and exact GPIO-map checks in QEMU. Management approved isolated completion. [Build evidence](firmware/README.md#step-87-esp-idf-build-profiles) |
 | Step 88 evidence | Previously verified host fault matrix passed on both ESP32 targets in QEMU using injected feedback. Physical sensor and emergency release measurements remain pending. Management approved isolated completion. [Sensor evidence](firmware/README.md#step-88-sensor-monitoring) |
@@ -163,7 +163,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Combined Steps 93–95 and affected regressions.** All three focused runs passed. Run the package together and check earlier access-control and simulator contracts before management review. Steps 81–83 retain their prerequisites. [Approved designs](docs/DECISIONS.md#steps-9395-proposed-access-control-acceptance-package)
+**Exact next task — Final management verification of Steps 93–95.** Review the tested checkpoints and combined evidence before counting completion. Steps 81–83 retain their prerequisites. [Acceptance evidence](tests/database/README.md#steps-9395-access-control-acceptance)
 
 ## Change log
 
@@ -390,3 +390,7 @@ Management approved the Steps 93–95 designs at `d49bab7`. Recorded the managem
 Step 94 passed its focused run in 70.0 seconds. Verified nine decisions and receipts, two observed permission lock waits, subject and point eligibility, consent withdrawal and fallback, audit rollback and dependency recovery. Final management verification pending at **88/180**. [Evidence](tests/database/README.md#steps-9395-access-control-acceptance)
 
 Step 95 passed its focused run in 77.8 seconds following two fixture corrections for protected history filtering and UTC bounds. Both simulated OPEN paths reconciled through protected history, duplicate calls added no movement, and the expired OPEN could not start. The decision-only control generated zero commands. Final management verification pending at **88/180**. [Evidence](tests/database/README.md#steps-9395-access-control-acceptance)
+
+Steps 93–95 are submitted for final management verification at `89461fa`, `f469ebf` and `c9b641c`. After those commits, the combined package and the affected Steps 90–92, 62.1 and 64 suites passed on disposable PostgreSQL 17.12. Verified cleanup, original titles, diff scope and sensitive-data patterns. Approved progress remains **88/180 (48.89%), with 92 remaining**.
+
+Measured execution from the initial repository check at 22:57:30 to final regression verification at 23:18:00 was about **20 minutes 30 seconds** on the Windows test environment. The wall time to the Step 93 commit was about 6 minutes 12 seconds, then about 2 minutes 16 seconds to Step 94 and 5 minutes 28 seconds to Step 95. These intervals include initial review in Step 93 and test fixture corrections in Steps 93 and 95. After the three step commits, the serial test commands took 143.3 seconds for the new package, 141.7 seconds for Steps 90–92 and 91.6 seconds for the simulator, totaling **6 minutes 17 seconds** of measured regression runtime. The focused pass durations were 64.8, 70.0 and 77.8 seconds respectively. [Test commands and evidence](tests/database/README.md#steps-9395-access-control-acceptance)
