@@ -10,9 +10,9 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 89 — Controller Diagnostics and Communication** (isolated software approval). Steps 81–83 remain open. |
-| Overall completion | **85 of 180 steps (47.22%), 95 remaining** |
-| Next task | Final management verification of Steps 90–92. The focused, combined and affected simulator regressions passed. |
+| Latest completed step | **Step 92 — Subscription validity verification** (isolated software approval). Steps 81–83 remain open. |
+| Overall completion | **88 of 180 steps (48.89%), 92 remaining** |
+| Next task | Joint management design review for Steps 93–95. Step 93 is first in the approved execution sequence once the designs are authorized. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -392,17 +392,27 @@ Management approved Steps 84–86 as complete for isolated software implementati
 
 Active Steps 87–89 advance historical Steps 135–138, 140–141 and 143. Historical Steps 87–89 covered recognition accuracy, performance optimization and AI integration. Keep the existing integration and performance evidence and the separate real-world accuracy and calibration gates. Management approved the software-only designs at `869e2bb`. The historical numbering and 180-step denominator remain in force. [Designs and detailed acceptance](docs/DECISIONS.md#steps-8789-proposed-software-only-firmware-package), [historical roadmap](docs/roadmap-archive-2026-12-21.md)
 
-## Steps 90–92 — Proposed access-control acceptance package
+## Steps 90–92 — Approved access-control acceptance package
 
 The original Phase 6 defines these exact numbers and titles. Earlier steps delivered the underlying features in isolation. Management approved the proposed acceptance designs together at `ae4bc52`. [Original roadmap](docs/roadmap-archive-2026-12-21.md#phase-6--access-control), [designs and acceptance criteria](docs/DECISIONS.md#steps-9092-proposed-access-control-acceptance-package)
 
+| Step | Original title | Approved evidence |
+|---|---|---|
+| 90 | **Identity verification** | Isolated HTTPS and database acceptance approved at `14ab7e3`. |
+| 91 | **Access permission verification** | Paired decisions, protected receipts and concurrent revocation approved at `ae3080d`. |
+| 92 | **Subscription validity verification** | Exact term boundaries, renewal and simulated OPEN invalidation approved at `f1d9d0f`. |
+
+Management approved the three isolated checkpoints and the combined PostgreSQL 17.12 and simulator regressions at `8c34f07`. Steps 81–83, physical commissioning and production release gates remain open. [Evidence](tests/database/README.md#steps-9092-access-control-acceptance)
+
+## Steps 93–95 — Proposed access-control acceptance package
+
 | Step | Original title | Proposed acceptance focus |
 |---|---|---|
-| 90 | **Identity verification** | Isolated HTTPS and database acceptance passed. Final approval pending. [Evidence](tests/database/README.md#steps-9092-access-control-acceptance) |
-| 91 | **Access permission verification** | Passed paired authorization and receipt checks with an observed concurrent revocation. Final approval pending. [Evidence](tests/database/README.md#steps-9092-access-control-acceptance) |
-| 92 | **Subscription validity verification** | Focused term boundary and renewal tests passed. Two invalidated simulated OPENs produced no movement receipt. Final approval pending. [Evidence](tests/database/README.md#steps-9092-access-control-acceptance) |
+| 93 | **Zone and schedule verification** | Verify that both methods evaluate the verified access point's zone and location time zone, and reconcile current decisions with exact schedule and DST boundaries. |
+| 94 | **Access decision engine** | Verify comparable outcomes and durable records for eligibility changes, observed lock waits and dependency failures across both methods. |
+| 95 | **Access granted workflow** | Reconcile successful authorization through simulated OPEN, acknowledgement, start, outcome and protected history. Verify expiry and one-use transitions. |
 
-Steps 90, 91 and 92 were tested and committed separately at `14ab7e3`, `ae3080d` and `f1d9d0f`. The combined PostgreSQL 17.12 run and the affected Step 62.1 and Step 64 simulator checks passed. All three steps await final management verification. Steps 81–83, physical commissioning and production release gates remain open.
+Joint design approval is pending. The package uses the original Phase 6 numbering and existing isolated fixtures. Execute, test, document and commit each step in order, followed by the combined regression and final management verification. [Original roadmap](docs/roadmap-archive-2026-12-21.md#phase-6--access-control), [proposed designs](docs/DECISIONS.md#steps-9395-proposed-access-control-acceptance-package)
 
 ## Production release gates
 
