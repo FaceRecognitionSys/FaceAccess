@@ -16,6 +16,8 @@ Resuming the official mirror ZIP across timeout and DNS failures recovered the f
 
 Windows ZIP extraction verified the SDK Git revision and matched its tool manifest to the upstream revision. With a local `IDF_TOOLS_PATH` and an explicit Windows Python 3.11 executable, run the release's `tools/idf_tools.py install --targets=esp32,esp32c3` and `tools/idf_tools.py install-python-env` from the extracted SDK. The target parser was checked with the quoted comma-separated value. Export the isolated SDK environment and run `idf_tools.py check` and `idf_tools.py check-python-dependencies` before the build. The partial downloads remain outside the checkout for resumption.
 
+The resumed compiler downloads are now complete and matched the release manifest. Both GNU 14.4.0 toolchains reported Espressif build `esp-14.4.0_20261030` in the exported Windows environment. Espressif's Windows QEMU packages verified and reported 9.2.2 (`esp_develop_9.2.2_20260417`). Python 3.11.9 passed the SDK dependency check and `pip check`. Windows ZIP extraction caused Git file-mode and submodule worktree metadata differences in the verified SDK. With the archive hash and SDK revision checked, local SDK-only Git settings for file mode, symlinks and submodule worktree metadata restored the exact `ESP-IDF v5.5.7` version string. The FaceAccess checkout was outside those settings.
+
 For software boot verification, install the release-pinned `qemu-xtensa` and `qemu-riscv32` tools through `idf_tools.py` and use the same exported environment.
 
 ```powershell

@@ -33,7 +33,8 @@ foreach ($target in @('esp32', 'esp32c3')) {
         -not (Select-String -LiteralPath $sdkconfig -Pattern '^CONFIG_APP_REPRODUCIBLE_BUILD=y$' -Quiet)) {
         throw "Unexpected target or reproducibility configuration for $target."
     }
-    $compiler = Select-String -LiteralPath (Join-Path $build 'CMakeCache.txt') -Pattern '^CMAKE_C_COMPILER:[^=]+=(.+)$' |
+    $compilerRecords = Get-ChildItem -LiteralPath (Join-Path $build 'CMakeFiles') -Recurse -File -Filter 'CMakeCCompiler.cmake'
+    $compiler = $compilerRecords | Select-String -Pattern '^set\(CMAKE_C_COMPILER "([^"]+)"\)$' |
         Select-Object -First 1
     if (-not $compiler) { throw "Missing compiler provenance for $target." }
     $compilerPath = $compiler.Matches[0].Groups[1].Value
