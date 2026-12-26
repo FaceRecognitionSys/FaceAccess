@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 89 — Controller Diagnostics and Communication** (isolated software approval). Steps 81–83 remain open. |
 | Overall progress | **85/180 steps completed (47.22%), 95 remaining** |
-| Next task | **Step 92 — Subscription validity verification.** Verify timing, renewal and pending simulated OPEN invalidation. |
+| Next task | **Combined Steps 90–92 and simulator regressions.** Record the final run before management review. |
 | Step 87 evidence | Both official compilers and the exported Windows SDK verified. Two clean builds per target matched by image and effective configuration SHA-256. Both images passed startup inhibition and exact GPIO-map checks in QEMU. Management approved isolated completion. [Build evidence](firmware/README.md#step-87-esp-idf-build-profiles) |
 | Step 88 evidence | Previously verified host fault matrix passed on both ESP32 targets in QEMU using injected feedback. Physical sensor and emergency release measurements remain pending. Management approved isolated completion. [Sensor evidence](firmware/README.md#step-88-sensor-monitoring) |
 | Step 89 evidence | Focused post-adapter TLS 1.3 and disposable PostgreSQL 17.12 regression passed, with bounded recovery, replay and revocation checks, and one simulated event after a lost reply. Prior isolated startup evidence is retained. Management approved isolated completion. [Integration evidence](tests/database/README.md#step-89-host-controller-diagnostics-acceptance) |
@@ -162,7 +162,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Step 92 subscription validity verification.** Steps 90 and 91 passed. Verify term boundaries and renewal through both methods and check that invalidated simulator commands cannot start. Steps 81–83 retain their prerequisites. [Approved designs](docs/DECISIONS.md#steps-9092-proposed-access-control-acceptance-package)
+**Exact next task — Combined Steps 90–92 and simulator regressions.** All three focused runs passed. Run the combined selection and affected legacy gate outcome checks before final management review. Steps 81–83 retain their prerequisites. [Approved designs](docs/DECISIONS.md#steps-9092-proposed-access-control-acceptance-package)
 
 ## Change log
 
@@ -375,3 +375,5 @@ Compared the archived Phase 6 entries with the implemented terminal, permission 
 Management approved execution of Steps 90–92 at `ae4bc52`. Step 90 passed `-AccessControlAcceptance 90` on disposable PostgreSQL 17.12 after correcting the typed peer in the test fixture. Verified three committed decisions, substitution, stale evidence, consent withdrawal, password fallback, replay, retired devices and response redaction. Zero additional commands or sessions. Step 90 awaits final management approval. Progress remains **85/180**. [Evidence](tests/database/README.md#steps-9092-access-control-acceptance)
 
 Step 91 passed `-AccessControlAcceptance 91` on disposable PostgreSQL 17.12. Verified 16 decisions and receipts, additive grants, complete and partial revocation, zone and tenant isolation, and a committed permission revocation during an observed advisory-lock wait. No command or session was created. Final approval pending. Progress remains **85/180**. [Evidence](tests/database/README.md#steps-9092-access-control-acceptance)
+
+Step 92 passed `-AccessControlAcceptance 92` on disposable PostgreSQL 17.12. Verified four exact boundaries and 16 paired decisions. Two existing simulator OPEN commands transitioned to EXPIRED and CANCELLED with protected history and zero movement starts or gate events. Initial timing and audit fixture assumptions were corrected. Final approval pending. Progress remains **85/180**. [Evidence](tests/database/README.md#steps-9092-access-control-acceptance)

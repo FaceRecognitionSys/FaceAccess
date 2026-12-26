@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 89 — Controller Diagnostics and Communication** (isolated software approval). Steps 81–83 remain open. |
 | Overall completion | **85 of 180 steps (47.22%), 95 remaining** |
-| Next task | Step 92 — Subscription validity verification after the tested Step 91 checkpoint. |
+| Next task | Run the combined Steps 90–92 regression and the affected simulator regression before requesting final approval. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -400,7 +400,7 @@ The original Phase 6 defines these exact numbers and titles. Earlier steps deliv
 |---|---|---|
 | 90 | **Identity verification** | Isolated HTTPS and database acceptance passed. Final approval pending. [Evidence](tests/database/README.md#steps-9092-access-control-acceptance) |
 | 91 | **Access permission verification** | Passed paired authorization and receipt checks with an observed concurrent revocation. Final approval pending. [Evidence](tests/database/README.md#steps-9092-access-control-acceptance) |
-| 92 | **Subscription validity verification** | Verify that the current term contributes only during its valid interval and that renewal, expiry and revocation preserve independent grants and invalidate dependent simulated entry. |
+| 92 | **Subscription validity verification** | Focused term boundary and renewal tests passed. Two invalidated simulated OPENs produced no movement receipt. Final approval pending. [Evidence](tests/database/README.md#steps-9092-access-control-acceptance) |
 
 Complete, verify, document and commit each step in order once all three designs are approved. Use synthetic data and disposable infrastructure. Steps 81–83, physical commissioning and production release gates remain open.
 

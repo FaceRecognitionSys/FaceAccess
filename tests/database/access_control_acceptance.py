@@ -24,6 +24,9 @@ from backend.recognition_pipeline import isolated_recognition
 from biometric_authorization_acceptance import ROUTINE, arguments, call, wait_for_advisory
 from biometric_management_smoke import change, rows, subject_provider
 from facial_enrollment_smoke import confirm
+from facial_recognition_smoke import camera_listener
+from gate_command_smoke import acknowledge, assert_binding, device_peer
+from gate_outcome_acceptance import harness_simulation
 from permission_management_api_smoke import _UNBOUNDED
 from recognition_consolidated import reference
 from recognition_pipeline_smoke import insert_template
@@ -229,7 +232,116 @@ def verify_permissions(s, port):
     print("91 passed: 16 reconciled decisions and receipts, observed permission lock wait, zero commands", flush=True)
 
 
+def verify_term_projections(s, port, admin, start, end):
+    step = timedelta(microseconds=1)
+    with connect(port, admin, "access_accept_term_boundary") as conn:
+        conn.execute("SELECT faceaccess.set_tenant_context(%s)", (s.f.org,))
+        conn.execute("SET LOCAL ROLE faceaccess_access_decision_owner")
+        for timestamp, allowed in ((start-step, False), (start, True), (end-step, True), (end, False)):
+            row = conn.execute("SELECT faceaccess_auth_internal.permission_applies(%s,%s,%s,%s) AS allowed",
+                               (s.f.org, s.uid, s.zone, timestamp)).fetchone()
+            require(row["allowed"] is allowed, "Term boundary differed from the half-open interval")
+
+
+def term_change(s, term, operation, status=200, **fields):
+    return change(s.f, "subscriptions/" + operation, status, user_access_plan_id=term["user_access_plan_id"],
+                  expected_updated_at=term["updated_at"], **fields)
+
+
+def verify_simulated_commands(s, port, plan):
+    SERVICE_LOGINS["gate_simulator"] = "fa_step43_gate_simulator"
+    certs, origin, peers = camera_listener(s.f)
+    controller = device_peer(s.f, certs, origin, peers, s.point, "GATE_CONTROLLER")
+    _, model = harness_simulation(port, controller)
+    for status in ("EXPIRED", "CANCELLED"):
+        value = proof(s)
+        cutoff = rows(s.f, "SELECT clock_timestamp()+interval '5 seconds' AS deadline")[0]["deadline"]
+        term = change(s.f, "subscriptions/create", 201, user_id=s.uid, plan_id=plan,
+                      end_at=cutoff.isoformat() if status == "EXPIRED" else None)
+        routine = "authorize_terminal_access_with_simulated_command"
+        with connect(port, SERVICE_LOGINS["access_decision"], "access_accept_command") as conn:
+            if status == "EXPIRED":
+                wait_for_clock(s.f.observer, cutoff - timedelta(seconds=1.8))
+            response = api(conn, routine, (s.f.org, s.terminal.id, bytes.fromhex(s.terminal.fingerprint),
+                           datetime.fromisoformat(s.terminal.until), UUID(value["attempt_id"]),
+                           UUID(value["request_id"])))[routine]
+        require(response is not None and response["result"] == "GRANTED",
+                f"{status} fixture did not authorize while its term was current")
+        assert_decision(s.f, response, value, s.uid, s.terminal.id, s.point, "GRANTED", zone="UTC")
+        command = assert_binding(s.f, response["decision_id"], controller, s.terminal.id, s.point, "PASSWORD")
+        if status == "EXPIRED":
+            require(command["expires_at"] == cutoff, "Command deadline did not project the subscription end")
+            wait_for_clock(s.f.observer, cutoff)
+        else:
+            revoked = term_change(s, term, "revoke")
+            require(revoked["status"] == "REVOKED", "Term did not revoke")
+            require(rows(s.f, """SELECT outcome FROM faceaccess.audit_log WHERE organization_id=%s
+                AND action='admin_entitlement_term_revoke' AND target_id=%s""", s.f.org,
+                term["user_access_plan_id"]) == [{"outcome": "SUCCESS"}], "Missing protected term revocation receipt")
+        before_ack = rows(s.f, "SELECT status FROM faceaccess.gate_command WHERE organization_id=%s AND gate_command_id=%s",
+                          s.f.org, command["gate_command_id"])[0]["status"]
+        require(acknowledge(port, controller, command["command_id"]) == status, "Command terminal status differed")
+        require(model.begin(command["command_id"]) == (False, ()), "Invalidated OPEN started simulated motion")
+        history = rows(s.f, """SELECT status,completed_at,acknowledged_at,password_credential_id FROM faceaccess.gate_command
+            WHERE organization_id=%s AND gate_command_id=%s""", s.f.org, command["gate_command_id"])[0]
+        require(history["status"] == status and history["completed_at"] is not None
+                and history["acknowledged_at"] is None and history["password_credential_id"] is None,
+                "Terminal command lost history or retained an acknowledgement or proof")
+        audit = rows(s.f, """SELECT action,outcome,metadata FROM faceaccess.audit_log WHERE organization_id=%s
+            AND target_type='gate_command' AND target_id=%s AND action IN
+            ('step62_command_queued','step62_simulator_ack','step64_simulation_start','step64_simulation_result')
+            ORDER BY audit_log_id""", s.f.org, command["gate_command_id"])
+        expected = [dict(action="step62_command_queued", outcome="SUCCESS", metadata={})]
+        if before_ack == "PENDING":
+            expected.append(dict(action="step62_simulator_ack", outcome="DENIED", metadata={"reason": status}))
+        require(audit == expected, "Terminal command audit differed or recorded movement")
+        print(f"Simulated OPEN: {before_ack} before acknowledgement, {status} afterward, no movement", flush=True)
+    require(rows(s.f, "SELECT count(*) AS n FROM faceaccess.gate_event WHERE organization_id=%s",
+                 s.f.org) == [{"n": 0}], "Invalidated commands produced gate events")
+
+
+def verify_subscriptions(s, port, admin):
+    initial = counts(s.f)
+    plan, _ = plan_permission(s)
+    start = rows(s.f, "SELECT clock_timestamp()+interval '6 seconds' AS start")[0]["start"]
+    end = start + timedelta(seconds=6)
+    term = change(s.f, "subscriptions/create", 201, user_id=s.uid, plan_id=plan,
+                  start_at=start.isoformat(), end_at=end.isoformat())
+    verify_term_projections(s, port, admin, start, end)
+    pair(s, "future subscription", "DENIED")
+    wait_for_clock(s.f.observer, start)
+    pair(s, "active finite subscription", "GRANTED")
+    successor_end = end + timedelta(seconds=6)
+    successor = term_change(s, term, "renew", 201, end_at=successor_end.isoformat())
+    require(datetime.fromisoformat(successor["start_at"]) == end, "Renewal broke contiguity")
+    wait_for_clock(s.f.observer, end)
+    pair(s, "contiguous renewal", "GRANTED")
+    wait_for_clock(s.f.observer, successor_end)
+    pair(s, "expired subscription in renewal gap", "DENIED")
+    current = term_change(s, successor, "renew", 201)
+    require(datetime.fromisoformat(current["start_at"]) > successor_end and current["end_at"] is None,
+            "Gap renewal did not create a current indefinite term")
+    pair(s, "active indefinite renewal", "GRANTED")
+    suspended = term_change(s, current, "suspend")
+    pair(s, "suspended subscription", "DENIED")
+    term_change(s, suspended, "revoke")
+    pair(s, "revoked subscription", "DENIED")
+    grant = direct(s)
+    pair(s, "independent direct grant after subscription revocation", "GRANTED")
+    revoke_permission(s, grant)
+    require(counts(s.f) == initial | {"access_decisions": initial["access_decisions"] + 16},
+            "Subscription decisions created commands or sessions before enabling simulation")
+    verify_simulated_commands(s, port, plan)
+    require(counts(s.f) == initial | {"access_decisions": initial["access_decisions"] + 18,
+                                     "commands": initial["commands"] + 2},
+            "Unexpected decision, command or session count after invalidation")
+    print("92 passed: four exact boundaries, 16 paired decisions, two invalidated OPENs, zero movement receipts",
+          flush=True)
+
+
 if __name__ == "__main__":
-    port = int(sys.argv[1])
-    with fixture(port, sys.argv[2]) as scenario:
-        {"90": identity, "91": verify_permissions}[sys.argv[3]](scenario, port)
+    port, admin, selection = int(sys.argv[1]), sys.argv[2], sys.argv[3]
+    cases = {"90": identity, "91": verify_permissions, "92": partial(verify_subscriptions, admin=admin)}
+    for step in cases if selection == "combined" else (selection,):
+        with fixture(port, admin) as scenario:
+            cases[step](scenario, port)
