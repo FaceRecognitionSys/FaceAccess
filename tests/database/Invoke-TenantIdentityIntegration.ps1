@@ -56,6 +56,7 @@ param(
     [switch]$ManualGateOnly,
     [switch]$GateOutcomeOnly,
     [switch]$GateHistoryOnly,
+    [ValidateSet('90','91','92','combined')][string]$AccessControlAcceptance,
     [ValidateSet(66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78)][int]$BrowserStep,
     [switch]$BrowserRegressions,
     [switch]$LocalDemo,
@@ -67,6 +68,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if ($AccessControlAcceptance -and (-not $GateHistoryOnly -or $ThroughMigration -ne 31 -or $BrowserStep -or $LocalDemo)) {
+    throw 'Access control acceptance requires the disposable migration 0031 gate history profile.'
+}
 if ($SoftwareControllerExecutable -and (-not $GateOutcomeOnly -or $ThroughMigration -ne 28)) {
     throw 'Software controller acceptance requires the disposable gate outcome profile.'
 }
@@ -785,7 +789,9 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                         if ($GateHistoryOnly) {
                             New-ActivationTestLogins @{ manual_gate = 'faceaccess_manual_gate'; manual_gate_simulator = 'faceaccess_manual_gate_simulator';
                                 gate_outcome = 'faceaccess_gate_outcome'; gate_history = 'faceaccess_gate_history'; history_reader = 'faceaccess_history_reader' }
-                            if ($BrowserStep -or $LocalDemo) {
+                            if ($AccessControlAcceptance) {
+                                & $ActivationPython -B tests/database/access_control_acceptance.py $port $admin $AccessControlAcceptance
+                            } elseif ($BrowserStep -or $LocalDemo) {
                                 if ($ThroughMigration -ge 30) {
                                     New-ActivationTestLogins @{ notify_preferences = 'faceaccess_notify_preferences';
                                         notify_verify = 'faceaccess_notify_verify'; notify_history = 'faceaccess_notify_history' }

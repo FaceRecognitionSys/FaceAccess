@@ -1168,7 +1168,7 @@ On 2026-12-26, management approved isolated software completion of Steps 87–89
 
 ## Steps 90–92 proposed access-control acceptance package
 
-**Status pending joint management design approval.** The [original roadmap](roadmap-archive-2026-12-21.md#phase-6--access-control) specifies the exact titles below. The titles and 180-step denominator are preserved. Steps 49–54, 59–62 and 77–80 already delivered the isolated features and component tests. This proposal adds cross-feature acceptance of the current implementation for FR10–FR14, FR18, FR33 and FR34. Earlier results establish prerequisites and are carried forward as evidence for unchanged behavior. Each new checkpoint requires distinct acceptance evidence and final approval.
+**Management approved all three designs at `ae4bc52`.** The [original roadmap](roadmap-archive-2026-12-21.md#phase-6--access-control) specifies the exact titles below. The titles and 180-step denominator are preserved. Steps 49–54, 59–62 and 77–80 already delivered the isolated features and component tests. This package adds cross-feature acceptance for FR10–FR14, FR18, FR33 and FR34. Earlier results establish prerequisites and are carried forward as evidence for unchanged behavior. Each new checkpoint requires distinct acceptance evidence and final approval.
 
 ### Step 90 — Identity verification
 

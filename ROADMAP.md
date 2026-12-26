@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 89 — Controller Diagnostics and Communication** (isolated software approval). Steps 81–83 remain open. |
 | Overall completion | **85 of 180 steps (47.22%), 95 remaining** |
-| Next task | Management review of the proposed Steps 90–92 designs together. After approval, start Step 90. |
+| Next task | Step 91 — Access permission verification after the tested Step 90 checkpoint. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -394,11 +394,11 @@ Active Steps 87–89 advance historical Steps 135–138, 140–141 and 143. Hist
 
 ## Steps 90–92 — Proposed access-control acceptance package
 
-The original Phase 6 defines these exact numbers and titles. Earlier steps delivered the underlying features in isolation. The proposed scope adds targeted verification at the current terminal and authorization boundaries. The designs await joint management approval. [Original roadmap](docs/roadmap-archive-2026-12-21.md#phase-6--access-control), [designs and acceptance criteria](docs/DECISIONS.md#steps-9092-proposed-access-control-acceptance-package)
+The original Phase 6 defines these exact numbers and titles. Earlier steps delivered the underlying features in isolation. Management approved the proposed acceptance designs together at `ae4bc52`. [Original roadmap](docs/roadmap-archive-2026-12-21.md#phase-6--access-control), [designs and acceptance criteria](docs/DECISIONS.md#steps-9092-proposed-access-control-acceptance-package)
 
 | Step | Original title | Proposed acceptance focus |
 |---|---|---|
-| 90 | **Identity verification** | Verify that password and synthetic facial evidence reach the same tenant-bound decision boundary with the correct subject, device, point and provenance. |
+| 90 | **Identity verification** | Isolated HTTPS and database acceptance passed. Final approval pending. [Evidence](tests/database/README.md#steps-9092-access-control-acceptance) |
 | 91 | **Access permission verification** | Verify equivalent access results across both identity paths for combinations of direct and subscription-backed permissions, including revocation and tenant or zone mismatch. |
 | 92 | **Subscription validity verification** | Verify that the current term contributes only during its valid interval and that renewal, expiry and revocation preserve independent grants and invalidate dependent simulated entry. |
 
