@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 92 — Subscription validity verification** (isolated software approval). Steps 81–83 remain open. |
 | Overall progress | **88/180 steps completed (48.89%), 92 remaining** |
-| Next task | **Joint management design review for Steps 93–95.** Begin Step 93 zone and schedule verification after approval. |
+| Next task | **Step 94 — Access decision engine.** Verify paired eligibility, concurrent mutation, rollback and recovery. |
 | Steps 90–92 evidence | Isolated completion approved at `14ab7e3`, `ae3080d` and `f1d9d0f`. Combined PostgreSQL 17.12 and simulator regression approved at `8c34f07`. [Acceptance record](tests/database/README.md#steps-9092-access-control-acceptance) |
 | Step 87 evidence | Both official compilers and the exported Windows SDK verified. Two clean builds per target matched by image and effective configuration SHA-256. Both images passed startup inhibition and exact GPIO-map checks in QEMU. Management approved isolated completion. [Build evidence](firmware/README.md#step-87-esp-idf-build-profiles) |
 | Step 88 evidence | Previously verified host fault matrix passed on both ESP32 targets in QEMU using injected feedback. Physical sensor and emergency release measurements remain pending. Management approved isolated completion. [Sensor evidence](firmware/README.md#step-88-sensor-monitoring) |
@@ -163,7 +163,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Joint management design review for Steps 93–95.** After approval, start Step 93 with the existing paired terminal fixture and verify the verified point's zone, location time zone and schedule boundaries. Steps 81–83 retain their prerequisites. [Proposed designs](docs/DECISIONS.md#steps-9395-proposed-access-control-acceptance-package)
+**Exact next task — Step 94 access decision engine.** Step 93 focused acceptance passed. Exercise concurrent permissions, lifecycle and dependency failures using both existing decision routes. Steps 81–83 retain their prerequisites. [Approved designs](docs/DECISIONS.md#steps-9395-proposed-access-control-acceptance-package)
 
 ## Change log
 
@@ -384,3 +384,5 @@ The final `-AccessControlAcceptance combined` run through migration 0031 and the
 Management approved isolated Steps 90–92 at `14ab7e3`, `ae3080d` and `f1d9d0f`, with the combined regression at `8c34f07`. Official progress is **88/180 (48.89%), with 92 remaining**. [Acceptance record](tests/database/README.md#steps-9092-access-control-acceptance)
 
 Compared the original Step 93–95 titles and requirements with the verified schedule, decision and simulator evidence. Documented the proposed paired acceptance package and distinct success criteria. This checkpoint uses existing test evidence and awaits joint design approval. [Proposed designs](docs/DECISIONS.md#steps-9395-proposed-access-control-acceptance-package)
+
+Management approved the Steps 93–95 designs at `d49bab7`. Recorded the management timing baselines of 6 minutes for Steps 90–92 execution and 2 minutes for the Steps 93–95 design. Step 93's focused run passed in 64.8 seconds after a 200.6-second cancelled attempt that used a full-day DST scan. Six paired-route decisions and receipts, 12 time boundaries and both DST transitions passed. Final approval pending at **88/180**. [Evidence](tests/database/README.md#steps-9395-access-control-acceptance)

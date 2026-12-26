@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 92 — Subscription validity verification** (isolated software approval). Steps 81–83 remain open. |
 | Overall completion | **88 of 180 steps (48.89%), 92 remaining** |
-| Next task | Joint management design review for Steps 93–95. Step 93 is first in the approved execution sequence once the designs are authorized. |
+| Next task | Step 94 — Access decision engine. Step 93 focused acceptance passed. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -408,11 +408,11 @@ Management approved the three isolated checkpoints and the combined PostgreSQL 1
 
 | Step | Original title | Proposed acceptance focus |
 |---|---|---|
-| 93 | **Zone and schedule verification** | Verify that both methods evaluate the verified access point's zone and location time zone, and reconcile current decisions with exact schedule and DST boundaries. |
+| 93 | **Zone and schedule verification** | Six live decisions and protected receipts, 12 exact boundary checks, overnight scheduling and both DST transitions passed. Final management verification pending. |
 | 94 | **Access decision engine** | Verify comparable outcomes and durable records for eligibility changes, observed lock waits and dependency failures across both methods. |
 | 95 | **Access granted workflow** | Reconcile successful authorization through simulated OPEN, acknowledgement, start, outcome and protected history. Verify expiry and one-use transitions. |
 
-Joint design approval is pending. The package uses the original Phase 6 numbering and existing isolated fixtures. Execute, test, document and commit each step in order, followed by the combined regression and final management verification. [Original roadmap](docs/roadmap-archive-2026-12-21.md#phase-6--access-control), [proposed designs](docs/DECISIONS.md#steps-9395-proposed-access-control-acceptance-package)
+Management approved the three designs at `d49bab7`. The package uses the original Phase 6 numbering and existing isolated fixtures. Execute, test, document and commit each step in order, followed by the combined regression and final management verification. [Original roadmap](docs/roadmap-archive-2026-12-21.md#phase-6--access-control), [approved designs](docs/DECISIONS.md#steps-9395-proposed-access-control-acceptance-package)
 
 ## Production release gates
 

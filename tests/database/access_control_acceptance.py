@@ -91,26 +91,27 @@ def face(s, attempt, status=200, *, context=None):
                 {"request_id": str(attempt)}, status)
 
 
-def password_result(s, expected, *, terminal=None):
+def password_result(s, expected, *, terminal=None, time_zone="UTC"):
     terminal = terminal or s.terminal
     value = proof(s, terminal)
     response = authorize(s, value, context=terminal.context)
-    assert_decision(s.f, response, value, s.uid, terminal.id, terminal.point, expected, zone="UTC")
+    assert_decision(s.f, response, value, s.uid, terminal.id, terminal.point, expected, zone=time_zone)
     return value
 
 
-def face_result(s, expected):
+def face_result(s, expected, *, camera=None, time_zone="UTC"):
+    camera = camera or s.camera
     attempt = uuid4()
-    require(face(s, attempt) == {"result": expected}, "Facial response differed or exposed private fields")
+    require(face(s, attempt, context=camera.context) == {"result": expected}, "Facial response differed or exposed private fields")
     result = rows(s.f, """SELECT a.user_id,a.device_id,a.access_point_id,a.result,a.authentication_method,
-        a.liveness_result,a.reason_code,b.outcome,b.metadata FROM faceaccess.access_log a
+        a.liveness_result,a.location_time_zone,a.reason_code,b.outcome,b.metadata FROM faceaccess.access_log a
         JOIN faceaccess.audit_log b USING (organization_id,request_id) WHERE a.organization_id=%s
         AND b.action='step61_biometric_access_decision' AND b.metadata->>'attempt_id'=%s""", s.f.org, str(attempt))
     reason = "EFFECTIVE_PERMISSION" if expected == "GRANTED" else "NO_EFFECTIVE_PERMISSION"
-    require(result == [dict(user_id=s.uid, device_id=s.camera.id, access_point_id=s.point,
-        result=expected, authentication_method="FACE", liveness_result="PASSED", reason_code=reason,
+    require(result == [dict(user_id=s.uid, device_id=camera.id, access_point_id=camera.point,
+        result=expected, authentication_method="FACE", liveness_result="PASSED", location_time_zone=time_zone, reason_code=reason,
         outcome="SUCCESS" if expected == "GRANTED" else "DENIED",
-        metadata=dict(camera_id=s.camera.id, attempt_id=str(attempt), reason=reason))],
+        metadata=dict(camera_id=camera.id, attempt_id=str(attempt), reason=reason))],
         "Facial decision or protected audit lost verified provenance")
     return attempt
 
@@ -339,9 +340,80 @@ def verify_subscriptions(s, port, admin):
           flush=True)
 
 
+def enrolled_point(s, zone, name):
+    point = change(s.f, "facilities/access-points/create", 201, zone_id=zone, name=name,
+                   type="GATE")["access_point_id"]
+    return (enroll_terminal(s.f, s.certs, s.origin, point),
+            enroll_terminal(s.f, s.certs, s.origin, point, "CAMERA"))
+
+
+def verify_schedules(s, port):
+    initial = counts(s.f)
+    now = rows(s.f, "SELECT clock_timestamp() AS instant")[0]["instant"].astimezone(timezone.utc)
+    start = (now - timedelta(minutes=30)).time().isoformat()
+    end = (now + timedelta(minutes=30)).time().isoformat()
+    hours = dict(_UNBOUNDED, start_time=start, end_time=end)
+    remote_zone = "Asia/Kathmandu"
+    site = change(s.f, "facilities/locations/create", 201, name="Second clock", address="Synthetic",
+                  time_zone=remote_zone)["location_id"]
+    zone = change(s.f, "facilities/zones/create", 201, location_id=site, name="Scheduled", description=None)["zone_id"]
+    ungranted = change(s.f, "facilities/zones/create", 201, location_id=s.site, name="Ungrantable",
+                       description=None)["zone_id"]
+    for granted in (s.zone, zone):
+        change(s.f, "access-permissions/create", 201, zone_id=granted, user_id=s.uid, **hours)
+    with connect(port, s.f.observer.info.user, "schedule_test_projection") as conn:
+        conn.execute("SELECT faceaccess.set_tenant_context(%s)", (s.f.org,))
+        conn.execute("SET LOCAL ROLE faceaccess_access_decision_owner")
+        for target, expected in ((s.zone, True), (zone, False), (ungranted, False)):
+            result = conn.execute("SELECT faceaccess_auth_internal.permission_applies(%s,%s,%s,%s) AS allowed",
+                                  (s.f.org, s.uid, target, now)).fetchone()
+            require(result["allowed"] is expected, "Reference instant did not match the location schedule")
+    for terminal, camera, time_zone, expected in (
+        (s.terminal, s.camera, "UTC", "GRANTED"),
+        (*enrolled_point(s, zone, "Scheduled"), remote_zone, "DENIED"),
+        (*enrolled_point(s, ungranted, "Ungrantable"), "UTC", "DENIED"),
+    ):
+        password_result(s, expected, terminal=terminal, time_zone=time_zone)
+        face_result(s, expected, camera=camera, time_zone=time_zone)
+
+    microsecond = timedelta(microseconds=1)
+    checked = 0
+    for opens, closes, begin, finish in (
+        ("09:00", "17:00", "2026-01-10T09:00:00Z", "2026-01-10T17:00:00Z"),
+        ("22:00", "06:00", "2026-01-10T22:00:00Z", "2026-01-11T06:00:00Z"),
+    ):
+        opening, closing = datetime.fromisoformat(begin), datetime.fromisoformat(finish)
+        for instant, expected in (
+            (opening-microsecond, False), (opening, True), (opening+microsecond, True),
+            (closing-microsecond, True), (closing, False), (closing+microsecond, False),
+        ):
+            row = rows(s.f, """SELECT faceaccess_auth_internal.permission_schedule_matches(
+                %s,'UTC',%s::time,%s::time) AS allowed""", instant, opens, closes)[0]
+            require(row["allowed"] is expected, "Schedule microsecond boundary differed")
+            checked += 1
+    overnight = rows(s.f, """SELECT faceaccess_auth_internal.permission_schedule_matches(
+        '2026-01-11T00:00:00Z','UTC','22:00','06:00') AS allowed""")
+    require(overnight == [{"allowed": True}], "Overnight grant failed across midnight")
+    repeated = rows(s.f, """SELECT count(*) AS allowed FROM (VALUES ('2026-11-01T05:30:00Z'::timestamptz),
+        ('2026-11-01T06:30:00Z'::timestamptz)) v(instant) WHERE
+        faceaccess_auth_internal.permission_schedule_matches(instant,'America/New_York','01:15','01:45')""")
+    require(repeated == [{"allowed": 2}], "Fall-back occurrences differed")
+    skipped = rows(s.f, """SELECT timezone('America/New_York', instant)::time AS local_time,
+        faceaccess_auth_internal.permission_schedule_matches(instant,'America/New_York','02:00','03:00') AS allowed
+        FROM (VALUES ('2026-03-08T06:59:59.999999Z'::timestamptz), ('2026-03-08T07:00:00Z'::timestamptz)) v(instant)
+        ORDER BY instant""")
+    require([str(row["local_time"]) for row in skipped] == ["01:59:59.999999", "03:00:00"]
+            and not any(row["allowed"] for row in skipped), "The spring-forward jump contributed permission")
+    require(counts(s.f) == initial | {"access_decisions": initial["access_decisions"] + 6},
+            "Step 93 created unexpected decisions, commands or sessions")
+    print(f"93 passed: 6 decisions and receipts, {checked} microsecond checks, overnight and both DST transitions",
+          flush=True)
+
+
 if __name__ == "__main__":
     port, admin, selection = int(sys.argv[1]), sys.argv[2], sys.argv[3]
-    cases = {"90": identity, "91": verify_permissions, "92": partial(verify_subscriptions, admin=admin)}
-    for step in cases if selection == "combined" else (selection,):
+    cases = {"90": identity, "91": verify_permissions, "92": partial(verify_subscriptions, admin=admin),
+             "93": verify_schedules}
+    for step in ("90", "91", "92") if selection == "combined" else (selection,):
         with fixture(port, admin) as scenario:
             cases[step](scenario, port)

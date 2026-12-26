@@ -1197,7 +1197,7 @@ Management approved isolated completion of Steps 90, 91 and 92 at `14ab7e3`, `ae
 
 ## Steps 93–95 proposed access-control acceptance package
 
-**Joint management design approval pending.** Keep the exact Phase 6 titles. Extend the paired terminal and simulator fixtures from Steps 90–92 on disposable PostgreSQL 17.12. Use enrolled loopback mutual TLS identities, synthetic subjects, procedural frames and disposable keys. The proposed changes are acceptance fixtures and evidence. Any change to authorization, schema, privileges, protocol or dispatch design requires separate review. [Original roadmap](roadmap-archive-2026-12-21.md#phase-6--access-control), [existing acceptance](../tests/database/README.md#steps-9092-access-control-acceptance)
+**Management approved the designs at `d49bab7`.** Keep the exact Phase 6 titles. Extend the paired terminal and simulator fixtures from Steps 90–92 on disposable PostgreSQL 17.12. Use enrolled loopback mutual TLS identities, synthetic subjects, procedural frames and disposable keys. The approved scope covers acceptance fixtures and evidence. Any change to authorization, schema, privileges, protocol or dispatch design requires separate review. [Original roadmap](roadmap-archive-2026-12-21.md#phase-6--access-control), [existing acceptance](../tests/database/README.md#steps-9092-access-control-acceptance)
 
 ### Step 93 — Zone and schedule verification
 
