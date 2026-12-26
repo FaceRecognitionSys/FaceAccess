@@ -2,6 +2,7 @@
 
 import os
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from functools import partial
@@ -9,17 +10,18 @@ from pathlib import Path
 from types import SimpleNamespace
 from uuid import UUID, uuid4
 
+import jwt
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from access_decision_smoke import assert_decision, enrollment
-from activation_concurrency import SERVICE_LOGINS, require
+from activation_concurrency import SERVICE_LOGINS, api, connect, require
 from activation_runtime_integration import worker_options
 from administrator_login_smoke import start_worker
 from backend.activation_crypto import new_token
 from backend.activation_runtime import PrivateClient
 from backend.device_tls import DevicePeer
 from backend.recognition_pipeline import isolated_recognition
-from biometric_authorization_acceptance import ROUTINE, arguments, call
+from biometric_authorization_acceptance import ROUTINE, arguments, call, wait_for_advisory
 from biometric_management_smoke import change, rows, subject_provider
 from facial_enrollment_smoke import confirm
 from permission_management_api_smoke import _UNBOUNDED
@@ -160,7 +162,74 @@ def identity(s, port):
     print("90 passed: 3 verified decisions, identity substitutions, expiry, withdrawal, fallback and replay", flush=True)
 
 
+def plan_permission(s):
+    plan = change(s.f, "access-plans/create", 201, name="Synthetic access plan", description=None,
+                  duration_days=None, price=None, currency_code=None)["plan_id"]
+    grant = change(s.f, "access-permissions/create", 201, zone_id=s.zone, plan_id=plan, **_UNBOUNDED)
+    return plan, grant
+
+
+def pair(s, label, expected):
+    password_result(s, expected)
+    face_result(s, expected)
+    print(f"Access fixture {label}: both methods {expected}", flush=True)
+
+
+def revoke_permission(s, grant):
+    change(s.f, "access-permissions/revoke", permission_id=grant["permission_id"],
+           expected_updated_at=grant["updated_at"])
+
+
+def verify_permissions(s, port):
+    initial = counts(s.f)
+    pair(s, "no grant", "DENIED")
+    direct_grant = direct(s)
+    pair(s, "direct only", "GRANTED")
+    plan, plan_grant = plan_permission(s)
+    change(s.f, "subscriptions/create", 201, user_id=s.uid, plan_id=plan)
+    pair(s, "both grants", "GRANTED")
+    revoke_permission(s, direct_grant)
+    pair(s, "plan only after partial revocation", "GRANTED")
+    revoke_permission(s, plan_grant)
+    pair(s, "final grant revoked", "DENIED")
+
+    wrong_zone = change(s.f, "facilities/zones/create", 201, location_id=s.site, name="Other",
+                        description=None)["zone_id"]
+    wrong = change(s.f, "access-permissions/create", 201, zone_id=wrong_zone, user_id=s.uid, **_UNBOUNDED)
+    pair(s, "wrong zone only", "DENIED")
+    revoke_permission(s, wrong)
+    foreign = s.f.foreign
+    loc = rows(s.f, """INSERT INTO faceaccess.location(organization_id,name,address,time_zone,updated_at)
+        VALUES(%s,'Foreign','Synthetic','UTC',clock_timestamp()) RETURNING location_id""",
+        foreign.organization_id)[0]["location_id"]
+    rows(s.f, """INSERT INTO faceaccess.zone(organization_id,zone_id,location_id,name,updated_at)
+        OVERRIDING SYSTEM VALUE VALUES(%s,%s,%s,'Foreign',clock_timestamp()) RETURNING zone_id""",
+        foreign.organization_id, s.zone, loc)
+    rows(s.f, """INSERT INTO faceaccess.permission(organization_id,user_id,zone_id,updated_at)
+        VALUES(%s,%s,%s,clock_timestamp()) RETURNING permission_id""", foreign.organization_id, foreign.user_id, s.zone)
+    pair(s, "foreign tenant with same zone identifier", "DENIED")
+
+    current = direct(s)
+    value = proof(s)
+    claims = jwt.decode(s.f.token, options={"verify_signature": False})
+    binding = (s.f.org, int(claims["sid"]), s.f.subject.user_id, claims["exp"])
+    args = (*binding, "revoke", uuid4(), current["permission_id"], datetime.fromisoformat(current["updated_at"]),
+            None, None, None, None, None, None, None)
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        with connect(port, SERVICE_LOGINS["permission_admin"], "access_accept_revoke") as leader:
+            revoked = api(leader, "admin_permission_change", args)["admin_permission_change"]
+            require(revoked and revoked["status"] == "REVOKED", "Concurrent revocation did not stage")
+            waiting = executor.submit(authorize, s, value)
+            wait_for_advisory(s.f, "runtime_access_decision_441")
+        response = waiting.result(timeout=8)
+    assert_decision(s.f, response, value, s.uid, s.terminal.id, s.point, "DENIED", zone="UTC")
+    face_result(s, "DENIED")
+    require(counts(s.f) == initial | {"access_decisions": initial["access_decisions"] + 16},
+            "Permission matrix produced an unexpected decision, command or session count")
+    print("91 passed: 16 reconciled decisions and receipts, observed permission lock wait, zero commands", flush=True)
+
+
 if __name__ == "__main__":
     port = int(sys.argv[1])
     with fixture(port, sys.argv[2]) as scenario:
-        identity(scenario, port)
+        {"90": identity, "91": verify_permissions}[sys.argv[3]](scenario, port)

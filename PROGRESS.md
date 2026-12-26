@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 89 — Controller Diagnostics and Communication** (isolated software approval). Steps 81–83 remain open. |
 | Overall progress | **85/180 steps completed (47.22%), 95 remaining** |
-| Next task | **Step 91 — Access permission verification.** Compare the two authorization methods on the same permission fixtures. |
+| Next task | **Step 92 — Subscription validity verification.** Verify timing, renewal and pending simulated OPEN invalidation. |
 | Step 87 evidence | Both official compilers and the exported Windows SDK verified. Two clean builds per target matched by image and effective configuration SHA-256. Both images passed startup inhibition and exact GPIO-map checks in QEMU. Management approved isolated completion. [Build evidence](firmware/README.md#step-87-esp-idf-build-profiles) |
 | Step 88 evidence | Previously verified host fault matrix passed on both ESP32 targets in QEMU using injected feedback. Physical sensor and emergency release measurements remain pending. Management approved isolated completion. [Sensor evidence](firmware/README.md#step-88-sensor-monitoring) |
 | Step 89 evidence | Focused post-adapter TLS 1.3 and disposable PostgreSQL 17.12 regression passed, with bounded recovery, replay and revocation checks, and one simulated event after a lost reply. Prior isolated startup evidence is retained. Management approved isolated completion. [Integration evidence](tests/database/README.md#step-89-host-controller-diagnostics-acceptance) |
@@ -162,7 +162,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Step 91 access permission verification.** Step 90 passed. Compare password and facial decisions for direct and plan-backed grants, then verify the observed revocation ordering. Steps 81–83 retain their prerequisites. [Approved designs](docs/DECISIONS.md#steps-9092-proposed-access-control-acceptance-package)
+**Exact next task — Step 92 subscription validity verification.** Steps 90 and 91 passed. Verify term boundaries and renewal through both methods and check that invalidated simulator commands cannot start. Steps 81–83 retain their prerequisites. [Approved designs](docs/DECISIONS.md#steps-9092-proposed-access-control-acceptance-package)
 
 ## Change log
 
@@ -373,3 +373,5 @@ On 2026-12-26, management approved isolated completion of Steps 87–89 at check
 Compared the archived Phase 6 entries with the implemented terminal, permission and subscription flows and their acceptance records. Proposed focused acceptance of the existing flows under the original Step 90–92 titles. Updated the repository guidance for preserving original step identities when related functionality exists. Verified the original titles, checkpoint arithmetic, documentation references, file scope and diff hygiene. This documentation-only submission carries forward prior results. No new implementation or application tests. [Proposed designs](docs/DECISIONS.md#steps-9092-proposed-access-control-acceptance-package)
 
 Management approved execution of Steps 90–92 at `ae4bc52`. Step 90 passed `-AccessControlAcceptance 90` on disposable PostgreSQL 17.12 after correcting the typed peer in the test fixture. Verified three committed decisions, substitution, stale evidence, consent withdrawal, password fallback, replay, retired devices and response redaction. Zero additional commands or sessions. Step 90 awaits final management approval. Progress remains **85/180**. [Evidence](tests/database/README.md#steps-9092-access-control-acceptance)
+
+Step 91 passed `-AccessControlAcceptance 91` on disposable PostgreSQL 17.12. Verified 16 decisions and receipts, additive grants, complete and partial revocation, zone and tenant isolation, and a committed permission revocation during an observed advisory-lock wait. No command or session was created. Final approval pending. Progress remains **85/180**. [Evidence](tests/database/README.md#steps-9092-access-control-acceptance)
