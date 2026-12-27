@@ -10,9 +10,9 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 98 — Alternative authentication** (isolated software approval). Steps 81–83 remain open. |
-| Overall completion | **94 of 180 steps (52.22%), 86 remaining** |
-| Next task | Final management verification of Steps 99–100. Step 101 remains proposed for the planned Steps 101–105 package. |
+| Latest completed step | **Step 100 — Access attempt logging** (isolated software approval). Steps 81–83 remain open. |
+| Overall completion | **96 of 180 steps (53.33%), 84 remaining** |
+| Next task | Joint management design review for the Steps 101–105 package. Start Step 101 after approval. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -428,17 +428,26 @@ Management approved the designs at `da0e511`. Reuse existing terminal and simula
 
 Management approved isolated completion and the combined and affected regressions at `f1679e1`. [Acceptance evidence](tests/database/README.md#steps-9698-access-control-acceptance)
 
-## Steps 99–101 — Proposed manual control, access logging and gate simulation acceptance package
+## Steps 99–100 — Approved manual control and access logging acceptance
+
+| Step | Original title | Approved evidence |
+|---|---|---|
+| 99 | **Manual access control** | Chrome console, active STOP, operator authority, expiry and protected history approved at `e059eda`. |
+| 100 | **Access attempt logging** | Paired decisions, recovery, protected history, isolation, anonymization and rollback approved at `4198fb3`. |
+
+Management approved isolated completion of both steps and accepted the final regression at `b97acef`. The five-step packaging workflow is active. [Acceptance record](tests/database/README.md#steps-99100-manual-control-and-access-logging-acceptance)
+
+## Steps 101–105 — Proposed gate, access control and notification acceptance package
 
 | Step | Original title | Proposed acceptance focus |
 |---|---|---|
-| 99 | **Manual access control** | Chrome command control, active STOP, authorization denials, deadline and protected history passed. Final approval pending. |
-| 100 | **Access attempt logging** | Four paired decisions and one recovery matched protected history. Boundaries, tenant and capability checks, anonymization, replay and audit rollback passed. Final approval pending. |
-| 101 | **Gate simulation** | Reconcile simulated movement, obstacle handling, emergency release and recovery from connection loss with protected event history. |
+| 101 | **Gate simulation** | Carry forward the proposed simulator design for movement, obstacles, STOP, emergency release and outage recovery. |
+| 102 | **Access control testing** | Reconcile existing evidence, close cross-component gaps and preserve physical validation as a separate release gate. |
+| 103 | **Notification service architecture** | Verify committed event handoff, two-tenant isolation, consent, all four channel selections and bounded delivery recovery. |
+| 104 | **Email provider integration** | Exercise the existing SMTP adapter against an isolated sink, including rejection, retry and uncertain acceptance. |
+| 105 | **WhatsApp Business API integration** | Exercise the existing provider-shaped adapter, response handling and signed receipt reconciliation against local fixtures. |
 
-Management approved only Steps 99–100 at `bbc0c7c`. Step 101 remains proposed for the planned Steps 101–105 package. The workflow changes to five compatible main steps per package once Step 100 receives final management approval. Steps 81–83, physical commissioning and production release remain pending. [Original roadmap](docs/roadmap-archive-2026-12-21.md#phase-6--access-control), [design and approval record](docs/DECISIONS.md#steps-99101-proposed-manual-control-access-logging-and-gate-simulation-acceptance)
-
-The individual checkpoints are `e059eda` and `4198fb3`. Both passed in the combined run. The affected Steps 96–98 access-control suite and Step 68 browser console regression passed. Steps 99–100 await final management verification. [Acceptance record](tests/database/README.md#steps-99100-manual-control-and-access-logging-acceptance)
+Joint design approval is pending. Preserve ordered, separate commits and evidence for all five steps. Steps 81–83, hardware and production release remain pending. [Original roadmap](docs/roadmap-archive-2026-12-21.md#phase-6--access-control), [proposed designs](docs/DECISIONS.md#steps-101105-proposed-gate-access-control-and-notification-acceptance)
 
 ## Production release gates
 

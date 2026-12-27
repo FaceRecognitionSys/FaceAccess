@@ -2,15 +2,16 @@
 
 **Last updated:** 2026-12-27
 
-**Current phase:** Functional application development | **Latest approved checkpoint:** Step 98 for isolated development and testing | **Production readiness:** Pending.
+**Current phase:** Functional application development | **Latest approved checkpoint:** Step 100 for isolated development and testing | **Production readiness:** Pending.
 
 ## Verified roadmap checkpoint
 
 | Item | Status |
 |---|---|
-| Latest completed step | **Step 98 — Alternative authentication** (isolated software approval). Steps 81–83 remain open. |
-| Overall progress | **94/180 steps completed (52.22%), 86 remaining** |
-| Next task | **Final management verification of Steps 99–100.** Focused, combined and affected regressions passed. |
+| Latest completed step | **Step 100 — Access attempt logging** (isolated software approval). Steps 81–83 remain open. |
+| Overall progress | **96/180 steps completed (53.33%), 84 remaining** |
+| Next task | **Joint management design review for Steps 101–105.** Start gate simulation after approval. |
+| Steps 99–100 evidence | Management approved isolated completion at `e059eda` and `4198fb3`, and accepted the final regression at `b97acef`. [Acceptance record](tests/database/README.md#steps-99100-manual-control-and-access-logging-acceptance) |
 | Steps 96–98 evidence | Isolated completion approved at `59a011e`, `93886ca` and `f0cedab`. Combined and affected regressions approved at `f1679e1`. [Acceptance record](tests/database/README.md#steps-9698-access-control-acceptance) |
 | Steps 93–95 evidence | Zone and schedule, access decision engine and simulated access granted workflow approved at `89461fa`, `f469ebf` and `c9b641c`. Combined and affected regressions approved at `48a76c2`. [Acceptance record](tests/database/README.md#steps-9395-access-control-acceptance) |
 | Steps 90–92 evidence | Isolated completion approved at `14ab7e3`, `ae3080d` and `f1d9d0f`. Combined PostgreSQL 17.12 and simulator regression approved at `8c34f07`. [Acceptance record](tests/database/README.md#steps-9092-access-control-acceptance) |
@@ -165,7 +166,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Final management verification of Steps 99–100.** Review both tested commits and the combined results before counting completion or activating the five-step workflow. Step 101 remains proposed. [Acceptance evidence](tests/database/README.md#steps-99100-manual-control-and-access-logging-acceptance)
+**Exact next task — Joint management design review for Steps 101–105.** The five-step workflow is active. After approval, start Step 101 using the proposed simulator, authenticated controller and protected history fixtures. [Proposed designs](docs/DECISIONS.md#steps-101105-proposed-gate-access-control-and-notification-acceptance)
 
 ## Change log
 
@@ -422,3 +423,7 @@ Step 100 passed its focused PostgreSQL 17.12 run in 61.0 seconds. Four initial d
 Submitted Steps 99–100 for final management verification at `e059eda` and `4198fb3`. The combined package, affected Steps 96–98 and existing Step 68 console regression all exited zero on disposable PostgreSQL 17.12. Verified original numbering, preservation of the Step 101 proposal, change scope, sensitive-data patterns and disposable cluster cleanup. Approved progress stays at **94/180 (52.22%), with 86 remaining**. [Regression evidence](tests/database/README.md#steps-99100-manual-control-and-access-logging-acceptance)
 
 Measured wall time from the initial repository check at 09:50:42 to final regression verification at 10:01:20 was about **10 minutes 38 seconds**, before publication. The Step 99 commit followed the initial check by about 3 minutes 27 seconds, and the Step 100 commit followed about 2 minutes 11 seconds later. Focused runs took 42.2 and 61.0 seconds. The serial final regression commands took 78.3 seconds for Steps 99–100, 150.0 seconds for Steps 96–98 and 56.9 seconds for Step 68, totaling **4 minutes 45 seconds** of regression runtime. [Test commands and results](tests/database/README.md#steps-99100-manual-control-and-access-logging-acceptance)
+
+Management approved isolated completion of Steps 99 and 100 at `e059eda` and `4198fb3`, and accepted the final regression at `b97acef`. Official progress is **96/180 (53.33%), with 84 remaining**. The five-step workflow is active for the planned Steps 101–105 package and subsequent five-step ranges.
+
+Compared Steps 101–105 with the original roadmap, simulator and access-control evidence, existing PostgreSQL notification architecture and local provider adapters. Carried forward the Step 101 proposal and recorded distinct acceptance criteria across all five steps. Verified original titles, progress arithmetic and documentation scope. Existing test evidence carries forward. Approval recording, design and documentation checks took 1 min 51 sec before publication. Joint design approval remains pending. [Proposed designs](docs/DECISIONS.md#steps-101105-proposed-gate-access-control-and-notification-acceptance)
