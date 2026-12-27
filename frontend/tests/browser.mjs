@@ -1122,6 +1122,48 @@ async function biometrics() {
   console.log("74 passed: separate subject sign-in, explicit consent and synthetic capture, redacted metadata, failure reconciliation and removal");
 }
 
+async function notificationHistory() {
+  await page.goto(config.origin);
+  await signIn(page, config.organization);
+  await shell(page);
+  await navigateReport("Notifications");
+  const table = page.getByRole("table", {name:"Notification delivery"});
+  const response = action => Promise.all([
+    page.waitForResponse(reply => reply.url() === endpoint("notifications/list")), action()
+  ]).then(async ([reply]) => {
+    assert.equal(reply.status(), 200);
+    return reply.json();
+  });
+  await page.getByLabel("Channel",{exact:true}).selectOption("EMAIL");
+  const status = page.getByLabel("Delivery status");
+  const search = () => page.getByRole("button",{name:"Search notifications"}).click();
+  const render = item => [String(item.notification_id), "Email", "Access granted",
+    item.status[0]+item.status.slice(1).toLowerCase(), item.event_at, item.created_at,
+    item.sent_at??"—", item.delivered_at??"—", item.cancelled_at??"—", String(item.attempt_count)];
+  const checkRows = async data => {
+    await table.getByRole("cell",{name:String(data.items[0].notification_id),exact:true}).waitFor();
+    assert.deepEqual(await table.locator("tbody tr").evaluateAll(rows =>
+      rows.map(row=>[...row.cells].map(cell=>cell.textContent))),data.items.map(render));
+  };
+  await status.selectOption("SENT");
+  const first = await response(search);
+  assert.equal(first.items.length,50);
+  assert.equal(first.items[0].notification_id,config.scenario.newest);
+  await checkRows(first);
+  const last = await response(()=>page.getByRole("button",{name:"Next notifications page"}).click());
+  assert.equal(first.items.length+last.items.length,config.scenario.sent_total);
+  assert.equal(last.next_cursor,null);
+  assert.equal(last.items.at(-1).notification_id,config.scenario.oldest);
+  await checkRows(last);
+  for (const value of ["DELIVERED","FAILED","CANCELLED"]) {
+    await status.selectOption(value);
+    const data = await response(search);
+    assert.equal(data.items.length,1);
+    await checkRows(data);
+  }
+  assert.equal(await page.getByText(/private-route-fixture|private-message-/).count(),0);
+}
+
 async function notifications() {
   await page.goto(config.origin);
   await signIn(page,config.organization);
@@ -1484,7 +1526,8 @@ async function isolatedDemo() {
 }
 
 try {
-  if (config.step === 66) {
+  if (config.step === 112) await notificationHistory();
+  else if (config.step === 66) {
     await authentication();
     console.log("66 passed: Chrome HTTPS sign-in, MFA, CSRF, isolation, concurrent refresh, logout fencing and browser storage");
   } else if (config.step === 67) {
