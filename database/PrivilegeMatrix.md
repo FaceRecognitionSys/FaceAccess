@@ -326,4 +326,4 @@ The Step 85 disposable integration uses one short-lived adapter login with inher
 
 ## 0032 reminder routine overloads
 
-Only faceaccess_notify_delivery can execute the configurable generation and preparation routines. Their dedicated non-login owner uses the existing forced-RLS read and queue privileges. Receipt, history, subject, device and administrator roles receive no new access. The private clock predicate is restricted to its delivery owner.
+The only runtime role granted the configurable generation and preparation routines is faceaccess_notify_delivery. Their dedicated non-login owner uses the existing forced-RLS read and queue privileges. Receipt, history, subject, device and administrator roles receive no new access. The private clock predicate is restricted to its delivery owner.

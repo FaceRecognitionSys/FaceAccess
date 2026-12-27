@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 105 — WhatsApp Business API integration** (isolated approval). Steps 81–83 remain open. |
 | Overall completion | **101 of 180 steps (56.11%), 79 remaining** |
-| Next task | Run the combined Steps 106–110 acceptance and affected notification and isolated-demo regressions. |
+| Next task | Joint final management verification of Steps 106–110. Keep all five out of the approved count until approved. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -453,7 +453,7 @@ Management approved isolated completion of Steps 101–105 at `bc1a192`, `600153
 
 ## Steps 106–110 — Notification lifecycle and content package
 
-| Step | Original title | Proposed scope |
+| Step | Original title | Acceptance status |
 |---|---|---|
 | 106 | **Notification consent and preferences** | Passed protected consent-to-handoff acceptance. |
 | 107 | **Email only, WhatsApp only or both** | Passed complementary channel failure and two-tenant routing acceptance. |
@@ -462,6 +462,8 @@ Management approved isolated completion of Steps 101–105 at `bc1a192`, `600153
 | 110 | **Notification templates** | Implemented and passed catalog v1 acceptance in two locales. |
 
 Management approved all five designs at `f885389` for isolated execution. Each step retains a separate implementation checkpoint, commit and test record. Use synthetic data and isolated providers. Production and physical release gates remain pending. [Proposed designs](docs/DECISIONS.md#steps-106110-proposed-notification-lifecycle-and-content-package)
+
+Steps 106–110 passed the isolated package and are submitted for final management verification. Checkpoints are `cf08ce3`, `80c4153`, `8491517`, `ac3cc66` and `6488075`. Approved progress remains **101/180 (56.11%), with 79 remaining**. [Test record](tests/database/README.md#steps-106110-notification-lifecycle-and-content-acceptance)
 
 ## Production release gates
 
