@@ -2,15 +2,16 @@
 
 **Last updated:** 2026-12-27
 
-**Current phase:** Functional application development | **Latest approved checkpoint:** Step 115 for isolated development and testing | **Production readiness:** Pending.
+**Current phase:** Functional application development | **Latest approved checkpoint:** Step 119 for isolated development and testing | **Production readiness:** Pending.
 
 ## Verified roadmap checkpoint
 
 | Item | Status |
 |---|---|
-| Latest completed step | **Step 115 — Initialize React project** (management-approved isolated completion). Steps 81–83 remain open. |
-| Overall progress | **111/180 steps completed (61.67%), 69 remaining** |
-| Next task | Joint final management verification of Steps 116–120. |
+| Latest completed step | **Step 119 — Administrator dashboard** (management-approved isolated completion). Steps 81–83 and 120 remain open. |
+| Overall progress | **115/180 (63.89%), 65 remaining** |
+| Next task | Separate management review of the Step 120 correction and joint design approval for Steps 121–125. |
+| Steps 116–120 evidence | Management approved isolated completion of 116 `dbd7490`, 117 `8e2df90`, 118 `8f39c49` and 119 `f5495b1` and regression `6934d96`. Only the Step 120 denial boundary was accepted at `f0ff47f`. [Combined verification](tests/database/README.md#steps-116120-combined-verification) |
 | Steps 106–110 evidence | Isolated completion approved at `cf08ce3`, `80c4153`, `8491517`, `ac3cc66` and `6488075`. Final regression accepted at `4c1724b`. [Acceptance record](tests/database/README.md#steps-106110-notification-lifecycle-and-content-acceptance) |
 | Steps 101–105 evidence | Isolated completion approved at `bc1a192`, `600153c`, `d3f52f7`, `5c5bb3e` and `192b599`. Final regression accepted at `8b0358a`. [Acceptance record](tests/database/README.md#steps-101105-gate-access-control-and-notification-acceptance) |
 | Steps 99–100 evidence | Management approved isolated completion at `e059eda` and `4198fb3`, and accepted the final regression at `b97acef`. [Acceptance record](tests/database/README.md#steps-99100-manual-control-and-access-logging-acceptance) |
@@ -168,7 +169,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Management review of Steps 116–119 and the Step 120 session dependency. Keep Step 120 pending.
+**Exact next task.** Seek separate approval for the Step 120 receptionist session and decision list, and joint approval for Steps 121–125. Once approved, the package starts with Step 121 tenant context and location management checks. Keep Step 120 independent.
 
 ## Change log
 
@@ -509,3 +510,11 @@ Elapsed wall time on 2026-12-27 from 13:51:59 through regression cleanup at 14:1
 ### Approved implementation workflow
 
 Updated AGENTS.md to require execution through testing, corrections, documentation, commit and push for each approved step without intermediate approval. Continue independent work around concrete blockers. Reviewed the change against the five-step workflow, security requirements and final verification rules. The documentation diff passed whitespace checks. No runtime changes or application tests. Elapsed through rule review was 31 seconds on 2026-12-27. Progress remains 111/180 pending management review of Steps 116–119 and the Step 120 session dependency.
+
+### 2026-12-27 — Steps 116–119 approved, Step 120 correction and Steps 121–125 proposed
+
+Management accepted four isolated completions and the combined regression, bringing approved progress to **115/180 (63.89%), 65 remaining**. The Step 120 negative boundary evidence is accepted. Successful operator access remains pending separate approval of the [receptionist contract](docs/DECISIONS.md#step-120-correction--receptionist-dashboard), including operator-only session invalidation. No privileges changed.
+
+Updated the roadmap and decision register with [five proposed designs](docs/DECISIONS.md#steps-121125--proposed-interface-verification-package) for tenant and location context, People, synthetic registration, facility hierarchy and subscriptions. Organization-wide lifecycle controls lack an approved browser API and grant. Keep FR05 open for that decision. The next package awaits joint design approval. No Step 120 correction or Steps 121–125 implementation began.
+
+Elapsed through documentation verification was 3 minutes 28 seconds (14:19:07–14:22:35 local). Compared development with GitHub at 507746b, verified the six accepted evidence commits, archived titles, progress arithmetic, links, file scope, whitespace and sensitive patterns. Reviewed existing contracts and test records. No new runtime tests or changes to physical or production gates.

@@ -10,9 +10,9 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 115 — Initialize React project** (isolated approval). Steps 81–83 remain open. |
-| Overall completion | **111 of 180 steps (61.67%), 69 remaining** |
-| Next task | Joint final management verification of Steps 116–120. |
+| Latest completed step | **Step 119 — Administrator dashboard** (isolated approval). Steps 81–83 and 120 remain open. |
+| Overall completion | **115/180 (63.89%), 65 remaining** |
+| Next task | Separate management review of the Step 120 correction and joint design approval for Steps 121–125. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -491,7 +491,25 @@ Step 119 — Administrator dashboard. Grouped the administration navigation, add
 
 Step 120 — Receptionist dashboard. Verified the Receptionist/Operator boundary. Only view_access_logs is seeded, while migrations 0011–0012 and 0021 require live Administrator identity for reports. No operations are reachable under this role. Dashboard implementation and positive flows remain pending a management decision on operator authentication and read scope. No privilege changes.
 
-Submitted Steps 116 `dbd7490`, 117 `8e2df90`, 118 `8f39c49` and 119 `f5495b1` for isolated completion approval. Step 120 `f0ff47f` is submitted for boundary verification only. The [receptionist matrix](frontend/README.md#step-120-receptionist-boundary) identifies the missing authorized session contract. No receptionist screen or successful receptionist workflow is claimed.
+Management approved isolated completion of Steps 116 `dbd7490`, 117 `8e2df90`, 118 `8f39c49` and 119 `f5495b1` and regression `6934d96`. Step 120 `f0ff47f` has boundary acceptance only and remains uncounted.
+
+## Step 120 correction — Receptionist dashboard
+
+Await separate [contract approval](docs/DECISIONS.md#step-120-correction--receptionist-dashboard). The [verified matrix](frontend/README.md#step-120-receptionist-boundary) supports proposing a dedicated MFA session and a restricted tenant decision list under the existing grant. Keep all administrator operations inaccessible. Verify valid read, expiry, revocation, cross-purpose denial and privacy before requesting completion.
+
+## Steps 121–125 — Proposed interface verification package
+
+Original titles preserved. [Designs and acceptance criteria](docs/DECISIONS.md#steps-121125--proposed-interface-verification-package) await joint approval. The package can proceed independently of Step 120 once approved.
+
+| Step | Original title | Review focus and prior evidence |
+|---|---|---|
+| 121 | Organization and location management | Tenant context, restricted provisioning and authorized location lifecycle (41, 48, 70). Track the organization lifecycle gap separately. |
+| 122 | User management interface | People search, profile, contact privacy, role boundaries and account lifecycle (46–47, 69, 72). |
+| 123 | Facial registration interface | Independent consent, synthetic capture, safe feedback, template removal and password fallback (52, 58, 74). |
+| 124 | Zone and access point management | Parent selection, inherited inactivity, devices, scoped cancellation and preserved safety history (48, 70, 73). |
+| 125 | Subscription management | Plan dependencies, assignment, renewal, stored and derived status, suspension and revocation (49, 71, 92). |
+
+Retain separate checkpoints, focused test evidence, corrections, documentation, commits and pushes. Review shared regressions once and submit the package for final verification. No implementation or completion credit at design time.
 
 ## Production release gates
 
