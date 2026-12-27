@@ -592,6 +592,35 @@ async function facilities() {
   await notice("Request denied");
   await button("Reload facility").click();
   await page.getByRole("heading",{name:"Browser gate latest",exact:true}).waitFor();
+  let sibling;
+  if(config.step===124) {
+    const create=async (path,fields)=>page.evaluate(async ({path,fields,authorized,organization})=>{
+      const response=await fetch("/admin/facilities/"+path+"/create",{method:"POST",headers:authorized,
+        body:JSON.stringify({organization,request_id:crypto.randomUUID(),...fields})});
+      if(response.status!==201) throw new Error("Sibling fixture failed");
+      return response.json();
+    },{path,fields,authorized,organization:config.organization});
+    const site=await create("locations",{name:"Browser site B",address:"Synthetic B",time_zone:"UTC"});
+    const area=await create("zones",{location_id:site.location_id,name:"Browser zone B",description:null});
+    sibling=await create("access-points",{zone_id:area.zone_id,name:"Browser gate B",type:"GATE"});
+    assert.equal(area.location_id,site.location_id);
+    assert.equal(sibling.zone_id,area.zone_id);
+    assert.equal(await api(page,"facilities/access-points/update",{organization:config.organization,request_id:crypto.randomUUID(),
+      access_point_id:sibling.access_point_id,expected_updated_at:sibling.updated_at,name:sibling.name,zone_id:zone.zone_id},authorized),422);
+    await parent("Filter by zone",zone.zone_id,"Browser zone");
+    await search("access points","Browser gate");
+    await button("View Browser gate latest").click();
+    await page.getByRole("heading",{name:"Browser gate latest",exact:true}).waitFor();
+    await field("Find filter by zone").fill("Browser zone B");
+    assert.equal(await field("Filter by zone").inputValue(),"");
+    assert.equal(await button("Save changes").count(),0);
+    await parent("Filter by zone",area.zone_id,"Browser zone B");
+    const next=page.waitForRequest(r=>r.url()===endpoint("facilities/access-points/list"));
+    await search("access points","Browser gate");
+    assert.equal((await next).postDataJSON().after,0);
+    await cell("Browser gate B");
+    assert.equal(await button("View Browser gate latest").count(),0);
+  }
   await section("Locations");
   await search("locations","Browser site");
   await button("View Browser site edited").click();
@@ -602,6 +631,17 @@ async function facilities() {
   await button("Cancel").click();
   await button("Deactivate location").click();
   await submit("Confirm deactivate location","locations/deactivate");
+  if(config.step===124) {
+    await page.setViewportSize({width:1440,height:900});
+    await page.reload();
+    await shell(page);
+    await navigateReport("Facilities");
+    await section("Access points");
+    await button("View Browser gate B").click();
+    await page.getByText("Local status: Active · Effective status: Active",{exact:true}).waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await section("Locations");
+  }
   await section("Access points");
   await parent("Filter by zone",zone.zone_id,"Browser zone");
   await field("Effective status").selectOption("inactive");
@@ -1995,7 +2035,7 @@ try {
     if (config.scenario.without_capability) console.log("67 passed: browser denies reports without view_access_logs");
   } else if (config.step === 68) await gateConsole();
   else if ([69,122].includes(config.step)) await people();
-  else if ([70,121].includes(config.step)) await facilities();
+  else if ([70,121,124].includes(config.step)) await facilities();
   else if (config.step === 71) await entitlements();
   else if (config.step === 72) await roles();
   else if (config.step === 73) await devices();

@@ -160,8 +160,8 @@ def run(port, admin, step):
                 browser(f,122,scenario={"restricted":True,"roles":f.roles,**user})
                 require(not rows(f,"SELECT 1 FROM faceaccess.audit_log WHERE organization_id=%s AND outcome='SUCCESS' AND action IN ('admin_role_assigned','admin_user_create')",f.org),"Unprivileged write")
         return
-    if step == 70:
-        facilities(port,admin)
+    if step in (70,124):
+        facilities(port,admin,step)
         return
     if step == 71:
         entitlements(port,admin)
@@ -317,7 +317,7 @@ def people(port, admin, step=69):
         print("69 passed: protected People mutations, uncertain commit, contact encryption and history preservation",flush=True)
 
 
-def facilities(port, admin):
+def facilities(port, admin, step=70):
     with api_fixture(port,admin,facilities=True,login=False) as f:
         f.observer.execute("""INSERT INTO faceaccess.location(organization_id,name,address,time_zone,updated_at)
             SELECT %s,'Browser page '||n,'Synthetic','UTC',clock_timestamp() FROM generate_series(1,51) n""",(f.org,))
@@ -327,7 +327,11 @@ def facilities(port, admin):
         service = f.clients["facility_management"]
         evidence = {}
 
+        other = {}
         def seed_policy(point):
+            if point["name"]=="Browser gate B":
+                other.update(evidence)
+                evidence.clear()
             device = checks.row("""INSERT INTO faceaccess.device(organization_id,access_point_id,name,device_type)
                 VALUES(%s,%s,'Synthetic controller','GATE_CONTROLLER') RETURNING device_id""",f.org,point["access_point_id"])["device_id"]
             access = checks.row("""INSERT INTO faceaccess.access_log(organization_id,user_id,access_point_id,request_id,occurred_at,
@@ -361,7 +365,12 @@ def facilities(port, admin):
                         raise
                 return result
 
-        browser(f,70,clients=f.clients|{"facility_management":FacilityScenarios()},scenario={"foreign_location":foreign})
+        browser(f,step,clients=f.clients|{"facility_management":FacilityScenarios()},scenario={"foreign_location":foreign})
+        if step==124:
+            require(checks.command_status(evidence["opening"])=="PENDING","Sibling OPEN affected")
+            require(all(checks.command_status(evidence[key])=="PENDING" for key in ("close","stop")),"Sibling safety changed")
+            evidence=other
+            print("124 passed: separate branch retained pending OPEN and safety commands",flush=True)
         require(checks.command_status(evidence["opening"])=="CANCELLED"
                 and all(checks.command_status(evidence[key])=="PENDING" for key in ("close","stop")),
                 "Facility deactivation did not isolate the automatic OPEN from safety commands")
@@ -370,9 +379,11 @@ def facilities(port, admin):
                 [{"event_type":"EMERGENCY_EGRESS"}],"Facility history or independent egress record was lost")
         counts = rows(f,"""SELECT action,count(*) AS n FROM faceaccess.audit_log WHERE organization_id=%s AND outcome='SUCCESS'
             AND starts_with(action,'admin_facility_') GROUP BY action""",f.org)
-        require({row["action"]:row["n"] for row in counts}=={"admin_facility_create":3,"admin_facility_update":4,
+        require({row["action"]:row["n"] for row in counts}=={"admin_facility_create":6 if step==124 else 3,"admin_facility_update":4,
                 "admin_facility_deactivate":3},"Unexpected successful facility receipts")
         print("70 passed: exact facilities receipts, automatic OPEN cancellation, safety commands and history",flush=True)
+    if step==124:
+        return
     with api_fixture(port,admin,facilities=True,omit_capability="manage_locations",login=False) as f:
         browser(f,70,scenario={"without_capability":True})
 

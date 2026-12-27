@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 119 — Administrator dashboard** (isolated approval). Steps 81–83 and 120 remain open. |
 | Overall completion | **115/180 (63.89%), 65 remaining** |
-| Next task | Step 124 — Zone and access point management. |
+| Next task | Step 125 — Subscription management. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -518,6 +518,8 @@ Step 121 — Organization and location management. Verified current organization
 Step 122 — User management interface. Verified People through existing user and role APIs without widening permissions. Final verification pending.
 
 Step 123 — Facial registration interface. Added accessible processing feedback after subject confirmation and an abort check before submission. Kept synthetic capture separate from administrator metadata and removal. Final verification pending.
+
+Step 124 — Zone and access point management. Changing the parent filter clears the previously selected facility and its detail request. No changes to device or gate authorization. Final verification pending.
 
 ## Production release gates
 

@@ -1506,3 +1506,5 @@ Step 121 — Organization and location management. Verified current organization
 Step 122 — User management interface. Verified People through existing user and role APIs without widening permissions. Final management verification pending.
 
 Step 123 — Facial registration interface. Added accessible processing feedback after subject confirmation and an abort check before submission. Kept synthetic capture separate from administrator metadata and removal. Final management verification pending.
+
+Step 124 — Zone and access point management. Changing the parent filter clears the previously selected facility and its detail request. No changes to device or gate authorization. Final management verification pending.

@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 119 — Administrator dashboard** (management-approved isolated completion). Steps 81–83 and 120 remain open. |
 | Overall progress | **115/180 (63.89%), 65 remaining** |
-| Next task | Step 124 — Zone and access point management. |
+| Next task | Step 125 — Subscription management. |
 | Steps 116–120 evidence | Management approved isolated completion of 116 `dbd7490`, 117 `8e2df90`, 118 `8f39c49` and 119 `f5495b1` and regression `6934d96`. Only the Step 120 denial boundary was accepted at `f0ff47f`. [Combined verification](tests/database/README.md#steps-116120-combined-verification) |
 | Steps 106–110 evidence | Isolated completion approved at `cf08ce3`, `80c4153`, `8491517`, `ac3cc66` and `6488075`. Final regression accepted at `4c1724b`. [Acceptance record](tests/database/README.md#steps-106110-notification-lifecycle-and-content-acceptance) |
 | Steps 101–105 evidence | Isolated completion approved at `bc1a192`, `600153c`, `d3f52f7`, `5c5bb3e` and `192b599`. Final regression accepted at `8b0358a`. [Acceptance record](tests/database/README.md#steps-101105-gate-access-control-and-notification-acceptance) |
@@ -169,7 +169,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 124 — Zone and access point management.
+**Exact next task.** Step 125 — Subscription management.
 
 ## Change log
 
@@ -526,3 +526,5 @@ Step 121 — Organization and location management. Verified current organization
 Step 122 — User management interface. Verified People through existing user and role APIs without widening permissions. -BrowserStep 122 passed (46.5 s). Extended Step 69 covered page reset, creation, search, editing, stale and foreign denials, role protection, channel encryption, suspension and inactive filter, reactivation, cancellation, confirmed soft deletion and absence from active results. Checked 390/1440 px, preserved history and exact receipts including one reconciled lost write. Without manage_roles, creation and assignment were hidden and direct requests returned 403 with no successful write receipt. Elapsed through evidence review 14:42:31–14:43:56 (85 seconds). Approval pending at 115/180.
 
 Step 123 — Facial registration interface. Added accessible processing feedback after subject confirmation and an abort check before submission. Kept synthetic capture separate from administrator metadata and removal. Build and -BrowserStep 123 passed (52.8 s) after correcting checkpoint wiring. Chrome verified explicit consent, replay/impersonation denial, status announcement, 390/1440 px DOM and storage checks, capture and provider failures, removal and replacement with a distinct ID. Five attempts, two encrypted templates, exact receipts, no retry after reply loss, zero remaining after withdrawal. Synthetic secrets absent from checked logs and receipts. Password and safety commands preserved. Reused Steps 58 and 98 for expiry, races and actual fallback. Windows reported connection-reset callbacks during browser closure. Assertions and cleanup passed. Elapsed through evidence review 14:44:07–14:46:30 (143 seconds). Approval pending at 115/180.
+
+Step 124 — Zone and access point management. Changing the parent filter clears the previously selected facility and its detail request. No changes to device or gate authorization. Build and -BrowserStep 124 passed (37.1 s). Extended Step 70 with similar sibling hierarchies at 390/1440 px. Matched parent IDs and six create, four edit and three deactivate receipts. Verified filter reset, denied reparenting, foreign/inactive parent and stale writes, inherited inactivity after reload, active sibling and scoped simulated OPEN cancellation. Sibling OPEN, CLOSE, STOP, egress and access history preserved. Reuse Steps 48, 54 and 102 for unchanged entry denial and Steps 70/121 for missing capability and location paging. Elapsed through evidence review 14:46:42–14:48:09 (87 seconds). Approval pending at 115/180.

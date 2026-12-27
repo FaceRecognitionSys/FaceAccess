@@ -144,7 +144,13 @@ function FacilityView({kind}:{kind:Kind}) {
   }
 
   return <>
-    <form ref={filter} className="filters panel" onSubmit={search} onChange={()=>{dirty.current=true;list.clear();}}>
+    <form ref={filter} className="filters panel" onSubmit={search} onChange={event=>{
+      dirty.current=true;
+      list.clear();
+      if(!busy && !creating && (event.target as HTMLElement).closest(".picker")) {
+        detail.clear();setSelected(undefined);setEditing(false);setFormError("");
+      }
+    }}>
       <TextField name="prefix" label={`Search ${resource.label.toLowerCase()}`} required={false}/>
       <SelectField name="effective_active" label="Effective status" required={false}><option value="">Any</option>
         <option value="active">Active</option><option value="inactive">Inactive</option></SelectField>
