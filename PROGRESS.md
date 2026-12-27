@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 98 — Alternative authentication** (isolated software approval). Steps 81–83 remain open. |
 | Overall progress | **94/180 steps completed (52.22%), 86 remaining** |
-| Next task | **Joint management design review for Steps 99–101.** Begin Step 99 manual access control after approval. |
+| Next task | **Step 100 — Access attempt logging.** Step 99 focused acceptance passed. |
 | Steps 96–98 evidence | Isolated completion approved at `59a011e`, `93886ca` and `f0cedab`. Combined and affected regressions approved at `f1679e1`. [Acceptance record](tests/database/README.md#steps-9698-access-control-acceptance) |
 | Steps 93–95 evidence | Zone and schedule, access decision engine and simulated access granted workflow approved at `89461fa`, `f469ebf` and `c9b641c`. Combined and affected regressions approved at `48a76c2`. [Acceptance record](tests/database/README.md#steps-9395-access-control-acceptance) |
 | Steps 90–92 evidence | Isolated completion approved at `14ab7e3`, `ae3080d` and `f1d9d0f`. Combined PostgreSQL 17.12 and simulator regression approved at `8c34f07`. [Acceptance record](tests/database/README.md#steps-9092-access-control-acceptance) |
@@ -165,7 +165,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Joint management design review for Steps 99–101.** After approval, start Step 99 with the existing operator console, restricted command worker and software simulator. Steps 81–83 retain their prerequisites. [Proposed designs](docs/DECISIONS.md#steps-99101-proposed-manual-control-access-logging-and-gate-simulation-acceptance)
+**Exact next task — Step 100 access attempt logging.** Verify paired grants and denials, protected history, filtering, replay and rollback. Step 101 remains proposed. [Design and approval record](docs/DECISIONS.md#steps-99101-proposed-manual-control-access-logging-and-gate-simulation-acceptance)
 
 ## Change log
 
@@ -414,3 +414,5 @@ Measured wall time from the initial repository check at 09:23:35 to regression v
 Management approved isolated completion of Steps 96–98 at `59a011e`, `93886ca` and `f0cedab` and accepted the final regression at `f1679e1`. Official progress is **94/180 (52.22%), with 86 remaining**.
 
 Compared the original Steps 99–101 with existing manual console, protected history and software simulation evidence. Recorded proposed cross-component acceptance and checked the original titles, progress calculation, document references and diff scope. No implementation or new test runs were required for this design checkpoint. Measured approval recording and design preparation through the documentation review took 1 min 35 sec, before publication. Joint design approval remains pending. [Proposed designs](docs/DECISIONS.md#steps-99101-proposed-manual-control-access-logging-and-gate-simulation-acceptance)
+
+Management approved Steps 99 and 100 at `bbc0c7c`. Step 99 passed its focused Chrome and PostgreSQL run in 42.2 seconds after the frontend build. Three authorized manual commands reconciled with protected history. Active OPEN was interrupted by STOP, and duplicate, unauthorized and expired requests added no unauthorized movement. The five-step workflow rule was recorded with activation after final approval of Step 100. Step 101 remains proposed. Approved progress remains **94/180**. [Test evidence](tests/database/README.md#steps-99100-manual-control-and-access-logging-acceptance)

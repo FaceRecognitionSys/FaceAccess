@@ -696,6 +696,34 @@ async function gateConsole() {
     await page.getByText(/Simulated outcome recorded at/).waitFor();
   }
 
+  if (config.step === 99) {
+    const confirm = page.getByRole("button",{name:"Confirm command",exact:true});
+    const newCommand = page.getByRole("button",{name:"New command",exact:true});
+    await review("OPEN","AUTHORIZED_VISITOR");
+    await confirm.evaluate(button => {button.click();button.click();});
+    await page.getByRole("status").filter({hasText:"Command recorded"}).waitFor();
+    assert.equal(posted.length,1);
+    await page.getByRole("button",{name:"Check command status"}).click();
+    await page.getByRole("heading",{name:"Acknowledged",exact:true}).waitFor();
+    assert.equal(await page.getByText(/Simulated outcome recorded at/).count(),0);
+    await newCommand.click();
+
+    await review("STOP","UNEXPECTED_MOVEMENT");
+    await confirm.click();
+    await page.getByRole("status").filter({hasText:"Command recorded"}).waitFor();
+    await checkCompletion();
+    assert.equal(posted.length,2);
+    assert.equal(await api(page,submitPath,posted[1],commandHeaders),200);
+    await newCommand.click();
+
+    await review("CLOSE","SECURE_AREA");
+    await confirm.click();
+    await page.getByRole("status").filter({hasText:"Command recorded"}).waitFor();
+    await checkCompletion();
+    assert.equal(posted.length,4);
+    return;
+  }
+
   await review("OPEN","AUTHORIZED_VISITOR");
   await page.getByRole("button",{name:"Cancel",exact:true}).click();
   assert.equal(posted.length,0);
@@ -1475,6 +1503,7 @@ try {
   else if (config.step === 80) await isolatedDemo();
   else if (config.step === 96) await deniedWorkflow();
   else if (config.step === 98) await alternativeAuthentication();
+  else if (config.step === 99) await gateConsole();
   else throw new Error("Unknown checkpoint");
 } catch (error) {
   // Avoid test runner diagnostics that reproduce passwords, tokens or browser messages.

@@ -874,6 +874,11 @@ def verify_alternative_authentication(s, port):
 
 if __name__ == "__main__":
     port, admin, selection = int(sys.argv[1]), sys.argv[2], sys.argv[3]
+    if selection == "99":
+        from manual_access_workflow_acceptance import run
+
+        run(port, admin)
+        sys.exit(0)
     cases = {"90": identity, "91": verify_permissions, "92": partial(verify_subscriptions, admin=admin),
              "93": verify_schedules, "94": verify_decision_engine, "95": verify_granted_workflow,
              "96": verify_denied_workflow, "97": verify_permission_expiration, "98": verify_alternative_authentication}
