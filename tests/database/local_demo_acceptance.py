@@ -14,7 +14,7 @@ from biometric_management_smoke import rows
 from notification_preferences_acceptance import post
 
 
-def verify(f, listeners, state):
+def verified_preferences(listeners, state):
     account = {"account": "reviewer", "password": state["phrase"]}
     origin, cert = listeners["Notifications"]
     call = partial(post, origin, ssl.create_default_context(cadata=cert))
@@ -26,25 +26,36 @@ def verify(f, listeners, state):
         call("confirm", {"channel": channel, "challenge_id": issued["challenge_id"], "code": delivery["code"]}, 200, bearer)
         call("change", {"channel": channel, "event_type": "ACCESS_GRANTED", "expected_revision": 0,
                        "enabled": True, "request_id": str(uuid4()), "policy_version": "notifications-isolated-v1"}, 200, bearer)
-    state["obstruction"].set()
-    state["whatsapp"].status = None
+
+
+def demo_browser(f, listeners, state, step):
     remaining = 30-time.time()%30
     if remaining < 8:
         time.sleep(remaining+.1)
     origin, cert = listeners["Administrator"]
     terminal, terminal_cert = listeners["Terminal"]
     subject, subject_cert = listeners["Subject"]
-    config = dict(step=80, origin=origin, certificate_pin=certificate_pin(cert), organization=f.org,
+    notification, notification_cert = listeners["Notifications"]
+    config = dict(step=step, origin=origin, certificate_pin=certificate_pin(cert), organization=f.org,
         password=f.phrase, code=f.otp.now(), scenario=dict(terminal=terminal, terminal_pin=certificate_pin(terminal_cert),
             subject_origin=subject, subject_pin=certificate_pin(subject_cert), phrase=state["phrase"],
             access_phrase="Synthetic access " + uuid4().hex, point=state["point"], zone=state["zone"], user=state["user"],
-            visitor_role=f.roles["Visitor"]))
+            visitor_role=f.roles["Visitor"], notification_origin=notification,
+            other_pin=certificate_pin(notification_cert)))
     env = {key: value for key, value in os.environ.items() if not key.startswith("PG")}
     result = subprocess.run(["node", "tests/browser.mjs"], input=json.dumps(config), cwd=FRONTEND,
                             env=env, text=True, stdout=subprocess.PIPE, timeout=130)
     require(result.returncode == 0, "Integrated browser walkthrough failed")
-    history_line = next(line for line in result.stdout.splitlines() if line.startswith("80 history "))
-    history = json.loads(history_line.removeprefix("80 history "))
+    prefix=f"{step} history "
+    history_line=next(line for line in result.stdout.splitlines() if line.startswith(prefix))
+    return json.loads(history_line.removeprefix(prefix))
+
+
+def verify(f, listeners, state):
+    verified_preferences(listeners,state)
+    state["obstruction"].set()
+    state["whatsapp"].status = None
+    history = demo_browser(f,listeners,state,80)
     access = rows(f, """SELECT access_log_id,result,authentication_method,access_point_id,user_id FROM faceaccess.access_log
         WHERE organization_id=%s ORDER BY access_log_id""", f.org)
     require([(item["authentication_method"], item["result"],item["access_point_id"],item["user_id"]) for item in access]

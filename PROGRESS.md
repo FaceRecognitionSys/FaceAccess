@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 110 — Notification templates** (isolated approval). Steps 81–83 remain open. |
 | Overall progress | **106/180 steps completed (58.89%), 74 remaining** |
-| Next task | Step 113 — Notification testing. |
+| Next task | Step 114 — UI/UX design. |
 | Steps 106–110 evidence | Isolated completion approved at `cf08ce3`, `80c4153`, `8491517`, `ac3cc66` and `6488075`. Final regression accepted at `4c1724b`. [Acceptance record](tests/database/README.md#steps-106110-notification-lifecycle-and-content-acceptance) |
 | Steps 101–105 evidence | Isolated completion approved at `bc1a192`, `600153c`, `d3f52f7`, `5c5bb3e` and `192b599`. Final regression accepted at `8b0358a`. [Acceptance record](tests/database/README.md#steps-101105-gate-access-control-and-notification-acceptance) |
 | Steps 99–100 evidence | Management approved isolated completion at `e059eda` and `4198fb3`, and accepted the final regression at `b97acef`. [Acceptance record](tests/database/README.md#steps-99100-manual-control-and-access-logging-acceptance) |
@@ -168,7 +168,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 113 — Notification testing.
+**Exact next task.** Step 114 — UI/UX design.
 
 ## Change log
 
@@ -473,3 +473,5 @@ Approval recording, design and documentation verification took 1 min 53 sec befo
 Step 111 — Background delivery and retries. The focused migration 0032 run passed in 84.2 seconds. The test killed real notification pollers after durable claim and after provider acceptance. Observed the full 30-second lease boundary in the first case. The recovery poller sent once, rejected stale claims and delivered an independent tenant job during the lease wait. The second case used a controlled lease cutoff, classified the handoff as uncertain and reconciled one signed receipt with no resend. The actual worker respected both retry schedules and stopped at three attempts. Earlier attempts uncovered a Windows shared-event cleanup hang and a fixture retry observation race. Both disposable runs cleaned up. Final approval pending. Approved progress remains **106/180**. [Acceptance record](tests/database/README.md#steps-111115-notification-and-frontend-acceptance)
 
 Step 112 — Notification delivery history. Passed in 44.1 seconds on the migration 0032 profile. The protected API returned 50 plus one filtered rows despite a new intervening record. A fresh read saw the new record. Foreign, actor, filter and session cursor substitutions, expired sessions, stale MFA and revoked capability were denied. Chrome matched API rows and all displayed timestamps for sent, delivered, failed and cancelled records, with an exact ten-field allowlist. Successful reads wrote protected receipts and an injected audit failure released no page or cursor. Final approval pending. Approved progress remains **106/180**. [Acceptance record](tests/database/README.md#steps-111115-notification-and-frontend-acceptance)
+
+Step 113 — Notification testing. The focused Chrome run passed in 104.9 seconds. During a loopback WhatsApp 429 outage, one facial grant completed a simulated OPEN. A protected subject opt-out cancelled the retry, and the provider recovered without a resend. Two access grants, one simulated OPEN, three jobs and two email acceptance receipts reconciled with the browser. The first 90.6-second run read gate history before the async outcome appeared. The browser now refreshes the authorized report within a bounded window. See the [notification evidence matrix](../../docs/NotificationEvidence.md) for FR32.1–FR32.6, NFR12 and remaining release gates. Final approval pending. Approved progress remains **106/180**. [Acceptance record](tests/database/README.md#steps-111115-notification-and-frontend-acceptance)

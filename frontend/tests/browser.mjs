@@ -1408,6 +1408,7 @@ async function facialTerminal() {
 async function isolatedDemo() {
   context.setDefaultTimeout(15_000);
   const scenario=config.scenario;
+  const outage=config.step===113;
   const button=(view,name)=>view.getByRole("button",{name,exact:true});
   const field=(view,name)=>view.getByLabel(name,{exact:true});
   const status=(view,text)=>view.getByRole("status").filter({hasText:text}).waitFor();
@@ -1420,19 +1421,21 @@ async function isolatedDemo() {
   await page.goto(config.origin);
   await signIn(page,config.organization);
   await shell(page);
-  await navigateReport("People");
-  await button(page,"Add user").click();
-  await field(page,"First name").fill("Synthetic");
-  await field(page,"Last name").fill("Walkthrough");
-  await field(page,"Username").fill("walkthrough");
-  const roles=field(page,"Initial role");
-  await roles.locator("option").nth(1).waitFor({state:"attached"});
-  const visitor=roles.locator(`option[value="${scenario.visitor_role}"]`);
-  if(!(await visitor.count())) await button(page,"More initial role options").click();
-  await visitor.waitFor({state:"attached"});
-  await roles.selectOption(String(scenario.visitor_role));
-  await request(page,"/admin/users/create",()=>button(page,"Create user").click(),201);
-  await page.getByRole("heading",{name:"Profile · walkthrough"}).waitFor();
+  if (!outage) {
+    await navigateReport("People");
+    await button(page,"Add user").click();
+    await field(page,"First name").fill("Synthetic");
+    await field(page,"Last name").fill("Walkthrough");
+    await field(page,"Username").fill("walkthrough");
+    const roles=field(page,"Initial role");
+    await roles.locator("option").nth(1).waitFor({state:"attached"});
+    const visitor=roles.locator(`option[value="${scenario.visitor_role}"]`);
+    if(!(await visitor.count())) await button(page,"More initial role options").click();
+    await visitor.waitFor({state:"attached"});
+    await roles.selectOption(String(scenario.visitor_role));
+    await request(page,"/admin/users/create",()=>button(page,"Create user").click(),201);
+    await page.getByRole("heading",{name:"Profile · walkthrough"}).waitFor();
+  }
   await navigateReport("Entitlements");
   await button(page,"Zone permissions").click();
   await button(page,"Add permission").click();
@@ -1478,6 +1481,41 @@ async function isolatedDemo() {
   await button(terminal,"Check synthetic face access").click();
   await status(terminal,"Access decision: granted.");
 
+  if (outage) {
+    await navigateReport("Notifications");
+    let retry=false;
+    for (let index=0;index<15;index++) {
+      const list=await request(page,"/admin/notifications/list",()=>button(page,"Search notifications").click());
+      retry=list.items.some(item=>item.channel==="WHATSAPP" && item.status==="RETRY");
+      if (retry) break;
+      await new Promise(resolve=>setTimeout(resolve,300));
+    }
+    assert.ok(retry,"Provider outage did not reach the retry state");
+    await navigateReport("Gate events");
+    let opened=false;
+    for (let index=0;index<15;index++) {
+      const report=await request(page,"/admin/gate-history/events/list",()=>button(page,"Load report").click());
+      opened=report.items.some(item=>item.event_type==="GATE_OPENED");
+      if (opened) break;
+      await new Promise(resolve=>setTimeout(resolve,250));
+    }
+    assert.ok(opened,"Simulation did not complete its OPEN during the outage");
+    await page.getByRole("cell",{name:"Gate opened",exact:true}).waitFor();
+    const preferences=await context.newPage();
+    await preferences.goto(scenario.notification_origin);
+    await field(preferences,"Subject account").fill("reviewer");
+    await field(preferences,"Subject password").fill(scenario.phrase);
+    await button(preferences,"Sign in as subject").click();
+    await status(preferences,"Subject signed in");
+    const choice=button(preferences,"WhatsApp for access granted");
+    assert.equal(await choice.getAttribute("aria-pressed"),"true");
+    await choice.click();
+    const revision=await request(preferences,"/notifications/change",()=>button(preferences,"Confirm preference").click());
+    assert.deepEqual(revision,{revision:2});
+    await status(preferences,"Preference saved");
+    assert.equal(await choice.getAttribute("aria-pressed"),"false");
+    assert.equal(await button(preferences,"Email for access granted").getAttribute("aria-pressed"),"true");
+  }
   await subjectSignIn("Consent");
   await field(subject,"Consent action").selectOption("withdraw");
   await field(subject,"Consent ID").fill(String(consent.consent_id));
@@ -1490,19 +1528,21 @@ async function isolatedDemo() {
   await button(terminal,"Check access").click();
   await status(terminal,"Access decision: granted.");
 
-  await navigateReport("Manual gate console");
-  await request(page,"/admin/facilities/access-points/list",()=>button(page,"Load access points").click());
-  await field(page,"Access point").selectOption(String(scenario.point));
-  await field(page,"Operation").selectOption("CLOSE");
-  await field(page,"Reason").selectOption("SECURE_AREA");
-  await button(page,"Review command").click();
-  await button(page,"Confirm command").click();
-  await status(page,"Command recorded");
-  await new Promise(resolve=>setTimeout(resolve,700));
+  if (!outage) {
+    await navigateReport("Manual gate console");
+    await request(page,"/admin/facilities/access-points/list",()=>button(page,"Load access points").click());
+    await field(page,"Access point").selectOption(String(scenario.point));
+    await field(page,"Operation").selectOption("CLOSE");
+    await field(page,"Reason").selectOption("SECURE_AREA");
+    await button(page,"Review command").click();
+    await button(page,"Confirm command").click();
+    await status(page,"Command recorded");
+    await new Promise(resolve=>setTimeout(resolve,700));
+  }
   await navigateReport("Gate events");
   const events=await request(page,"/admin/gate-history/events/list",()=>button(page,"Load report").click());
   await page.getByRole("cell",{name:"Gate opened",exact:true}).waitFor();
-  await page.getByRole("cell",{name:"Obstacle detected",exact:true}).waitFor();
+  if (!outage) await page.getByRole("cell",{name:"Obstacle detected",exact:true}).waitFor();
   await navigateReport("Access decisions");
   const access=await request(page,"/admin/access-history/list",()=>button(page,"Load report").click());
   await page.getByRole("cell",{name:"Granted",exact:true}).first().waitFor();
@@ -1513,20 +1553,22 @@ async function isolatedDemo() {
   let notifications;
   for(let index=0;index<10;index++) {
     notifications=await request(page,"/admin/notifications/list",()=>button(page,"Search notifications").click());
-    if(notifications.items.filter(item=>["SENT","FAILED"].includes(item.status)).length===4) break;
+    if (outage ? notifications.items.filter(item=>["SENT","CANCELLED"].includes(item.status)).length===3
+               : notifications.items.filter(item=>["SENT","FAILED"].includes(item.status)).length===4) break;
     await new Promise(resolve=>setTimeout(resolve,400));
   }
   await page.getByRole("cell",{name:"Sent",exact:true}).first().waitFor();
   assert.equal(await page.getByText("reviewer@example.invalid",{exact:true}).count(),0);
-  console.log("80 history "+JSON.stringify({access:access.items.map(item=>[item.access_log_id,item.result,item.authentication_method]),
+  console.log(config.step+" history "+JSON.stringify({access:access.items.map(item=>[item.access_log_id,item.result,item.authentication_method]),
     commands:commands.items.map(item=>[item.gate_command_id,item.source,item.status]),
     events:events.items.map(item=>[item.gate_event_id,item.event_type,item.provenance]),
     notifications:notifications.items.map(item=>[item.notification_id,item.channel,item.status])}));
-  console.log("80 passed: Chrome MFA, People, grant, subject consent and capture, terminal and simulated outcomes, password fallback and history");
+  if (!outage) console.log("80 passed: Chrome MFA, People, grant, subject consent and capture, terminal and simulated outcomes, password fallback and history");
 }
 
 try {
-  if (config.step === 112) await notificationHistory();
+  if (config.step === 113) await isolatedDemo();
+  else if (config.step === 112) await notificationHistory();
   else if (config.step === 66) {
     await authentication();
     console.log("66 passed: Chrome HTTPS sign-in, MFA, CSRF, isolation, concurrent refresh, logout fencing and browser storage");

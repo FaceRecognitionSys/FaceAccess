@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 110 — Notification templates** (isolated approval). Steps 81–83 remain open. |
 | Overall completion | **106 of 180 steps (58.89%), 74 remaining** |
-| Next task | Step 113 — Notification testing. |
+| Next task | Step 114 — UI/UX design. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -471,7 +471,7 @@ Management approved isolated completion of Steps 106–110 at `cf08ce3`, `80c415
 |---|---|---|
 | 111 | **Background delivery and retries** | Verified for isolated use. Final approval pending. |
 | 112 | **Notification delivery history** | Verified for isolated use. Final approval pending. |
-| 113 | **Notification testing** | Consolidate requirement evidence and verify preference changes and independent delivery during outage recovery. |
+| 113 | **Notification testing** | Verified for isolated use. Final approval pending. |
 | 114 | **UI/UX design** | Unify responsive and accessible designs for existing workspaces and reconcile postponed Step 12 without a second completion. |
 | 115 | **Initialize React project** | Verify the existing React workspace, lockfile, build and four protected entries. |
 
