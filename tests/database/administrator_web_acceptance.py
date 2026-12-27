@@ -26,8 +26,6 @@ from activation_concurrency import SERVICE_LOGINS, connect, require
 from administrator_login_acceptance import audit_failure
 from biometric_management_smoke import queue, rows, subject_provider
 from device_management_smoke import device_call, queue_fixture
-from facial_recognition_smoke import camera_listener
-from facial_enrollment_smoke import start_enrollment, verify_template
 from gate_outcome_acceptance import harness_simulation
 from manual_gate_acceptance import ManualFixture
 from role_administration_acceptance import family, state_is
@@ -36,7 +34,6 @@ from user_management_smoke import UserChecks
 from backend.activation_crypto import VerificationUnavailable, create_password_hash, new_token
 from backend.administrator_web import create_administrator_web
 from backend.subject_web import create_subject_web
-from tests.vision.synthetic_faces import portrait
 
 
 FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
@@ -201,6 +198,21 @@ def run(port, admin, step):
         SERVICE_LOGINS[role] = "fa_step43_"+role
     if step == 68:
         gate_console(port,admin)
+        return
+    if step == 127:
+        with api_fixture(port,admin,facilities=True,devices=True,manual_gate=True,gate_history=True,
+                         history=True,statistics=True,login=False) as f:
+            fixture = provision_reports(f,port,admin)
+            ids = rows(f,"""INSERT INTO faceaccess.access_log(organization_id,user_id,user_anonymized_at,
+                access_point_id,request_id,occurred_at,location_time_zone,result,authentication_method,liveness_result,reason_code)
+                SELECT %s,CASE WHEN n<>51 THEN %s::bigint END,CASE WHEN n=51 THEN now() END,%s,gen_random_uuid(),
+                '2026-03-01 10:00Z'::timestamptz + CASE WHEN n=52 THEN interval '1 hour' ELSE interval '0' END,
+                'UTC','DENIED','PASSWORD','NOT_APPLICABLE','NO_EFFECTIVE_PERMISSION' FROM generate_series(1,52) n RETURNING access_log_id""",
+                f.org,f.subject.user_id,fixture.point)
+            browser(f,step,scenario={"ids":sorted((x["access_log_id"] for x in ids),reverse=True)[1:],
+                                     "point":fixture.point,"user":f.subject.user_id})
+            require(len(rows(f,"SELECT 1 FROM faceaccess.audit_log WHERE organization_id=%s AND action='admin_access_history_read' AND outcome='SUCCESS'",f.org))==4,"Read receipts")
+            print("127 passed: 51 tied decisions, anonymization, cursor binding, filters and four receipts")
         return
     require(step == 67,"Browser checkpoint is unavailable")
     with api_fixture(port,admin,facilities=True,devices=True,manual_gate=True,gate_history=True,
@@ -531,6 +543,7 @@ def roles(port, admin):
 
 
 def devices(port, admin):
+    from facial_recognition_smoke import camera_listener
     with api_fixture(port,admin,facilities=True,devices=True,login=False) as f:
         def site(org, active):
             location = rows(f,"""INSERT INTO faceaccess.location(organization_id,name,address,time_zone,is_active,updated_at)
@@ -610,6 +623,7 @@ def devices(port, admin):
 def browser_frame(reads, fail):
     with reads.get_lock():
         reads.value+=1
+    from tests.vision.synthetic_faces import portrait
     frame=portrait()
     if fail.is_set():
         frame[:]=0
@@ -617,6 +631,7 @@ def browser_frame(reads, fail):
 
 
 def biometrics(port, admin, step=74):
+    from facial_enrollment_smoke import start_enrollment, verify_template
     with api_fixture(port,admin,facilities=True,biometrics=True,login=False) as f:
         provide_test_operator(f)
         subjects = rows(f,"""INSERT INTO faceaccess.app_user(organization_id,role_id,first_name,last_name,username,updated_at)

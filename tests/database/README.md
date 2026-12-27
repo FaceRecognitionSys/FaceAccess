@@ -1385,3 +1385,7 @@ Build passed. Corrected harness sequencing to run 0033 before 0034. -ThroughMigr
 ### Step 126 — Permission management
 
 Build passed. Initial browser selector fixture timed out because 0010 requires manage_users for sign-in. Corrected to require 403 and no user request. Disposable PostgreSQL 17.12 through 0034 and -BrowserStep 126 passed (79.7 s). Zero requests to unauthorized selectors. Verified direct all-day grant edited to finite overnight, permanent daytime plan grant, XOR, partial/equal schedules, revision, suspension, revocations, filtered history, exact receipts and permission denial. Reused 50 for foreign zones, 91/97 for additive authorization and natural expiry, 93 for schedule boundaries.
+
+### Step 127 — Access history interface
+
+-BrowserStep 127 passed in 33.6 s with 51 tied decisions in database order, 50+1 paging, anonymized display, exact half-open window, combined filters, reset, empty result, changed cursor/tenant/filter denial and four receipts. Step 55 -HistoryAcceptance passed in 67.6 s including permissions, rollback and recovery. Reuse Step 120 for the four-field operator projection and 24 h limit. Corrected missing denial reason in fixture. After Windows paging exhaustion deferred vision imports to their fixtures and reran serially with one OpenBLAS thread. Wall interval includes the interruption between 19:23 and 19:35.

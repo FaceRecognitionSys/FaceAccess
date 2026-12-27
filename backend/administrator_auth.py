@@ -4,6 +4,10 @@ from threading import Lock
 from typing import Annotated
 from uuid import UUID
 
+import hmac
+import json
+import secrets
+
 import jwt
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi import Request, Response
@@ -268,6 +272,8 @@ def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
         async def role_assign(request: Request):
             return await dispatch(request, RoleAssignRequest, lambda r, d: role_action(r, d, "assign"))
 
+    cursor_key = secrets.token_bytes(32)
+
     def service_route(client, operation, request_model, response_model, status, *, max_body=8192):
         def action(request, data):
             headers = request.headers.getlist("authorization")
@@ -275,8 +281,18 @@ def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
             if binding is None:
                 return _denied()
             sid, actor, expires = binding
-            result = client.call(operation, org=data.organization, sid=sid, actor=actor, expires=expires,
-                                 **data.model_dump(mode="json", exclude={"organization"}))
+            fields = data.model_dump(mode="json", exclude={"organization"})
+            access_history = operation == "access" and client is history
+
+            def stamp(cursor):
+                scope = [data.organization, sid, actor, {k:v for k,v in fields.items() if k != "cursor"}, cursor]
+                return hmac.digest(cursor_key, json.dumps(scope,sort_keys=True).encode(), "sha256").hex()
+
+            if access_history and fields["cursor"]:
+                signature = fields["cursor"].pop("binding")
+                if not hmac.compare_digest(signature, stamp(fields["cursor"])):
+                    return _denied()
+            result = client.call(operation, org=data.organization, sid=sid, actor=actor, expires=expires, **fields)
             if result is None:
                 return _denied()
             if result == {"admitted": False}:
@@ -287,7 +303,10 @@ def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
                 return _denied(503)
             if status == 204:
                 return Response(status_code=204)
-            return JSONResponse(response.model_dump(mode="json"), status_code=status)
+            payload = response.model_dump(mode="json")
+            if access_history and payload["next_cursor"]:
+                payload["next_cursor"]["binding"] = stamp(payload["next_cursor"])
+            return JSONResponse(payload, status_code=status)
 
         async def endpoint(request: Request):
             return await dispatch(request, request_model, action, max_body=max_body, invalid_body=422)

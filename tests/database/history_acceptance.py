@@ -49,7 +49,10 @@ def route_contract(f, scope, point, cursor):
         RETURNING occurred_at,audit_log_id AS record_id""",
         foreign, uuid4(), Jsonb({"private": marker}), f.org, proof_id, Jsonb({"private": marker}))[0]
     foreign_cursor["occurred_at"] = foreign_cursor["occurred_at"].isoformat()
+    f.call(_AUDIT, 422, **scope, cursor=cursor)
     for path in (_ACCESS, _AUDIT):
+        if path == _AUDIT:
+            cursor = {k:v for k,v in cursor.items() if k != "binding"}
         f.call(path, 403, organization=foreign, **scope, cursor=cursor)
         f.call(path, 422, **scope, cursor={**cursor, "record_id": True})
         f.call(path, 422, **scope, cursor={**cursor, "occurred_at": scope["to_at"]})

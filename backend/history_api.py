@@ -73,6 +73,10 @@ class HistoryCursor(BaseModel):
     record_id: Identifier
 
 
+class AccessCursor(HistoryCursor):
+    binding: str = Field(pattern="^[0-9a-f]{64}$")
+
+
 class HistoryQuery(UserRequest):
     from_at: Revision
     to_at: Revision
@@ -88,6 +92,7 @@ class HistoryQuery(UserRequest):
 
 
 class AccessQuery(HistoryQuery):
+    cursor: AccessCursor | None = None
     user_id: Identifier | None = None
     access_point_id: Identifier | None = None
     result: AccessResult | None = None

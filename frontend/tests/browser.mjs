@@ -984,6 +984,35 @@ async function dashboard() {
   await shell(page);
   const auth={...headers,Authorization:"Bearer "+access};
   const scope={organization:config.organization,from_at:new Date(Date.now()-3600000).toISOString(),to_at:new Date().toISOString()};
+  if(config.step===127) {
+    page.setDefaultTimeout(8000);
+    await navigateReport("Access decisions");
+    const field=name=>page.getByLabel(name,{exact:true});
+    await field("From (inclusive)").fill("2026-03-01T10:00");
+    await field("To (exclusive)").fill("2026-03-01T11:00");
+    await field("Decision").selectOption("DENIED");
+    await field("Authentication method").selectOption("PASSWORD");
+    await field("Access point ID").fill(String(config.scenario.point));
+    const response=await loadReport();
+    const first=await response.json();
+    assert.equal(first.items.length,50);
+    await page.getByRole("cell",{name:"Anonymized"}).waitFor();
+    assert.equal(first.items[0].user_id,null);
+    const body={...response.request().postDataJSON(),cursor:first.next_cursor};
+    for(const patch of [{result:"GRANTED"},{organization:config.foreign},{cursor:{...body.cursor,record_id:1}}])
+      assert.equal(await api(page,"access-history/list",{...body,...patch},auth),403);
+    const reply=page.waitForResponse(r=>r.url()===endpoint("access-history/list"));
+    await page.getByRole("button",{name:"Next page"}).click();
+    const second=await (await reply).json();
+    assert.deepEqual([...first.items,...second.items].map(x=>x.access_log_id),config.scenario.ids);
+    assert.equal(second.next_cursor,null);
+    await field("User ID").fill(String(config.scenario.user));
+    assert.equal(await page.getByRole("table").count(),0);
+    assert.equal((await (await loadReport()).json()).items.length,50);
+    await field("Decision").selectOption("GRANTED");
+    assert.equal((await (await loadReport()).json()).items.length,0);
+    return;
+  }
   const menu=page.locator("#workspace-menu");
   if(config.scenario.no_audit) {
     assert.doesNotMatch(await menu.textContent(),/Administrative audit/);
@@ -2130,7 +2159,7 @@ try {
   else if (config.step === 66) {
     await authentication();
     console.log("66 passed: Chrome HTTPS sign-in, MFA, CSRF, isolation, concurrent refresh, logout fencing and browser storage");
-  } else if (config.step === 67) {
+  } else if ([67,127].includes(config.step)) {
     await dashboard();
     if (config.scenario.without_capability) console.log("67 passed: browser denies reports without view_access_logs");
   } else if (config.step === 68) await gateConsole();

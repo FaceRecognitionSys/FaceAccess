@@ -1570,3 +1570,7 @@ Management approved the separate 121 correction and joint 126–130 designs at 8
 ### Step 126 — Permission management
 
 Gated permission and subscription selectors independently. Without location authority keep permission history but suppress grant creation. Without plan authority keep direct grants. No backend privilege changes. Final management verification pending.
+
+### Step 127 — Access history interface
+
+Bound administrative access cursors to the authenticated tenant, session, actor, normalized filters and position with a per-application HMAC. The existing UI passes the complete cursor back. Restart requires a fresh first page. Operator projection and audit cursor remain separate. Final management verification pending.

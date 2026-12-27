@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 125 — Subscription management** (isolated approval). Steps 81–83 and 121 remain open. |
 | Overall completion | **120/180 (66.67%), 60 remaining** |
-| Next task | Step 127 — Access history interface. Separate Step 121 lifecycle fencing review pending. |
+| Next task | Step 128 — Statistics dashboard. Separate Step 121 lifecycle fencing review pending. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -672,3 +672,7 @@ Management approved the separate 121 correction and joint 126–130 designs at 8
 ### Step 126 — Permission management
 
 Gated permission and subscription selectors independently. Without location authority keep permission history but suppress grant creation. Without plan authority keep direct grants. No backend privilege changes. Final management verification pending.
+
+### Step 127 — Access history interface
+
+Bound administrative access cursors to the authenticated tenant, session, actor, normalized filters and position with a per-application HMAC. The existing UI passes the complete cursor back. Restart requires a fresh first page. Operator projection and audit cursor remain separate. Final management verification pending.
