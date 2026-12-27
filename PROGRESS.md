@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 115 — Initialize React project** (management-approved isolated completion). Steps 81–83 remain open. |
 | Overall progress | **111/180 steps completed (61.67%), 69 remaining** |
-| Next task | Step 120 — Receptionist dashboard. |
+| Next task | Joint final management verification of Steps 116–120. |
 | Steps 106–110 evidence | Isolated completion approved at `cf08ce3`, `80c4153`, `8491517`, `ac3cc66` and `6488075`. Final regression accepted at `4c1724b`. [Acceptance record](tests/database/README.md#steps-106110-notification-lifecycle-and-content-acceptance) |
 | Steps 101–105 evidence | Isolated completion approved at `bc1a192`, `600153c`, `d3f52f7`, `5c5bb3e` and `192b599`. Final regression accepted at `8b0358a`. [Acceptance record](tests/database/README.md#steps-101105-gate-access-control-and-notification-acceptance) |
 | Steps 99–100 evidence | Management approved isolated completion at `e059eda` and `4198fb3`, and accepted the final regression at `b97acef`. [Acceptance record](tests/database/README.md#steps-99100-manual-control-and-access-logging-acceptance) |
@@ -168,7 +168,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 120 — Receptionist dashboard.
+**Exact next task.** Joint final management verification of Steps 116–120.
 
 ## Change log
 
@@ -495,3 +495,5 @@ Step 117 — Connect frontend to backend. Mapped workspace operations and permis
 Step 118 — Login interface. Added a named sign-in form, linked TOTP help, accessible status and invalid organization feedback. Refresh now times out after eight seconds with generic feedback. TypeScript/Vite and -BrowserStep 66 passed in 44.4 s. Chrome checked keyboard order, accessibility tree, invalid IDs and codes, generic denial, real MFA login, concurrent rotation, logout fencing, revoked access, storage and cookie flags. Missing session and interrupted refresh each ended signed out after one request. Reused Step 44 expiry evidence. No human screen-reader assessment. Elapsed through evidence review 13:59:11–14:00:38 (87 seconds). Approval pending at 111/180.
 
 Step 119 — Administrator dashboard. Grouped the administration navigation, added a collapsible mobile menu and independently gated Administrative audit through the existing history API. Kept server checks authoritative. TypeScript/Vite build and disposable PostgreSQL 17.12 Chrome runs passed. -BrowserStep 67 (69.9 s) covered protected results, scoped filters, denied direct reads, stale MFA, independent audit/access visibility and failure feedback. -AccessControlAcceptance 114 (76.6 s) checked 22 views at each of 1440 and 390 px across four entries, no page overflow, heading focus, keyboard and sampled contrast 15.58, 6.60, 6.86. Step 69 covers uncertain writes. Updated 70–73 negative selectors for the combined run. Elapsed through evidence review 14:00:56–14:06:22 (326 seconds). Approval pending at 111/180.
+
+Step 120 — Receptionist dashboard. Verified the Receptionist/Operator boundary. Only view_access_logs is seeded, while migrations 0011–0012 and 0021 require live Administrator identity for reports. No operations are reachable under this role. Dashboard implementation and positive flows remain pending a management decision on operator authentication and read scope. No privilege changes. -BrowserStep 120 passed (55.1 s, Chrome and disposable PostgreSQL 17.12). Verified the exact role grant, authorized report reads before a synthetic role change, then 403 for stale-token local and foreign reports, statistics, People, roles, facilities, devices and manual OPEN. Fresh login denied with cleared credentials, no refresh cookie, no navigation or overflow at 390 and 1440 px, no additional session or command. Only the denial path was available. Elapsed through evidence review 14:06:44–14:08:56 (132 seconds). Approval pending at 111/180.

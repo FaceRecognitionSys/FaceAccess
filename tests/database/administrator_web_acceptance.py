@@ -69,7 +69,45 @@ def browser(f, step, *, clients=None, scenario=None, enable_console=False):
         require(result.returncode == 0,f"Browser acceptance failed at Step {step}")
 
 
+def receptionist_boundary(port, admin):
+    with api_fixture(port, admin, history=True, statistics=True, gate_history=True,
+                     facilities=True, devices=True, manual_gate=True) as f:
+        role = f.roles["Receptionist/Operator"]
+        require(rows(f, """SELECT capability_code FROM faceaccess.role_capability
+            WHERE organization_id=%s AND role_id=%s""", f.org, role) == [{"capability_code":"view_access_logs"}],
+            "Unexpected receptionist authority")
+        fixture = ManualFixture(f, port, admin)
+        now = datetime.now(timezone.utc)
+        window = dict(from_at=(now-timedelta(hours=1)).isoformat(), to_at=now.isoformat())
+        reports = ("access-history/list", "gate-history/commands/list", "gate-history/events/list")
+        for path in reports:
+            f.call(path, **window)
+        # Simulate losing the admin role on a disposable identity with valid factors and an existing JWT.
+        changed = rows(f, """UPDATE faceaccess.app_user SET role_id=%s
+            WHERE organization_id=%s AND user_id=%s RETURNING role_id""", role, f.org, f.subject.user_id)
+        require(changed == [{"role_id":role}], "Synthetic role change failed")
+        for path in (*reports, "audit-history/list"):
+            f.call(path, 403, **window)
+            f.call(path, 403, organization=f.foreign.organization_id, **window)
+        f.call("access-statistics/summary", 403, from_date="2026-01-01", to_date="2026-01-02")
+        f.call("users/list", 403)
+        f.call("roles/list", 403, after=0)
+        f.call("facilities/locations/list", 403)
+        f.call("devices/list", 403)
+        f.call("gate-commands/manual", 403, **fixture.request())
+        f.now[0] += 300
+        browser(f, 120)
+        require(rows(f, "SELECT count(*) AS n FROM faceaccess.auth_session WHERE organization_id=%s", f.org)
+                == [{"n":1}], "Unexpected session issuance")
+        require(not rows(f, "SELECT 1 FROM faceaccess.gate_command WHERE organization_id=%s", f.org),
+                "Unexpected command")
+        print("120 passed: seeded role, stale admin token, local and foreign denials, no new session or command", flush=True)
+
+
 def run(port, admin, step):
+    if step == 120:
+        receptionist_boundary(port, admin)
+        return
     if step == 115:
         from local_demo import application
         from local_demo_acceptance import verify_frontend_foundation

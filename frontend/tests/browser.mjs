@@ -37,6 +37,23 @@ async function shell(page) {
   await page.getByRole("heading",{name:"Administration",exact:true}).waitFor();
 }
 
+async function receptionistBoundary() {
+  await page.goto(config.origin);
+  const response=page.waitForResponse(item=>item.url()===endpoint("login"));
+  await signIn(page,config.organization);
+  assert.equal((await response).status(),403);
+  await page.getByRole("status").filter({hasText:"Sign-in was denied"}).waitFor();
+  assert.equal(await cookie(),undefined);
+  assert.equal(await page.getByLabel("Password").inputValue(),"");
+  assert.equal(await page.getByLabel("Authenticator code").inputValue(),"");
+  for(const width of [390,1440]) {
+    await page.setViewportSize({width,height:820});
+    assert.equal(await page.locator("#workspace-menu, .report").count(),0);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    await page.getByRole("form",{name:"Administrator sign-in"}).waitFor();
+  }
+}
+
 async function authentication() {
   await page.goto(config.origin);
   await page.keyboard.press("Tab");
@@ -1808,7 +1825,8 @@ async function isolatedDemo() {
 }
 
 try {
-  if (config.step === 115) await frontendFoundation();
+  if (config.step === 120) await receptionistBoundary();
+  else if (config.step === 115) await frontendFoundation();
   else if (config.step === 114) await frontendLayout();
   else if (config.step === 113) await isolatedDemo();
   else if (config.step === 112) await notificationHistory();

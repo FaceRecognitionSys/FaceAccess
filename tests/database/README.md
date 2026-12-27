@@ -1322,3 +1322,7 @@ TypeScript/Vite and -BrowserStep 66 passed in 44.4 s. Chrome checked keyboard or
 ### Step 119 — Administrator dashboard
 
 TypeScript/Vite build and disposable PostgreSQL 17.12 Chrome runs passed. -BrowserStep 67 (69.9 s) covered protected results, scoped filters, denied direct reads, stale MFA, independent audit/access visibility and failure feedback. -AccessControlAcceptance 114 (76.6 s) checked 22 views at each of 1440 and 390 px across four entries, no page overflow, heading focus, keyboard and sampled contrast 15.58, 6.60, 6.86. Step 69 covers uncertain writes. Updated 70–73 negative selectors for the combined run.
+
+### Step 120 — Receptionist dashboard
+
+-BrowserStep 120 passed (55.1 s, Chrome and disposable PostgreSQL 17.12). Verified the exact role grant, authorized report reads before a synthetic role change, then 403 for stale-token local and foreign reports, statistics, People, roles, facilities, devices and manual OPEN. Fresh login denied with cleared credentials, no refresh cookie, no navigation or overflow at 390 and 1440 px, no additional session or command. Only the denial path was available.

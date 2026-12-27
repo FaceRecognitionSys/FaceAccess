@@ -55,3 +55,18 @@ Keep errors generic and discard stale reads. A lost mutation response requires r
 Step 118 bounds refresh transport at eight seconds. A rejected or interrupted refresh clears local state and requests sign-in. Reuse the Step 66 browser profile for the keyboard, accessible name, field validation, storage, refresh and logout checks.
 
 The Step 119 shell reads the seeded system Administrator projection from roles/list and separately checks probe for audit visibility. This display hint assumes migration 0011's administrator-only sign-in. Missing role data limits navigation to People and independently confirmed audit access. Role-dependent creation and assignment require the role projection. Every read and write still requires live server authorization. Refresh navigation after capability changes by signing in again. Do not reuse this projection for another role.
+
+## Step 120 receptionist boundary
+
+The provisioned Receptionist/Operator has exactly `view_access_logs` (0007). Administrator sign-in binds an activated system Administrator with manage_users, valid credentials and MFA (0010–0011). Live administrative authorization rechecks that binding (0012). A capability alone cannot establish a session. The separate subject, preference and terminal identities cannot supply it.
+
+| Proposed operation | Existing /admin/ routes | Required authority | Receptionist result |
+|---|---|---|---|
+| Read authorization decisions or statistics | access-history/list, access-statistics/summary | view_access_logs + live administrative session and fresh MFA | Capability present, session unavailable |
+| Read simulated activity | gate-history/{commands,events}/list | Same session and view_access_logs | Same block |
+| Find a person | users/list, users/get | manage_users | Absent |
+| Read audit or delivery history | audit-history/list, notifications/list | view_audit_logs or view_notification_history respectively | Both absent |
+| Change users, roles, facilities, devices, entitlements or biometric records | Management routes in the Step 117 matrix | Corresponding management capabilities | All absent |
+| Operate the simulator | gate-commands/manual | manual_gate_control and enabled simulation | Absent |
+
+The protected screen remains pending. No role switch, client-assigned identity, hidden route or fallback to administrator credentials is permitted. A future management decision would need to define operator authentication and a narrowly scoped live read policy for any approved reports. Keep administrative privileges and tenant selection unchanged.
