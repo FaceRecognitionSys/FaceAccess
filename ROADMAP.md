@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 110 — Notification templates** (isolated approval). Steps 81–83 remain open. |
 | Overall completion | **106 of 180 steps (58.89%), 74 remaining** |
-| Next task | Joint management design approval for Steps 111–115. Start Step 111 — Background delivery and retries after approval. |
+| Next task | Step 112 — Notification delivery history. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -469,13 +469,13 @@ Management approved isolated completion of Steps 106–110 at `cf08ce3`, `80c415
 
 | Step | Original title | Proposed scope |
 |---|---|---|
-| 111 | **Background delivery and retries** | Verify worker crash recovery at both sides of handoff, lease fencing and safe reconciliation. |
+| 111 | **Background delivery and retries** | Verified for isolated use. Final approval pending. |
 | 112 | **Notification delivery history** | Extend existing protected browser/API evidence for combined filters, cursor boundaries, live authorization and redaction. |
 | 113 | **Notification testing** | Consolidate requirement evidence and verify preference changes and independent delivery during outage recovery. |
 | 114 | **UI/UX design** | Unify responsive and accessible designs for existing workspaces and reconcile postponed Step 12 without a second completion. |
 | 115 | **Initialize React project** | Verify the existing React workspace, lockfile, build and four protected entries. |
 
-Joint design approval is pending. Each step keeps a separate checkpoint, commit and test record. Preserve production and physical release gates. [Proposed designs](docs/DECISIONS.md#steps-111115-proposed-notification-verification-and-frontend-foundation-package)
+Management approved the designs at `20350bf` for isolated execution. Each step keeps a separate checkpoint, commit and test record. Preserve production and physical release gates. [Proposed designs](docs/DECISIONS.md#steps-111115-proposed-notification-verification-and-frontend-foundation-package)
 
 ## Production release gates
 

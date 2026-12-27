@@ -1003,6 +1003,11 @@ if __name__ == "__main__":
               "combined-103-105": ("103", "104", "105"),
               "combined-106-110": ("106", "107", "108", "109", "110")}
     for step in groups.get(selection, (selection,)):
+        if step == "111":
+            from notification_worker_acceptance import verify_worker_recovery
+
+            verify_worker_recovery(port, admin)
+            continue
         if step == "110":
             from notification_template_acceptance import verify_templates
 

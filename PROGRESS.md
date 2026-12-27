@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 110 — Notification templates** (isolated approval). Steps 81–83 remain open. |
 | Overall progress | **106/180 steps completed (58.89%), 74 remaining** |
-| Next task | Joint management design approval for Steps 111–115. Start Step 111 — Background delivery and retries after approval. |
+| Next task | Step 112 — Notification delivery history. |
 | Steps 106–110 evidence | Isolated completion approved at `cf08ce3`, `80c4153`, `8491517`, `ac3cc66` and `6488075`. Final regression accepted at `4c1724b`. [Acceptance record](tests/database/README.md#steps-106110-notification-lifecycle-and-content-acceptance) |
 | Steps 101–105 evidence | Isolated completion approved at `bc1a192`, `600153c`, `d3f52f7`, `5c5bb3e` and `192b599`. Final regression accepted at `8b0358a`. [Acceptance record](tests/database/README.md#steps-101105-gate-access-control-and-notification-acceptance) |
 | Steps 99–100 evidence | Management approved isolated completion at `e059eda` and `4198fb3`, and accepted the final regression at `b97acef`. [Acceptance record](tests/database/README.md#steps-99100-manual-control-and-access-logging-acceptance) |
@@ -168,7 +168,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Joint management design approval for Steps 111–115. Start Step 111 — Background delivery and retries after approval.
+**Exact next task.** Step 112 — Notification delivery history.
 
 ## Change log
 
@@ -469,3 +469,5 @@ Management approved isolated completion of Steps 106–110 at `cf08ce3`, `80c415
 Reviewed worker and history behavior, committed notification evidence, the existing React package and four protected entries, and the original roadmap. Proposed targeted new acceptance, a shared UI/UX design and a reproducible frontend checkpoint. Step 12 remains a postponed historical record and will not be counted again. Existing runtime evidence carries forward. [Proposed designs](docs/DECISIONS.md#steps-111115-proposed-notification-verification-and-frontend-foundation-package)
 
 Approval recording, design and documentation verification took 1 min 53 sec before publication. Checked approval ancestry, all five original titles, the postponed Step 12 record, progress arithmetic, documentation-only scope, evidence references and sensitive-data patterns. No runtime tests were rerun.
+
+Step 111 — Background delivery and retries. The focused migration 0032 run passed in 84.2 seconds. The test killed real notification pollers after durable claim and after provider acceptance. Observed the full 30-second lease boundary in the first case. The recovery poller sent once, rejected stale claims and delivered an independent tenant job during the lease wait. The second case used a controlled lease cutoff, classified the handoff as uncertain and reconciled one signed receipt with no resend. The actual worker respected both retry schedules and stopped at three attempts. Earlier attempts uncovered a Windows shared-event cleanup hang and a fixture retry observation race. Both disposable runs cleaned up. Final approval pending. Approved progress remains **106/180**. [Acceptance record](tests/database/README.md#steps-111115-notification-and-frontend-acceptance)
