@@ -38,7 +38,7 @@ from permission_management_api_smoke import _UNBOUNDED
 from recognition_consolidated import reference
 from recognition_pipeline_smoke import insert_template
 from subscription_management_api_acceptance import wait_for_clock
-from terminal_password_smoke import counts, enroll_terminal, post, start_terminal
+from terminal_password_smoke import counts, enroll_terminal, post, start_subjects, start_terminal
 from tests.vision.synthetic_faces import challenge_frames
 from user_management_api_smoke import api_fixture, tls_server
 
@@ -52,7 +52,7 @@ def fixture(port, admin, *, gate_history=False, history=False, simulated_command
     key = AESGCM.generate_key(bit_length=256)
     with api_fixture(port, admin, facilities=True, devices=True, permissions=True, subscriptions=True,
                      gate_history=gate_history, history=history) as f:
-        user, password, _ = enrollment(f, port)
+        user, password, (_, identity_password, _) = enrollment(f, port)
         uid = user["user_id"]
         site = change(f, "facilities/locations/create", 201, name="Synthetic acceptance",
                       address="Synthetic", time_zone="UTC")["location_id"]
@@ -80,7 +80,8 @@ def fixture(port, admin, *, gate_history=False, history=False, simulated_command
                                  entry=partial(observed_worker, simulated_commands=simulated_commands))
         decision = PrivateClient(worker)
         certs, origin, *_ = start_terminal(f, port, access_decision=decision, facial_recognition=pipeline)
-        yield SimpleNamespace(f=f, uid=uid, zone=zone, site=site, point=point, certs=certs, origin=origin,
+        yield SimpleNamespace(f=f, uid=uid, user=user, identity_password=identity_password,
+                              zone=zone, site=site, point=point, certs=certs, origin=origin,
                               password=password, consent=consent, consent_change=consent_change, pipeline=pipeline,
                               decision=decision, models=models, recognition_options=recognition_options,
                               terminal=enroll_terminal(f, certs, origin, point),
@@ -809,13 +810,76 @@ def verify_permission_expiration(s, port):
           flush=True)
 
 
+def browser_fallback_with_outage(s, result):
+    original = s.pipeline.recognize
+    calls = 0
+
+    def fail_second_recognition(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            return RecognitionResult("UNAVAILABLE")
+        return original(*args, **kwargs)
+
+    with patch.object(s.pipeline, "recognize", side_effect=fail_second_recognition):
+        terminal_browser(s, 98, phase="outage", expected=result)
+    require(calls == 2, "Browser did not explicitly initiate both recognition attempts")
+
+
+def verify_alternative_authentication(s, port):
+    initial = counts(s.f)
+    since = rows(s.f, "SELECT clock_timestamp() AS instant")[0]["instant"]
+    grant = direct(s)
+    browser_fallback_with_outage(s, "GRANTED")
+    revoke_permission(s, grant)
+    browser_fallback_with_outage(s, "DENIED")
+
+    grant = direct(s)
+    require(s.consent_change("withdraw", s.consent)["state"] == "CLOSED", "Consent did not withdraw")
+    terminal_browser(s, 98, phase="withdrawn", expected="GRANTED")
+    revoke_permission(s, grant)
+    terminal_browser(s, 98, phase="withdrawn", expected="DENIED")
+
+    # Keep authorization otherwise eligible so this checks credential revocation independently of grants.
+    direct(s)
+    control, subject_http, *_ = start_subjects(s.f, port, {"visitor-revoke": (s.user, s.identity_password)})
+    token = control.call("authenticate", account="visitor-revoke", password=s.identity_password)["token"]
+    intent = dict(token=token, action="revoke")
+    challenge = control.call("view", **intent)["challenge"]
+    evidence = control.call("confirm", **intent, challenge=challenge, confirmed=True)["evidence_id"]
+    value = proof(s)
+    request = uuid4()
+    subject_http("/subjects/terminal-password/revoke", dict(request_id=str(request), evidence_id=evidence), 204, token=token)
+    require(rows(s.f, """SELECT (metadata->>'expires_at')::timestamptz>clock_timestamp() AS fresh
+        FROM faceaccess.audit_log WHERE organization_id=%s AND action='term53_result' AND request_id=%s""",
+        s.f.org, value["attempt_id"]) == [{"fresh": True}], "The previous proof expired before revocation was tested")
+    authorize(s, value, 403)
+    terminal_browser(s, 98, phase="revoked")
+    require(rows(s.f, """SELECT 1 AS revoked FROM faceaccess.audit_log a JOIN faceaccess.user_credential c
+        ON c.organization_id=a.organization_id AND c.credential_id=a.target_id
+        WHERE a.organization_id=%s AND a.request_id=%s AND a.action='term53_revoked' AND a.outcome='SUCCESS'
+        AND c.user_id=%s AND c.revoked_at IS NOT NULL""", s.f.org, request, s.uid) == [{"revoked": 1}],
+        "Subject revocation lacked a protected credential receipt")
+    verify_decision_history(s, [
+        ("FACE", "GRANTED"), ("PASSWORD", "GRANTED"), ("PASSWORD", "GRANTED"),
+        ("FACE", "DENIED"), ("PASSWORD", "DENIED"), ("PASSWORD", "DENIED"),
+        ("PASSWORD", "GRANTED"), ("PASSWORD", "DENIED"),
+    ], since)
+    require(counts(s.f) == initial | {"access_decisions": initial["access_decisions"] + 8}
+            and rows(s.f, "SELECT count(*) AS n FROM faceaccess.gate_event WHERE organization_id=%s", s.f.org) == [{"n": 0}],
+            "Alternative authentication created unexpected decisions, sessions or simulator activity")
+    print("98 passed: explicit Chrome fallback, paired permissions, consent withdrawal, live proof revocation and history",
+          flush=True)
+
+
 if __name__ == "__main__":
     port, admin, selection = int(sys.argv[1]), sys.argv[2], sys.argv[3]
     cases = {"90": identity, "91": verify_permissions, "92": partial(verify_subscriptions, admin=admin),
              "93": verify_schedules, "94": verify_decision_engine, "95": verify_granted_workflow,
-             "96": verify_denied_workflow, "97": verify_permission_expiration}
-    groups = {"combined": ("90", "91", "92"), "combined-93-95": ("93", "94", "95")}
+             "96": verify_denied_workflow, "97": verify_permission_expiration, "98": verify_alternative_authentication}
+    groups = {"combined": ("90", "91", "92"), "combined-93-95": ("93", "94", "95"),
+              "combined-96-98": ("96", "97", "98")}
     for step in groups.get(selection, (selection,)):
-        with fixture(port, admin, gate_history=step in {"95", "97"}, history=step == "96",
+        with fixture(port, admin, gate_history=step in {"95", "97"}, history=step in {"96", "98"},
                      simulated_commands=step == "96") as scenario:
             cases[step](scenario, port)

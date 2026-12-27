@@ -1218,9 +1218,14 @@ async function terminalDecisionScenario(sequence) {
   const status = page.getByRole("status");
   const password = page.getByLabel("Access password", {exact:true});
   const expectedPaths = [];
-  for (const {method, code, message, result} of sequence) {
+  for (const {method, code, message, result, reset} of sequence) {
     const path = method === "face" ? "/terminal/face" : "/terminal/check";
     const button = page.getByRole("button", {name:method === "face" ? "Check synthetic face access" : "Check access", exact:true});
+    if (reset) {
+      assert.equal(await button.isDisabled(), true);
+      await page.getByRole("button", {name:"Start a new request", exact:true}).click();
+      assert.deepEqual(requests, expectedPaths);
+    }
     if (method === "password") {
       await page.getByLabel("Username", {exact:true}).fill("access-visitor");
       await password.fill(config.scenario.access_phrase);
@@ -1239,6 +1244,7 @@ async function terminalDecisionScenario(sequence) {
     assert.equal(await password.inputValue(), "");
   }
   assert.deepEqual(requests, expectedPaths);
+  assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
 }
 
 async function deniedWorkflow() {
@@ -1247,6 +1253,33 @@ async function deniedWorkflow() {
     {method:"face", code:200, result:"DENIED", message:"Access decision: denied. Try your access password."},
     {method:"password", code:403, message:"Authentication could not be verified."},
     {method:"face", code:503, message:"Face access is unavailable. The result is unknown. Check with an authorized operator."},
+  ]);
+}
+
+async function alternativeAuthentication() {
+  const {phase, expected} = config.scenario;
+  const rejected = {method:"password", code:403, message:"Authentication could not be verified."};
+  if (phase === "revoked") {
+    await terminalDecisionScenario([rejected]);
+    return;
+  }
+  const granted = expected === "GRANTED";
+  const passwordDecision = {method:"password", code:200, result:expected,
+    message:granted ? "Access decision: granted." : "Access decision: denied."};
+  if (phase === "withdrawn") {
+    await terminalDecisionScenario([
+      {method:"face", code:403, message:"Face access could not be verified. Try your access password."},
+      passwordDecision,
+    ]);
+    return;
+  }
+  assert.equal(phase, "outage");
+  await terminalDecisionScenario([
+    {method:"face", code:200, result:expected,
+      message:granted ? "Access decision: granted." : "Access decision: denied. Try your access password."},
+    passwordDecision,
+    {method:"face", code:503, message:"Face access is unavailable. The result is unknown. Check with an authorized operator."},
+    {...passwordDecision, reset:true},
   ]);
 }
 
@@ -1441,6 +1474,7 @@ try {
   else if (config.step === 78) await facialTerminal();
   else if (config.step === 80) await isolatedDemo();
   else if (config.step === 96) await deniedWorkflow();
+  else if (config.step === 98) await alternativeAuthentication();
   else throw new Error("Unknown checkpoint");
 } catch (error) {
   // Avoid test runner diagnostics that reproduce passwords, tokens or browser messages.
