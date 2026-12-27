@@ -1578,3 +1578,7 @@ Bound administrative access cursors to the authenticated tenant, session, actor,
 ### Step 128 — Statistics dashboard
 
 Added a responsive daily bar chart with explicit date, total, granted and denied labels above the retained table. Uses the existing protected Overview response and a common scale. Final management verification pending.
+
+### Step 129 — Notification preferences
+
+Verified independent subject preference changes and channel-specific contact replacement with the existing APIs. No delivery or privilege changes. Final management verification pending.

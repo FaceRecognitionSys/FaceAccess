@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 125 — Subscription management** (isolated approval). Steps 81–83 and 121 remain open. |
 | Overall completion | **120/180 (66.67%), 60 remaining** |
-| Next task | Step 129 — Notification preferences. Separate Step 121 lifecycle fencing review pending. |
+| Next task | Step 130 — Live access terminal. Separate Step 121 lifecycle fencing review pending. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -680,3 +680,7 @@ Bound administrative access cursors to the authenticated tenant, session, actor,
 ### Step 128 — Statistics dashboard
 
 Added a responsive daily bar chart with explicit date, total, granted and denied labels above the retained table. Uses the existing protected Overview response and a common scale. Final management verification pending.
+
+### Step 129 — Notification preferences
+
+Verified independent subject preference changes and channel-specific contact replacement with the existing APIs. No delivery or privilege changes. Final management verification pending.

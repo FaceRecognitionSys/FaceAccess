@@ -74,7 +74,7 @@ def post(origin, context, path, body, status, token=None, *, csrf=True):
         return json.load(response)
 
 
-def run(port, admin, *, browser, provide_operator, build, certificate_pin, lifecycle=False):
+def run(port, admin, *, browser, provide_operator, build, certificate_pin, lifecycle=False, checkpoint=75):
     for role in ("notify_preferences", "notify_verify", "notify_history"):
         SERVICE_LOGINS[role] = f"fa_step43_{role}"
     with api_fixture(port, admin, facilities=True, login=False) as f:
@@ -189,7 +189,7 @@ def run(port, admin, *, browser, provide_operator, build, certificate_pin, lifec
             update("EMAIL",4,True)
             require(rows(f,"SELECT count(*) AS n FROM faceaccess.notification WHERE organization_id=%s AND status='CANCELLED'",f.org)==[{"n":51}],
                     "Opt-out or re-opt-in left old jobs sendable")
-            browser(f,75,clients=f.clients|{"notification_history":history},scenario={
+            browser(f,checkpoint,clients=f.clients|{"notification_history":history},scenario={
                 "subject_origin":origin,"subject_pin":certificate_pin(cert),"phrase":phrase})
             # Verification must fail if the encrypted contact changes after challenge issuance.
             remaining=16-(time.monotonic()-issued_at)
@@ -201,5 +201,11 @@ def run(port, admin, *, browser, provide_operator, build, certificate_pin, lifec
             request("confirm",{"channel":"EMAIL","code":delivery["code"],"challenge_id":issue["challenge_id"]},403,bearer)
             require(not any(item["verified"] or item["enabled"] for item in request("read",{},200,bearer)["items"]
                             if item["channel"]=="EMAIL"),"Replaced destination retained eligibility")
+            if checkpoint==129:
+                current=request("read",{},200,bearer)["items"]
+                wa=next(x for x in current if x["event_type"]=="SUBSCRIPTION_EXPIRED" and x["channel"]=="WHATSAPP")
+                require(wa["verified"] and not wa["enabled"] and wa["revision"]==2,"Independent channel revision")
+                require(messages.empty(),"Unexpected challenge delivery")
+                print("129 passed: contact change reset email only and retained WhatsApp verification")
         print("75 passed: actual HTTPS subject authorization, channel choices, verified destinations, locked revisions, cancellation and rollback",
               flush=True)

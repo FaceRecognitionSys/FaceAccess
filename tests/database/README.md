@@ -1393,3 +1393,7 @@ Build passed. Initial browser selector fixture timed out because 0010 requires m
 ### Step 128 — Statistics dashboard
 
 Build and -BrowserStep 128 passed (42.9 s and expanded 64.6 s). Compared each label and table row with 31 daily values, grouped totals and Other when present. Mixed and empty periods, UTC and New York on the March DST date, 390/1440 px, 32-day denial, injected 403/503 clearing and recovery, zero unauthorized automatic requests and direct missing-capability denial. Reuse Step 56 for DST and breakdown edge cases.
+
+### Step 129 — Notification preferences
+
+-BrowserStep 129 passed in 52.0 s on the final chart build. Chrome compared neither, email, both, WhatsApp and neither after reload against both stored flags and revisions 0–2 for subscription expiry. All other event rows stayed unchanged. Verified no persistent browser state, pre-verification denial, wrong subject/channel, challenge replay, stale edits, simulated audit rollback, one concurrent revision winner, cancellation of 51 pending jobs, rejection after email replacement and preserved WhatsApp verification. Prior 106–107 and 113 evidence covers expiry, tenant isolation and handoff suppression. Synthetic inbox only.

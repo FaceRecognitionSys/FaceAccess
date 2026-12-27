@@ -176,9 +176,9 @@ def run(port, admin, step):
     if step in (74,123):
         biometrics(port,admin,step)
         return
-    if step == 75:
+    if step in (75,129):
         from notification_preferences_acceptance import run as notifications
-        notifications(port,admin,browser=browser,provide_operator=provide_test_operator,build=FRONTEND/"dist",
+        notifications(port,admin,checkpoint=step,browser=browser,provide_operator=provide_test_operator,build=FRONTEND/"dist",
                       certificate_pin=certificate_pin)
         return
     if step == 76:

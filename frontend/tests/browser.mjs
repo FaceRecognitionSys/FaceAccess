@@ -1812,10 +1812,37 @@ async function notifications() {
   await subject.getByLabel("Subject password").fill(config.scenario.phrase);
   await subject.getByRole("button",{name:"Sign in as subject"}).click();
   const option=subject.getByRole("button",{name:"WhatsApp for subscription expired",exact:true});
-  await option.click();
-  await subject.getByRole("button",{name:"Confirm preference"}).click();
-  await subject.getByRole("status").filter({hasText:"Preference saved"}).waitFor();
-  assert.equal(await option.getAttribute("aria-pressed"),"true");
+  const email=subject.getByRole("button",{name:"Email for subscription expired",exact:true});
+  async function toggle(target) {
+    await target.click();
+    const saved=subject.waitForResponse(r=>r.url().endsWith("/notifications/change"));
+    await subject.getByRole("button",{name:"Confirm preference"}).click();
+    assert.equal((await saved).status(),200);
+    await subject.getByRole("status").filter({hasText:"Preference saved"}).waitFor();
+  }
+  if(config.step===129) {
+    subject.setDefaultTimeout(8000);
+    let unchanged;
+    for(const [target,e,w] of [[null,0,0],[email,1,0],[option,1,1],[email,2,1],[option,2,2]]) {
+      if(target) await toggle(target);
+      const read=subject.waitForResponse(r=>r.url().endsWith("/notifications/read"));
+      await subject.getByRole("button",{name:"Reload preferences"}).click();
+      const {items}=await (await read).json();
+      for(const [button,channel,revision] of [[email,"EMAIL",e],[option,"WHATSAPP",w]]) {
+        const row=items.find(x=>x.channel===channel && x.event_type==="SUBSCRIPTION_EXPIRED");
+        assert.equal(row.revision,revision);
+        assert.equal(row.enabled,revision===1);
+        assert.equal(await button.getAttribute("aria-pressed"),String(row.enabled));
+      }
+      const others=items.filter(x=>x.event_type!=="SUBSCRIPTION_EXPIRED");
+      unchanged??=others;
+      assert.deepEqual(others,unchanged);
+    }
+    console.log("129 passed: all four preferences, revisions, opt-out and other events unchanged");
+  } else {
+    await toggle(option);
+    assert.equal(await option.getAttribute("aria-pressed"),"true");
+  }
   assert.deepEqual(await subject.evaluate(()=>[Object.keys(localStorage),Object.keys(sessionStorage),document.cookie]),[[],[],""]);
   await separate.close();
   console.log("75 passed: Chrome protected, redacted history and independent subject preference update");
@@ -2214,7 +2241,7 @@ try {
   else if (config.step === 72) await roles();
   else if (config.step === 73) await devices();
   else if ([74,123].includes(config.step)) await biometrics();
-  else if (config.step === 75) await notifications();
+  else if ([75,129].includes(config.step)) await notifications();
   else if (config.step === 77) await terminalPassword();
   else if (config.step === 78) await facialTerminal();
   else if (config.step === 80) await isolatedDemo();

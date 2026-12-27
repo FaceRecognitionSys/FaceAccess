@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 125 — Subscription management** (management-approved isolated completion). Steps 81–83 and 121 remain open. |
 | Overall progress | **120/180 (66.67%), 60 remaining** |
-| Next task | Step 129 — Notification preferences. Separate Step 121 lifecycle fencing review pending. |
+| Next task | Step 130 — Live access terminal. Separate Step 121 lifecycle fencing review pending. |
 | Isolated approval including regression `ae45fac` | Approved Step 120 correction `3e0b6cd`. Partial 121 `9ee73e7` remains uncounted. Approved 122 `2058d39`, 123 `9d8a552`, 124 `f7757c5` and 125 `b199847`. [Combined browser regression](tests/database/README.md#steps-120125--combined-browser-regression) |
 | Steps 116–120 evidence | Management approved isolated completion of 116 `dbd7490`, 117 `8e2df90`, 118 `8f39c49` and 119 `f5495b1` and regression `6934d96`. Only the Step 120 denial boundary was accepted at `f0ff47f`. [Combined verification](tests/database/README.md#steps-116120-combined-verification) |
 | Steps 106–110 evidence | Isolated completion approved at `cf08ce3`, `80c4153`, `8491517`, `ac3cc66` and `6488075`. Final regression accepted at `4c1724b`. [Acceptance record](tests/database/README.md#steps-106110-notification-lifecycle-and-content-acceptance) |
@@ -170,7 +170,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 129 — Notification preferences. Separate Step 121 lifecycle fencing review pending.
+**Exact next task.** Step 130 — Live access terminal. Separate Step 121 lifecycle fencing review pending.
 
 ## Change log
 
@@ -563,3 +563,7 @@ Bound administrative access cursors to the authenticated tenant, session, actor,
 ### Step 128 — Statistics dashboard
 
 Added a responsive daily bar chart with explicit date, total, granted and denied labels above the retained table. Uses the existing protected Overview response and a common scale. Final management verification pending. Build and -BrowserStep 128 passed (42.9 s and expanded 64.6 s). Compared each label and table row with 31 daily values, grouped totals and Other when present. Mixed and empty periods, UTC and New York on the March DST date, 390/1440 px, 32-day denial, injected 403/503 clearing and recovery, zero unauthorized automatic requests and direct missing-capability denial. Reuse Step 56 for DST and breakdown edge cases. Elapsed through review 19:36:55–19:40:02 local (187 s). Approved count remains 120/180.
+
+### Step 129 — Notification preferences
+
+Verified independent subject preference changes and channel-specific contact replacement with the existing APIs. No delivery or privilege changes. Final management verification pending. -BrowserStep 129 passed in 52.0 s on the final chart build. Chrome compared neither, email, both, WhatsApp and neither after reload against both stored flags and revisions 0–2 for subscription expiry. All other event rows stayed unchanged. Verified no persistent browser state, pre-verification denial, wrong subject/channel, challenge replay, stale edits, simulated audit rollback, one concurrent revision winner, cancellation of 51 pending jobs, rejection after email replacement and preserved WhatsApp verification. Prior 106–107 and 113 evidence covers expiry, tenant isolation and handoff suppression. Synthetic inbox only. Elapsed through review 19:40:11–19:41:59 local (108 s). Approved count remains 120/180.
