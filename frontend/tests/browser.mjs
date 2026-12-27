@@ -1164,6 +1164,88 @@ async function notificationHistory() {
   assert.equal(await page.getByText(/private-route-fixture|private-message-/).count(),0);
 }
 
+async function frontendLayout() {
+  await page.goto(config.origin);
+  await page.keyboard.press("Tab");
+  assert.equal(await page.evaluate(()=>document.activeElement.textContent),"Skip to content");
+  await signIn(page,config.organization);
+  await shell(page);
+  const views = {
+    Overview:"Authorization overview", People:"People", Roles:"Roles", Facilities:"Facilities",
+    Devices:"Devices", Entitlements:"Entitlements", Biometrics:"Biometrics", Notifications:"Notification history",
+    "Access decisions":"Access decisions", "Gate commands":"Gate commands", "Gate events":"Gate events",
+    "Manual gate console":"Manual gate console",
+  };
+  const labels = {Facilities:["Locations","Zones","Access points"],Entitlements:["Plans","Subscriptions","Zone permissions"]};
+  const other = [
+    [config.scenario.subject_origin,"Biometric consent and enrollment",["Consent","Synthetic capture","Access password"]],
+    [config.scenario.notification_origin,"Notification preferences",["Sign in as subject"]],
+    [config.scenario.terminal,"Access terminal",["Check access","Check synthetic face access"]],
+  ];
+  const samples = await page.evaluate(()=>{
+    const css = getComputedStyle(document.documentElement);
+    const luminance = color => {
+      const channels = color.match(/[0-9a-fA-F]{2}/g).map(hex=>parseInt(hex,16)/255);
+      assertChannels(channels);
+      const linear = channels.map(value=>value<=.04045 ? value/12.92 : ((value+.055)/1.055)**2.4);
+      return linear[0]*.2126+linear[1]*.7152+linear[2]*.0722;
+    };
+    const assertChannels = channels => {if (channels.length!==3) throw Error("Unexpected CSS palette");};
+    const ratio = (a,b) => {
+      const vals = [luminance(a),luminance(b)].sort((x,y)=>y-x);
+      return Math.round((vals[0]+.05)/(vals[1]+.05)*100)/100;
+    };
+    return [ratio(css.getPropertyValue("--ink"),"#ffffff"),ratio(css.getPropertyValue("--muted"),"#ffffff"),
+            ratio("#ffffff",css.getPropertyValue("--accent"))];
+  });
+  assert.ok(samples.every(value=>value>=4.5));
+  const evidence = {samples, viewports:[], viewHeadingFocus:false};
+  const nav = page.getByRole("navigation",{name:"Administration sections"});
+  const measure = async (view,label,record) => {
+    record.checked++;
+    const overflows=await view.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);
+    if (overflows) record.overflow.push(label);
+  };
+  for (const width of [1440,390]) {
+    const size = {width,height:900};
+    await page.setViewportSize(size);
+    const record = {width,checked:0,overflow:[]};
+    for (const [label,heading] of Object.entries(views)) {
+      const tab=nav.getByRole("button",{name:label,exact:true});
+      await tab.click();
+      await page.getByRole("heading",{name:heading,exact:true}).waitFor();
+      assert.equal(await tab.getAttribute("aria-current"),"page");
+      await measure(page,label,record);
+      for (const section of labels[label]??[]) {
+        await page.getByRole("button",{name:section,exact:true}).click();
+        await measure(page,section,record);
+      }
+    }
+    await page.getByText("Simulation only. Commands cannot move physical hardware.",{exact:true}).waitFor();
+    const overview=nav.getByRole("button",{name:"Overview",exact:true});
+    await overview.focus();
+    await page.keyboard.press("Tab");
+    const focused=await page.evaluate(()=>({label:document.activeElement.textContent,width:getComputedStyle(document.activeElement).outlineWidth}));
+    assert.equal(focused.label,"People");
+    assert.ok(parseFloat(focused.width)>=3);
+    await page.keyboard.press("Enter");
+    const people=page.getByRole("heading",{name:"People",exact:true});
+    await people.waitFor();
+    evidence.viewHeadingFocus=await people.evaluate(item=>item===document.activeElement);
+    for (const [origin,heading,controls] of other) {
+      const view=await context.newPage();
+      await view.setViewportSize(size);
+      await view.goto(origin);
+      await view.getByRole("heading",{name:heading,exact:true}).waitFor();
+      for (const control of controls) await view.getByRole("button",{name:control,exact:true}).waitFor();
+      await measure(view,heading,record);
+      await view.close();
+    }
+    evidence.viewports.push(record);
+  }
+  console.log("114 history "+JSON.stringify(evidence));
+}
+
 async function notifications() {
   await page.goto(config.origin);
   await signIn(page,config.organization);
@@ -1567,7 +1649,8 @@ async function isolatedDemo() {
 }
 
 try {
-  if (config.step === 113) await isolatedDemo();
+  if (config.step === 114) await frontendLayout();
+  else if (config.step === 113) await isolatedDemo();
   else if (config.step === 112) await notificationHistory();
   else if (config.step === 66) {
     await authentication();
