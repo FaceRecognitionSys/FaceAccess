@@ -1434,3 +1434,5 @@ Inspect existing receptionist role/capabilities and authorized API contracts. Pr
 Retain separate tested checkpoints and submit together for final verification.
 
 Step 116 — Frontend architecture The shell focuses destination headings. Shared inline confirmations restore the trigger on dismissal. See docs/InterfaceDesign.md for entry ownership. Final management verification pending.
+
+Step 117 — Connect frontend to backend Mapped workspace operations and permissions in frontend/README.md. Kept the four HTTPS boundaries and existing mutation guards. Final management verification pending.

@@ -31,3 +31,23 @@ The isolated password fallback uses the subject application with independently p
 An optional enrolled synthetic camera TLS context enables **Check synthetic face access** in the same terminal. The browser sends a single request ID and never opens a camera. The listener uses its verified peer and the existing supervised synthetic recognition pipeline. Password access stays available without consent. Cancellation interrupts the in-flight device connection, and an uncertain response requires operator reconciliation. [Step 78 evidence](../tests/database/README.md#step-78-facial-terminal-acceptance)
 
 Use the repository’s [isolated launcher and reviewer walkthrough](../README.md#run-the-isolated-fyp-application) to run the protected administrator, subject, terminal and notification interfaces together. The `-Verify` mode checks the integrated workflow in local Chromium and reconciles the protected reports with disposable PostgreSQL. [Step 80 evidence](../tests/database/README.md#step-80-integrated-isolated-demonstration)
+
+## Browser operations and authority (Step 117)
+
+The administration entry uses session.ts for same-origin HTTPS POST under `/admin/`, the application header and a session-bound organization. The gateway validates typed bodies, tokens and response models. Live workers check scope and fresh MFA where required. Navigation has no authority. Sign-in uses login, refresh and logout. The probe checks view_audit_logs. Steps 44–55 and 66–75 cover the underlying authorization and mutation contracts.
+
+| Workspace | Existing paths and operations | Required capability |
+|---|---|---|
+| People | users/{list,get,profile,suspend,reactivate,delete,contact/read,contact/write,create} | manage_users, plus manage_roles to create |
+| Roles and assignment | roles/list, roles/{user,create,update,delete,assign} | manage_roles, plus manage_users for all except list |
+| Facilities | facilities/{locations,zones,access-points}/{create,list,get,update,deactivate} | manage_locations |
+| Devices | devices/{register,list,get,update,authorize-enrollment,retire} | manage_devices |
+| Entitlements | access-plans/{create,list,get,update,retire}, subscriptions/{create,list,get,renew,suspend,revoke}, access-permissions/{create,list,get,update,suspend,revoke} | manage_access_plans, manage_subscriptions and manage_access_permissions respectively |
+| Biometrics | biometrics/{consents/list,templates/list,templates/remove} | manage_biometrics. Keep enrollment on the independent subject flow |
+| Overview and reports | access-statistics/summary, access-history/list, gate-history/{commands,events}/list | view_access_logs |
+| Audit and Notifications | audit-history/list (Step 119 UI), notifications/list | view_audit_logs and view_notification_history respectively |
+| Simulation | gate-commands/manual | manual_gate_control plus explicit server enablement. Status uses gate history |
+
+Selectors still require their own source permissions, including People, plan and facility lists. The subject origin uses independent per-flow authenticate, view and confirm operations for consent, enrollment and terminal-password. Evidence binds grant/renew/withdraw, template enrollment and password enrollment/revocation. Notification preferences use notifications/{authenticate,read,issue,confirm,change} with a separate session. Terminal check and face routes use the gateway's enrolled mutual TLS devices. No browser-selected tenant applies to these three origins.
+
+Keep errors generic and discard stale reads. A lost mutation response requires reconciliation before a new submission. The console's explicit reconcile uses the same request ID. Use Step 69 for contact privacy, denied and uncertain writes, Step 74 for biometric redaction, Step 77 for password handling and Step 115's extended browser check for session separation.

@@ -1310,3 +1310,7 @@ The consolidated package selector is `-AccessControlAcceptance combined-111-115`
 ### Step 116 — Frontend architecture
 
 TypeScript/Vite and -BrowserStep 69 passed (55.4 s, synthetic Chrome and disposable PostgreSQL 17.12 through 0032), including Cancel and Escape, People focus and protected mutations. An initial 102.0 s layout attempt timed out locating the demo reviewer. Moved dismissal checks to the editable People fixture. Repeat the affected layout check with Step 119.
+
+### Step 117 — Connect frontend to backend
+
+Extended -BrowserStep 115 passed in 81.9 s on disposable 17.12. Valid application headers isolated anonymous, foreign administrator and cross-service denials. Own, exchanged and tenant-injected subject and notification requests returned 200/403/422. Session storage stayed empty on both. Reused Step 116's People run for redaction and single submission after lost reply and prior Steps 74 and 77 for sensitive flows.

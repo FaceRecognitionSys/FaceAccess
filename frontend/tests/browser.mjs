@@ -129,15 +129,16 @@ async function frontendFoundation() {
   assert.equal(typeof access,"string");
   const authorized = {...headers,Authorization:`Bearer ${access}`};
   const foreignAdminStatus=await api(admin,"users/get",{organization:config.foreign,user_id:config.scenario.foreign_user},authorized);
-  console.log(`115 diagnostic foreign administrator request status=${foreignAdminStatus}`);
+  assert.equal(await api(admin,"users/list",{organization:config.organization,after:-1},authorized),422);
+  assert.equal(await api(admin,"users/list",{organization:config.organization},{"Content-Type":"application/json",Authorization:`Bearer ${access}`}),403);
   assert.equal(foreignAdminStatus,403);
 
   const subject = await context.newPage();
   await subject.goto(config.scenario.subject);
   const intent={action:"grant",consent_id:null,policy_version:"isolated-v1"};
   const deniedSubject=await subject.evaluate(async ({intent,access}) => {
-    const unauth=await fetch("/subject/consent/view",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(intent)});
-    const foreign=await fetch("/subject/consent/view",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${access}`},body:JSON.stringify(intent)});
+    const unauth=await fetch("/subject/consent/view",{method:"POST",headers:{"X-FaceAccess-Activation":"1","Content-Type":"application/json"},body:JSON.stringify(intent)});
+    const foreign=await fetch("/subject/consent/view",{method:"POST",headers:{"X-FaceAccess-Activation":"1","Content-Type":"application/json",Authorization:`Bearer ${access}`},body:JSON.stringify(intent)});
     return [unauth.status,foreign.status];
   },{intent,access});
   assert.deepEqual(deniedSubject,[403,403]);
@@ -145,18 +146,40 @@ async function frontendFoundation() {
   const notifications=await context.newPage();
   await notifications.goto(config.scenario.notifications);
   const deniedNotifications=await notifications.evaluate(async ({access}) => {
-    const unauth=await fetch("/notifications/read",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
-    const foreign=await fetch("/notifications/read",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${access}`},body:"{}"});
+    const unauth=await fetch("/notifications/read",{method:"POST",headers:{"X-FaceAccess-Activation":"1","Content-Type":"application/json"},body:"{}"});
+    const foreign=await fetch("/notifications/read",{method:"POST",headers:{"X-FaceAccess-Activation":"1","Content-Type":"application/json",Authorization:`Bearer ${access}`},body:"{}"});
     return [unauth.status,foreign.status];
   },{access});
   assert.deepEqual(deniedNotifications,[403,403]);
+  const authenticate = async (entry,path) => entry.evaluate(async ({path,password})=>{
+    const response=await fetch(path+"/authenticate",{method:"POST",credentials:"omit",
+      headers:{"X-FaceAccess-Activation":"1","Content-Type":"application/json"},
+      body:JSON.stringify({account:"reviewer",password})});
+    return (await response.json()).token;
+  },{path,password:config.scenario.phrase});
+  const consent=await authenticate(subject,"/subject/consent");
+  const preferences=await authenticate(notifications,"/notifications");
+  assert.ok(consent && preferences && consent!==preferences);
+  for(const [entry,path,body,own,other] of [
+    [subject,"/subject/consent/view",intent,consent,preferences],
+    [notifications,"/notifications/read",{},preferences,consent]
+  ]) {
+    const statuses=await entry.evaluate(async ({path,body,own,other,foreign})=>{
+      const post=async (token,fields)=>(await fetch(path,{method:"POST",credentials:"omit",
+        headers:{"X-FaceAccess-Activation":"1","Content-Type":"application/json",Authorization:"Bearer "+token},
+        body:JSON.stringify(fields)})).status;
+      return [await post(own,body),await post(other,body),await post(own,{...body,organization:foreign})];
+    },{path,body,own,other,foreign:config.foreign});
+    assert.deepEqual(statuses,[200,403,422]);
+    assert.deepEqual(await entry.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0]);
+  }
 
   const terminal=await context.newPage();
   await terminal.goto(config.scenario.terminal);
   const deniedTerminal=await terminal.evaluate(async ({access}) => {
     const body={request_id:crypto.randomUUID(),username:"unprovisioned-browser-user",password:"invalid synthetic value"};
-    const unauth=await fetch("/terminal/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-    const foreign=await fetch("/terminal/check",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${access}`},body:JSON.stringify(body)});
+    const unauth=await fetch("/terminal/check",{method:"POST",headers:{"X-FaceAccess-Activation":"1","Content-Type":"application/json"},body:JSON.stringify(body)});
+    const foreign=await fetch("/terminal/check",{method:"POST",headers:{"X-FaceAccess-Activation":"1","Content-Type":"application/json",Authorization:`Bearer ${access}`},body:JSON.stringify(body)});
     return [unauth.status,foreign.status];
   },{access});
   assert.deepEqual(deniedTerminal,[403,403]);

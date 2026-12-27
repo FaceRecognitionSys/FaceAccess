@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 115 — Initialize React project** (management-approved isolated completion). Steps 81–83 remain open. |
 | Overall progress | **111/180 steps completed (61.67%), 69 remaining** |
-| Next task | Step 117 — Connect frontend to backend. |
+| Next task | Step 118 — Login interface. |
 | Steps 106–110 evidence | Isolated completion approved at `cf08ce3`, `80c4153`, `8491517`, `ac3cc66` and `6488075`. Final regression accepted at `4c1724b`. [Acceptance record](tests/database/README.md#steps-106110-notification-lifecycle-and-content-acceptance) |
 | Steps 101–105 evidence | Isolated completion approved at `bc1a192`, `600153c`, `d3f52f7`, `5c5bb3e` and `192b599`. Final regression accepted at `8b0358a`. [Acceptance record](tests/database/README.md#steps-101105-gate-access-control-and-notification-acceptance) |
 | Steps 99–100 evidence | Management approved isolated completion at `e059eda` and `4198fb3`, and accepted the final regression at `b97acef`. [Acceptance record](tests/database/README.md#steps-99100-manual-control-and-access-logging-acceptance) |
@@ -168,7 +168,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 117 — Connect frontend to backend.
+**Exact next task.** Step 118 — Login interface.
 
 ## Change log
 
@@ -489,3 +489,5 @@ Prepared Steps 116–120 as a proposed design package for frontend architecture,
 Measured wall time from the fresh remote comparison at 12:20:21.553 to final combined test cleanup at 13:17:35.727 on 2026-12-27 was **57 minutes 14 seconds**. This includes checking and preserving the four local step commits, the two clean frontend installations/builds, Step 115 focused harness corrections, and the serial final regression. The initial PostgreSQL restricted-token failure was handled by running only the disposable harness with the necessary process permissions. Earlier focused iterations corrected the model environment and test selectors/fixture; no production application defect was found. Final documentation review and publication followed this measurement.
 
 Step 116 — Frontend architecture. The shell focuses destination headings. Shared inline confirmations restore the trigger on dismissal. See docs/InterfaceDesign.md for entry ownership. TypeScript/Vite and -BrowserStep 69 passed (55.4 s, synthetic Chrome and disposable PostgreSQL 17.12 through 0032), including Cancel and Escape, People focus and protected mutations. An initial 102.0 s layout attempt timed out locating the demo reviewer. Moved dismissal checks to the editable People fixture. Repeat the affected layout check with Step 119. Elapsed through evidence review 13:51:59–13:56:32 (273 seconds). Approval pending at 111/180.
+
+Step 117 — Connect frontend to backend. Mapped workspace operations and permissions in frontend/README.md. Kept the four HTTPS boundaries and existing mutation guards. Extended -BrowserStep 115 passed in 81.9 s on disposable 17.12. Valid application headers isolated anonymous, foreign administrator and cross-service denials. Own, exchanged and tenant-injected subject and notification requests returned 200/403/422. Session storage stayed empty on both. Reused Step 116's People run for redaction and single submission after lost reply and prior Steps 74 and 77 for sensitive flows. Elapsed through evidence review 13:56:52–13:58:50 (118 seconds). Approval pending at 111/180.

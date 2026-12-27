@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 115 — Initialize React project** (isolated approval). Steps 81–83 remain open. |
 | Overall completion | **111 of 180 steps (61.67%), 69 remaining** |
-| Next task | Step 117 — Connect frontend to backend. |
+| Next task | Step 118 — Login interface. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -482,6 +482,8 @@ Management approved the designs at `20350bf` for isolated execution. Each step k
 Management approved [these designs](docs/DECISIONS.md#steps-116120-proposed-frontend-package) at `7bb46c6`. Steps 111–115 and regression `a78d6e2` have final isolated approval. Keep the historical Step 12 record and physical blockers unchanged.
 
 Step 116 — Frontend architecture. The shell focuses destination headings. Shared inline confirmations restore the trigger on dismissal. See docs/InterfaceDesign.md for entry ownership.
+
+Step 117 — Connect frontend to backend. Mapped workspace operations and permissions in frontend/README.md. Kept the four HTTPS boundaries and existing mutation guards.
 
 ## Production release gates
 

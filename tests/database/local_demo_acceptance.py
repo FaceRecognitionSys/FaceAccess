@@ -48,9 +48,6 @@ def demo_browser(f, listeners, state, step):
     env = {key: value for key, value in os.environ.items() if not key.startswith("PG")}
     result = subprocess.run(["node", "tests/browser.mjs"], input=json.dumps(config), cwd=FRONTEND,
                             env=env, text=True, stdout=subprocess.PIPE, timeout=130)
-    for line in result.stdout.splitlines():
-        if line.startswith("115 diagnostic "):
-            print(line,flush=True)
     require(result.returncode == 0, "Integrated browser walkthrough failed")
     if step == 115:
         return None
