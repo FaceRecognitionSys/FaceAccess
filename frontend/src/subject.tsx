@@ -128,6 +128,8 @@ function Subject() {
         ...(intent.policy_version===null?{}:{policy_version:intent.policy_version})};
       const path=terminal?`/subjects/terminal-password/${intent.action}`:
         intent.action==="enroll"?"/biometrics/templates/enroll":`/biometrics/consents/${intent.action}`;
+      if(signal.aborted) return;
+      if(!terminal && intent.action==="enroll") setMessage("Processing synthetic capture…");
       const result=await post<Receipt>(path,password===undefined?body:{...body,password},signal,token);
       if(!signal.aborted) {
         setReceipt(result);

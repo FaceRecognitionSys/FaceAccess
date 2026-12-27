@@ -1344,3 +1344,7 @@ TypeScript/Vite and disposable PostgreSQL 17.12 through 0033 with -BrowserStep 1
 ### Step 122 — User management interface isolated verification
 
 -BrowserStep 122 passed (46.5 s). Extended Step 69 covered page reset, creation, search, editing, stale and foreign denials, role protection, channel encryption, suspension and inactive filter, reactivation, cancellation, confirmed soft deletion and absence from active results. Checked 390/1440 px, preserved history and exact receipts including one reconciled lost write. Without manage_roles, creation and assignment were hidden and direct requests returned 403 with no successful write receipt.
+
+### Step 123 — Facial registration interface isolated verification
+
+Build and -BrowserStep 123 passed (52.8 s) after correcting checkpoint wiring. Chrome verified explicit consent, replay/impersonation denial, status announcement, 390/1440 px DOM and storage checks, capture and provider failures, removal and replacement with a distinct ID. Five attempts, two encrypted templates, exact receipts, no retry after reply loss, zero remaining after withdrawal. Synthetic secrets absent from checked logs and receipts. Password and safety commands preserved. Reused Steps 58 and 98 for expiry, races and actual fallback. Windows reported connection-reset callbacks during browser closure. Assertions and cleanup passed.

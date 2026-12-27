@@ -1366,7 +1366,28 @@ async function biometrics() {
   assert.equal(await post("/biometrics/templates/enroll",firstProof,consentToken),403);
   const enrollmentToken=await subjectSignIn("enrollment");
   await review("enroll",consent);
+  if(config.step===123) {
+    await subject.evaluate(()=>{
+      const status=document.querySelector('[role="status"]');
+      new MutationObserver(()=>{if(status.textContent.includes("Processing synthetic capture")) window.captureStatus=true;})
+        .observe(status,{childList:true,characterData:true,subtree:true});
+    });
+  }
   const first=await apply("enroll",201,true);
+  if(config.step===123) {
+    assert.ok(await subject.evaluate(()=>window.captureStatus));
+    const privateValues=[...Object.values(config.scenario.accounts),access,consentToken,enrollmentToken,first.request.evidence_id];
+    for(const view of [subject,page]) {
+      for(const width of [390,1440]) {
+        await view.setViewportSize({width,height:900});
+        assert.ok(await view.evaluate(values=>{
+          const surface=JSON.stringify([document.body.innerHTML,localStorage,sessionStorage,location.href]);
+          return document.documentElement.scrollWidth<=innerWidth && !values.some(v=>surface.includes(v)) &&
+            !document.querySelector("video,canvas,img") && !/data:image|embedding_encrypted|evidence_id/.test(surface);
+        },privateValues));
+      }
+    }
+  }
   assert.equal(first.data.consent_id,consent);
   const allowed=["template_id","user_id","consent_id","model_name","model_version","embedding_dimension","revision","registered_at","updated_at","available"];
   compareKeys(first.data,allowed);
@@ -1392,6 +1413,7 @@ async function biometrics() {
   await review("enroll",current);
   await apply("enroll",422);
   await notice("No face");
+  if(config.step===123) assert.equal((await load()).length,0);
   await review("enroll",current);
   await apply("enroll",503);
   await notice("result is unknown");
@@ -1415,6 +1437,10 @@ async function biometrics() {
   await review("withdraw",current);
   const withdrawal=await apply("withdraw",200);
   assert.equal(withdrawal.data.state,"CLOSED");
+  if(config.step===123) {
+    await subject.getByText(/Password entry remains available/).first().waitFor();
+    assert.equal(await post("/biometrics/templates/enroll",first.request,enrollmentToken),403);
+  }
   assert.equal((await load()).length,0);
   assert.deepEqual(await subject.evaluate(()=>({local:{...localStorage},session:{...sessionStorage},cookies:document.cookie})),
     {local:{},session:{},cookies:""});
@@ -1973,7 +1999,7 @@ try {
   else if (config.step === 71) await entitlements();
   else if (config.step === 72) await roles();
   else if (config.step === 73) await devices();
-  else if (config.step === 74) await biometrics();
+  else if ([74,123].includes(config.step)) await biometrics();
   else if (config.step === 75) await notifications();
   else if (config.step === 77) await terminalPassword();
   else if (config.step === 78) await facialTerminal();

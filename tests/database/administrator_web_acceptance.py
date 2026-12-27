@@ -70,7 +70,7 @@ def browser(f, step, *, clients=None, scenario=None, enable_console=False):
             data.update(password=op.password, code=op.otp.generate_otp(counter))
         env = {key:value for key,value in os.environ.items() if key not in {"PGPASSFILE","PGPASSWORD"}}
         result = subprocess.run(["node","tests/browser.mjs"],input=json.dumps(data),text=True,env=env,
-                                cwd=FRONTEND,timeout=125 if step in (74,77) else 90)
+                                cwd=FRONTEND,timeout=125 if step in (74,77,123) else 90)
         require(result.returncode == 0,f"Browser acceptance failed at Step {step}")
 
 
@@ -172,8 +172,8 @@ def run(port, admin, step):
     if step == 73:
         devices(port,admin)
         return
-    if step == 74:
-        biometrics(port,admin)
+    if step in (74,123):
+        biometrics(port,admin,step)
         return
     if step == 75:
         from notification_preferences_acceptance import run as notifications
@@ -573,7 +573,7 @@ def browser_frame(reads, fail):
     return frame
 
 
-def biometrics(port, admin):
+def biometrics(port, admin, step=74):
     with api_fixture(port,admin,facilities=True,biometrics=True,login=False) as f:
         provide_test_operator(f)
         subjects = rows(f,"""INSERT INTO faceaccess.app_user(organization_id,role_id,first_name,last_name,username,updated_at)
@@ -649,7 +649,7 @@ def biometrics(port, admin):
                 consent_provider=resolver,consent_worker=Paced(consent_worker),enrollment_control=ControlScenarios(enrollment_control,True),
                 enrollment_worker=EnrollmentScenarios())
         with tls_server(app,f.root,export_cert=True) as (origin,certificate):
-            browser(f,74,clients=clients,scenario={"subject_origin":origin,"subject_pin":certificate_pin(certificate),
+            browser(f,step,clients=clients,scenario={"subject_origin":origin,"subject_pin":certificate_pin(certificate),
                 "accounts":phrases,"user":uid,"foreign_user":f.foreign.user_id})
         require(issued==["clean","capture","audit","lost","custody"] and len(persisted)==2 and reads.value==5,
                 "Unexpected enrollment proof, capture or persistence count")
@@ -661,6 +661,13 @@ def biometrics(port, admin):
             AND action IN ('bio58_template_enroll','bio52_template_remove','bio52_consent_grant','bio52_consent_renew','bio52_consent_withdraw') GROUP BY action""",f.org)
         require({item["action"]:item["n"] for item in actions}=={"bio58_template_enroll":2,"bio52_template_remove":1,
                 "bio52_consent_grant":1,"bio52_consent_renew":1,"bio52_consent_withdraw":1},"Unexpected protected biometric audit receipts")
+        if step==123:
+            require(persisted[0]!=persisted[1],"Replacement reused removed template")
+            log=(f.root/"postgres.log").read_text(encoding="utf-8",errors="replace")
+            metadata=json.dumps(rows(f,"SELECT metadata FROM faceaccess.audit_log WHERE organization_id=%s",f.org))
+            require(all(secret not in log+metadata for secret in (*phrases.values(),key.hex(),base64.b64encode(key).decode())),
+                    "Subject data exposure")
+            print("123 passed: distinct replacement, withdrawal cleanup and synthetic log checks",flush=True)
         print("74 passed: authenticated encrypted enrollment, rollback, exact receipts, withdrawal and password/safety preservation",flush=True)
 
 

@@ -57,7 +57,7 @@ param(
     [switch]$GateOutcomeOnly,
     [switch]$GateHistoryOnly,
     [ValidateSet('90','91','92','93','94','95','96','97','98','99','100','101','102','103','104','105','106','107','108','109','110','111','112','113','114','115','combined','combined-93-95','combined-96-98','combined-99-100','combined-101-105','combined-103-105','combined-106-110','combined-111-115')][string]$AccessControlAcceptance,
-    [ValidateSet(66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 115, 120, 121, 122)][int]$BrowserStep,
+    [ValidateSet(66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 115, 120, 121, 122, 123)][int]$BrowserStep,
     [switch]$BrowserRegressions,
     [switch]$LocalDemo,
     [switch]$DemoSmoke,
@@ -811,7 +811,7 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                                     New-ActivationTestLogins @{ notify_delivery = 'faceaccess_notify_delivery';
                                         notify_receipts = 'faceaccess_notify_receipts' }
                                 }
-                                if ($LocalDemo -or $BrowserStep -in 74,115 -or ($BrowserRegressions -and $BrowserStep -ge 74)) {
+                                if ($LocalDemo -or $BrowserStep -in 74,115,123 -or ($BrowserRegressions -and $BrowserStep -ge 74)) {
                                     New-ActivationTestLogins @{ face_enrollment_evidence = 'faceaccess_face_enrollment_evidence';
                                         face_enrollment = 'faceaccess_face_enrollment' }
                                 }

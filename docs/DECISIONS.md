@@ -1504,3 +1504,5 @@ Step 120 — Receptionist dashboard. Implemented the separate isolated /operator
 Step 121 — Organization and location management. Verified current organization context and location changes. Organization-wide configuration and lifecycle writes still lack approved API and grant coverage, so FR05 remains partially open. Final management verification pending.
 
 Step 122 — User management interface. Verified People through existing user and role APIs without widening permissions. Final management verification pending.
+
+Step 123 — Facial registration interface. Added accessible processing feedback after subject confirmation and an abort check before submission. Kept synthetic capture separate from administrator metadata and removal. Final management verification pending.
