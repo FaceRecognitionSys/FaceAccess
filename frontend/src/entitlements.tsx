@@ -86,7 +86,7 @@ function StateFilter({name,label,states}:{name:string;label:string;states:string
 
 const periodStates=["SCHEDULED","CURRENT","EXPIRED","SUSPENDED","REVOKED"];
 
-function EntitlementFilters({kind}:{kind:Kind}) {
+function EntitlementFilters({kind,canListPlans}:{kind:Kind;canListPlans:boolean}) {
   const [grantScope,setGrantScope]=useState("");
   if(kind==="access-plans") return <>
     <TextField name="prefix" label="Search plans" required={false}/>
@@ -94,7 +94,7 @@ function EntitlementFilters({kind}:{kind:Kind}) {
   </>;
   if(kind==="subscriptions") return <>
     <UserPicker label="Filter by user" name="user_id" required={false}/>
-    <PlanPicker label="Filter by plan" required={false}/>
+    {canListPlans && <PlanPicker label="Filter by plan" required={false}/>}
     <StateFilter name="derived_state" label="Subscription period" states={periodStates}/>
   </>;
   return <>
@@ -139,7 +139,7 @@ function EntitlementFacts({item}:{item:Entitlement}) {
   </>;
 }
 
-function EntitlementView({kind}:{kind:Kind}) {
+function EntitlementView({kind,canListPlans}:{kind:Kind;canListPlans:boolean}) {
   const spec=kinds[kind];
   const list=useAdminRead<Page<Entitlement>>();
   const detail=useAdminRead<Entitlement>();
@@ -224,9 +224,10 @@ function EntitlementView({kind}:{kind:Kind}) {
 
   return <>
     <form key={filterRevision} className="filters panel" onSubmit={search} onChange={()=>{dirty.current=true;list.clear();}}>
-      <EntitlementFilters kind={kind}/><button type="submit">Search</button>
+      <EntitlementFilters kind={kind} canListPlans={canListPlans}/><button type="submit">Search</button>
+      {kind==="subscriptions" && !canListPlans ? <p className="muted">Assignment requires access to plans.</p> :
       <button type="button" className="primary" disabled={busy} onClick={()=>{detail.clear();setError("");setRecord(undefined);setMode("create");}}>
-        {kind==="subscriptions" ? "Add subscription" : `Add ${spec.single}`}</button>
+        {kind==="subscriptions" ? "Add subscription" : `Add ${spec.single}`}</button>}
     </form>
     <QueryNotice message={list.message}/>
     {list.value && <EntitlementRows items={list.value.items} kind={kind} busy={busy} open={id=>void open(id)}/>}
@@ -278,6 +279,6 @@ export function Entitlements({capabilities}:{capabilities:ReadonlySet<string>}) 
       {available.map(key=><button key={key} type="button" aria-current={kind===key ? "page" : undefined}
         onClick={()=>setKind(key)}>{kinds[key].label}</button>)}
     </nav>
-    <EntitlementView key={kind} kind={kind}/>
+    <EntitlementView key={kind} kind={kind} canListPlans={capabilities.has("manage_access_plans")}/>
   </section>;
 }

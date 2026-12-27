@@ -163,8 +163,8 @@ def run(port, admin, step):
     if step in (70,124):
         facilities(port,admin,step)
         return
-    if step == 71:
-        entitlements(port,admin)
+    if step in (71,125):
+        entitlements(port,admin,step)
         return
     if step == 72:
         roles(port,admin)
@@ -388,7 +388,7 @@ def facilities(port, admin, step=70):
         browser(f,70,scenario={"without_capability":True})
 
 
-def entitlements(port, admin):
+def entitlements(port, admin, step=71):
     with api_fixture(port,admin,facilities=True,subscriptions=True,permissions=True,login=False) as f:
         checks=UserChecks(port,f.observer,(f.org,))
         f.observer.execute("""INSERT INTO faceaccess.access_plan(organization_id,name,updated_at)
@@ -415,6 +415,7 @@ def entitlements(port, admin):
                     'PASSWORD','NOT_APPLICABLE') RETURNING access_log_id""",f.org,user,point)["access_log_id"]
             return (point,device,log,None,None,None)
 
+        lost_renewals=[]
         class EntitlementScenarios:
             def __init__(self,service):
                 self.service=service
@@ -427,6 +428,9 @@ def entitlements(port, admin):
                     f.observer.execute("""UPDATE faceaccess.auth_session SET created_at=clock_timestamp()-interval '10 minutes',
                         mfa_verified_at=clock_timestamp()-interval '5 minutes' WHERE organization_id=%s AND session_id=%s""",(f.org,fields["sid"]))
                 result=self.service.call(operation,**fields)
+                if step==125 and operation=="term:renew" and result and not fields.get("close_open_term"):
+                    lost_renewals.append(result["user_access_plan_id"])
+                    raise VerificationUnavailable("Synthetic lost renewal reply")
                 if operation=="plan:update" and fields.get("name")=="Browser flexible reconciled" and result is not None:
                     lost.append(fields["request_id"])
                     raise VerificationUnavailable("Synthetic lost reply after commit")
@@ -440,8 +444,23 @@ def entitlements(port, admin):
 
         clients=f.clients|{name:EntitlementScenarios(f.clients[name]) for name in
                            ("subscription_management","permission_management","facility_management","user_management")}
-        browser(f,71,clients=clients,scenario={"user":users["entitlement-user"],"zone":zone,"foreign_user":f.foreign.user_id})
+        browser(f,step,clients=clients,scenario={"user":users["entitlement-user"],"zone":zone,"foreign_user":f.foreign.user_id})
         require(len(lost)==1,"Uncertain plan edit was repeated")
+        if step==125:
+            require(len(lost_renewals)==1,"Uncertain renewal repeated")
+            terms=rows(f,"""SELECT * FROM faceaccess.user_access_plan WHERE organization_id=%s
+                ORDER BY user_access_plan_id""",f.org)
+            require(len(terms)==4 and terms[1]["user_access_plan_id"]==lost_renewals[0]
+                    and terms[0]["end_at"]==terms[1]["start_at"] and terms[2]["end_at"]==terms[3]["start_at"]
+                    and [t["status"] for t in terms]==["REVOKED","REVOKED","ACTIVE","ACTIVE"],"Term history mismatch")
+            term=terms[2]
+            for instant,state in ((term["start_at"]-timedelta(microseconds=1),"SCHEDULED"),(term["start_at"],"CURRENT"),
+                                  (term["end_at"]-timedelta(microseconds=1),"CURRENT"),(term["end_at"],"EXPIRED")):
+                result=rows(f,"""SELECT derived_state,payload FROM faceaccess_auth_internal.entitlement_rows(
+                    %s,'user_access_plan',%s) WHERE id=%s""",f.org,instant,term["user_access_plan_id"])[0]
+                require(result["derived_state"]==state and result["payload"]["status"]=="ACTIVE"
+                        and datetime.fromisoformat(result["payload"]["updated_at"])==term["updated_at"],"Boundary mismatch")
+            print("125 passed: four exact term boundaries, unchanged revision and one renewal after lost reply",flush=True)
         require(commands and checks.command_status(commands["automatic"])=="CANCELLED" and all(
             checks.command_status(commands[label])=="PENDING" for label in ("manual","close","other")),"Grant change cancelled the wrong commands")
         successful=rows(f,"""SELECT action,count(*) AS n FROM faceaccess.audit_log WHERE organization_id=%s AND outcome='SUCCESS'
@@ -452,6 +471,11 @@ def entitlements(port, admin):
             "admin_entitlement_term_revoke":2,"admin_permission_create":2,"admin_permission_update":1,
             "admin_permission_suspend":1,"admin_permission_revoke":2},"Unexpected protected entitlement receipt counts")
         print("71 passed: exact entitlement audit receipts, one reconciled write and scoped automatic OPEN cancellation",flush=True)
+    if step==125:
+        for capability in ("manage_subscriptions","manage_access_plans"):
+            with api_fixture(port,admin,subscriptions=True,omit_capability=capability,login=False) as f:
+                browser(f,125,scenario={"missing":capability})
+        return
     with api_fixture(port,admin,facilities=True,subscriptions=True,permissions=True,omit_capability="manage_access_permissions",login=False) as f:
         browser(f,71,scenario={"without_capability":True})
 

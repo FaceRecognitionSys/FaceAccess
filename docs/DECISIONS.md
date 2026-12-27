@@ -1508,3 +1508,5 @@ Step 122 — User management interface. Verified People through existing user an
 Step 123 — Facial registration interface. Added accessible processing feedback after subject confirmation and an abort check before submission. Kept synthetic capture separate from administrator metadata and removal. Final management verification pending.
 
 Step 124 — Zone and access point management. Changing the parent filter clears the previously selected facility and its detail request. No changes to device or gate authorization. Final management verification pending.
+
+Step 125 — Subscription management. The subscription view now suppresses plan filtering and assignment when the plan selector is unauthorized. Existing terms and independently authorized operations remain available. Final management verification pending.

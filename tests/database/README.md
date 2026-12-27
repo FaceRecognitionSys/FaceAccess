@@ -1352,3 +1352,7 @@ Build and -BrowserStep 123 passed (52.8 s) after correcting checkpoint wiring. C
 ### Step 124 — Zone and access point management isolated verification
 
 Build and -BrowserStep 124 passed (37.1 s). Extended Step 70 with similar sibling hierarchies at 390/1440 px. Matched parent IDs and six create, four edit and three deactivate receipts. Verified filter reset, denied reparenting, foreign/inactive parent and stale writes, inherited inactivity after reload, active sibling and scoped simulated OPEN cancellation. Sibling OPEN, CLOSE, STOP, egress and access history preserved. Reuse Steps 48, 54 and 102 for unchanged entry denial and Steps 70/121 for missing capability and location paging.
+
+### Step 125 — Subscription management isolated verification
+
+-BrowserStep 125 passed in 53.3 s, then build and corrected run passed in 60.4 s on disposable 17.12. Verified zero unauthorized selector requests, direct 403s without plan or term authority, 390/1440 px, prices, overlap denial, exact adjacent renewal and explicit indefinite closure, suspension, revocation, stale revision and retirement. One lost renewal produced one successor and one reconciliation read path. Four retained terms and exact receipts. Verified database projection at start/end and one microsecond before each with unchanged stored status and revision. Reused Step 92 for decision races.

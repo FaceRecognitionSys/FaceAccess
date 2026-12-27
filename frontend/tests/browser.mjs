@@ -711,7 +711,23 @@ async function entitlements() {
   const access=(await (await login).json()).access_token;
   const authorized={...headers,Authorization:`Bearer ${access}`};
   await shell(page);
+  let planReads=0;
+  page.on("request",request=>{if(request.url()===endpoint("access-plans/list")) planReads++;});
   await navigateReport("Entitlements");
+  if(config.scenario.missing) {
+    const plans=config.scenario.missing==="manage_access_plans";
+    assert.equal(await button(plans?"Plans":"Subscriptions").count(),0);
+    await button(plans?"Subscriptions":"Plans").waitFor();
+    if(plans) {
+      await page.getByText("No matching subscriptions.",{exact:true}).waitFor();
+      assert.equal(await field("Filter by plan").count(),0);
+      assert.equal(await button("Add subscription").count(),0);
+      assert.equal(planReads,0);
+    }
+    assert.equal(await api(page,plans?"access-plans/list":"subscriptions/list",{organization:config.organization},authorized),403);
+    console.log("125 passed: independent denial without "+config.scenario.missing);
+    return;
+  }
   if(config.scenario.without_capability) {
     assert.equal(await button("Zone permissions").count(),0);
     assert.equal(await api(page,"access-permissions/list",{organization:config.organization,after:0},authorized),403);
@@ -774,11 +790,32 @@ async function entitlements() {
   await button("Search").click();
   await button(`View Subscription #${term.user_access_plan_id}`).click();
   await button("Renew subscription").click();
-  const next=await submit("Confirm renewal","subscriptions/renew",201);
+  let next;
+  if(config.step===125) {
+    let renewals=0;
+    page.on("request",req=>{if(req.url()===endpoint("subscriptions/renew")) renewals++;});
+    await submit("Confirm renewal","subscriptions/renew",503);
+    await notice("result is unknown");
+    assert.ok(await button("Confirm renewal").isDisabled());
+    const list=await submit("Reload affected entitlements","subscriptions/list");
+    assert.equal(list.items.length,2);
+    next=list.items.find(item=>item.user_access_plan_id!==term.user_access_plan_id);
+    assert.equal(renewals,1);
+    await button(`View Subscription #${next.user_access_plan_id}`).click();
+    await page.setViewportSize({width:1440,height:900});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.getByText("Stored status: Active · Period: Scheduled",{exact:true}).waitFor();
+  } else next=await submit("Confirm renewal","subscriptions/renew",201);
   assert.equal(next.start_at,term.end_at);
   assert.equal(next.derived_state,"SCHEDULED");
   await heading(`Subscription #${next.user_access_plan_id}`);
-  await confirm("Suspend subscription","subscriptions/suspend");
+  const suspended=await confirm("Suspend subscription","subscriptions/suspend");
+  if(config.step===125) {
+    assert.equal(suspended.derived_state,"SUSPENDED");
+    await page.getByText("Stored status: Suspended · Period: Suspended",{exact:true}).waitFor();
+    assert.equal(await api(page,"subscriptions/revoke",{...scope,user_access_plan_id:next.user_access_plan_id,
+      request_id:crypto.randomUUID(),expected_updated_at:next.updated_at},authorized),403);
+  }
   await section("Plans");
   await planSearch("Browser fixed");
   await button("View Browser fixed plan").click();
@@ -786,7 +823,11 @@ async function entitlements() {
   await notice("Request denied");
   await section("Subscriptions");
   await button(`View Subscription #${next.user_access_plan_id}`).click();
-  await confirm("Revoke subscription","subscriptions/revoke");
+  const revoked=await confirm("Revoke subscription","subscriptions/revoke");
+  if(config.step===125) {
+    assert.equal(revoked.derived_state,"REVOKED");
+    await page.getByText("Stored status: Revoked · Period: Revoked",{exact:true}).waitFor();
+  }
   await button(`View Subscription #${term.user_access_plan_id}`).click();
   await confirm("Revoke subscription","subscriptions/revoke");
   await chooseTerm(flexible.plan_id,"Browser flexible");
@@ -2036,7 +2077,7 @@ try {
   } else if (config.step === 68) await gateConsole();
   else if ([69,122].includes(config.step)) await people();
   else if ([70,121,124].includes(config.step)) await facilities();
-  else if (config.step === 71) await entitlements();
+  else if ([71,125].includes(config.step)) await entitlements();
   else if (config.step === 72) await roles();
   else if (config.step === 73) await devices();
   else if ([74,123].includes(config.step)) await biometrics();
