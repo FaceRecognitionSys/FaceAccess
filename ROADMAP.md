@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 119 — Administrator dashboard** (isolated approval). Steps 81–83 and 120 remain open. |
 | Overall completion | **115/180 (63.89%), 65 remaining** |
-| Next task | Step 121 — Organization and location management. |
+| Next task | Step 122 — User management interface. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -512,6 +512,8 @@ Original titles preserved. [Designs and acceptance criteria](docs/DECISIONS.md#s
 Retain separate checkpoints, focused test evidence, corrections, documentation, commits and pushes. Review shared regressions once and submit the package for final verification. Count only after final management approval.
 
 Step 120 — Receptionist dashboard. Implemented the separate isolated /operator flow with password and TOTP workers, distinct five-minute session and JWT, no refresh, live revalidation and four-field decision history. Only the disposable synthetic composition enables it. All six designs received management authorization at 8be0749. Production provisioning and recovery remain open. Final verification pending.
+
+Step 121 — Organization and location management. Verified current organization context and location changes. Organization-wide configuration and lifecycle writes still lack approved API and grant coverage, so FR05 remains partially open. Final verification pending.
 
 ## Production release gates
 

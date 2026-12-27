@@ -453,6 +453,65 @@ async function facilities() {
     return;
   }
   await navigateReport("Facilities");
+  if(config.step===121) {
+    const [first,second]=config.scenario.sites;
+    const visible=async (site,address)=>{
+      await page.getByText("Organization "+site.organization_id,{exact:true}).waitFor();
+      await search("locations","Shared site");
+      await button("View Shared site").click();
+      await page.getByRole("heading",{name:"Shared site",exact:true}).waitFor();
+      assert.equal(await field("Address").inputValue(),address);
+      assert.equal(await page.getByRole("row").count(),2);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    };
+    await visible(first,"First street");
+    await button("Add location").click();
+    await field("Name").fill("New site");
+    await field("Address").fill("Synthetic Street");
+    await field("IANA time zone").fill("UTC");
+    const site=await submit("Create","locations/create",201);
+    await page.getByRole("heading",{name:"New site",exact:true}).waitFor();
+    await field("Name").fill("Edited site");
+    const edited=await submit("Save changes","locations/update");
+    await page.getByRole("heading",{name:"Edited site",exact:true}).waitFor();
+    assert.equal(site.location_id,edited.location_id);
+    const update={organization:config.organization,request_id:crypto.randomUUID(),location_id:second.location_id,
+      expected_updated_at:edited.updated_at,name:"Denied",address:"Synthetic",time_zone:"UTC"};
+    assert.equal(await api(page,"facilities/locations/update",update,authorized),403);
+    await button("Deactivate location").click();
+    assert.equal((await submit("Confirm deactivate location","locations/deactivate")).is_active,false);
+    await notice("Saved.");
+    // Delay consumption after a real pinned HTTPS response, without forwarding credentials.
+    await page.evaluate(()=>{
+      const original=Response.prototype.json;
+      const hold=new Promise(resolve=>{window.releaseLocations=resolve;});
+      Response.prototype.json=async function(){
+        const data=await original.call(this);
+        if(this.url.endsWith("/facilities/locations/list") && data.items?.[0]?.name==="Edited site") {
+          Response.prototype.json=original;
+          window.heldSite=data.items[0].location_id;
+          await hold;
+        }
+        return data;
+      };
+    });
+    await search("locations","Edited site");
+    await page.waitForFunction(id=>window.heldSite===id,site.location_id);
+    await button("Sign out").click();
+    await notice("Signed out.");
+    await page.setViewportSize({width:1440,height:900});
+    await signIn(page,config.foreign,{code:config.second_code});
+    await shell(page);
+    await navigateReport("Facilities");
+    await visible(second,"Second street");
+    await page.evaluate(()=>window.releaseLocations());
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    assert.equal(await page.getByText("Edited site",{exact:true}).count(),0);
+    assert.equal(await field("Address").inputValue(),"Second street");
+    await search("locations","disable-test");
+    await notice("Request denied");
+    return;
+  }
   await search("locations","Browser page");
   await button("Next page").click();
   await cell("Browser page 51");
@@ -1884,7 +1943,7 @@ try {
     if (config.scenario.without_capability) console.log("67 passed: browser denies reports without view_access_logs");
   } else if (config.step === 68) await gateConsole();
   else if (config.step === 69) await people();
-  else if (config.step === 70) await facilities();
+  else if ([70,121].includes(config.step)) await facilities();
   else if (config.step === 71) await entitlements();
   else if (config.step === 72) await roles();
   else if (config.step === 73) await devices();

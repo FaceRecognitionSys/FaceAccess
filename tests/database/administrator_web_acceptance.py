@@ -63,6 +63,8 @@ def browser(f, step, *, clients=None, scenario=None, enable_console=False):
         invalid_code = next(f"{value:06d}" for value in range(10) if f"{value:06d}" not in codes)
         data = dict(origin=origin, organization=f.org, foreign=f.foreign.organization_id, password=f.phrase,
                     code=f.otp.generate_otp(counter), invalid_code=invalid_code, step=step, scenario=scenario or {}, certificate_pin=pin)
+        if step == 121:
+            data.update(second_code=f.second_otp.generate_otp(counter))
         if step == 120 and scenario:
             op = f.operators[0]
             data.update(password=op.password, code=op.otp.generate_otp(counter))
@@ -110,7 +112,31 @@ def receptionist_boundary(port, admin):
         print("120 passed: seeded role, stale admin token, local and foreign denials, no new session or command", flush=True)
 
 
+def organization_context(port, admin):
+    with api_fixture(port,admin,facilities=True,login=False,second_login=True) as f:
+        sites = rows(f,"""INSERT INTO faceaccess.location(organization_id,name,address,time_zone,updated_at)
+            VALUES (%s,'Shared site','First street','UTC',now()),(%s,'Shared site','Second street','Asia/Beirut',now())
+            RETURNING organization_id,location_id""",f.org,f.foreign.organization_id)
+        class Locations:
+            def call(self, operation, **fields):
+                f.now[0] += 30
+                if fields.get("prefix")=="disable-test":
+                    f.observer.execute("UPDATE faceaccess.organization SET is_active=false WHERE organization_id=%s",
+                                       (f.foreign.organization_id,))
+                return f.clients["facility_management"].call(operation,**fields)
+        browser(f,121,clients=f.clients | {"facility_management":Locations()},scenario={"sites":sites})
+        require(rows(f,"""SELECT action FROM faceaccess.audit_log WHERE organization_id=%s
+            AND starts_with(action,'admin_facility_') AND outcome='SUCCESS' ORDER BY audit_log_id""",f.org)
+            ==[{"action":"admin_facility_"+op} for op in ("create","update","deactivate")],"Location receipts")
+        require(rows(f,"SELECT name,address FROM faceaccess.location WHERE organization_id=%s",f.foreign.organization_id)
+                ==[{"name":"Shared site","address":"Second street"}],"Foreign location changed")
+        print("121 passed: tenant switch, late result, receipts, inactive tenant and protected locations",flush=True)
+
+
 def run(port, admin, step):
+    if step == 121:
+        organization_context(port,admin)
+        return
     if step == 120:
         receptionist_boundary(port, admin)
         return

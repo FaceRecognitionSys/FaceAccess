@@ -33,7 +33,7 @@ from role_administration_smoke import permission_denied
 @contextmanager
 def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissions=False, devices=False,
                 biometrics=False, history=False, statistics=False, manual_gate=False, gate_history=False, omit_capability=None,
-                login=True, realtime=False, operator=False):
+                login=True, realtime=False, operator=False, second_login=False):
     verify_target_environment(port)
     require(admin.startswith("fa_test_"), "Unexpected disposable login")
     SERVICE_LOGINS.update({role: f"fa_step43_{role}" for role in ("login_password", "login_mfa", "login_session", "role_admin", "user_admin")})
@@ -48,6 +48,7 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissio
         org = subject.organization_id
         mfa_keys, _ = stack.enter_context(custody(AESGCM.generate_key(bit_length=256)))
         otp = activate(port, subject, phrase, RemoteCustody(PrivateClient(mfa_keys)))
+        second_otp = activate(port, foreign, phrase, RemoteCustody(PrivateClient(mfa_keys))) if second_login else None
         roles = {row["name"]: row["role_id"] for row in observer.execute(
             "SELECT name,role_id FROM faceaccess.role WHERE organization_id=%s", (org,))}
 
@@ -149,7 +150,7 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissio
             return result
 
         yield SimpleNamespace(
-            operators=operators, observer=observer, stack=stack, root=root, directory=target["data"], org=org, subject=subject, foreign=foreign,
+            second_otp=second_otp, operators=operators, observer=observer, stack=stack, root=root, directory=target["data"], org=org, subject=subject, foreign=foreign,
             roles=roles, phc=phc, phrase=phrase, key=key, key_ref=key_ref, key_process=key_process, worker=worker,
             clients=clients, origin=origin, context=context, request=request, call=call, token=token, refresh=refresh, otp=otp,
             limiter=limiter, now=now, manual_gate_channel=manual_channel, gate_history_channel=gate_history_channel,

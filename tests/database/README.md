@@ -1336,3 +1336,7 @@ The receptionist test uses a disposable role change on an activated fixture. It 
 ### Step 120 — Receptionist dashboard isolated verification
 
 TypeScript/Vite and disposable PostgreSQL 17.12 through 0033 with -BrowserStep 120 passed (43.1 s final expanded run). Verified execute grants, restricted reads, admin denial, role lookalike, purpose and tenant isolation, MFA replay, 50+1 paging and cursor scope, 390/1440 px, logout, observed lock waits across reassignment and expiry, completed read then revocation, grant restoration, credential revocation, outage and rollback. No refresh, new gate command or admin identity. Earlier runs corrected a fixture timestamp, replay ordering, validator execution grant and catalog query. Migration rerun preserved history. Setup and subject control are synthetic only.
+
+### Step 121 — Organization and location management isolated verification
+
+-BrowserStep 121 passed in 37.6 s. Switched two activated synthetic tenants with identically named sites in Chrome at 390/1440 px. The old HTTPS response released after sign-in did not overwrite the second site. Foreign update denied, one create/update/deactivate receipt each, inactive tenant denied. Step 70 covers invalid and schedule-blocked zones, paging, missing capability and preserved history. Replaced a failed test-client certificate request with delayed browser response consumption and redacted the disposable error log.
