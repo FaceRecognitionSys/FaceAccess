@@ -37,7 +37,53 @@ async function shell(page) {
   await page.getByRole("heading",{name:"Administration",exact:true}).waitFor();
 }
 
+async function operatorHistory() {
+  let adminCalls=0;
+  page.on("request",request=>{if(request.url().startsWith(endpoint(""))) adminCalls++;});
+  await page.goto(config.origin+"/operator");
+  await page.getByLabel("Organization ID").fill(String(config.organization));
+  await page.getByLabel("Username").fill("desk0");
+  await page.getByLabel("Password").fill(config.password);
+  await page.getByLabel("Authenticator code").fill(config.code);
+  await page.getByRole("button",{name:"Sign in",exact:true}).click();
+  const heading=page.getByRole("heading",{name:/Reception ·/});
+  await heading.waitFor({timeout:8000});
+  assert.ok(await heading.evaluate(h=>h===document.activeElement));
+  const load=async label=>{
+    const reply=page.waitForResponse(r=>r.url().endsWith("/operator/access-history/list"));
+    await page.getByRole("button",{name:label,exact:true}).click();
+    const response=await reply;
+    assert.equal(response.status(),200);
+    const data=await response.json();
+    for(const item of data.items) {
+      assert.deepEqual(Object.keys(item).sort(),["access_point_id","authentication_method","occurred_at","result"]);
+      assert.equal(item.access_point_id,config.scenario.point);
+    }
+    return data.items.length;
+  };
+  await page.route("**/operator/access-history/list",route=>route.abort(),{times:1});
+  await page.getByRole("button",{name:"Load report"}).click();
+  await page.getByText("Report unavailable.").waitFor();
+  assert.equal(await page.getByRole("table").count(),0);
+  assert.equal(await load("Load report"),50);
+  for(const width of [390,1440]) {
+    await page.setViewportSize({width,height:820});
+    await page.getByRole("table",{name:"Recent decisions"}).waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+  assert.equal(await load("Next page"),1);
+  await page.getByLabel("Decision",{exact:true}).selectOption("DENIED");
+  assert.equal(await load("Load report"),0);
+  await page.getByText("No matching records.").waitFor();
+  assert.equal(await cookie(),undefined);
+  assert.ok(await page.evaluate(()=>!localStorage.length&&!sessionStorage.length));
+  await page.getByRole("button",{name:"Sign out"}).click();
+  await page.getByText("Signed out.",{exact:true}).waitFor();
+  assert.equal(adminCalls,0);
+}
+
 async function receptionistBoundary() {
+  if(config.scenario.operator) return operatorHistory();
   await page.goto(config.origin);
   const response=page.waitForResponse(item=>item.url()===endpoint("login"));
   await signIn(page,config.organization);

@@ -76,6 +76,9 @@ class RoleAssignRequest(RoleMutation):
 
 
 class AdminTokens:
+    audience = _AUDIENCE
+    token_type = _TOKEN_TYPE
+
     def __init__(self, key: Ed25519PrivateKey):
         if not isinstance(key, Ed25519PrivateKey):
             raise ValueError("Dedicated Ed25519 signing key required")
@@ -84,12 +87,12 @@ class AdminTokens:
 
     def issue(self, session):
         claims = {
-            "iss": _ISSUER, "aud": _AUDIENCE, "sub": str(session["user"]),
+            "iss": _ISSUER, "aud": self.audience, "sub": str(session["user"]),
             "sid": str(session["sid"]), "org": session["org"], "iat": session["iat"], "exp": session["exp"],
         }
         if not 0 < claims["exp"] - claims["iat"] <= 300:
             raise VerificationUnavailable("Invalid administrator token lifetime")
-        return jwt.encode(claims, self._key, algorithm="EdDSA", headers={"typ": _TOKEN_TYPE})
+        return jwt.encode(claims, self._key, algorithm="EdDSA", headers={"typ": self.token_type})
 
     def validate(self, authorization: str, organization: int, *, include_expiry=False):
         if not authorization.startswith("Bearer ") or len(authorization) > 2048:
@@ -97,12 +100,12 @@ class AdminTokens:
         try:
             decoded = jwt.decode_complete(
                 authorization[7:], self._public_key, algorithms=["EdDSA"], issuer=_ISSUER,
-                audience=_AUDIENCE, options={"require": ["iss", "aud", "sub", "sid", "org", "iat", "exp"],
+                audience=self.audience, options={"require": ["iss", "aud", "sub", "sid", "org", "iat", "exp"],
                                              "strict_aud": True},
             )
             claims = decoded["payload"]
             header = decoded["header"]
-            if (header != {"alg": "EdDSA", "typ": _TOKEN_TYPE}
+            if (header != {"alg": "EdDSA", "typ": self.token_type}
                 or type(claims["org"]) is not int or claims["org"] != organization
                 or any(type(claims[k]) is not int for k in ("iat", "exp"))
                 or not 0 < claims["exp"] - claims["iat"] <= 300):
@@ -123,7 +126,8 @@ def _cookie(response, token, age):
 def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
                              administration=None, user_management=None, facility_management=None, subscription_management=None,
                              permission_management=None, device_management=None, biometric_management=None, history=None,
-                             access_statistics=None, manual_gate=None, gate_history=None, notification_history=None):
+                             access_statistics=None, manual_gate=None, gate_history=None, notification_history=None,
+                             enable_operator=False):
     """Explicit isolated app. Accept browser IPC clients, never the proof channel."""
     app = protected_auth_app(origin)
     tokens = AdminTokens(signing_key)
@@ -217,6 +221,11 @@ def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
             return _denied()
         except Exception:
             return _denied(503)
+
+    if enable_operator:
+        from .operator_access import mount_operator
+
+        mount_operator(app, dispatch, password, mfa, sessions, history, signing_key, login_in_progress)
 
     @app.post("/admin/login")
     async def login_route(request: Request):

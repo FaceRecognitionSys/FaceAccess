@@ -58,3 +58,7 @@ Run `bootstrap/27_notification_delivery_roles.sql` before 0031. The migration pr
 ## 0032 configurable isolated reminders
 
 Apply after 0031 with the existing notification delivery owner. The additive migration keeps the 23 tables and prior checksums. The existing routine signatures select a 24-hour lead. Their overloads accept whole-hour leads from 1 through 168 and share the same tenant-scoped generation and handoff rules. There are no new service roles or table grants.
+
+## 0033 isolated receptionist sessions
+
+Apply after 0032 with the existing bootstrap. Extends the session method constraint, restricted operator functions, RLS, receipt indexes and invalidation triggers. No table additions or historical edits. Old compositions leave operator routes disabled. Run the isolated Step 120 acceptance before use. No production rollout.

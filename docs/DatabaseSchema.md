@@ -734,3 +734,7 @@ Migration 0019 keeps the 23 application tables and existing credential formats. 
 ## Isolated Step 54 terminal access decisions
 
 Migration 0020 keeps all 23 application tables and shares the Step 53 one-use proof receipt and lock order. An evaluated result persists in `access_log` with the verified user, terminal and point, validated location time zone and authoritative decision instant. The protected `step54_access_decision` audit action uniquely binds proof and decision. An invalid-zone denial records audit only. Proof consumption and records commit together. Dispatch and physical actuation remain separate. [Design](DECISIONS.md#step-54-implementation-design)
+
+## Step 120 isolated operator extension (0033)
+
+OPERATOR_PASSWORD_TOTP sessions require MFA at creation and expire within five minutes. They have no refresh row. The protected op120_setup receipt binds synthetic tenant, user, role, input profile and both credentials. Issuance records the session and binding fingerprint. Reads recheck that fingerprint under the tenant lock and write an op120_read receipt in the same transaction. Changing the bound credential revision invalidates access, including after a failed verification. Scope and revocation are separate from PASSWORD_TOTP. See the [privilege matrix](../database/PrivilegeMatrix.md#0033-operator-boundary).

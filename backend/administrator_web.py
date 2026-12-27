@@ -59,7 +59,12 @@ def create_administrator_web(origin: str, build: Path, *, enable_gate_console: b
 
     @app.get("/configuration.json", include_in_schema=False)
     async def configuration():
-        return {"gate_console": enable_gate_console}
+        return {"gate_console": enable_gate_console, **({"operator": True} if services.get("enable_operator") else {})}
+
+    if services.get("enable_operator"):
+        @app.get("/operator", include_in_schema=False)
+        async def operator_entry():
+            return FileResponse(build / "index.html", media_type="text/html")
 
     app.mount("/", create_administrator_app(origin, **services))
     return app

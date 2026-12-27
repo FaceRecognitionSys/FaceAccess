@@ -327,3 +327,7 @@ The Step 85 disposable integration uses one short-lived adapter login with inher
 ## 0032 reminder routine overloads
 
 The only runtime role granted the configurable generation and preparation routines is faceaccess_notify_delivery. Their dedicated non-login owner uses the existing forced-RLS read and queue privileges. Receipt, history, subject, device and administrator roles receive no new access. The private clock predicate is restricted to its delivery owner.
+
+## 0033 operator boundary
+
+The existing login_password service executes operator_password and operator_password_result, login_mfa executes operator_factor and operator_finish, login_session executes operator_logout and history_reader executes operator_history. The corresponding non-login owners use column grants and existing forced tenant RLS. Only the history owner may call the private operator_live check. Session-owner triggers invalidate operator sessions and retire only attested credentials on reassignment. They require the envelope CHECK validator. The op120_ audit namespace is reserved by writer and immutable to services. No runtime role can create the disposable setup receipt.

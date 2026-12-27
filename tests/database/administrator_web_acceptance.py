@@ -63,6 +63,9 @@ def browser(f, step, *, clients=None, scenario=None, enable_console=False):
         invalid_code = next(f"{value:06d}" for value in range(10) if f"{value:06d}" not in codes)
         data = dict(origin=origin, organization=f.org, foreign=f.foreign.organization_id, password=f.phrase,
                     code=f.otp.generate_otp(counter), invalid_code=invalid_code, step=step, scenario=scenario or {}, certificate_pin=pin)
+        if step == 120 and scenario:
+            op = f.operators[0]
+            data.update(password=op.password, code=op.otp.generate_otp(counter))
         env = {key:value for key,value in os.environ.items() if key not in {"PGPASSFILE","PGPASSWORD"}}
         result = subprocess.run(["node","tests/browser.mjs"],input=json.dumps(data),text=True,env=env,
                                 cwd=FRONTEND,timeout=125 if step in (74,77) else 90)
@@ -71,7 +74,7 @@ def browser(f, step, *, clients=None, scenario=None, enable_console=False):
 
 def receptionist_boundary(port, admin):
     with api_fixture(port, admin, history=True, statistics=True, gate_history=True,
-                     facilities=True, devices=True, manual_gate=True) as f:
+                     facilities=True, devices=True, manual_gate=True, operator=True) as f:
         role = f.roles["Receptionist/Operator"]
         require(rows(f, """SELECT capability_code FROM faceaccess.role_capability
             WHERE organization_id=%s AND role_id=%s""", f.org, role) == [{"capability_code":"view_access_logs"}],
@@ -82,6 +85,9 @@ def receptionist_boundary(port, admin):
         reports = ("access-history/list", "gate-history/commands/list", "gate-history/events/list")
         for path in reports:
             f.call(path, **window)
+        from operator_acceptance import verify_operator
+        verify_operator(f, fixture, port, admin, browser)
+        before = rows(f, "SELECT count(*) AS n FROM faceaccess.auth_session WHERE organization_id=%s", f.org)
         # Simulate losing the admin role on a disposable identity with valid factors and an existing JWT.
         changed = rows(f, """UPDATE faceaccess.app_user SET role_id=%s
             WHERE organization_id=%s AND user_id=%s RETURNING role_id""", role, f.org, f.subject.user_id)
@@ -98,7 +104,7 @@ def receptionist_boundary(port, admin):
         f.now[0] += 300
         browser(f, 120)
         require(rows(f, "SELECT count(*) AS n FROM faceaccess.auth_session WHERE organization_id=%s", f.org)
-                == [{"n":1}], "Unexpected session issuance")
+                == before, "Unexpected session issuance")
         require(not rows(f, "SELECT 1 FROM faceaccess.gate_command WHERE organization_id=%s", f.org),
                 "Unexpected command")
         print("120 passed: seeded role, stale admin token, local and foreign denials, no new session or command", flush=True)

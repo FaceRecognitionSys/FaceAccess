@@ -1,8 +1,8 @@
 import {useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore} from "react";
 import type {FormEvent} from "react";
 import {createRoot} from "react-dom/client";
-import {administrator} from "./session";
-import {HistoryView, StatisticsView} from "./dashboard";
+import {administrator, ApiError, claims, post} from "./session";
+import {DataTable, displayEnum, FilterForm, HistoryView, operatorFilters, StatisticsView} from "./dashboard";
 import type {HistoryKind} from "./dashboard";
 import {GateConsole} from "./gate-console";
 import {People} from "./people";
@@ -14,7 +14,8 @@ import {NotificationHistory} from "./notification-history";
 import {Entitlements} from "./entitlements";
 import "./style.css";
 
-function SignIn({organization, pending}: {organization: number | null; pending: boolean}) {
+function SignIn({organization, pending, operatorLogin}: {organization: number | null; pending: boolean;
+  operatorLogin?:(org:number,username:string,password:string,code:string)=>void}) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -32,11 +33,12 @@ function SignIn({organization, pending}: {organization: number | null; pending: 
     const code = String(fields.get("code"));
     (form.elements.namedItem("password") as HTMLInputElement).value = "";
     (form.elements.namedItem("code") as HTMLInputElement).value = "";
-    void administrator.login(organization,username,password,code);
+    if(operatorLogin) operatorLogin(organization,username,password,code);
+    else void administrator.login(organization,username,password,code);
   }
 
   return <form className="panel sign-in" aria-labelledby="sign-in-title" aria-describedby="session-status" aria-busy={pending} onSubmit={submit}>
-    <h1 id="sign-in-title">Administrator sign-in</h1>
+    <h1 id="sign-in-title">{operatorLogin?"Receptionist":"Administrator"} sign-in</h1>
     <label>Organization ID<input name="organization" onInput={event=>event.currentTarget.setCustomValidity("")} inputMode="numeric" pattern="[1-9][0-9]{0,15}"
       defaultValue={organization ?? ""} required /></label>
     <label>Username<input name="username" autoComplete="username" maxLength={100} required /></label>
@@ -132,6 +134,89 @@ function Workspace({organization}: {organization:number|null}) {
   </section>;
 }
 
+type OperatorPage={items:{occurred_at:string;access_point_id:number;authentication_method:string;result:string}[];next_cursor:string|null};
+
+function Reception() {
+  const [session,setSession]=useState<ReturnType<typeof claims>>();
+  const [message,setMessage]=useState("");
+  const [pending,setPending]=useState(false);
+  const [page,setPage]=useState<OperatorPage>();
+  const scope=useRef<object>({});
+  const active=useRef<AbortController|null>(null);
+  const heading=useRef<HTMLHeadingElement>(null);
+
+  function clear() {
+    active.current?.abort();
+    setPage(undefined);
+    setPending(false);
+  }
+  function end(message:string) {
+    clear();
+    setSession(undefined);
+    setMessage(message);
+  }
+  useEffect(()=>{
+    heading.current?.focus();
+    if(!session) return;
+    const timer=setTimeout(()=>end("Session expired. Sign in again."), Math.max(0,session.expiresAt-Date.now()));
+    return ()=>clearTimeout(timer);
+  },[session]);
+
+  async function login(organization:number,username:string,password:string,code:string) {
+    setPending(true);
+    setMessage("Signing in…");
+    try {
+      const result=await post<{access_token:string}>("login",{organization,username,password,code},undefined,AbortSignal.timeout(8000),true);
+      setSession(claims(organization,result));
+      setMessage("Choose filters and load the report.");
+    } catch {setMessage("Sign-in was denied or unavailable.");}
+    finally {setPending(false);}
+  }
+  async function read(cursor?:string) {
+    if(!session) return;
+    clear();
+    const request=new AbortController();
+    active.current=request;
+    setMessage("Loading…");
+    try {
+      const data=await post<OperatorPage>("access-history/list",{...scope.current,organization:session.organization,cursor},
+        session.token,AbortSignal.any([request.signal,AbortSignal.timeout(8000)]),true);
+      if(request.signal.aborted) return;
+      if(Date.now()>=session.expiresAt) return end("Session expired. Sign in again.");
+      setPage(data);
+      setMessage(data.items.length?"":"No matching records.");
+    } catch(error) {
+      if(request.signal.aborted) return;
+      if(error instanceof ApiError && error.status===403) return end("Session unavailable. Sign in again.");
+      setMessage(error instanceof ApiError && error.status===422?"Choose a UTC interval of up to 24 hours.":"Report unavailable.");
+    }
+  }
+  async function logout() {
+    if(!session) return;
+    end("Signing out…");
+    setPending(true);
+    try {
+      await post("logout",{organization:session.organization},session.token,AbortSignal.timeout(8000),true);
+      setMessage("Signed out.");
+    } catch {setMessage("Local session cleared. Server sign-out could not be confirmed.");}
+    finally {setPending(false);}
+  }
+  return <main className="layout">
+    <p id="session-status" role="status">{message}</p>
+    {!session ? <SignIn organization={null} pending={pending} operatorLogin={login}/> :
+      <section className="report">
+        <h1 tabIndex={-1} ref={heading}>Reception · Organization {session.organization}</h1>
+        <button type="button" onClick={logout}>Sign out</button>
+        <p>Authorization decisions only. Use a UTC interval of up to 24 hours. Sign in again after five minutes.</p>
+        <FilterForm filters={operatorFilters} change={()=>{clear();setMessage("Filters changed.");}}
+          submit={values=>{scope.current=values;void read();}}/>
+        {page && page.items.length>0 && <DataTable caption="Recent decisions" headers={["UTC","Point","Method","Decision"]}
+          rows={page.items.map(r=>[r.occurred_at,r.access_point_id,displayEnum(r.authentication_method),displayEnum(r.result)])}/>}
+        {page?.next_cursor && <button type="button" onClick={()=>void read(page.next_cursor!)}>Next page</button>}
+      </section>}
+  </main>;
+}
+
 function App() {
   const session = useSyncExternalStore(administrator.subscribe,administrator.snapshot);
   useEffect(() => { void administrator.restore(); }, []);
@@ -150,4 +235,4 @@ function App() {
   </>;
 }
 
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(location.pathname==="/operator"?<Reception/>:<App/>);

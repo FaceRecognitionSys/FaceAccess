@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 119 — Administrator dashboard** (management-approved isolated completion). Steps 81–83 and 120 remain open. |
 | Overall progress | **115/180 (63.89%), 65 remaining** |
-| Next task | Separate management review of the Step 120 correction and joint design approval for Steps 121–125. |
+| Next task | Step 121 — Organization and location management. |
 | Steps 116–120 evidence | Management approved isolated completion of 116 `dbd7490`, 117 `8e2df90`, 118 `8f39c49` and 119 `f5495b1` and regression `6934d96`. Only the Step 120 denial boundary was accepted at `f0ff47f`. [Combined verification](tests/database/README.md#steps-116120-combined-verification) |
 | Steps 106–110 evidence | Isolated completion approved at `cf08ce3`, `80c4153`, `8491517`, `ac3cc66` and `6488075`. Final regression accepted at `4c1724b`. [Acceptance record](tests/database/README.md#steps-106110-notification-lifecycle-and-content-acceptance) |
 | Steps 101–105 evidence | Isolated completion approved at `bc1a192`, `600153c`, `d3f52f7`, `5c5bb3e` and `192b599`. Final regression accepted at `8b0358a`. [Acceptance record](tests/database/README.md#steps-101105-gate-access-control-and-notification-acceptance) |
@@ -169,7 +169,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Seek separate approval for the Step 120 receptionist session and decision list, and joint approval for Steps 121–125. Once approved, the package starts with Step 121 tenant context and location management checks. Keep Step 120 independent.
+**Exact next task.** Step 121 — Organization and location management.
 
 ## Change log
 
@@ -518,3 +518,5 @@ Management accepted four isolated completions and the combined regression, bring
 Updated the roadmap and decision register with [five proposed designs](docs/DECISIONS.md#steps-121125--proposed-interface-verification-package) for tenant and location context, People, synthetic registration, facility hierarchy and subscriptions. Organization-wide lifecycle controls lack an approved browser API and grant. Keep FR05 open for that decision. The next package awaits joint design approval. No Step 120 correction or Steps 121–125 implementation began.
 
 Elapsed through documentation verification was 3 minutes 28 seconds (14:19:07–14:22:35 local). Compared development with GitHub at 507746b, verified the six accepted evidence commits, archived titles, progress arithmetic, links, file scope, whitespace and sensitive patterns. Reviewed existing contracts and test records. No new runtime tests or changes to physical or production gates.
+
+Step 120 — Receptionist dashboard. Implemented the separate isolated /operator flow with password and TOTP workers, distinct five-minute session and JWT, no refresh, live revalidation and four-field decision history. Only the disposable synthetic composition enables it. All six designs received management authorization at 8be0749. Production provisioning and recovery remain open. TypeScript/Vite and disposable PostgreSQL 17.12 through 0033 with -BrowserStep 120 passed (43.1 s final expanded run). Verified execute grants, restricted reads, admin denial, role lookalike, purpose and tenant isolation, MFA replay, 50+1 paging and cursor scope, 390/1440 px, logout, observed lock waits across reassignment and expiry, completed read then revocation, grant restoration, credential revocation, outage and rollback. No refresh, new gate command or admin identity. Earlier runs corrected a fixture timestamp, replay ordering, validator execution grant and catalog query. Migration rerun preserved history. Setup and subject control are synthetic only. Elapsed through evidence review 14:24:27–14:39:15 (888 seconds). Approval pending at 115/180.

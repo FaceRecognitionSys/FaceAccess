@@ -30,9 +30,9 @@ from .activation_crypto import (
 _CHALLENGE = b"FA_ACT_CHALLENGE_V1"
 _HANDLE = b"FA_ACT_HANDLE_V1"
 _ROUTINES = {
-    "login_password": frozenset({"admin_login_password", "admin_login_password_passed", "admin_login_password_failed"}),
-    "login_mfa": frozenset({"admin_login_factor", "admin_login_totp_failed", "finish_admin_login"}),
-    "login_session": frozenset({"admin_session_action"}),
+    "login_password": frozenset({"operator_password", "operator_password_result", "admin_login_password", "admin_login_password_passed", "admin_login_password_failed"}),
+    "login_mfa": frozenset({"operator_factor", "operator_finish", "admin_login_factor", "admin_login_totp_failed", "finish_admin_login"}),
+    "login_session": frozenset({"operator_logout", "admin_session_action"}),
     "role_admin": frozenset({"admin_role_list", "admin_role_user", "admin_role_change"}),
     "facility_admin": frozenset({"admin_facility_read", "admin_facility_change"}),
     "manual_gate": frozenset({"admin_manual_gate_command"}),
@@ -59,7 +59,7 @@ _ROUTINES = {
     "terminal_verify": frozenset({"begin_terminal_password", "finish_terminal_password"}),
     "terminal_proof": frozenset({"consume_terminal_password"}),
     "access_decision": frozenset({"authorize_terminal_access", "authorize_terminal_access_with_simulated_command"}),
-    "history_reader": frozenset({"admin_access_history", "admin_audit_history", "admin_access_statistics"}),
+    "history_reader": frozenset({"operator_history", "admin_access_history", "admin_audit_history", "admin_access_statistics"}),
     "user_admin": frozenset({
         "admin_user_create", "admin_user_list", "admin_user_get", "admin_user_profile",
         "admin_user_lifecycle", "admin_user_contact_read", "admin_user_contact_write",

@@ -5,6 +5,7 @@ from datetime import date, datetime
 from .activation_crypto import VerificationUnavailable
 
 _ROUTINES = {
+    "operator_history": ("operator_history", ("access_point_id", "result")),
     "access": ("admin_access_history", ("user_id", "access_point_id", "result", "authentication_method")),
     "audit": ("admin_audit_history", ("action", "outcome", "actor_type", "actor_user_id")),
 }

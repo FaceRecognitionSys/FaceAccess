@@ -83,7 +83,8 @@ class _LoginPassword:
         self._dummy = None
 
     def __call__(self, operation, *, org, username, password):
-        if operation != "password":
+        operator = operation == "operator_password"
+        if not operator and operation != "password":
             raise VerificationUnavailable("Password operation denied")
         if not isinstance(username, str) or not 0 < len(username) <= 100:
             return None
@@ -95,17 +96,22 @@ class _LoginPassword:
             if not admitted:
                 return None
             attempt = uuid4()
-            row = self.db.call("admin_login_password", org, username, attempt)
+            row = self.db.call("operator_password" if operator else "admin_login_password", org, username, attempt)
             if row is None:
                 if self._dummy is None:
                     self._dummy = dummy_password_hash()
                 verify_password(self._dummy, password, "UTF8_NFC_V1")
                 return None
             binding = row["binding"]
-            if not verify_password(row["phc"], password, binding["profile"]):
+            verified = verify_password(row["phc"], password, binding["profile"])
+            deadline = Decimal(str(row["deadline"]))
+            if operator:
+                current = self.db.call("operator_password_result", org, Jsonb(binding), attempt, deadline, verified)
+            elif verified:
+                current = self.db.call("admin_login_password_passed", org, Jsonb(binding), attempt, deadline)
+            else:
                 self.db.call("admin_login_password_failed", org, Jsonb(binding), attempt)
                 return None
-            current = self.db.call("admin_login_password_passed", org, Jsonb(binding), attempt, Decimal(str(row["deadline"])))
             if current is None:
                 return None
             staged = self.peer.call("stage", attempt=str(attempt), org=org, binding=current, deadline=row["deadline"])
@@ -118,17 +124,20 @@ class _LoginMfa:
         self.clock, self.pending, self.source = clock, pending, source
 
     def __call__(self, operation, *, org, attempt, code):
-        if operation != "totp":
+        operator = operation == "operator_totp"
+        if not operator and operation != "totp":
             raise VerificationUnavailable("MFA operation denied")
         attempt_id = UUID(attempt)
         proof = self.pending.take(attempt_id, org)
         if proof is None:
             return None
         binding, deadline = proof
+        if operator != (binding.get("purpose") == "operator"):
+            return None
         with self.admission.reserve("totp_verify", self.source, org) as admitted:
             if not admitted or not self.clock():
                 return None
-            factor = self.db.call("admin_login_factor", org, Jsonb(binding), attempt_id)
+            factor = self.db.call("operator_factor" if operator else "admin_login_factor", org, Jsonb(binding), attempt_id)
             if factor is None:
                 return None
             # Compare database time with this worker too, as in Step 43.
@@ -137,6 +146,8 @@ class _LoginMfa:
             seed = open_factor(self.custody, org, binding["user"], UUID(factor["factor"]),
                                bytes.fromhex(factor["envelope"]), factor["key_ref"])
             counter = totp_counter(seed, code, factor["time"])
+            if operator:
+                return self.db.call("operator_finish", org, Jsonb(binding), attempt_id, counter)
             if counter is None:
                 self.db.call("admin_login_totp_failed", org, Jsonb(binding), attempt_id)
                 return None
@@ -151,11 +162,13 @@ class _LoginSessions:
         self.db, self.admission, self.source = database, admission, source
 
     def __call__(self, operation, *, org, sid=None, user=None, token=None):
-        if operation not in ("probe", "refresh", "logout"):
+        if operation not in ("probe", "refresh", "logout", "operator_logout"):
             raise VerificationUnavailable("Session operation denied")
         with self.admission.reserve("session", self.source, org) as admitted:
             if not admitted:
                 raise VerificationUnavailable("Session admission denied")
+            if operation == "operator_logout":
+                return self.db.call("operator_logout", org, sid, user)
             try:
                 old = refresh_digest(org, token) if token is not None else None
             except ValueError:

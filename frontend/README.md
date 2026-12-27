@@ -69,4 +69,6 @@ The provisioned Receptionist/Operator has exactly `view_access_logs` (0007). Adm
 | Change users, roles, facilities, devices, entitlements or biometric records | Management routes in the Step 117 matrix | Corresponding management capabilities | All absent |
 | Operate the simulator | gate-commands/manual | manual_gate_control and enabled simulation | Absent |
 
-The protected screen remains pending. No role switch, client-assigned identity, hidden route or fallback to administrator credentials is permitted. A future management decision would need to define operator authentication and a narrowly scoped live read policy for any approved reports. Keep administrative privileges and tenant selection unchanged.
+This matrix still applies to administrator routes. Step 120 adds an explicitly enabled, loopback-only `/operator` entry in the existing application. Its only calls are POST login, access-history/list and logout under /operator. Use the migration 0033 disposable BrowserStep 120 fixture. It supplies independent synthetic factors privately. The normal demo and production remain disabled for this feature. No administrator navigation or cookie is used.
+
+The token stays in memory for at most five minutes with no refresh. Use the UTC interval (up to 24 hours), optional point and decision filters and Next page to inspect 50 decisions at a time. Only time, point, method and decision are displayed. These are authorizations, never evidence of movement. After expiry or a denied read, sign in again.

@@ -106,13 +106,13 @@ def activate(port, subject, password, custody_fixture, *, finalize=True):
     return otp
 
 
-def post(origin, context, path, data, *, cookie=None, token=None, status):
+def post(origin, context, path, data, *, cookie=None, token=None, status, operator=False):
     headers = {"Origin": origin, "Content-Type": "application/json", "X-FaceAccess-Activation": "1"}
     if cookie:
         headers["Cookie"] = cookie
     if token:
         headers["Authorization"] = "Bearer " + token
-    request = Request(origin+"/admin/"+path, json.dumps(data).encode(), headers)
+    request = Request(origin+("/operator/" if operator else "/admin/")+path, json.dumps(data).encode(), headers)
     try:
         response = urlopen(request, context=context, timeout=10)
     except HTTPError as error:

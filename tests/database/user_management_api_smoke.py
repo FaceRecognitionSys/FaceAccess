@@ -33,7 +33,7 @@ from role_administration_smoke import permission_denied
 @contextmanager
 def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissions=False, devices=False,
                 biometrics=False, history=False, statistics=False, manual_gate=False, gate_history=False, omit_capability=None,
-                login=True, realtime=False):
+                login=True, realtime=False, operator=False):
     verify_target_environment(port)
     require(admin.startswith("fa_test_"), "Unexpected disposable login")
     SERVICE_LOGINS.update({role: f"fa_step43_{role}" for role in ("login_password", "login_mfa", "login_session", "role_admin", "user_admin")})
@@ -50,6 +50,13 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissio
         otp = activate(port, subject, phrase, RemoteCustody(PrivateClient(mfa_keys)))
         roles = {row["name"]: row["role_id"] for row in observer.execute(
             "SELECT name,role_id FROM faceaccess.role WHERE organization_id=%s", (org,))}
+
+        operators = []
+        if operator:
+            from operator_acceptance import provision_operator
+            for i in range(7):
+                operators.append(provision_operator(observer, org, roles["Receptionist/Operator"],
+                                                   RemoteCustody(PrivateClient(mfa_keys)), i))
 
         if omit_capability is not None:
             observer.execute("DELETE FROM faceaccess.role_capability WHERE organization_id=%s AND role_id=%s AND capability_code=%s",
@@ -75,6 +82,8 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissio
                        administration=PrivateClient(administration),
                        user_management=PrivateClient(worker, response_limit=USER_ADMIN_RESPONSE_LIMIT),
                        signing_key=Ed25519PrivateKey.generate())
+        if operator:
+            clients["enable_operator"] = True
         channels = {}
         existing = {ppid, mpid, spid, apid, wpid, key_process.pid}
         for enabled, kind in ((facilities, "facility"), (subscriptions, "subscription"), (permissions, "permission"), (devices, "device")):
@@ -140,7 +149,7 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissio
             return result
 
         yield SimpleNamespace(
-            observer=observer, stack=stack, root=root, directory=target["data"], org=org, subject=subject, foreign=foreign,
+            operators=operators, observer=observer, stack=stack, root=root, directory=target["data"], org=org, subject=subject, foreign=foreign,
             roles=roles, phc=phc, phrase=phrase, key=key, key_ref=key_ref, key_process=key_process, worker=worker,
             clients=clients, origin=origin, context=context, request=request, call=call, token=token, refresh=refresh, otp=otp,
             limiter=limiter, now=now, manual_gate_channel=manual_channel, gate_history_channel=gate_history_channel,

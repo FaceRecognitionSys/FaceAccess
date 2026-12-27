@@ -92,7 +92,7 @@ function useReport<T>(path:string) {
   return {value,status,setStatus,pending,invalidate,load};
 }
 
-function FilterForm({filters,change,submit}: {filters:Filter[];change:()=>void;submit:(values:Values)=>void}) {
+export function FilterForm({filters,change,submit}: {filters:Filter[];change:()=>void;submit:(values:Values)=>void}) {
   const formId = useId();
   const [defaults] = useState(() => initial(filters));
   const [invalid,setInvalid] = useState("");
@@ -149,6 +149,7 @@ export function StatisticsView() {
 }
 
 const historyDates = dates("date-time","at");
+export const operatorFilters = [...historyDates,point,choice("result","Decision",["GRANTED","DENIED"])];
 export type HistoryKind = "audit"|"access"|"commands"|"events";
 
 const history = {

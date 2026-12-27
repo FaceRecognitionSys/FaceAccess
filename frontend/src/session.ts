@@ -20,13 +20,13 @@ async function sessionLock<T>(operation: () => Promise<T>): Promise<T> {
   return await navigator.locks.request(LOCK, operation);
 }
 
-async function post<T>(path: string, body: object, token?: string, signal?: AbortSignal): Promise<T> {
+export async function post<T>(path: string, body: object, token?: string, signal?: AbortSignal, operator=false): Promise<T> {
   const headers: Record<string, string> = {"Content-Type":"application/json", "X-FaceAccess-Activation":"1"};
   if (token) headers.Authorization = `Bearer ${token}`;
   let response: Response;
   try {
-    response = await fetch(`/admin/${path}`, {method:"POST", body:JSON.stringify(body), headers,
-      credentials:"same-origin", redirect:"error", cache:"no-store", signal});
+    response = await fetch(`/${operator?"operator":"admin"}/${path}`, {method:"POST", body:JSON.stringify(body), headers,
+      credentials:operator?"omit":"same-origin", redirect:"error", cache:"no-store", signal});
   } catch (error) {
     if (signal?.aborted) throw error;
     throw new ApiError(503);
@@ -35,7 +35,7 @@ async function post<T>(path: string, body: object, token?: string, signal?: Abor
   return response.status === 204 ? undefined as T : await response.json() as T;
 }
 
-function claims(organization: number, response: {access_token: string}): Session {
+export function claims(organization: number, response: {access_token: string}): Session {
   const encoded = response.access_token.split(".")[1];
   const payload = JSON.parse(atob(encoded.replace(/-/g,"+").replace(/_/g,"/"))) as {org:number; exp:number};
   if (payload.org !== organization || !Number.isSafeInteger(payload.exp) || payload.exp * 1000 <= Date.now()) {
