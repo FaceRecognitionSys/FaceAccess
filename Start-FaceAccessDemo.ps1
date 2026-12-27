@@ -43,7 +43,7 @@ try {
         & npm.cmd run build --prefix frontend
         if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed.' }
     }
-    $migration = if ($IsolatedSimulation) { 32 } else { 31 }
+    $migration = if ($IsolatedSimulation) { 34 } else { 31 }
     & tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin $PostgresBin -ThroughMigration $migration `
         -AdministratorLoginOnly -RoleAdministrationOnly -BiometricAuthorizationOnly -GateHistoryOnly `
         -ActivationPython $Python -LocalDemo -DemoSmoke:$Smoke -DemoVerify:$Verify -DemoAdministratorPort $AdministratorPort `

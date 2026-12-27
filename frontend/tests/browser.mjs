@@ -2011,6 +2011,11 @@ async function alternativeAuthentication() {
 
 async function facialTerminal() {
   const {terminal,withdrawn,access_phrase:password}=config.scenario;
+  let facePosts=0,passwordPosts=0;
+  page.on("request",r=>{
+    if(r.url().endsWith("/terminal/face")) facePosts++;
+    if(r.url().endsWith("/terminal/check")) passwordPosts++;
+  });
   await page.goto(terminal);
   const face=page.getByRole("button",{name:"Check synthetic face access"});
   const status=text=>page.getByRole("status").filter({hasText:text}).waitFor();
@@ -2028,10 +2033,13 @@ async function facialTerminal() {
   };
   if(withdrawn) {
     await measure("Try your access password.");
+    assert.equal(passwordPosts,0);
     await page.getByLabel("Username",{exact:true}).fill("face-visitor");
     await page.getByLabel("Access password",{exact:true}).fill(password);
     await page.getByRole("button",{name:"Check access",exact:true}).click();
     await status("Access decision: granted.");
+    assert.equal(passwordPosts,1);
+    assert.equal(await page.getByLabel("Access password",{exact:true}).inputValue(),"");
     return;
   }
   const invalid=await page.evaluate(async ()=>{
@@ -2041,6 +2049,30 @@ async function facialTerminal() {
   assert.equal(invalid,422);
   const denied=await measure("Access decision: denied.");
   const granted=await measure("Access decision: granted.");
+  if(config.step===130) {
+    const prior=facePosts;
+    // Drop only the browser's copy after a real successful HTTPS exchange.
+    await page.evaluate(()=>{
+      const original=window.fetch;
+      window.fetch=async (...args)=>{
+        const response=await original(...args);
+        if(response.url.endsWith("/terminal/face")) {
+          window.fetch=original;
+          throw new TypeError("Synthetic lost reply");
+        }
+        return response;
+      };
+    });
+    const lost=page.waitForResponse(r=>r.url().endsWith("/terminal/face"));
+    await face.evaluate(button=>{button.click();button.click();});
+    assert.equal((await lost).status(),200);
+    await status("The result is unknown");
+    assert.equal(await face.isDisabled(),true);
+    assert.equal(facePosts,prior+1);
+    assert.equal(passwordPosts,0);
+    await page.getByRole("button",{name:"Start a new request"}).click();
+    console.log("130 passed: one request after double click and no grant display on lost response");
+  }
   await measure("Face access could not be verified.");
   await face.click();
   const cancel=page.getByRole("button",{name:"Cancel face check"});
@@ -2056,6 +2088,7 @@ async function facialTerminal() {
   await new Promise(resolve=>setTimeout(resolve,650));
   await page.getByRole("button",{name:"Start a new request"}).click();
   const timedOut=await measure("Face access is unavailable.");
+  assert.equal(passwordPosts,0);
   assert.ok(timedOut>=4500 && timedOut<8000);
   assert.deepEqual(await page.evaluate(()=>[Object.keys(localStorage),Object.keys(sessionStorage),document.cookie]),[[],[],""]);
   console.log(`78 Chrome timings ms: denied ${denied}, granted ${granted}, timeout ${timedOut}`);
@@ -2243,7 +2276,7 @@ try {
   else if ([74,123].includes(config.step)) await biometrics();
   else if ([75,129].includes(config.step)) await notifications();
   else if (config.step === 77) await terminalPassword();
-  else if (config.step === 78) await facialTerminal();
+  else if ([78,130].includes(config.step)) await facialTerminal();
   else if (config.step === 80) await isolatedDemo();
   else if (config.step === 96) await deniedWorkflow();
   else if (config.step === 98) await alternativeAuthentication();

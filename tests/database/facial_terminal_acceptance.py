@@ -38,7 +38,7 @@ def turn(mode, direction):
     return portrait() if mode.value == 1 else turned_portrait(direction)
 
 
-def run(port, admin, *, browser, build, certificate_pin):
+def run(port, admin, *, browser, build, certificate_pin, checkpoint=78):
     for role in ("recognition_reader", "biometric_authorization", "terminal_setup", "terminal_evidence",
                  "terminal_verify", "terminal_proof", "access_decision"):
         SERVICE_LOGINS[role] = f"fa_step43_{role}"
@@ -89,7 +89,7 @@ def run(port, admin, *, browser, build, certificate_pin):
                 print(f"78 observed private outcome: {result.outcome}", flush=True)
                 if result.outcome == "DENIED":
                     change(f, "access-permissions/create", 201, zone_id=zone["zone_id"], user_id=uid, **_UNBOUNDED)
-                if result.outcome == "GRANTED":
+                if result.outcome == "GRANTED" and (checkpoint == 78 or sum(x[0]=="GRANTED" for x in observed)==2):
                     mode.value = 1
                 elif result.outcome == "INCONCLUSIVE":
                     mode.value = 2
@@ -108,7 +108,7 @@ def run(port, admin, *, browser, build, certificate_pin):
             device_context=terminal.context, camera_context=camera.context), f.root, export_cert=True))
         state = counts(f)
         scenario = dict(terminal=origin, terminal_pin=certificate_pin(cert), access_phrase=password)
-        browser(f, 78, scenario=scenario)
+        browser(f, checkpoint, scenario=scenario)
         require(cancelled.is_set(), "Browser cancellation did not reach the capture supervisor")
         mode.value = 0
         attempt = rows(f, """SELECT metadata->>'attempt_id' AS attempt FROM faceaccess.audit_log
@@ -116,13 +116,14 @@ def run(port, admin, *, browser, build, certificate_pin):
         post(f, device_origin, camera.context, "/device/access/face", {"request_id": attempt}, 503)
         post(f, device_origin, terminal.context, "/device/access/face", {"request_id": str(uuid4())}, 503)
         consent_change("withdraw", consent)
-        browser(f, 78, scenario=scenario | {"withdrawn": True})
+        browser(f, checkpoint, scenario=scenario | {"withdrawn": True})
         revision = rows(f, "SELECT revision FROM faceaccess.device WHERE organization_id=%s AND device_id=%s", f.org, camera.id)
         change(f, "devices/retire", 200, device_id=camera.id, expected_revision=revision[0]["revision"])
         post(f, device_origin, camera.context, "/device/access/face", {"request_id": str(uuid4())}, 503)
+        expected = ["DENIED","GRANTED"] + (["GRANTED"] if checkpoint==130 else []) + ["GRANTED"]
         final = counts(f)
-        require(final == state | {"access_decisions": state["access_decisions"]+3}, "Unexpected access, gate or session count")
+        require(final == state | {"access_decisions": state["access_decisions"]+len(expected)}, "Unexpected access, gate or session count")
         require([row["result"] for row in rows(f, """SELECT result FROM faceaccess.access_log
-            WHERE organization_id=%s ORDER BY access_log_id""", f.org)] == ["DENIED", "GRANTED", "GRANTED"], "Unexpected decisions")
+            WHERE organization_id=%s ORDER BY access_log_id""", f.org)] == expected, "Unexpected decisions")
         measured = [round(ms, 1) for outcome, ms in observed if outcome in {"DENIED", "GRANTED"}]
         print(f"78 passed: protected browser, denial and grant, liveness, cancellation, timeout, replay, withdrawal, revoked camera, fallback. Pipeline decision timings ms: {measured}", flush=True)

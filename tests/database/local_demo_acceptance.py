@@ -76,6 +76,14 @@ def verify(f, listeners, state):
     require([(c["source"],c["status"],c["command_type"],c["access_log_id"],c["access_point_id"]) for c in commands]
         == [("AUTOMATIC","COMPLETED","OPEN",access[0]["access_log_id"],state["point"]),
             ("MANUAL","FAILED","CLOSE",None,state["point"])], "Unexpected gate command or authorization binding")
+    starts = rows(f, """SELECT a.action FROM faceaccess.audit_log a JOIN faceaccess.gate_command g
+        ON a.organization_id=g.organization_id AND a.target_id=g.gate_command_id
+        WHERE g.organization_id=%s AND g.gate_command_id=%s AND a.target_type='gate_command'
+        AND a.outcome='SUCCESS' AND a.action IN ('step62_simulator_ack','step64_simulation_start')
+        AND a.occurred_at>=g.acknowledged_at AND a.occurred_at<g.expires_at ORDER BY a.audit_log_id""",
+        f.org,commands[0]["gate_command_id"])
+    require([row["action"] for row in starts]==["step62_simulator_ack","step64_simulation_start"],
+            "Expected one timely acknowledgement and start for the automatic simulated OPEN")
     events = rows(f, """SELECT gate_event_id,event_type,provenance,gate_command_id FROM faceaccess.gate_event
         WHERE organization_id=%s ORDER BY gate_event_id""", f.org)
     require([(e["event_type"],e["provenance"],e["gate_command_id"]) for e in events]

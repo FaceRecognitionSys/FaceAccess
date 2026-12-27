@@ -1397,3 +1397,7 @@ Build and -BrowserStep 128 passed (42.9 s and expanded 64.6 s). Compared each la
 ### Step 129 — Notification preferences
 
 -BrowserStep 129 passed in 52.0 s on the final chart build. Chrome compared neither, email, both, WhatsApp and neither after reload against both stored flags and revisions 0–2 for subscription expiry. All other event rows stayed unchanged. Verified no persistent browser state, pre-verification denial, wrong subject/channel, challenge replay, stale edits, simulated audit rollback, one concurrent revision winner, cancellation of 51 pending jobs, rejection after email replacement and preserved WhatsApp verification. Prior 106–107 and 113 evidence covers expiry, tenant isolation and handoff suppression. Synthetic inbox only.
+
+### Step 130 — Live access terminal
+
+-BrowserStep 130 passed in 71.1 s. Observed denial 1634 ms, grant 1429 ms and timeout 5031 ms in Chrome. Double click sent one request, lost committed reply showed unknown, no automatic fallback, four reconciled decision-only records and zero new commands or sessions. Inconclusive challenge, cancellation, timeout, replay, revoked camera and explicit password after withdrawal covered. -LocalDemo -DemoVerify through 0034 passed in 94.7 s on the built frontend. One timely simulated OPEN acknowledgement and start, two bound commands and simulated outcomes, two grants and four notification records reconciled. Windows logged connection reset callbacks during disconnects. Both clusters cleaned up.

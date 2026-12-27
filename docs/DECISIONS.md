@@ -1582,3 +1582,7 @@ Added a responsive daily bar chart with explicit date, total, granted and denied
 ### Step 129 — Notification preferences
 
 Verified independent subject preference changes and channel-specific contact replacement with the existing APIs. No delivery or privilege changes. Final management verification pending.
+
+### Step 130 — Live access terminal
+
+Extended synthetic terminal acceptance through existing verified devices and updated the isolated simulator launcher to migration 0034 for profile compatibility. Physical pilot settings unchanged. Final management verification pending.
