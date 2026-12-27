@@ -1000,6 +1000,11 @@ if __name__ == "__main__":
     groups = {"combined": ("90", "91", "92"), "combined-93-95": ("93", "94", "95"),
               "combined-96-98": ("96", "97", "98"), "combined-99-100": ("99", "100")}
     for step in groups.get(selection, (selection,)):
+        if step == "103":
+            from notification_provider_workflow_acceptance import verify_service
+
+            verify_service(port, admin)
+            continue
         if step == "101":
             from gate_workflow_acceptance import verify_simulation
 

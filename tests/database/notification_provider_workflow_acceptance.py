@@ -1,0 +1,186 @@
+"""Acceptance of the existing isolated notification delivery and tenant boundaries."""
+
+import socketserver
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
+from http.server import ThreadingHTTPServer
+from uuid import uuid4
+
+from activation_concurrency import SERVICE_LOGINS, api, connect, require
+from activation_runtime_integration import worker_options
+from backend.activation_crypto import VerificationUnavailable
+from backend.contact_custody import contact_key_provider
+from backend.initial_admin_activation import ActivationDatabase
+from backend.notification_delivery import LocalSMTP, LocalWhatsApp, NotificationDelivery, run_notification_receipts
+from biometric_management_smoke import change, rows
+from notification_delivery_acceptance import SMTPFixture, WhatsAppFixture, running
+from notification_preferences_acceptance import start
+from role_administration_smoke import permission_denied
+
+
+class NotificationFixture:
+    def __init__(self, f, port, point, *, smtp_fixture=SMTPFixture, whatsapp_fixture=WhatsAppFixture):
+        for role in ("notify_delivery", "notify_receipts", "notify_preferences"):
+            SERVICE_LOGINS[role] = f"fa_step43_{role}"
+        self.f, self.port, self.point = f, port, point
+        self.smtp = f.stack.enter_context(running(socketserver.ThreadingTCPServer(("127.0.0.1", 0), smtp_fixture)))
+        self.smtp.received = []
+        self.wa = f.stack.enter_context(running(ThreadingHTTPServer(("127.0.0.1", 0), whatsapp_fixture)))
+        self.wa.calls, self.wa.status, self.wa.token = [], 200, uuid4().hex
+        self.routes = {
+            "EMAIL": LocalSMTP("fixture-email", self.smtp.server_address[1]),
+            "WHATSAPP": LocalWhatsApp("fixture-wa", self.wa.server_address[1], "1234", "v22.0", self.wa.token),
+        }
+        self.receipts, _ = start(f, run_notification_receipts, (worker_options(port, "notify_receipts", "notifications"),))
+        self.custody, _ = start(f, contact_key_provider, (f.key, f.key_ref), {"open_only": True})
+        self.db = ActivationDatabase(partial(connect, port, SERVICE_LOGINS["notify_delivery"], "notify_acceptance"),
+                                     "notify_delivery", scalar=True)
+        self.delivery = NotificationDelivery(self.db, {f.org: self.routes}, self.custody, self.receipts)
+
+    def call(self, routine, *params):
+        return self.db.call(routine, self.f.org, *params)
+
+    def generate(self):
+        return self.call("generate_notifications", "fixture-email", "fixture-wa")
+
+    def tick(self):
+        return self.delivery.tick(self.f.org)
+
+    def source(self, uid):
+        result, = rows(self.f, """INSERT INTO faceaccess.access_log(organization_id,user_id,access_point_id,
+            request_id,occurred_at,location_time_zone,result,reason_code,authentication_method,liveness_result)
+            VALUES(%s,%s,%s,gen_random_uuid(),clock_timestamp(),'UTC','GRANTED','EFFECTIVE_PERMISSION',
+                'PASSWORD','NOT_APPLICABLE') RETURNING access_log_id""", self.f.org, uid, self.point)
+        return result["access_log_id"]
+
+    def configure(self, index, channels, *, profile=None):
+        f = self.f
+        profile = profile or change(f, "users/create", 201, role_id=f.roles["Visitor"], first_name="Synthetic",
+                                    last_name="Notification", username=f"notification-{index}")
+        uid = profile["user_id"]
+        for channel, destination in (("EMAIL", f"notify{index}@example.invalid"), ("WHATSAPP", f"+1202555015{index}")):
+            profile = change(f, "users/contact/write", user_id=uid, channel=channel, value=destination,
+                             expected_updated_at=profile["updated_at"])
+        # Step 75 verifies the independent contact confirmation protocol. Seed its synthetic result here.
+        f.observer.execute("""UPDATE faceaccess.app_user SET email_verified_at=clock_timestamp(),
+            phone_verified_at=clock_timestamp() WHERE organization_id=%s AND user_id=%s""", (f.org, uid))
+        for channel in channels:
+            f.observer.execute("""INSERT INTO faceaccess.notification_preference(organization_id,user_id,channel,
+                event_type,is_enabled,opt_in_at,consent_revision,policy_version,updated_at)
+                VALUES(%s,%s,%s,'ACCESS_GRANTED',true,clock_timestamp()-interval '2 days',1,
+                    'notifications-isolated-v1',clock_timestamp())""", (f.org, uid, channel))
+        return uid
+
+    def jobs(self, source):
+        return {item["channel"]: item for item in rows(self.f, """SELECT channel,notification_id,status,attempt_count,
+            last_error_code,idempotency_key,provider_message_id,next_attempt_at
+            FROM faceaccess.notification WHERE organization_id=%s AND access_log_id=%s""", self.f.org, source)}
+
+    def opt_out(self, uid, channel):
+        with connect(self.port, SERVICE_LOGINS["notify_preferences"], "notify_opt_out") as conn:
+            expiry = conn.execute("SELECT clock_timestamp()+interval '1 minute' AS expires").fetchone()["expires"]
+            require(api(conn, "change_notification_preference", (self.f.org, uid, expiry, uuid4(),
+                        channel, "ACCESS_GRANTED", 1, False)) == {"change_notification_preference": {"revision": 2}},
+                    "Authenticated opt-out did not advance consent")
+
+
+def verify_service(port, admin):
+    from access_control_acceptance import authorize, direct, fixture, proof
+    from facial_recognition_smoke import camera_listener
+    from gate_command_smoke import acknowledge, assert_binding, device_peer
+    from gate_outcome_acceptance import harness_simulation
+
+    SERVICE_LOGINS["gate_simulator"] = "fa_step43_gate_simulator"
+    with fixture(port, admin, simulated_commands=True) as scenario:
+        f = scenario.f
+        n = NotificationFixture(f, port, scenario.point)
+        preferences = [("EMAIL",), ("WHATSAPP",), ("EMAIL", "WHATSAPP"), ()]
+        subjects = [n.configure(index, channels) for index, channels in enumerate(preferences)]
+        email, whatsapp, both, _ = subjects
+        with f.observer.transaction(force_rollback=True):
+            rolled_back = n.source(email)
+            require(n.generate() == {"inserted": 0}, "An uncommitted event reached the queue")
+        require(n.generate() == {"inserted": 0} and not n.jobs(rolled_back), "A rolled-back event reached the queue")
+        sources = [n.source(uid) for uid in subjects]
+        require(n.generate() == {"inserted": 4} and n.generate() == {"inserted": 0}
+                and [set(n.jobs(source)) for source in sources] == list(map(set, preferences))
+                and n.tick() == 4 and len(n.smtp.received) == len(n.wa.calls) == 2,
+                "Channel choices or committed event deduplication differed")
+
+        only_job = n.source(whatsapp)
+        require(n.generate() == {"inserted": 1}, "Expected exactly one competing job")
+        claims = [uuid4(), uuid4()]
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(lambda claim: n.call("claim_notification", claim), claims))
+        (claim, job), = [(claim, item) for claim, item in zip(claims, results) if item is not None]
+        job_id = job["notification_id"]
+        routes = ("fixture-email", "fixture-wa")
+        foreign = f.foreign.organization_id
+        require(n.db.call("claim_notification", foreign, uuid4()) is None
+                and n.db.call("prepare_notification", foreign, job_id, claim, *routes) is None,
+                "A foreign tenant obtained a job or destination")
+        for role, query in (("notify_delivery", "SELECT * FROM faceaccess.notification"),
+                            ("notify_receipts", "SELECT phone_encrypted FROM faceaccess.app_user")):
+            permission_denied(port, role, query)
+        prepared = n.call("prepare_notification", job_id, claim, *routes)
+        try:
+            n.custody.call("open", org=foreign, user=whatsapp, channel="WHATSAPP", value=prepared["envelope"])
+        except VerificationUnavailable:
+            pass
+        else:
+            raise AssertionError("A foreign tenant opened the destination envelope")
+        n.wa.status = None
+        destination = n.custody.call("open", org=f.org, user=whatsapp, channel="WHATSAPP", value=prepared["envelope"])
+        result = n.routes["WHATSAPP"].send(destination, "ACCESS_GRANTED", prepared["correlation"])
+        del destination
+        require(result.outcome == "UNKNOWN" and n.call("finish_notification", job_id, claim, result.outcome, None)
+                == {"status": "FAILED"}, "Lost provider reply did not become uncertain")
+        sent = len(n.wa.calls)
+        receipt = dict(channel="WHATSAPP", route="fixture-wa", occurrence=prepared["correlation"],
+                       message="wamid.fixture", event="provider:" + "3" * 64, status="DELIVERED")
+        require(n.jobs(only_job)["WHATSAPP"]["last_error_code"] == "OUTCOME_UNKNOWN" and n.tick() == 0
+                and len(n.wa.calls) == sent and n.receipts.call("receipt", org=foreign, **receipt) is None
+                and n.receipts.call("receipt", org=f.org, **receipt) == {"recorded": True}
+                and n.jobs(only_job)["WHATSAPP"]["status"] == "DELIVERED", "Uncertain or foreign receipt handling differed")
+        n.wa.status = 200
+
+        disabled = n.source(both)
+        n.generate()
+        adapter = n.routes.pop("EMAIL")
+        before = len(n.smtp.received), len(n.wa.calls)
+        require(n.tick() == 1 and (len(n.smtp.received), len(n.wa.calls)) == (before[0], before[1]+1)
+                and n.jobs(disabled)["EMAIL"]["status"] == "CANCELLED", "Disabled channel reached the sink")
+        n.routes["EMAIL"] = adapter
+
+        stale = n.source(both)
+        n.generate()
+        profile = f.call("users/get", user_id=both)
+        change(f, "users/contact/write", user_id=both, channel="EMAIL", value="changed@example.invalid",
+               expected_updated_at=profile["updated_at"])
+        before = len(n.smtp.received), len(n.wa.calls)
+        require(n.tick() == 1 and (len(n.smtp.received), len(n.wa.calls)) == (before[0], before[1]+1)
+                and n.jobs(stale)["EMAIL"]["status"] == "CANCELLED", "A changed destination reached the sink")
+        stopped = n.source(both)
+        n.generate()
+        n.opt_out(both, "WHATSAPP")
+        require(n.tick() == 0 and n.jobs(stopped)["WHATSAPP"]["status"] == "CANCELLED",
+                "A withdrawn preference reached the provider")
+
+        n.configure(4, ("WHATSAPP",), profile=f.call("users/get", user_id=scenario.uid))
+        direct(scenario)
+        certs, origin, peers = camera_listener(f)
+        controller = device_peer(f, certs, origin, peers, scenario.point, "GATE_CONTROLLER")
+        advance, model = harness_simulation(port, controller)
+        n.wa.status = None
+        # Establish a failed asynchronous handoff before exercising the normal access and simulator path.
+        n.source(whatsapp)
+        n.tick()
+        result = authorize(scenario, proof(scenario))
+        command = assert_binding(f, result["decision_id"], controller, scenario.terminal.id, scenario.point, "PASSWORD")
+        require(result["result"] == "GRANTED" and acknowledge(port, controller, command["command_id"]) == "ACKNOWLEDGED"
+                and model.begin(command["command_id"]) == (True, ()) and model.record(advance()) == "COMPLETED",
+                "An unavailable provider interfered with access or simulation")
+        require(n.tick() == 1 and n.jobs(command["access_log_id"])["WHATSAPP"]["last_error_code"] == "OUTCOME_UNKNOWN",
+                "The committed access occurrence did not reach the asynchronous handoff")
+    print("103 passed: four channel choices, transaction boundary, tenant isolation, competing claims, opt-out and outage",
+          flush=True)
