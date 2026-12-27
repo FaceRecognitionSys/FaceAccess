@@ -1278,7 +1278,7 @@ On 2026-12-27, management approved isolated completion of Steps 99 and 100 at `e
 
 ## Steps 101–105 proposed gate, access control and notification acceptance
 
-**Joint management design approval pending.** This package uses the original titles and reuses the access-control and notification implementations. Run acceptance in disposable PostgreSQL 17.12, with synthetic identities, procedural frames, software-only controllers and simulated providers on loopback. [Original roadmap](roadmap-archive-2026-12-21.md#phase-6--access-control)
+**Management approved all five designs at commit c56f94d for isolated testing.** This package uses the original titles and reuses the access-control and notification implementations. Run acceptance in disposable PostgreSQL 17.12, with synthetic identities, procedural frames, software-only controllers and simulated providers on loopback. [Original roadmap](roadmap-archive-2026-12-21.md#phase-6--access-control)
 
 ### Step 101 — Gate simulation
 
@@ -1305,3 +1305,5 @@ On 2026-12-27, management approved isolated completion of Steps 99 and 100 at `e
 - **Acceptance.** Inspect one fixture request for exact sender/version routing, normalized recipient, template, language and opaque correlation without biometric, credential or private audit data in the payload. Verify one provider message ID on acceptance, bounded retry on the existing rate-limit response, terminal rejection on a definite non-retryable client rejection and uncertain state without a duplicate handoff for malformed or lost responses. Accept one correctly signed callback with the matching route, channel, tenant and message binding. Require zero state changes on invalid signature or foreign route and zero duplicate receipts or state regression for repeated or reordered callbacks. Verify opt-out or stale verification blocks that channel while the independent email choice still applies. Fixture results cover the local adapter and receipt contract. External interoperability remains pending.
 
 **Delivery.** After joint approval, implement any required acceptance additions, test, document and commit each step before beginning the next. Run the combined package and affected regressions, record measured timings and submit all five checkpoints for final verification. Steps 81–83, physical actuation, production biometric authorization and live provider delivery remain gated. The isolated package uses zero paid services and zero real notification deliveries.
+
+Step 101 passed isolated simulator acceptance. Existing host and QEMU safety results carry forward. Final management verification is pending. [Evidence](../tests/database/README.md#steps-101105-gate-access-control-and-notification-acceptance)

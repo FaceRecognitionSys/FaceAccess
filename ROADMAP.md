@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 100 — Access attempt logging** (isolated software approval). Steps 81–83 remain open. |
 | Overall completion | **96 of 180 steps (53.33%), 84 remaining** |
-| Next task | Joint management design review for the Steps 101–105 package. Start Step 101 after approval. |
+| Next task | Step 102 — Access control testing. Complete the evidence matrix and verify the authorization-to-simulation handoff. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -441,13 +441,13 @@ Management approved isolated completion of both steps and accepted the final reg
 
 | Step | Original title | Proposed acceptance focus |
 |---|---|---|
-| 101 | **Gate simulation** | Carry forward the proposed simulator design for movement, obstacles, STOP, emergency release and outage recovery. |
+| 101 | **Gate simulation** | Focused isolated test passed. Pending final management verification. |
 | 102 | **Access control testing** | Reconcile existing evidence, close cross-component gaps and preserve physical validation as a separate release gate. |
 | 103 | **Notification service architecture** | Verify committed event handoff, two-tenant isolation, consent, all four channel selections and bounded delivery recovery. |
 | 104 | **Email provider integration** | Exercise the existing SMTP adapter against an isolated sink, including rejection, retry and uncertain acceptance. |
 | 105 | **WhatsApp Business API integration** | Exercise the existing provider-shaped adapter, response handling and signed receipt reconciliation against local fixtures. |
 
-Joint design approval is pending. Preserve ordered, separate commits and evidence for all five steps. Steps 81–83, hardware and production release remain pending. [Original roadmap](docs/roadmap-archive-2026-12-21.md#phase-6--access-control), [proposed designs](docs/DECISIONS.md#steps-101105-proposed-gate-access-control-and-notification-acceptance)
+Management approved all five designs at c56f94d. Preserve ordered, separate commits and evidence for all five steps. Steps 81–83, hardware and production release remain pending. [Original roadmap](docs/roadmap-archive-2026-12-21.md#phase-6--access-control), [proposed designs](docs/DECISIONS.md#steps-101105-proposed-gate-access-control-and-notification-acceptance)
 
 ## Production release gates
 
