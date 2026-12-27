@@ -1419,3 +1419,7 @@ Built frontend and ran -ThroughMigration 34 -BrowserStep 131 with the focused br
 ### Step 132 — Responsive design
 
 Frontend build and focused -BrowserStep 132 through 34 on disposable PG 17.12. Corrected obsolete tab order, then passed (77.8 s). Four HTTPS entries, 23 views per width at 320, 390, 768, 1440 and 720×450 (200% reflow equivalent). No document or control bounds failures. People also passed CSS zoom 200%. Heading focus, Tab, keyboard sign-out and live-region presence passed. Text contrast samples 15.58, 6.60, 6.86 to one. Sampled focus and border contrast exceeded 3 to one. Cluster removed.
+
+### Step 133 — Frontend testing
+
+Checked all 38 matrix commit references. Ran npm.cmd --prefix frontend run build then Invoke-TenantIdentityIntegration.ps1 with -ThroughMigration 34 -AdministratorLoginOnly -RoleAdministrationOnly -BiometricAuthorizationOnly -GateHistoryOnly -BrowserStep 133 -BrowserRegressions and the isolated vision interpreter. Serial combined pass in 282.6 s including build. Profiles 133/66, 120, 123, 128, 131 and 132 covered authentication, operator denial and recovery, private synthetic enrollment, chart, simulator and 116 layout observations. No unexpected mutation, secret retention or tenant leak observed. Expected audit injections and Windows connection resets during aborts. Disposable PG 17.12 stopped and credentials removed.

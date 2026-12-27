@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 130 — Live access terminal** (management-approved isolated completion). Steps 81–83 and 121 remain open. |
 | Overall progress | **125/180 (69.44%), 55 remaining** |
-| Next task | Step 133 frontend evidence matrix and affected serial regression. |
+| Next task | Step 134 component and connector review. No procurement or physical testing. |
 | Isolated approval including regression `94754a1` | 126 `1431d3a`, 127 `c47b1f8`, 128 `9147b71`, 129 `cafb873`, 130 `169d026`. Step 121 profile and preflight `ea935e4` accepted as partial only. |
 | Isolated approval including regression `ae45fac` | Approved Step 120 correction `3e0b6cd`. Partial 121 `9ee73e7` remains uncounted. Approved 122 `2058d39`, 123 `9d8a552`, 124 `f7757c5` and 125 `b199847`. [Combined browser regression](tests/database/README.md#steps-120125--combined-browser-regression) |
 | Steps 116–120 evidence | Management approved isolated completion of 116 `dbd7490`, 117 `8e2df90`, 118 `8f39c49` and 119 `f5495b1` and regression `6934d96`. Only the Step 120 denial boundary was accepted at `f0ff47f`. [Combined verification](tests/database/README.md#steps-116120-combined-verification) |
@@ -171,7 +171,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 133 frontend evidence matrix and affected serial regression.
+**Exact next task.** Step 134 component and connector review. No procurement or physical testing.
 
 ## Change log
 
@@ -600,3 +600,7 @@ Simulation only. Unknown results now require another confirmation with a warning
 ### Step 132 — Responsive design
 
 Hardened narrow grid and header wrapping, control borders and field sizing. Added the Organization profile stop to the keyboard path. Preserve inline confirmation and labeled scrollable tables. Screen-reader interaction, physical devices and browser toolbar zoom remain manual. Operator, chart and enrolled subject width checks join the final shared regression. Frontend build and focused -BrowserStep 132 through 34 on disposable PG 17.12. Corrected obsolete tab order, then passed (77.8 s). Four HTTPS entries, 23 views per width at 320, 390, 768, 1440 and 720×450 (200% reflow equivalent). No document or control bounds failures. People also passed CSS zoom 200%. Heading focus, Tab, keyboard sign-out and live-region presence passed. Text contrast samples 15.58, 6.60, 6.86 to one. Sampled focus and border contrast exceeded 3 to one. Cluster removed. Elapsed through review 20:17:23–20:20:45 local (202 s). Approved count remains 125/180.
+
+### Step 133 — Frontend testing
+
+See the [browser matrix](docs/FrontendEvidence.md) for all workspaces, actors, fixtures and remaining manual checks. The focused profile extends the sign-out race with two-tab redaction checks and denies direct manual commands when simulation is disabled. Step 121 remains partial. Pending verification. Checked all 38 matrix commit references. Ran npm.cmd --prefix frontend run build then Invoke-TenantIdentityIntegration.ps1 with -ThroughMigration 34 -AdministratorLoginOnly -RoleAdministrationOnly -BiometricAuthorizationOnly -GateHistoryOnly -BrowserStep 133 -BrowserRegressions and the isolated vision interpreter. Serial combined pass in 282.6 s including build. Profiles 133/66, 120, 123, 128, 131 and 132 covered authentication, operator denial and recovery, private synthetic enrollment, chart, simulator and 116 layout observations. No unexpected mutation, secret retention or tenant leak observed. Expected audit injections and Windows connection resets during aborts. Disposable PG 17.12 stopped and credentials removed. Elapsed through review 20:20:54–20:26:46 local (352 s). Approved count remains 125/180.

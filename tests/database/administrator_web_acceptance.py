@@ -158,9 +158,9 @@ def run(port, admin, step):
         with application(port,admin) as (f,listeners,state):
             verify_frontend_foundation(f,listeners,state)
         return
-    if step == 66:
+    if step in (66,133):
         with api_fixture(port,admin,login=False) as f:
-            browser(f,step)
+            browser(f,66)
         return
     if step in (69,122):
         people(port,admin,step)

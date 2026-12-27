@@ -57,7 +57,7 @@ param(
     [switch]$GateOutcomeOnly,
     [switch]$GateHistoryOnly,
     [ValidateSet('90','91','92','93','94','95','96','97','98','99','100','101','102','103','104','105','106','107','108','109','110','111','112','113','114','115','combined','combined-93-95','combined-96-98','combined-99-100','combined-101-105','combined-103-105','combined-106-110','combined-111-115')][string]$AccessControlAcceptance,
-    [ValidateSet(66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 115, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132)][int]$BrowserStep,
+    [ValidateSet(66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 115, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133)][int]$BrowserStep,
     [switch]$BrowserRegressions,
     [switch]$LocalDemo,
     [switch]$DemoSmoke,
@@ -198,8 +198,8 @@ if ($BrowserStep -ge 120 -and $ThroughMigration -lt 33) {
 if ($BrowserStep -and -not $GateHistoryOnly) {
     throw 'Browser acceptance uses the isolated migration 0029 harness.'
 }
-if ($BrowserRegressions -and $BrowserStep -notin @(71, 74, 77, 78, 120, 125, 128)) {
-    throw 'Final administration regressions require BrowserStep 71, 74, 77, 78, 120, 125 or 128.'
+if ($BrowserRegressions -and $BrowserStep -notin @(71, 74, 77, 78, 120, 125, 128, 133)) {
+    throw 'Final administration regressions require BrowserStep 71, 74, 77, 78, 120, 125, 128 or 133.'
 }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
@@ -832,7 +832,9 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                                 }
                                 $browserSteps = @()
                                 if ($BrowserStep) { $browserSteps += $BrowserStep }
-                                if ($BrowserRegressions -and $BrowserStep -eq 128) {
+                                if ($BrowserRegressions -and $BrowserStep -eq 133) {
+                                    $browserSteps = @(133,120,123,128,131,132)
+                                } elseif ($BrowserRegressions -and $BrowserStep -eq 128) {
                                     $browserSteps = @(121,127,128,67,120)
                                 } elseif ($BrowserRegressions -and $BrowserStep -eq 125) {
                                     $browserSteps = @(66,67,120,121,122,123,124,125)

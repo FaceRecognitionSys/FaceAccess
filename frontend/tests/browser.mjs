@@ -147,6 +147,9 @@ async function authentication() {
   await shell(page);
   const feature = await page.evaluate(async () => (await fetch("/configuration.json")).json());
   assert.deepEqual(feature,{gate_console:false});
+  assert.equal(await api(page,"gate-commands/manual",{organization:config.organization,
+    request_id:crypto.randomUUID(),operation:"OPEN",reason:"AUTHORIZED_VISITOR",access_point_id:1},
+    {...headers,Authorization:`Bearer ${access}`}),404);
   assert.equal(await page.getByRole("button",{name:"Manual gate console"}).count(),0);
   const initialCookie = await cookie();
   assert.ok(initialCookie.httpOnly && initialCookie.secure && initialCookie.sameSite === "Strict" && initialCookie.path === "/");
@@ -179,6 +182,12 @@ async function authentication() {
   assert.equal(await cookie(),undefined);
   const revoked = await api(page,"probe",{organization:config.organization},{...headers,Authorization:`Bearer ${access}`});
   assert.equal(revoked,403);
+  for(const view of [page,second]) {
+    assert.ok(await view.evaluate(secrets=>{
+      const visible=JSON.stringify([location.href,localStorage,sessionStorage,document.body.innerHTML]);
+      return secrets.every(value=>!visible.includes(value)) && !document.querySelector("#workspace-menu");
+    },[config.password,access,initialCookie.value]));
+  }
   for (const lost of [false,true]) {
     let attempts=0;
     await page.route("**/admin/refresh",async route=>{

@@ -1666,3 +1666,7 @@ Simulation only. Unknown results now require another confirmation with a warning
 ### Step 132 — Responsive design
 
 Hardened narrow grid and header wrapping, control borders and field sizing. Added the Organization profile stop to the keyboard path. Preserve inline confirmation and labeled scrollable tables. Screen-reader interaction, physical devices and browser toolbar zoom remain manual. Operator, chart and enrolled subject width checks join the final shared regression.
+
+### Step 133 — Frontend testing
+
+See the [browser matrix](docs/FrontendEvidence.md) for all workspaces, actors, fixtures and remaining manual checks. The focused profile extends the sign-out race with two-tab redaction checks and denies direct manual commands when simulation is disabled. Step 121 remains partial. Pending verification.
