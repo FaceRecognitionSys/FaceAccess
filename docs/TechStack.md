@@ -79,7 +79,7 @@ Step 58.2 connects synthetic capture to independent subject verification and a s
 
 ## Notification Integration
 
-- Use one PostgreSQL-backed background notification service. Steps 75–76 add independent verified preferences and exercise SMTP plus the WhatsApp request contract using loopback fixtures. The access and gate request paths have no provider dependency.
+- Use one PostgreSQL-backed background notification service. Steps 75–76 add independent verified preferences and local delivery. Steps 103–105 verify tenant-scoped scheduling, reconciliation, SMTP outcomes and signed WhatsApp-shaped callbacks using loopback fixtures only. The access and gate request paths have no provider dependency.
 - Use recipient channel/event preferences, opt-in timestamps, approved WhatsApp templates where required, and valid email/phone destinations (phone numbers in E.164 format).
 - Verify provider webhook signatures and update delivery status idempotently. Use bounded retries for transient failures, respecting opt-out and provider limits.
 - Keep API tokens, sender settings and webhook secrets in environment variables or a secret manager; configure enabled channels and provider settings per organization through deployment configuration for the first release, without committing credentials. Do not transmit biometric data.

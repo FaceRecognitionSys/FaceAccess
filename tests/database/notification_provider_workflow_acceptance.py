@@ -1,5 +1,7 @@
 """Acceptance of the existing isolated notification delivery and tenant boundaries."""
 
+import hmac
+import json
 import socketserver
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
@@ -8,6 +10,8 @@ from email import policy
 from email.parser import BytesParser
 from functools import partial
 from http.server import ThreadingHTTPServer
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 from uuid import uuid4
 
 from activation_concurrency import SERVICE_LOGINS, api, connect, require
@@ -15,12 +19,13 @@ from activation_runtime_integration import worker_options
 from backend.activation_crypto import VerificationUnavailable
 from backend.contact_custody import contact_key_provider
 from backend.initial_admin_activation import ActivationDatabase
-from backend.notification_delivery import LocalSMTP, LocalWhatsApp, NotificationDelivery, run_notification_receipts
+from backend.notification_delivery import (LocalSMTP, LocalWhatsApp, NotificationDelivery, create_local_receipt_app,
+                                           run_notification_receipts)
 from biometric_management_smoke import change, rows
 from notification_delivery_acceptance import SMTPFixture, WhatsAppFixture, running
 from notification_preferences_acceptance import start
 from role_administration_smoke import permission_denied
-from user_management_api_smoke import api_fixture
+from user_management_api_smoke import api_fixture, tls_server
 
 
 class NotificationFixture:
@@ -291,4 +296,113 @@ def verify_smtp(port, admin):
         require(n.tick() == 0 and len(n.smtp.received) == 5 and job(opted_out)["status"] == "CANCELLED",
                 "Email opt-out allowed a new SMTP handoff")
     print("104 passed: SMTP envelope and content, stable safe retry, refusal, uncertain DATA and channel independence",
+          flush=True)
+
+
+class WhatsAppSink(WhatsAppFixture):
+    def response_body(self):
+        return b'{"messages":[]}' if self.server.malformed else super().response_body()
+
+
+def verify_whatsapp(port, admin):
+    with provider_fixture(port, admin, whatsapp_fixture=WhatsAppSink) as n:
+        n.wa.malformed = False
+        uid = n.configure(0, ("WHATSAPP",))
+        both = n.configure(1, ("EMAIL", "WHATSAPP"))
+
+        def job(source):
+            return n.jobs(source)["WHATSAPP"]
+
+        source = n.source(uid)
+        require(n.tick() == 1 and len(n.wa.calls) == 1, "Expected one accepted WhatsApp handoff")
+        accepted = job(source)
+        correlation = accepted["idempotency_key"]
+        message = accepted["provider_message_id"]
+        require(n.wa.calls[0] == {"messaging_product": "whatsapp", "recipient_type": "individual",
+                                 "to": "12025550150", "type": "template",
+                                 "template": {"name": "faceaccess_access_granted", "language": {"code": "en_US"}},
+                                 "biz_opaque_callback_data": correlation}
+                and (accepted["status"], accepted["attempt_count"], message) == ("SENT", 1, "wamid.1"),
+                "WhatsApp sender route, recipient, approved fixture template or correlation differed")
+
+        key = uuid4().bytes
+        routes = {"fixture-wa": (n.f.org, "WHATSAPP", key),
+                  "foreign-wa": (n.f.foreign.organization_id, "WHATSAPP", key)}
+
+        def receipts():
+            return rows(n.f, """SELECT delivery_status FROM faceaccess.notification_delivery_event
+                WHERE organization_id=%s AND notification_id=%s ORDER BY delivery_event_id""",
+                n.f.org, accepted["notification_id"])
+
+        with tls_server(lambda _: create_local_receipt_app(routes, n.receipts), n.f.root) as (origin, context):
+            def callback(route, event, stage, expected=200, *, provider_message=message, signed=True):
+                data = json.dumps(dict(correlation=correlation, message_id=provider_message,
+                                       event_id=event, status=stage)).encode("ascii")
+                digest = hmac.digest(key, data, "sha256").hex() if signed else "0" * 64
+                request = Request(f"{origin}/notification-receipts/{route}", data,
+                                  {"X-Hub-Signature-256": "sha256=" + digest})
+                try:
+                    response = urlopen(request, context=context, timeout=8)
+                except HTTPError as failure:
+                    response = failure
+                with response:
+                    require(response.status == expected and response.headers["Cache-Control"] == "no-store",
+                            "Unexpected isolated receipt status or cache policy")
+                    return json.load(response) if expected == 200 else None
+
+            callback("fixture-wa", "delivery", "DELIVERED", 403, signed=False)
+            callback("foreign-wa", "delivery", "DELIVERED", 403)
+            callback("fixture-wa", "delivery", "DELIVERED", 403, provider_message="wamid.wrong")
+            require(n.receipts.call("receipt", org=n.f.org, channel="EMAIL", route="fixture-wa",
+                    occurrence=correlation, message=message, event="provider:"+"4"*64, status="DELIVERED") is None
+                    and receipts() == [{"delivery_status": "ACCEPTED"}] and job(source)["status"] == "SENT",
+                    "An unbound callback changed the original delivery")
+            require(callback("fixture-wa", "delivery", "DELIVERED") == {"recorded": True}
+                    and callback("fixture-wa", "delivery", "DELIVERED") == {"recorded": False}
+                    and callback("fixture-wa", "earlier", "SENT") == {"recorded": True}
+                    and job(source)["status"] == "DELIVERED"
+                    and receipts() == [{"delivery_status": "ACCEPTED"}, {"delivery_status": "DELIVERED"},
+                                       {"delivery_status": "SENT"}],
+                    "Duplicate or reordered callbacks duplicated a receipt or regressed delivery")
+
+        n.wa.status = 429
+        limited = n.source(uid)
+        for attempt, expected_delay in ((1, 60), (2, 300)):
+            require(n.tick() == 1, "Rate-limited handoff was not attempted")
+            retry = job(limited)
+            delay = (retry["next_attempt_at"] - datetime.now(timezone.utc)).total_seconds()
+            require((retry["status"], retry["attempt_count"], retry["last_error_code"])
+                    == ("RETRY", attempt, "PROVIDER_TRANSIENT") and expected_delay-10 < delay <= expected_delay
+                    and n.tick() == 0, "Rate-limit schedule or attempt accounting differed")
+            n.make_retry_due(retry)
+        require(n.tick() == 1 and n.tick() == 0, "Third rate limit exceeded the attempt budget")
+        final = job(limited)
+        require((final["status"], final["attempt_count"], final["last_error_code"], final["next_attempt_at"])
+                == ("FAILED", 3, "PROVIDER_TRANSIENT", None), "Rate-limit exhaustion was not terminal")
+        require(len(n.wa.calls) == 4 and all(request["biz_opaque_callback_data"] == final["idempotency_key"]
+                                            for request in n.wa.calls[1:]), "Provider retry changed correlation")
+
+        n.wa.status = 400
+        rejected = n.source(uid)
+        require(n.tick() == 1 and n.tick() == 0, "Definite WhatsApp rejection was repeated")
+        failure = job(rejected)
+        require((failure["status"], failure["attempt_count"], failure["last_error_code"])
+                == ("FAILED", 1, "PROVIDER_REJECTED"), "Definite rejection did not close the job")
+
+        for status, malformed in ((200, True), (None, False)):
+            n.wa.status, n.wa.malformed = status, malformed
+            unknown = n.source(uid)
+            require(n.tick() == 1 and n.tick() == 0, "Uncertain WhatsApp handoff was repeated")
+            item = job(unknown)
+            require((item["status"], item["attempt_count"], item["last_error_code"], item["provider_message_id"])
+                    == ("FAILED", 1, "OUTCOME_UNKNOWN", None), "Malformed or lost response was treated as definite")
+        require(len(n.wa.calls) == 7, "Unexpected provider handoff count")
+
+        stopped = n.source(both)
+        n.generate()
+        n.opt_out(both, "WHATSAPP")
+        require(n.tick() == 1 and n.tick() == 0 and len(n.wa.calls) == 7 and len(n.smtp.received) == 1
+                and job(stopped)["status"] == "CANCELLED" and n.jobs(stopped)["EMAIL"]["status"] == "SENT",
+                "WhatsApp opt-out reached the sink or prevented independent email delivery")
+    print("105 passed: WhatsApp contract, bounded retry, definite and uncertain outcomes, signed binding and opt-out",
           flush=True)

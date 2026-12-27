@@ -998,17 +998,13 @@ if __name__ == "__main__":
              "96": verify_denied_workflow, "97": verify_permission_expiration, "98": verify_alternative_authentication,
              "100": verify_access_logging, "102": partial(verify_authorization_handoff, admin=admin)}
     groups = {"combined": ("90", "91", "92"), "combined-93-95": ("93", "94", "95"),
-              "combined-96-98": ("96", "97", "98"), "combined-99-100": ("99", "100")}
+              "combined-96-98": ("96", "97", "98"), "combined-99-100": ("99", "100"),
+              "combined-101-105": ("101", "102", "103", "104", "105")}
     for step in groups.get(selection, (selection,)):
-        if step == "103":
-            from notification_provider_workflow_acceptance import verify_service
+        if step in {"103", "104", "105"}:
+            from notification_provider_workflow_acceptance import verify_service, verify_smtp, verify_whatsapp
 
-            verify_service(port, admin)
-            continue
-        if step == "104":
-            from notification_provider_workflow_acceptance import verify_smtp
-
-            verify_smtp(port, admin)
+            {"103": verify_service, "104": verify_smtp, "105": verify_whatsapp}[step](port, admin)
             continue
         if step == "101":
             from gate_workflow_acceptance import verify_simulation

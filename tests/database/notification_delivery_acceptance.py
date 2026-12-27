@@ -73,12 +73,15 @@ class WhatsAppFixture(BaseHTTPRequestHandler):
         status=self.server.status
         if status is None:
             return
-        payload=json.dumps({"messages":[{"id":f"wamid.{len(self.server.calls)}"}]}).encode()
+        payload=self.response_body()
         self.send_response(status)
         self.send_header("Content-Type","application/json")
         self.send_header("Content-Length",str(len(payload)))
         self.end_headers()
         self.wfile.write(payload)
+
+    def response_body(self):
+        return json.dumps({"messages": [{"id": f"wamid.{len(self.server.calls)}"}]}).encode()
 
 
 @contextmanager

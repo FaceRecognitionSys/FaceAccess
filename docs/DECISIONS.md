@@ -1313,3 +1313,5 @@ Step 102 passed the targeted permission cancellation and fresh password recovery
 Step 103 passed isolated verification of the existing PostgreSQL queue, allowlisted source mapping, tenant-bound custody and reconciliation boundaries. Existing Steps 75–76 identity, preference and retry contracts remain in force. [Evidence](../tests/database/README.md#steps-101105-gate-access-control-and-notification-acceptance)
 
 Step 104 passed the local SMTP adapter contract. External mailbox delivery, provider selection and authenticated TLS configuration remain pending. [Evidence](../tests/database/README.md#steps-101105-gate-access-control-and-notification-acceptance)
+
+Step 105 passed the local WhatsApp-shaped adapter and signed receipt contract. Real onboarding, approved templates and external interoperability remain pending. [Evidence](../tests/database/README.md#steps-101105-gate-access-control-and-notification-acceptance)
