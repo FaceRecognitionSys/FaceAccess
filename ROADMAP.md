@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 130 — Live access terminal** (isolated approval). Steps 81–83 and 121 remain open. |
 | Overall completion | **125/180 (69.44%), 55 remaining** |
-| Next task | Obtain joint design approval for Steps 131–135 before starting Step 131 manual gate interface checks. Review Step 121 separately. |
+| Next task | Step 131 manual gate console acceptance. Step 121 remains gated separately. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -689,9 +689,9 @@ Verified independent subject preference changes and channel-specific contact rep
 
 Extended synthetic terminal acceptance through existing verified devices and updated the isolated simulator launcher to migration 0034 for profile compatibility. Physical pilot settings unchanged. Final management verification pending.
 
-## Steps 131–135 — Proposed package awaiting joint approval
+## Steps 131–135 — Design approved at 8045eaf
 
-Management approved Steps 126–130 and regression `94754a1` for isolated development and testing. This supersedes their pending reviews above. Step 121 profile and preflight `ea935e4` remain partial. The [separate drain protocol](docs/DECISIONS.md#step-121-separate-lifecycle-correction--proposed-drain-protocol) requires management review before platform writes.
+Management approved Steps 126–130 and regression `94754a1` for isolated development and testing. This supersedes their pending reviews above. Step 121 profile and preflight `ea935e4` remain partial. Management also approved isolated work on the [separate drain protocol](docs/DECISIONS.md#step-121-separate-lifecycle-correction--proposed-drain-protocol). All activation gates remain in force.
 
 | Step | Archived title | Distinct deliverable |
 |---|---|---|
@@ -702,3 +702,9 @@ Management approved Steps 126–130 and regression `94754a1` for isolated develo
 | 135 | ESP32 development environment | Reproducible fresh Windows shell and dual-target verification |
 
 See [designs and measurable acceptance](docs/DECISIONS.md#steps-131135--proposed-verification-and-prototype-preparation). Preserve independent checkpoints, tests, documentation, commits and pushes after joint approval. Steps 81–83 remain open. Neither equipment purchases nor physical testing are authorized.
+
+### Step 121 — Disposable lifecycle barrier, partial
+
+Management approved the separate correction and Steps 131–135 designs at `8045eaf`. The disposable PostgreSQL composition now exercises monotonic tenant revisions, dual signed approvals, durable single-use admission, an isolated recording child, termination evidence, quarantine and signed reconciliation. Defer drain if STOP is pending because the Step 63 session trigger cancels pending manual commands. No migration, service grant or application lifecycle writer enabled.
+
+**Partial, release blocked.** Only the test sink has exclusive sender access. Existing notification transports and challenge delivery can still bypass it. The private schema uses the disposable observer with no service grants. Before rollout replace fixture eligibility flags with live job checks, prove exclusive transport isolation including old workers, migrate every session, proof, challenge and start consumer to the same revision and test stale lock waiters. Require real supervisor loss and process-tree proof, restricted RLS identities, quiescent backfill and full concurrent lifecycle acceptance before enabling writes. No implicit recovery of lost process handles.

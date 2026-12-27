@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 130 — Live access terminal** (management-approved isolated completion). Steps 81–83 and 121 remain open. |
 | Overall progress | **125/180 (69.44%), 55 remaining** |
-| Next task | Obtain joint design approval for Steps 131–135 before starting Step 131 manual gate interface checks. Review Step 121 separately. |
+| Next task | Step 131 manual gate console acceptance. Step 121 remains gated separately. |
 | Isolated approval including regression `94754a1` | 126 `1431d3a`, 127 `c47b1f8`, 128 `9147b71`, 129 `cafb873`, 130 `169d026`. Step 121 profile and preflight `ea935e4` accepted as partial only. |
 | Isolated approval including regression `ae45fac` | Approved Step 120 correction `3e0b6cd`. Partial 121 `9ee73e7` remains uncounted. Approved 122 `2058d39`, 123 `9d8a552`, 124 `f7757c5` and 125 `b199847`. [Combined browser regression](tests/database/README.md#steps-120125--combined-browser-regression) |
 | Steps 116–120 evidence | Management approved isolated completion of 116 `dbd7490`, 117 `8e2df90`, 118 `8f39c49` and 119 `f5495b1` and regression `6934d96`. Only the Step 120 denial boundary was accepted at `f0ff47f`. [Combined verification](tests/database/README.md#steps-116120-combined-verification) |
@@ -171,7 +171,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Obtain joint design approval for Steps 131–135 before starting Step 131 manual gate interface checks. Review Step 121 separately.
+**Exact next task.** Step 131 manual gate console acceptance. Step 121 remains gated separately.
 
 ## Change log
 
@@ -586,3 +586,9 @@ Management approved five isolated completions and the prior 181.9 s regression a
 Prepared [Steps 131–135](docs/DECISIONS.md#steps-131135--proposed-verification-and-prototype-preparation) for joint approval. Next after approval is Step 131 simulator reconciliation and authority verification. Reviewed the browser controls, prior evidence, shortlist, commissioning plan, firmware and Windows installation inventory. SDK headers and temporary tool files exist but this shell has no exported environment. The firmware source matches the recorded build revision. No new runtime tests, firmware builds, emulation, physical measurements, purchases or implementation.
 
 Elapsed from the fetch check through documentation review was 196 seconds (19:54:37–19:57:53 local). Checked all seven checkpoint references and ancestry, archived titles, progress arithmetic, file scope and whitespace. Earlier test results remain historical evidence.
+
+### Step 121 — Disposable lifecycle barrier, partial
+
+Management approved the separate correction and Steps 131–135 designs at `8045eaf`. The disposable PostgreSQL composition now exercises monotonic tenant revisions, dual signed approvals, durable single-use admission, an isolated recording child, termination evidence, quarantine and signed reconciliation. Defer drain if STOP is pending because the Step 63 session trigger cancels pending manual commands. No migration, service grant or application lifecycle writer enabled.
+
+**Partial, release blocked.** Only the test sink has exclusive sender access. Existing notification transports and challenge delivery can still bypass it. The private schema uses the disposable observer with no service grants. Before rollout replace fixture eligibility flags with live job checks, prove exclusive transport isolation including old workers, migrate every session, proof, challenge and start consumer to the same revision and test stale lock waiters. Require real supervisor loss and process-tree proof, restricted RLS identities, quiescent backfill and full concurrent lifecycle acceptance before enabling writes. No implicit recovery of lost process handles. Through migration 34, -BrowserStep 121 passed on disposable PG 17.12 and HTTPS (78.8 s). Fixed pending STOP cancellation and missing simulator fixture login. Verified STOP guard and acknowledgement, local egress, OPEN cancellation, session revocation, duplicate and stale admission denial, sibling send, missing handle timeout within 15 s + 0.5 s tolerance, cluster restart, killed child after sink acceptance, quarantine, one signed receipt, audit rollback, forced termination after 10 s, restoration and irreversible soft deletion. Seven lifecycle receipts. Profile/browser regression passed and cluster removed. No external send. Elapsed through review 20:05:16–20:13:44 local (508 s). Approved count remains 125/180.

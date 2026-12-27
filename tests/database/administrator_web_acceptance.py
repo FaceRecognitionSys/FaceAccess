@@ -139,6 +139,9 @@ def organization_context(port, admin):
 
 def run(port, admin, step):
     if step == 121:
+        from lifecycle_acceptance import verify_barrier
+        SERVICE_LOGINS["manual_gate_simulator"] = "fa_step43_manual_gate_simulator"
+        verify_barrier(port, admin)
         organization_context(port,admin)
         return
     if step == 120:
