@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 98 — Alternative authentication** (isolated software approval). Steps 81–83 remain open. |
 | Overall completion | **94 of 180 steps (52.22%), 86 remaining** |
-| Next task | Combined Steps 99–100 and affected regressions before final management verification. |
+| Next task | Final management verification of Steps 99–100. Step 101 remains proposed for the planned Steps 101–105 package. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -437,6 +437,8 @@ Management approved isolated completion and the combined and affected regression
 | 101 | **Gate simulation** | Reconcile simulated movement, obstacle handling, emergency release and recovery from connection loss with protected event history. |
 
 Management approved only Steps 99–100 at `bbc0c7c`. Step 101 remains proposed for the planned Steps 101–105 package. The workflow changes to five compatible main steps per package once Step 100 receives final management approval. Steps 81–83, physical commissioning and production release remain pending. [Original roadmap](docs/roadmap-archive-2026-12-21.md#phase-6--access-control), [design and approval record](docs/DECISIONS.md#steps-99101-proposed-manual-control-access-logging-and-gate-simulation-acceptance)
+
+The individual checkpoints are `e059eda` and `4198fb3`. Both passed in the combined run. The affected Steps 96–98 access-control suite and Step 68 browser console regression passed. Steps 99–100 await final management verification. [Acceptance record](tests/database/README.md#steps-99100-manual-control-and-access-logging-acceptance)
 
 ## Production release gates
 
