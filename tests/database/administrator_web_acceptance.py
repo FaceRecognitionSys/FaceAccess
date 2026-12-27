@@ -151,8 +151,14 @@ def run(port, admin, step):
         with api_fixture(port,admin,login=False) as f:
             browser(f,step)
         return
-    if step == 69:
-        people(port,admin)
+    if step in (69,122):
+        people(port,admin,step)
+        if step==122:
+            with api_fixture(port,admin,omit_capability="manage_roles",login=False) as f:
+                user=rows(f,"""INSERT INTO faceaccess.app_user(organization_id,role_id,first_name,last_name,username,updated_at)
+                    VALUES(%s,%s,'Synthetic','Restricted','restricted',now()) RETURNING user_id""",f.org,f.roles["Visitor"])[0]
+                browser(f,122,scenario={"restricted":True,"roles":f.roles,**user})
+                require(not rows(f,"SELECT 1 FROM faceaccess.audit_log WHERE organization_id=%s AND outcome='SUCCESS' AND action IN ('admin_role_assigned','admin_user_create')",f.org),"Unprivileged write")
         return
     if step == 70:
         facilities(port,admin)
@@ -255,7 +261,7 @@ def provision_reports(f, port, admin):
     return ManualFixture(f,port,admin)
 
 
-def people(port, admin):
+def people(port, admin, step=69):
     with api_fixture(port,admin,facilities=True,devices=True,login=False) as f:
         fixture = provision_reports(f,port,admin)
         rows(f,"""INSERT INTO faceaccess.app_user(organization_id,role_id,first_name,last_name,username,updated_at)
@@ -294,7 +300,7 @@ def people(port, admin):
 
         operator = rows(f,"SELECT user_id,updated_at FROM faceaccess.app_user WHERE organization_id=%s AND user_id=%s",
                         f.org,f.subject.user_id)[0]
-        browser(f,69,clients=f.clients|{"user_management":PeopleFailures()},scenario={"roles":f.roles,
+        browser(f,step,clients=f.clients|{"user_management":PeopleFailures()},scenario={"roles":f.roles,
                 "foreign_user":f.foreign.user_id,"operator":operator["user_id"],"operator_revision":operator["updated_at"].isoformat()})
         require(exercised == ["lost"],"An uncertain profile update was retried")
         audits = rows(f,"""SELECT action,metadata::text AS detail FROM faceaccess.audit_log WHERE organization_id=%s

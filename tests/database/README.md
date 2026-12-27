@@ -1340,3 +1340,7 @@ TypeScript/Vite and disposable PostgreSQL 17.12 through 0033 with -BrowserStep 1
 ### Step 121 — Organization and location management isolated verification
 
 -BrowserStep 121 passed in 37.6 s. Switched two activated synthetic tenants with identically named sites in Chrome at 390/1440 px. The old HTTPS response released after sign-in did not overwrite the second site. Foreign update denied, one create/update/deactivate receipt each, inactive tenant denied. Step 70 covers invalid and schedule-blocked zones, paging, missing capability and preserved history. Replaced a failed test-client certificate request with delayed browser response consumption and redacted the disposable error log.
+
+### Step 122 — User management interface isolated verification
+
+-BrowserStep 122 passed (46.5 s). Extended Step 69 covered page reset, creation, search, editing, stale and foreign denials, role protection, channel encryption, suspension and inactive filter, reactivation, cancellation, confirmed soft deletion and absence from active results. Checked 390/1440 px, preserved history and exact receipts including one reconciled lost write. Without manage_roles, creation and assignment were hidden and direct requests returned 403 with no successful write receipt.

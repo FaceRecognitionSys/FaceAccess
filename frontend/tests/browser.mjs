@@ -307,10 +307,31 @@ async function people() {
   await shell(page);
   await navigateReport("People");
   await page.waitForFunction(()=>document.activeElement.id==="people-title");
+  if(config.scenario.restricted) {
+    await button("View restricted").click();
+    await page.getByRole("heading",{name:"Profile · restricted"}).waitFor();
+    assert.equal(await button("Add user").count(),0);
+    assert.equal(await button("Load current role").count(),0);
+    const auth={...headers,Authorization:"Bearer "+access};
+    const body={organization:config.organization,request_id:crypto.randomUUID()};
+    assert.equal(await api(page,"users/create",{...body,username:"blocked",first_name:"No",last_name:"Role",
+      role_id:config.scenario.roles.Visitor},auth),403);
+    assert.equal(await api(page,"roles/assign",{...body,request_id:crypto.randomUUID(),user_id:config.scenario.user_id,
+      expected_role_id:config.scenario.roles.Visitor,role_id:config.scenario.roles["Authorized User"]},auth),403);
+    console.log("122 passed: no creation or assignment without role authority");
+    return;
+  }
   await query("browser-list-");
   await button("Next users page").click();
   await visible("browser-list-51");
   assert.equal(await page.getByRole("table",{name:"Users"}).getByRole("row").count(),2);
+  if(config.step===122) {
+    await query("browser-list-1");
+    await visible("browser-list-1");
+    assert.equal(await button("Next users page").count(),0);
+    await page.setViewportSize({width:1440,height:900});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
   const authorized = {...headers,Authorization:`Bearer ${access}`};
   assert.equal(await api(page,"users/get",{organization:config.foreign,user_id:config.scenario.foreign_user},authorized),403);
   assert.equal(await api(page,"users/get",{organization:config.organization,user_id:config.scenario.foreign_user},authorized),403);
@@ -395,6 +416,11 @@ async function people() {
   await button("Confirm delete user").click();
   await page.getByRole("heading",{name:"Profile · browser-person"}).waitFor({state:"detached"});
   await field("Account status").selectOption("active");
+  if(config.step===122) {
+    await query("browser-person");
+    await visible("No matching users.");
+    assert.equal(await button("View browser-person").count(),0);
+  }
   await query("offline-browser");
   await notice("service is unavailable");
   await query("admin");
@@ -1942,7 +1968,7 @@ try {
     await dashboard();
     if (config.scenario.without_capability) console.log("67 passed: browser denies reports without view_access_logs");
   } else if (config.step === 68) await gateConsole();
-  else if (config.step === 69) await people();
+  else if ([69,122].includes(config.step)) await people();
   else if ([70,121].includes(config.step)) await facilities();
   else if (config.step === 71) await entitlements();
   else if (config.step === 72) await roles();
