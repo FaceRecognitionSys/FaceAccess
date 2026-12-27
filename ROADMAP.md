@@ -10,9 +10,9 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 92 — Subscription validity verification** (isolated software approval). Steps 81–83 remain open. |
-| Overall completion | **88 of 180 steps (48.89%), 92 remaining** |
-| Next task | Final management verification of Steps 93–95. Focused, combined and affected regression suites passed. |
+| Latest completed step | **Step 95 — Access granted workflow** (isolated software approval). Steps 81–83 remain open. |
+| Overall completion | **91 of 180 steps (50.56%), 89 remaining** |
+| Next task | Joint management design review for Steps 96–98. Execution begins with Step 96 after approval. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -404,17 +404,27 @@ The original Phase 6 defines these exact numbers and titles. Earlier steps deliv
 
 Management approved the three isolated checkpoints and the combined PostgreSQL 17.12 and simulator regressions at `8c34f07`. Steps 81–83, physical commissioning and production release gates remain open. [Evidence](tests/database/README.md#steps-9092-access-control-acceptance)
 
-## Steps 93–95 — Proposed access-control acceptance package
+## Steps 93–95 — Approved access-control acceptance package
 
-| Step | Original title | Proposed acceptance focus |
+| Step | Original title | Approved evidence |
 |---|---|---|
-| 93 | **Zone and schedule verification** | Six live decisions and protected receipts, 12 exact boundary checks, overnight scheduling and both DST transitions passed. Final management verification pending. |
-| 94 | **Access decision engine** | Nine decisions reconciled. Both methods observed committed concurrent revocations and passed lifecycle, audit rollback and dependency recovery checks. Final management verification pending. |
-| 95 | **Access granted workflow** | Both credential paths completed a simulated OPEN with protected history. Replays and expiry produced no further movement. Final management verification pending. |
+| 93 | **Zone and schedule verification** | Six live decisions and protected receipts, 12 exact boundary checks, overnight scheduling and both DST transitions approved at `89461fa`. |
+| 94 | **Access decision engine** | Policy parity, both observed revocation waits, lifecycle checks, audit rollback and recovery approved at `f469ebf`. |
+| 95 | **Access granted workflow** | Two end-to-end simulated OPEN paths, protected history, replay and expiry approved at `c9b641c`. |
 
 Management approved the three designs at `d49bab7`. The package uses the original Phase 6 numbering and existing isolated fixtures. Execute, test, document and commit each step in order, followed by the combined regression and final management verification. [Original roadmap](docs/roadmap-archive-2026-12-21.md#phase-6--access-control), [approved designs](docs/DECISIONS.md#steps-9395-proposed-access-control-acceptance-package)
 
-The separate step checkpoints are `89461fa`, `f469ebf` and `c9b641c`. The combined Steps 93–95, Steps 90–92 shared fixture regression and Step 62.1 and 64 simulator regressions passed. Steps 93–95 await final management approval. [Acceptance evidence](tests/database/README.md#steps-9395-access-control-acceptance)
+Management approved isolated completion and accepted the combined and affected regressions at `48a76c2`. [Acceptance evidence](tests/database/README.md#steps-9395-access-control-acceptance)
+
+## Steps 96–98 — Proposed access-control acceptance package
+
+| Step | Original title | Proposed acceptance focus |
+|---|---|---|
+| 96 | **Access denied workflow** | Correlate browser feedback, evaluated denials and protected history. Verify that denied or unverifiable requests cannot start simulated movement. |
+| 97 | **Automatic permission expiration** | Verify exact temporary-grant expiry, expiry during a lock wait, pending OPEN invalidation and continued access through independent grants. |
+| 98 | **Alternative authentication** | Verify explicit password fallback when recognition is unavailable or consent is withdrawn, with the same permission checks and live credential revocation. |
+
+Joint design approval is pending. Reuse existing terminal and simulator fixtures and carry forward verified component evidence. Preserve separate tests and commits for each step, run the combined regression and submit the package for final verification. Steps 81–83, physical commissioning and production release remain pending. [Original roadmap](docs/roadmap-archive-2026-12-21.md#phase-6--access-control), [proposed designs](docs/DECISIONS.md#steps-9698-proposed-access-control-acceptance-package)
 
 ## Production release gates
 
