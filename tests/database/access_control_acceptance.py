@@ -999,8 +999,15 @@ if __name__ == "__main__":
              "100": verify_access_logging, "102": partial(verify_authorization_handoff, admin=admin)}
     groups = {"combined": ("90", "91", "92"), "combined-93-95": ("93", "94", "95"),
               "combined-96-98": ("96", "97", "98"), "combined-99-100": ("99", "100"),
-              "combined-101-105": ("101", "102", "103", "104", "105")}
+              "combined-101-105": ("101", "102", "103", "104", "105"),
+              "combined-103-105": ("103", "104", "105"),
+              "combined-106-110": ("106", "107", "108", "109", "110")}
     for step in groups.get(selection, (selection,)):
+        if step == "110":
+            from notification_template_acceptance import verify_templates
+
+            verify_templates(port, admin)
+            continue
         if step == "108":
             from notification_reminder_acceptance import verify_reminders
 

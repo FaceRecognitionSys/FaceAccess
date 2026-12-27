@@ -56,7 +56,7 @@ param(
     [switch]$ManualGateOnly,
     [switch]$GateOutcomeOnly,
     [switch]$GateHistoryOnly,
-    [ValidateSet('90','91','92','93','94','95','96','97','98','99','100','101','102','103','104','105','106','107','108','109','combined','combined-93-95','combined-96-98','combined-99-100','combined-101-105')][string]$AccessControlAcceptance,
+    [ValidateSet('90','91','92','93','94','95','96','97','98','99','100','101','102','103','104','105','106','107','108','109','110','combined','combined-93-95','combined-96-98','combined-99-100','combined-101-105','combined-103-105','combined-106-110')][string]$AccessControlAcceptance,
     [ValidateSet(66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78)][int]$BrowserStep,
     [switch]$BrowserRegressions,
     [switch]$LocalDemo,
@@ -68,13 +68,13 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if ($AccessControlAcceptance -and (-not $GateHistoryOnly -or $ThroughMigration -lt 31 -or ($AccessControlAcceptance -eq '108' -and $ThroughMigration -lt 32) -or $BrowserStep -or $LocalDemo)) {
+if ($AccessControlAcceptance -and (-not $GateHistoryOnly -or $ThroughMigration -lt 31 -or ($AccessControlAcceptance -in '108','110','combined-106-110' -and $ThroughMigration -lt 32) -or $BrowserStep -or $LocalDemo)) {
     throw 'Access control acceptance requires the disposable gate history profile through at least migration 0031.'
 }
 if ($SoftwareControllerExecutable -and (-not $GateOutcomeOnly -or $ThroughMigration -ne 28)) {
     throw 'Software controller acceptance requires the disposable gate outcome profile.'
 }
-if ($LocalDemo -and ($ThroughMigration -ne 31 -or -not $GateHistoryOnly -or $BrowserStep)) {
+if ($LocalDemo -and ($ThroughMigration -notin 31,32 -or -not $GateHistoryOnly -or $BrowserStep)) {
     throw 'The isolated demo requires the complete gate history migration prefix and no browser checkpoint.'
 }
 if (($DemoSmoke -or $DemoVerify) -and -not $LocalDemo) { throw 'Demo checks require the isolated demo profile.' }
@@ -790,7 +790,7 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                             New-ActivationTestLogins @{ manual_gate = 'faceaccess_manual_gate'; manual_gate_simulator = 'faceaccess_manual_gate_simulator';
                                 gate_outcome = 'faceaccess_gate_outcome'; gate_history = 'faceaccess_gate_history'; history_reader = 'faceaccess_history_reader' }
                             if ($AccessControlAcceptance) {
-                                if ($AccessControlAcceptance -in '103','104','105','106','107','108','109','combined-101-105') {
+                                if ($AccessControlAcceptance -in '103','104','105','106','107','108','109','110','combined-101-105','combined-103-105','combined-106-110') {
                                     New-ActivationTestLogins @{ notify_preferences = 'faceaccess_notify_preferences';
                                         notify_verify = 'faceaccess_notify_verify'; notify_history = 'faceaccess_notify_history';
                                         notify_delivery = 'faceaccess_notify_delivery'; notify_receipts = 'faceaccess_notify_receipts' }

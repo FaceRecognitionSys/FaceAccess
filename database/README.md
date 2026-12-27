@@ -310,3 +310,5 @@ Apply bootstrap 26 before 0030 and bootstrap 27 before 0031 on a disposable targ
 ## Isolated subscription reminders (0032)
 
 The trusted delivery composition may supply reminder_leads as a tenant-to-whole-hours mapping when starting the existing worker. Each configured tenant must have its own route entry. Missing entries use 24 hours. Changing the mapping requires a coordinated worker restart so concurrent workers on a tenant use identical settings. The poller and 24-hour catch-up remain in place. Test with the disposable migration 0032 profile.
+
+The isolated notification worker accepts a trusted locales mapping keyed by configured tenant. Catalog v1 provides en_US and fr_FR. Keep the catalog and locale fixed for a safe retry. Stop workers and allow pending and retry jobs to settle before a locale rotation. The isolated simulation launcher applies 0032; the separately authorized physical pilot retains its existing profile.

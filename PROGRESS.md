@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 105 — WhatsApp Business API integration** (isolated approval). Steps 81–83 remain open. |
 | Overall progress | **101/180 steps completed (56.11%), 79 remaining** |
-| Next task | Step 110 — Notification templates. |
+| Next task | Run the combined Steps 106–110 acceptance and affected notification and isolated-demo regressions. |
 | Steps 101–105 evidence | Isolated completion approved at `bc1a192`, `600153c`, `d3f52f7`, `5c5bb3e` and `192b599`. Final regression accepted at `8b0358a`. [Acceptance record](tests/database/README.md#steps-101105-gate-access-control-and-notification-acceptance) |
 | Steps 99–100 evidence | Management approved isolated completion at `e059eda` and `4198fb3`, and accepted the final regression at `b97acef`. [Acceptance record](tests/database/README.md#steps-99100-manual-control-and-access-logging-acceptance) |
 | Steps 96–98 evidence | Isolated completion approved at `59a011e`, `93886ca` and `f0cedab`. Combined and affected regressions approved at `f1679e1`. [Acceptance record](tests/database/README.md#steps-9698-access-control-acceptance) |
@@ -167,7 +167,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 110 — Notification templates.
+**Exact next task.** Run the combined Steps 106–110 acceptance and affected notification and isolated-demo regressions.
 
 ## Change log
 
@@ -456,3 +456,5 @@ Step 107 — Email only, WhatsApp only or both. Passed in 46.5 seconds through m
 Step 108 — Subscription expiration reminders. Passed in 44.2 seconds. Verified eight exact clock boundaries, distinct tenant leads including limits 1 and 168, default 24, invalid settings, indefinite terms, bounded catch-up, legacy identity and one handoff after reconfiguration and restart. Renewal audit rollback, contiguous supersession, a renewal gap, suspension and revocation passed. Migration rerun had no pending files. The existing 23-table and privilege boundaries remain in place. Final management verification pending. Approved progress remains **101/180**. [Acceptance record](tests/database/README.md#steps-106110-notification-lifecycle-and-content-acceptance)
 
 Step 109 — Security alerts. Passed in 43.1 seconds after a 31.9-second fixture run that lacked its history login binding. Persisted synthetic suspicious access, failed-liveness denial and gate fault each yielded one safe notification for the opted-in authorized recipient. Ordinary denials, a rolled-back event, foreign and unprivileged recipients yielded zero alert jobs. Repeated polls added zero jobs. Capability removal after claim cancelled the next alert before handoff. Prior Step 76 and Steps 103–105 bounded delivery evidence carries forward. Capture failures that end before durable authorization have no alert source in the current isolated recognition path. This checkpoint verifies mapping from already persisted evidence. Final management verification pending. Approved progress remains **101/180**. [Acceptance record](tests/database/README.md#steps-106110-notification-lifecycle-and-content-acceptance)
+
+Step 110 — Notification templates. Passed in 34.1 seconds on migration 0032. Verified 32 event/channel/locale entries, default English and unsupported-locale fallback, exact French SMTP and WhatsApp reminder parameters, a fixed localized gate-fault alert and a byte-identical safe SMTP retry after worker reconstruction. Missing, unexpected, malformed and control-bearing values caused zero provider calls. Authorized history and receipts retained safe projections. The delivery worker uses trusted per-tenant locale configuration. External language/template approval and provider assurance remain pending. Final management verification pending. Approved progress remains **101/180**. [Acceptance record](tests/database/README.md#steps-106110-notification-lifecycle-and-content-acceptance)

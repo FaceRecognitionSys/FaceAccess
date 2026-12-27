@@ -68,7 +68,8 @@ class WhatsAppFixture(BaseHTTPRequestHandler):
         require(self.path=="/v22.0/1234/messages" and self.headers["Authorization"]=="Bearer "+self.server.token,
                 "Unexpected WhatsApp isolated route")
         require(body["messaging_product"]=="whatsapp" and body["type"]=="template"
-                and body["template"]["language"]=={"code":"en_US"} and body["to"].isdigit(),"Unexpected template format")
+                and body["template"]["language"]=={"code":getattr(self.server,"language","en_US")}
+                and body["to"].isdigit(),"Unexpected template format")
         self.server.calls.append(body)
         status=self.server.status
         if status is None:

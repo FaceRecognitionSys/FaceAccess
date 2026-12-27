@@ -18,18 +18,8 @@ from starlette.concurrency import run_in_threadpool
 
 from .activation_runtime import PrivateClient, serve
 from .initial_admin_activation import ActivationDatabase
+from .notification_templates import DEFAULT_LOCALE, notification_locale, notification_variables, render_notification
 
-
-SUBJECTS = {
-    "SUBSCRIPTION_EXPIRING": "Your access subscription is due to expire soon.",
-    "SUBSCRIPTION_EXPIRED": "Your access subscription has expired.",
-    "SUBSCRIPTION_RENEWED": "Your access subscription was renewed.",
-    "ACCESS_GRANTED": "An access request was granted.",
-    "ACCESS_DENIED": "An access request was denied.",
-    "SUSPICIOUS_ACCESS": "A suspicious access event was recorded.",
-    "SPOOFING_DETECTED": "A presentation-attack alert was recorded.",
-    "GATE_FAULT": "A gate fault was recorded.",
-}
 _MESSAGE_ID = re.compile(r"[A-Za-z0-9._@:=+\-]{1,255}")
 _OCCURRENCE = re.compile(r"[a-f0-9]{64}")
 _DELIVERY_STATES = {"ACCEPTED", "SENT", "DELIVERED", "READ", "FAILED", "BOUNCED"}
@@ -50,15 +40,21 @@ class LocalSMTP:
     route: str
     port: int
 
-    def send(self, contact, event, occurrence):
+    def send(self, contact, event, occurrence, *, locale=DEFAULT_LOCALE, variables=None):
+        try:
+            subject, body = render_notification(event, "EMAIL", locale, {} if variables is None else variables)
+        except (ValueError, TypeError):
+            return Delivery("REJECTED")
+        if not _OCCURRENCE.fullmatch(occurrence):
+            return Delivery("REJECTED")
         domain = "faceaccess.invalid"
         identifier = f"{occurrence}@{domain}"
         mail = EmailMessage()
         mail["From"] = f"notifications@{domain}"
         mail["To"] = contact
-        mail["Subject"] = "FaceAccess notification"
+        mail["Subject"] = subject
         mail["Message-ID"] = f"<{identifier}>"
-        mail.set_content(SUBJECTS[event])
+        mail.set_content(body)
         client = smtplib.SMTP(timeout=3)
         data_started = False
         try:
@@ -93,14 +89,19 @@ class LocalWhatsApp:
     api_version: str
     token: str = field(repr=False)
 
-    def send(self, contact, event, occurrence):
+    def send(self, contact, event, occurrence, *, locale=DEFAULT_LOCALE, variables=None):
         if (re.fullmatch(r"[0-9]{1,32}", self.sender_id) is None or
-                re.fullmatch(r"v[0-9]{1,3}\.[0-9]{1,2}", self.api_version) is None):
+                re.fullmatch(r"v[0-9]{1,3}\.[0-9]{1,2}", self.api_version) is None or
+                not _OCCURRENCE.fullmatch(occurrence)):
+            return Delivery("REJECTED")
+        try:
+            template = render_notification(event, "WHATSAPP", locale, {} if variables is None else variables)
+        except (ValueError, TypeError):
             return Delivery("REJECTED")
         path = f"/{self.api_version}/{self.sender_id}/messages"
         body = {
             "messaging_product": "whatsapp", "recipient_type": "individual", "to": contact.removeprefix("+"),
-            "type": "template", "template": {"name": f"faceaccess_{event.lower()}", "language": {"code": "en_US"}},
+            "type": "template", "template": template,
             "biz_opaque_callback_data": occurrence,
         }
         with_local = HTTPConnection("127.0.0.1", self.port, timeout=3)
@@ -132,17 +133,21 @@ class LocalWhatsApp:
 
 
 class NotificationDelivery:
-    def __init__(self, db, routes, custody, receipts, *, reminder_leads=None):
+    def __init__(self, db, routes, custody, receipts, *, reminder_leads=None, locales=None):
         self.db, self.routes, self.custody, self.receipts = db, routes, custody, receipts
         self.reminder_leads = dict(reminder_leads or {})
         if any(type(org) is not int or org not in routes or type(lead) is not int or not 1 <= lead <= 168
                for org, lead in self.reminder_leads.items()):
             raise ValueError("Invalid notification reminder settings")
+        self.locales = {org: notification_locale(locale) for org, locale in (locales or {}).items()}
+        if any(type(org) is not int or org not in routes for org in self.locales):
+            raise ValueError("Invalid notification locale tenant")
 
     def tick(self, org, *, limit=20):
         if type(limit) is not int or not 1 <= limit <= 20:
             raise ValueError("Invalid delivery batch limit")
         adapters = self.routes.get(org, {})
+        locale = self.locales.get(org, DEFAULT_LOCALE)
         configured = tuple(adapters[channel].route if channel in adapters else None for channel in ("EMAIL", "WHATSAPP"))
         lead = self.reminder_leads.get(org, 24)
         if lead != 24:
@@ -160,19 +165,11 @@ class NotificationDelivery:
             if job is None:
                 continue
             try:
-                contact = self.custody.call("open", org=org, user=job["user_id"], channel=job["channel"], value=job["envelope"])
-            except Exception:
-                delivery = Delivery("RETRY")
+                variables = notification_variables(job["event_type"], job["channel"], locale, job.get("expires_on"))
+            except (ValueError, TypeError):
+                delivery = Delivery("REJECTED")
             else:
-                try:
-                    if time.monotonic() - started >= 10:
-                        delivery = Delivery("RETRY")
-                    else:
-                        delivery = adapters[job["channel"]].send(contact, job["event_type"], job["correlation"])
-                except Exception:
-                    delivery = Delivery("UNKNOWN")
-                finally:
-                    del contact
+                delivery = self._handoff(org, job, adapters, locale, variables, started)
             outcome = self.db.call("finish_notification", org, identifier, claim, delivery.outcome, delivery.message_id)
             if outcome is None and delivery.outcome == "ACCEPTED":
                 event = "provider:" + hashlib.sha256(("handoff:" + str(claim)).encode("ascii")).hexdigest()
@@ -181,8 +178,24 @@ class NotificationDelivery:
             processed += 1
         return processed
 
+    def _handoff(self, org, job, adapters, locale, variables, started):
+        try:
+            contact = self.custody.call("open", org=org, user=job["user_id"], channel=job["channel"], value=job["envelope"])
+        except Exception:
+            return Delivery("RETRY")
+        try:
+            if time.monotonic() - started >= 10:
+                return Delivery("RETRY")
+            return adapters[job["channel"]].send(contact, job["event_type"], job["correlation"],
+                                                  locale=locale, variables=variables)
+        except Exception:
+            return Delivery("UNKNOWN")
+        finally:
+            del contact
 
-def run_notification_delivery(db_options, routes, custody, receipt_channel, stop, *, interval=1.0, reminder_leads=None):
+
+def run_notification_delivery(db_options, routes, custody, receipt_channel, stop, *, interval=1.0, reminder_leads=None,
+                              locales=None):
     """Run in a background process with scoped roles and inherited custody/receipt channels."""
     if not .25 <= interval <= 60:
         raise ValueError("Invalid notification polling interval")
@@ -190,7 +203,7 @@ def run_notification_delivery(db_options, routes, custody, receipt_channel, stop
                                                    open=True, check=ConnectionPool.check_connection) as pool:
         delivery = NotificationDelivery(ActivationDatabase(pool.connection, "notify_delivery", scalar=True),
                                         routes, PrivateClient(custody), PrivateClient(receipt_channel),
-                                        reminder_leads=reminder_leads)
+                                        reminder_leads=reminder_leads, locales=locales)
         while not stop.is_set():
             for tenant in routes:
                 if stop.is_set():
