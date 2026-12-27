@@ -93,3 +93,25 @@ The buffer holds up to eight pending observations and remembers up to sixteen re
 ### Step 134 — Select hardware components
 
 Compared the five logical inputs/proof reservations in the sheet to board_profile.h with PowerShell and verified uniqueness for both maps (32/33/25/26/27 and 0/1/3/10/4). Recomputed historical range in cents, $36.79–46.79 before delivery. WROOM 23/22 remain proposals. No new quotes or measured currents. Component revisions, interface protection, clearance and all physical limits require separate review.
+
+## Step 135 fresh Windows shell
+
+Use PowerShell 7.4 or later with Git for Windows and the official full release ZIP. Use a private short local root outside Git, for example `$HOME\fa`. Install the pinned SDK and Python environment directly at their final paths using the Step 87 instructions above. Avoid moving virtual environments. Retain the release ZIP, the downloaded tool archives and the SDK constraints file. Install the manifest versions of qemu-xtensa, qemu-riscv32 and ccache in the same tools root. The build disables ccache. Extract the manifest-verified RISC-V compiler ZIP at a short path with its original directory structure if Windows cannot open the expanded C++ multilib headers. Use a real directory, not a junction.
+
+From the repository root in a shell without Python or SDK overrides, use the following layout or substitute equivalent absolute paths.
+
+```powershell
+$base = Join-Path $HOME 'fa'
+$build = Join-Path $env:TEMP ('fa-' + [guid]::NewGuid().ToString('N').Substring(0,8))
+pwsh -NoProfile -File firmware/esp32/Test-PinnedBuild.ps1 `
+    -Sdk "$base/esp-idf-v5.5.7" -ReleaseZip "$base/esp-idf-v5.5.7.zip" `
+    -Tools "$base/tools557" -ShortRiscvRoot "$base/riscv32-esp-elf" -OutputDirectory $build
+```
+
+The child constructs its own PATH from recommended manifest directories. It checks SDK commit, ZIP and source bytes including submodules, manifest SHA-256 `bc8c34b116e0769279aaba3f3fc5478f0e2bc70da5b40bf3f29509fbce18c4fe`, package hashes, Python dependencies and resolved compiler, CMake, Ninja and emulator versions. Use a trusted local installation. An archive check alone cannot attest the entire host. The optional short compiler path must come from the same verified release. Keep the tool locations stable across comparisons.
+
+The wrapper rejects drift in firmware inputs before taking a separate sparse local clone at the exact Step 87 firmware revision. This fixes the embedded Git description without editing the user's checkout. It leaves the output directory and sibling `-src` snapshot outside Git. Preserve only redacted results. Default verification requires both reference image and configuration hashes above before running network-disabled QEMU. Use a new output path and add `-SensorRegression` to exercise the separate injected fault matrix if firmware inputs or dependencies change after baseline review. No USB, physical serial or programmer access is needed.
+
+### Step 135 — ESP32 development environment
+
+Windows PowerShell 7 child with -NoProfile, Test-PinnedBuild.ps1 and -ShortRiscvRoot passed in 305.4 s. Rejected incomplete ZIP. Verified SDK 5.5.7 at 90072eb9, release source bytes including submodules despite Git status differences, manifest, 13 packages, driver archive matches, Python 3.11.9, IDF checks and pip check. CMake 3.30.2, Ninja 1.12.1, Xtensa and RISC-V GCC esp-14.4.0_20261030, QEMU 9.2.2 esp_develop_9.2.2_20260417. Initial working tree build embedded c4ff718-dirty and changed WROOM hash. Long RISC-V path failed on bits/c++config.h. Clean 7cfa71f snapshot and verified short RISC-V directory restored both reference images and sdkconfig hashes. esp32 137328 bytes, 32/33/25/26/27. esp32c3 140256 bytes, 0/1/3/10/4. Both network-disabled QEMU boot markers passed inhibited startup and missing-sensor hold. Reused Steps 84–88 native and injected sensor evidence because compiler releases and controller inputs matched. No physical or serial tests.

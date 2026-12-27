@@ -1669,8 +1669,12 @@ Hardened narrow grid and header wrapping, control borders and field sizing. Adde
 
 ### Step 133 — Frontend testing
 
-See the [browser matrix](docs/FrontendEvidence.md) for all workspaces, actors, fixtures and remaining manual checks. The focused profile extends the sign-out race with two-tab redaction checks and denies direct manual commands when simulation is disabled. Step 121 remains partial. Pending verification.
+See the [browser matrix](FrontendEvidence.md) for all workspaces, actors, fixtures and remaining manual checks. The focused profile extends the sign-out race with two-tab redaction checks and denies direct manual commands when simulation is disabled. Step 121 remains partial. Pending verification.
 
 ### Step 134 — Select hardware components
 
 Step 134 review sheet in docs/GatePurchaseReview.md reconciles the Step 83 options, wiring, budgets and release gates. WROOM remains preferred. C3 requires qualification. No procurement clearance, physical tests or output activation.
+
+### Step 135 — ESP32 development environment
+
+The fresh-shell wrapper verifies the pinned installation, compares firmware inputs with 7cfa71f and builds a clean sparse snapshot outside Git. This keeps unrelated Git version strings out of the image comparison. See firmware/README.md for the command and reference hashes. Both targets passed isolated verification. Submit 131 cc0c09c, 132 7ed513a, 133 8923edc, 134 c4ff718 and 135 together. The separate 121 checkpoint 3ce3a1e remains partial. No step counted or physical release authorized.

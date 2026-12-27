@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 130 — Live access terminal** (management-approved isolated completion). Steps 81–83 and 121 remain open. |
 | Overall progress | **125/180 (69.44%), 55 remaining** |
-| Next task | Step 135 fresh-shell SDK and dual-target build verification. |
+| Next task | Management verification of Steps 131–135 and partial Step 121. Keep lifecycle writes disabled pending exclusive delivery and full proof fencing. |
 | Isolated approval including regression `94754a1` | 126 `1431d3a`, 127 `c47b1f8`, 128 `9147b71`, 129 `cafb873`, 130 `169d026`. Step 121 profile and preflight `ea935e4` accepted as partial only. |
 | Isolated approval including regression `ae45fac` | Approved Step 120 correction `3e0b6cd`. Partial 121 `9ee73e7` remains uncounted. Approved 122 `2058d39`, 123 `9d8a552`, 124 `f7757c5` and 125 `b199847`. [Combined browser regression](tests/database/README.md#steps-120125--combined-browser-regression) |
 | Steps 116–120 evidence | Management approved isolated completion of 116 `dbd7490`, 117 `8e2df90`, 118 `8f39c49` and 119 `f5495b1` and regression `6934d96`. Only the Step 120 denial boundary was accepted at `f0ff47f`. [Combined verification](tests/database/README.md#steps-116120-combined-verification) |
@@ -171,7 +171,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 135 fresh-shell SDK and dual-target build verification.
+**Exact next task.** Management verification of Steps 131–135 and partial Step 121. Keep lifecycle writes disabled pending exclusive delivery and full proof fencing.
 
 ## Change log
 
@@ -608,3 +608,7 @@ See the [browser matrix](docs/FrontendEvidence.md) for all workspaces, actors, f
 ### Step 134 — Select hardware components
 
 Step 134 review sheet in docs/GatePurchaseReview.md reconciles the Step 83 options, wiring, budgets and release gates. WROOM remains preferred. C3 requires qualification. No procurement clearance, physical tests or output activation. Compared the five logical inputs/proof reservations in the sheet to board_profile.h with PowerShell and verified uniqueness for both maps (32/33/25/26/27 and 0/1/3/10/4). Recomputed historical range in cents, $36.79–46.79 before delivery. WROOM 23/22 remain proposals. No new quotes or measured currents. Component revisions, interface protection, clearance and all physical limits require separate review. Elapsed through review 20:27:00–20:28:10 local (70 s). Approved count remains 125/180.
+
+### Step 135 — ESP32 development environment
+
+The fresh-shell wrapper verifies the pinned installation, compares firmware inputs with 7cfa71f and builds a clean sparse snapshot outside Git. This keeps unrelated Git version strings out of the image comparison. See firmware/README.md for the command and reference hashes. Both targets passed isolated verification. Submit 131 cc0c09c, 132 7ed513a, 133 8923edc, 134 c4ff718 and 135 together. The separate 121 checkpoint 3ce3a1e remains partial. No step counted or physical release authorized. Windows PowerShell 7 child with -NoProfile, Test-PinnedBuild.ps1 and -ShortRiscvRoot passed in 305.4 s. Rejected incomplete ZIP. Verified SDK 5.5.7 at 90072eb9, release source bytes including submodules despite Git status differences, manifest, 13 packages, driver archive matches, Python 3.11.9, IDF checks and pip check. CMake 3.30.2, Ninja 1.12.1, Xtensa and RISC-V GCC esp-14.4.0_20261030, QEMU 9.2.2 esp_develop_9.2.2_20260417. Initial working tree build embedded c4ff718-dirty and changed WROOM hash. Long RISC-V path failed on bits/c++config.h. Clean 7cfa71f snapshot and verified short RISC-V directory restored both reference images and sdkconfig hashes. esp32 137328 bytes, 32/33/25/26/27. esp32c3 140256 bytes, 0/1/3/10/4. Both network-disabled QEMU boot markers passed inhibited startup and missing-sensor hold. Reused Steps 84–88 native and injected sensor evidence because compiler releases and controller inputs matched. No physical or serial tests. Elapsed through review 20:28:20–20:43:06 local (886 s). Approved count remains 125/180.

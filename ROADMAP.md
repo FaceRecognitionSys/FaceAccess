@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 130 — Live access terminal** (isolated approval). Steps 81–83 and 121 remain open. |
 | Overall completion | **125/180 (69.44%), 55 remaining** |
-| Next task | Step 135 fresh-shell SDK and dual-target build verification. |
+| Next task | Management verification of Steps 131–135 and partial Step 121. Keep lifecycle writes disabled pending exclusive delivery and full proof fencing. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -724,3 +724,7 @@ See the [browser matrix](docs/FrontendEvidence.md) for all workspaces, actors, f
 ### Step 134 — Select hardware components
 
 Step 134 review sheet in docs/GatePurchaseReview.md reconciles the Step 83 options, wiring, budgets and release gates. WROOM remains preferred. C3 requires qualification. No procurement clearance, physical tests or output activation.
+
+### Step 135 — ESP32 development environment
+
+The fresh-shell wrapper verifies the pinned installation, compares firmware inputs with 7cfa71f and builds a clean sparse snapshot outside Git. This keeps unrelated Git version strings out of the image comparison. See firmware/README.md for the command and reference hashes. Both targets passed isolated verification. Submit 131 cc0c09c, 132 7ed513a, 133 8923edc, 134 c4ff718 and 135 together. The separate 121 checkpoint 3ce3a1e remains partial. No step counted or physical release authorized.
