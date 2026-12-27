@@ -10,9 +10,9 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 95 — Access granted workflow** (isolated software approval). Steps 81–83 remain open. |
-| Overall completion | **91 of 180 steps (50.56%), 89 remaining** |
-| Next task | Final management verification of Steps 96–98. Focused, combined and affected regression suites passed. |
+| Latest completed step | **Step 98 — Alternative authentication** (isolated software approval). Steps 81–83 remain open. |
+| Overall completion | **94 of 180 steps (52.22%), 86 remaining** |
+| Next task | Joint management design review for Steps 99–101. Execution begins with Step 99 after approval. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -416,17 +416,27 @@ Management approved the three designs at `d49bab7`. The package uses the origina
 
 Management approved isolated completion and accepted the combined and affected regressions at `48a76c2`. [Acceptance evidence](tests/database/README.md#steps-9395-access-control-acceptance)
 
-## Steps 96–98 — Proposed access-control acceptance package
+## Steps 96–98 — Approved access-control acceptance package
 
-| Step | Original title | Proposed acceptance focus |
+| Step | Original title | Approved evidence |
 |---|---|---|
-| 96 | **Access denied workflow** | Two Chrome denials reconciled with protected history. Rejected proof and unavailable dependency produced no additional decision or movement. Final approval pending. |
-| 97 | **Automatic permission expiration** | Five exact boundaries, both methods, a live lock wait, expired simulated OPEN and independent grant checks passed. Final approval pending. |
-| 98 | **Alternative authentication** | Chrome verified explicit fallback, equivalent permission outcomes, consent withdrawal and rejection of a still-fresh revoked proof. Final approval pending. |
+| 96 | **Access denied workflow** | Browser denials, protected history and zero unauthorized movement approved at `59a011e`. |
+| 97 | **Automatic permission expiration** | Exact expiry, observed lock wait, clipped OPEN and independent grant approved at `93886ca`. |
+| 98 | **Alternative authentication** | Explicit fallback, equivalent permissions, withdrawal and live proof revocation approved at `f0cedab`. |
 
 Management approved the designs at `da0e511`. Reuse existing terminal and simulator fixtures and carry forward verified component evidence. Preserve separate tests and commits for each step, run the combined regression and submit the package for final verification. Steps 81–83, physical commissioning and production release remain pending. [Original roadmap](docs/roadmap-archive-2026-12-21.md#phase-6--access-control), [approved designs](docs/DECISIONS.md#steps-9698-proposed-access-control-acceptance-package)
 
-The step checkpoints are `59a011e`, `93886ca` and `f0cedab`. The combined package and the affected Steps 93–95 and Step 78 regressions passed. Steps 96–98 await final management approval. [Acceptance evidence](tests/database/README.md#steps-9698-access-control-acceptance)
+Management approved isolated completion and the combined and affected regressions at `f1679e1`. [Acceptance evidence](tests/database/README.md#steps-9698-access-control-acceptance)
+
+## Steps 99–101 — Proposed manual control, access logging and gate simulation acceptance package
+
+| Step | Original title | Proposed acceptance focus |
+|---|---|---|
+| 99 | **Manual access control** | Verify live operator authority, bounded manual commands, expiry, STOP during active movement and protected command audit. |
+| 100 | **Access attempt logging** | Reconcile password and facial grants and denials across terminal feedback, stored decisions, protected receipts and tenant-scoped history. |
+| 101 | **Gate simulation** | Reconcile simulated movement, obstacle handling, emergency release and recovery from connection loss with protected event history. |
+
+Joint design approval is pending. Reuse existing fixtures and verified component results. Preserve separate implementation checkpoints, commits and test evidence, then run the combined package and affected regressions. Steps 81–83, physical commissioning and production release remain pending. [Original roadmap](docs/roadmap-archive-2026-12-21.md#phase-6--access-control), [proposed designs](docs/DECISIONS.md#steps-99101-proposed-manual-control-access-logging-and-gate-simulation-acceptance)
 
 ## Production release gates
 

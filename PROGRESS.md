@@ -2,15 +2,16 @@
 
 **Last updated:** 2026-12-27
 
-**Current phase:** Functional application development | **Latest approved checkpoint:** Step 95 for isolated development and testing | **Production readiness:** Pending.
+**Current phase:** Functional application development | **Latest approved checkpoint:** Step 98 for isolated development and testing | **Production readiness:** Pending.
 
 ## Verified roadmap checkpoint
 
 | Item | Status |
 |---|---|
-| Latest completed step | **Step 95 — Access granted workflow** (isolated software approval). Steps 81–83 remain open. |
-| Overall progress | **91/180 steps completed (50.56%), 89 remaining** |
-| Next task | **Final management verification of Steps 96–98.** Focused, combined and affected regression suites passed. |
+| Latest completed step | **Step 98 — Alternative authentication** (isolated software approval). Steps 81–83 remain open. |
+| Overall progress | **94/180 steps completed (52.22%), 86 remaining** |
+| Next task | **Joint management design review for Steps 99–101.** Begin Step 99 manual access control after approval. |
+| Steps 96–98 evidence | Isolated completion approved at `59a011e`, `93886ca` and `f0cedab`. Combined and affected regressions approved at `f1679e1`. [Acceptance record](tests/database/README.md#steps-9698-access-control-acceptance) |
 | Steps 93–95 evidence | Zone and schedule, access decision engine and simulated access granted workflow approved at `89461fa`, `f469ebf` and `c9b641c`. Combined and affected regressions approved at `48a76c2`. [Acceptance record](tests/database/README.md#steps-9395-access-control-acceptance) |
 | Steps 90–92 evidence | Isolated completion approved at `14ab7e3`, `ae3080d` and `f1d9d0f`. Combined PostgreSQL 17.12 and simulator regression approved at `8c34f07`. [Acceptance record](tests/database/README.md#steps-9092-access-control-acceptance) |
 | Step 87 evidence | Both official compilers and the exported Windows SDK verified. Two clean builds per target matched by image and effective configuration SHA-256. Both images passed startup inhibition and exact GPIO-map checks in QEMU. Management approved isolated completion. [Build evidence](firmware/README.md#step-87-esp-idf-build-profiles) |
@@ -164,7 +165,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Final management verification of Steps 96–98.** Review the individual checkpoints and combined evidence before counting completion. Steps 81–83 retain their prerequisites. [Acceptance evidence](tests/database/README.md#steps-9698-access-control-acceptance)
+**Exact next task — Joint management design review for Steps 99–101.** After approval, start Step 99 with the existing operator console, restricted command worker and software simulator. Steps 81–83 retain their prerequisites. [Proposed designs](docs/DECISIONS.md#steps-99101-proposed-manual-control-access-logging-and-gate-simulation-acceptance)
 
 ## Change log
 
@@ -409,3 +410,7 @@ Step 98 passed its focused Chrome run in 89.3 seconds. Verified explicit fallbac
 Submitted Steps 96–98 for final management verification at `59a011e`, `93886ca` and `f0cedab`. The combined package and affected Steps 93–95 and Step 78 regressions passed. Verified the original titles, test-only change scope, output redaction patterns and disposable cluster cleanup. Approved progress remains **91/180 (50.56%), with 89 remaining**. [Regression evidence](tests/database/README.md#steps-9698-access-control-acceptance)
 
 Measured wall time from the initial repository check at 09:23:35 to regression verification and cleanup checks at 09:41:14 was about **17 minutes 39 seconds**, before publication. The intervals to successive step commits were about 4 minutes 46 seconds, 3 minutes 2 seconds and 3 minutes 7 seconds. The first includes repository review and the Step 96 browser fixture correction. Focused passing runs took 44.6, 86.1 and 89.3 seconds. The serial final regression commands took 168.2 seconds for Steps 96–98, 151.9 seconds for Steps 93–95 and 64.1 seconds for Step 78, totaling **6 minutes 24 seconds** of regression runtime. [Test commands and results](tests/database/README.md#steps-9698-access-control-acceptance)
+
+Management approved isolated completion of Steps 96–98 at `59a011e`, `93886ca` and `f0cedab` and accepted the final regression at `f1679e1`. Official progress is **94/180 (52.22%), with 86 remaining**.
+
+Compared the original Steps 99–101 with existing manual console, protected history and software simulation evidence. Recorded proposed cross-component acceptance and checked the original titles, progress calculation, document references and diff scope. No implementation or new test runs were required for this design checkpoint. Measured approval recording and design preparation through the documentation review took 1 min 35 sec, before publication. Joint design approval remains pending. [Proposed designs](docs/DECISIONS.md#steps-99101-proposed-manual-control-access-logging-and-gate-simulation-acceptance)
