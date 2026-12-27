@@ -1001,10 +1001,10 @@ if __name__ == "__main__":
               "combined-96-98": ("96", "97", "98"), "combined-99-100": ("99", "100"),
               "combined-101-105": ("101", "102", "103", "104", "105")}
     for step in groups.get(selection, (selection,)):
-        if step == "106":
-            from notification_lifecycle_acceptance import verify_consent
+        if step in {"106", "107"}:
+            from notification_lifecycle_acceptance import verify_channel_routing, verify_consent
 
-            verify_consent(port, admin)
+            {"106": verify_consent, "107": verify_channel_routing}[step](port, admin)
             continue
         if step in {"103", "104", "105"}:
             from notification_provider_workflow_acceptance import verify_service, verify_smtp, verify_whatsapp

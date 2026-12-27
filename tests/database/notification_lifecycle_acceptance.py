@@ -1,6 +1,7 @@
 """Focused notification lifecycle checks through the protected isolated interfaces."""
 
 import time
+from dataclasses import replace
 from functools import partial
 
 from activation_concurrency import require
@@ -11,7 +12,7 @@ from backend.notification_preferences import HistoryRow
 from biometric_management_smoke import change, rows
 from manual_gate_acceptance import ManualFixture
 from notification_preferences_acceptance import run
-from notification_provider_workflow_acceptance import NotificationFixture, SMTPSink
+from notification_provider_workflow_acceptance import NotificationFixture, SMTPSink, provider_fixture
 from user_management_api_smoke import api_fixture, tls_server
 
 
@@ -68,3 +69,44 @@ def verify_consent_handoff(f, port, admin, uid, profile, contact, request, beare
         AND capability_code='view_notification_history'""", (f.org, f.roles["Administrator"]))
     require(read_history(f, history, expected=403) == {"status": "denied"}, "History denial exposed details")
     print("106 passed: protected consent, verified replacement, cancelled handoff, fresh delivery and isolated history", flush=True)
+
+
+def verify_channel_routing(port, admin):
+    with (provider_fixture(port, admin, smtp_fixture=SMTPSink) as a,
+          provider_fixture(port, admin, smtp_fixture=SMTPSink) as b):
+        tenants = (a, b)
+        recipients = [n.configure(index, ("EMAIL", "WHATSAPP")) for index, n in enumerate(tenants)]
+        for n in tenants:
+            n.smtp.envelopes, n.smtp.status = [], 250
+            for channel, adapter in n.routes.items():
+                n.routes[channel] = replace(adapter, route=f"{adapter.route}-{n.f.org}")
+        a.smtp.status, b.wa.status = 451, 429
+        for n, uid, failed, successful in zip(tenants, recipients, ("EMAIL", "WHATSAPP"), ("WHATSAPP", "EMAIL")):
+            event = n.source(uid)
+            require(n.tick() == 2, "Both selected channels did not attempt the same occurrence")
+            jobs = n.jobs(event)
+            require(jobs[failed]["status"] == "RETRY" and jobs[successful]["status"] == "SENT" and n.tick() == 0,
+                    "Failure on one channel altered the independent channel")
+            n.make_retry_due(jobs[failed])
+            n.smtp.status, n.wa.status = 250, 200
+            require(n.tick() == 1 and n.tick() == 0, "Retry duplicated the successful channel")
+            after = n.jobs(event)
+            require(after[failed]["attempt_count"] == 2 and after[successful]["attempt_count"] == 1
+                    and all(job["status"] == "SENT" for job in after.values()), "Unexpected final channel state")
+            persisted = rows(n.f, """SELECT channel,provider_route FROM faceaccess.notification
+                WHERE organization_id=%s AND access_log_id=%s""", n.f.org, event)
+            require({row["channel"]: row["provider_route"] for row in persisted}
+                    == {channel: adapter.route for channel, adapter in n.routes.items()}, "Stored routes crossed tenants")
+        for index, n in enumerate(tenants):
+            require(n.smtp.envelopes == [(b"<notifications@faceaccess.invalid>",
+                    f"<notify{index}@example.invalid>".encode("ascii"))] * (2-index)
+                    and [request["to"] for request in n.wa.calls] == [f"1202555015{index}"] * (1+index),
+                    "A sink received a foreign or duplicate successful delivery")
+        counts = tuple((len(n.smtp.received), len(n.wa.calls)) for n in tenants)
+        event = a.source(recipients[0])
+        a.call("generate_notifications", *(a.routes[channel].route for channel in ("EMAIL", "WHATSAPP")))
+        del a.routes["WHATSAPP"]
+        require(a.tick() == 1 and a.jobs(event)["WHATSAPP"]["status"] == "CANCELLED" and b.tick() == 0
+                and tuple((len(n.smtp.received), len(n.wa.calls)) for n in tenants)
+                == ((counts[0][0]+1, counts[0][1]), counts[1]), "Disabled channel used a fallback route")
+    print("107 passed: both independent failure orderings, same-occurrence retries and two isolated route sets", flush=True)
