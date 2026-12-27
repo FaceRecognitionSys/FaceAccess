@@ -2,16 +2,16 @@
 
 **Last updated:** 2026-12-27
 
-**Current phase:** Functional application development | **Latest approved checkpoint:** Step 119 for isolated development and testing | **Production readiness:** Pending.
+**Current phase:** Functional application development | **Latest approved checkpoint:** Step 125 for isolated development and testing | **Production readiness:** Pending.
 
 ## Verified roadmap checkpoint
 
 | Item | Status |
 |---|---|
-| Latest completed step | **Step 119 — Administrator dashboard** (management-approved isolated completion). Steps 81–83 and 120 remain open. |
-| Overall progress | **115/180 (63.89%), 65 remaining** |
-| Next task | Joint final management review of Steps 121–125 and separate verification of Step 120. |
-| Pending management verification | Separate Step 120 correction `3e0b6cd`. Joint package 121 `9ee73e7`, 122 `2058d39`, 123 `9d8a552`, 124 `f7757c5` and 125 `b199847`. [Combined browser regression](tests/database/README.md#steps-120125--combined-browser-regression) |
+| Latest completed step | **Step 125 — Subscription management** (management-approved isolated completion). Steps 81–83 and 121 remain open. |
+| Overall progress | **120/180 (66.67%), 60 remaining** |
+| Next task | Review the Step 121 FR05 correction separately and obtain joint design approval for Steps 126–130 before implementation. |
+| Isolated approval including regression `ae45fac` | Approved Step 120 correction `3e0b6cd`. Partial 121 `9ee73e7` remains uncounted. Approved 122 `2058d39`, 123 `9d8a552`, 124 `f7757c5` and 125 `b199847`. [Combined browser regression](tests/database/README.md#steps-120125--combined-browser-regression) |
 | Steps 116–120 evidence | Management approved isolated completion of 116 `dbd7490`, 117 `8e2df90`, 118 `8f39c49` and 119 `f5495b1` and regression `6934d96`. Only the Step 120 denial boundary was accepted at `f0ff47f`. [Combined verification](tests/database/README.md#steps-116120-combined-verification) |
 | Steps 106–110 evidence | Isolated completion approved at `cf08ce3`, `80c4153`, `8491517`, `ac3cc66` and `6488075`. Final regression accepted at `4c1724b`. [Acceptance record](tests/database/README.md#steps-106110-notification-lifecycle-and-content-acceptance) |
 | Steps 101–105 evidence | Isolated completion approved at `bc1a192`, `600153c`, `d3f52f7`, `5c5bb3e` and `192b599`. Final regression accepted at `8b0358a`. [Acceptance record](tests/database/README.md#steps-101105-gate-access-control-and-notification-acceptance) |
@@ -170,7 +170,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Joint final management review of Steps 121–125 and separate verification of Step 120.
+**Exact next task.** Review the Step 121 FR05 correction separately and obtain joint design approval for Steps 126–130 before implementation.
 
 ## Change log
 
@@ -539,3 +539,11 @@ Step 125 — Subscription management. The subscription view now suppresses plan 
 Added the eight-profile regression option and 0033 prerequisite to the disposable harness. The initial full run timed out on an HTTPS fixture request at Step 122 across an observed clock gap (14,510.0 s elapsed). The fresh TypeScript/Vite build and all eight Chrome profiles passed in 227.1 s on PostgreSQL 17.12 including shared login, report and audit checks. Added test-only proof substitution, replay and browser expiry cases and reran the affected Step 120 profile successfully in 43.6 s. [Commands and exact results](tests/database/README.md#steps-120125--combined-browser-regression). All three runs confirmed cluster and credential cleanup. No changes to migrations 0001–0032. No live biometric, hardware or production changes.
 
 Measured wall time through evidence review 14:24:27–18:59:13 local (4 h 34 min 46 s including the interruption). Use the focused measurements above and the uninterrupted 227.1 s combined run for calibration. The six focused intervals total 1,567 s. Final management review of the separate Step 120 correction and joint Steps 121–125 package is next. Progress stays **115/180**. Organization-wide lifecycle writes, production enrollment, outstanding physical verification and release gates remain pending.
+
+### 2026-12-27 — Five isolated completions and next design review
+
+Management approved Steps 120, 122–125 and the combined regression. Step 121 location and tenant-context evidence remains partial. The increase of five gives **120/180 (66.67%), 60 remaining**. Steps 81–83 remain open.
+
+Reviewed GitHub development at `ae45fac`, prior acceptance evidence, the archived numbering, schema, role and browser contracts. Recorded [Step 121 separately](docs/DECISIONS.md#step-121-correction--organization-and-location-management) and [Steps 126–130 together](docs/DECISIONS.md#steps-126130--proposed-interface-package). After joint approval begin Step 126 with direct and plan permission interfaces. No implementation, privilege changes or runtime test reruns. Physical and production restrictions remain in force.
+
+Elapsed from the fetch check through documentation review was 139 seconds (19:06:24–19:08:42 local). Verified checkpoint ancestry, titles, progress arithmetic, file scope and diff whitespace.

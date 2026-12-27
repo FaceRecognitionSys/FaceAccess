@@ -10,9 +10,9 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 119 — Administrator dashboard** (isolated approval). Steps 81–83 and 120 remain open. |
-| Overall completion | **115/180 (63.89%), 65 remaining** |
-| Next task | Joint final management review of Steps 121–125 and separate verification of Step 120. |
+| Latest completed step | **Step 125 — Subscription management** (isolated approval). Steps 81–83 and 121 remain open. |
+| Overall completion | **120/180 (66.67%), 60 remaining** |
+| Next task | Review the Step 121 FR05 correction separately and obtain joint design approval for Steps 126–130 before implementation. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -650,3 +650,17 @@ Management approved isolated completion of Steps 78–80 at `040c682`, `49a0188`
 Management approved the conditional designs at `6faca7a`. Step 81 camera preparation is recorded at `c8ae5a4` and Step 82 pilot preparation at `8d34c7a`. Step 83 completed the tabletop architecture, cost and fault review for submission. Attended Step 81 camera verification and Step 82 participant approvals and measurements remain pending. The approved count remains 79/180.
 
 Management accepted Step 82 preparation at `3ade84e` and Step 83's purchasing shortlist at `9eb2658` for planning. Proposed Steps 84–86 for a portable controller core, authenticated software integration and bench-readiness verification. Steps 81–83 remain pending and the approved count stays at 79/180. Joint design approval is pending.
+
+## Steps 126–130 — Pending joint design review
+
+Management approved isolated completion of 120, 122, 123, 124 and 125 and the combined regression at `ae45fac`. Step 121 remains partial. Its [separate FR05 correction](docs/DECISIONS.md#step-121-correction--organization-and-location-management) proposes tenant profile editing and independently controlled platform lifecycle actions. No privileges have changed.
+
+| Step | Original title | Remaining interface checks |
+|---|---|---|
+| 126 | Permission management | Grant lifecycle, schedules, expiry and separately authorized selectors |
+| 127 | Access history interface | Ordered paging, filters, anonymization and operator versus administrator visibility |
+| 128 | Statistics dashboard | Accessible daily chart, reporting zones and reconciliation with existing totals |
+| 129 | Notification preferences | Verified destinations, four channel combinations, consent changes and opt-out |
+| 130 | Live access terminal | Synthetic liveness, explicit password fallback, timeouts and simulated outcomes |
+
+[Acceptance criteria](docs/DECISIONS.md#steps-126130--proposed-interface-package) await management approval together. Keep independent checkpoints, evidence, commits and pushes. Physical dependencies at 81–83 remain open.
