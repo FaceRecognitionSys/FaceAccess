@@ -1367,12 +1367,12 @@ $env:FACEACCESS_VISION_MODELS = Join-Path $env:LOCALAPPDATA 'FaceAccess/vision/m
 npm.cmd --prefix frontend run build
 if ($LASTEXITCODE) { throw 'Frontend build failed.' }
 pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 `
-    -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 33 `
+    -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 34 `
     -AdministratorLoginOnly -RoleAdministrationOnly -BiometricAuthorizationOnly `
     -GateHistoryOnly -BrowserStep 125 -BrowserRegressions -ActivationPython $visionPython
 ```
 
-The eight serial profiles cover shared browser authentication (66), reports and audit navigation (67 including 119), the separately enabled operator correction (120) and the five workspaces (121–125). Each focused profile can also run alone by omitting `-BrowserRegressions` and choosing its `-BrowserStep`. Use migration 0033 for the current 120–125 profiles. Earlier Step 120 evidence through 0032 covered denial only. A failed fixture or interrupted run needs a fresh disposable cluster. Do not reuse an expired session, extend timeouts to defeat expiry checks or publish raw logs.
+The eight serial profiles cover shared browser authentication (66), reports and audit navigation (67 including 119), the separately enabled operator correction (120) and the five workspaces (121–125). Each focused profile can also run alone by omitting `-BrowserRegressions` and choosing its `-BrowserStep`. The original evidence used 0033. Use 0034 for current profiles that exercise the profile editor. Earlier Step 120 evidence through 0032 covered denial only. A failed fixture or interrupted run needs a fresh disposable cluster. Do not reuse an expired session, extend timeouts to defeat expiry checks or publish raw logs.
 
 **2026-12-27** — The first combined run reached Step 122 fixture creation and failed on an HTTPS read timeout across a roughly four-hour wall-clock gap (14,510.0 s reported). Cleanup succeeded. A fresh build and all eight profiles passed on disposable PostgreSQL 17.12 in 227.1 s with the original timeouts. This run includes the earlier operator checks. The supplemental operator tests are recorded separately below. No physical hardware or existing database was used.
 
@@ -1401,3 +1401,9 @@ Build and -BrowserStep 128 passed (42.9 s and expanded 64.6 s). Compared each la
 ### Step 130 — Live access terminal
 
 -BrowserStep 130 passed in 71.1 s. Observed denial 1634 ms, grant 1429 ms and timeout 5031 ms in Chrome. Double click sent one request, lost committed reply showed unknown, no automatic fallback, four reconciled decision-only records and zero new commands or sessions. Inconclusive challenge, cancellation, timeout, replay, revoked camera and explicit password after withdrawal covered. -LocalDemo -DemoVerify through 0034 passed in 94.7 s on the built frontend. One timely simulated OPEN acknowledgement and start, two bound commands and simulated outcomes, two grants and four notification records reconciled. Windows logged connection reset callbacks during disconnects. Both clusters cleaned up.
+
+### Steps 126–130 and the separate profile correction
+
+Use the Windows setup and flags in [combined browser regression](#steps-120125--combined-browser-regression) with migration 0034 and one OpenBLAS thread. For focused runs omit -BrowserRegressions and select -BrowserStep 121, 126, 127, 128, 129 or 130. Run serially. The focused shared regression uses -BrowserStep 128 -BrowserRegressions (121, 127, 128, 67, 120). The synthetic simulator integration substitutes -LocalDemo -DemoVerify for the browser flags. Real camera and hardware profiles are excluded. The profile test intentionally injects SQLSTATE P0001 on receipt insertion and verifies a 503 followed by success at the same revision. The standalone platform preflight uses the isolated Python environment and tests/database/platform_approval_test.py with the repository root on the import path.
+
+Combined 121, 127, 128, 67 and 120 passed on the final frontend build through 0034 (181.9 s). Preserved denial of administrator operations for receptionists and live permission checks. The fixture database, credentials and listeners were disposable.

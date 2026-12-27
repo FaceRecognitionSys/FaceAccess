@@ -492,6 +492,8 @@ async function facilities() {
     await navigateReport("Organization profile");
     const initial=await (await profile).json();
     assert.deepEqual(Object.keys(initial).sort(),["address","name","slug","updated_at"]);
+    assert.equal(await api(page,"organization/update",{organization:config.organization,name:"Rollback test",
+      address:"Not persisted",expected_updated_at:initial.updated_at,request_id:crypto.randomUUID()},authorized),503);
     await field("Organization name").fill("Updated synthetic organization");
     const saved=page.waitForResponse(r=>r.url()===endpoint("organization/update"));
     await button("Save profile").click();

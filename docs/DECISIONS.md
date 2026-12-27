@@ -1521,7 +1521,7 @@ Management approved Step 120 (`3e0b6cd`), 122 (`2058d39`), 123 (`9d8a552`), 124 
 
 ## Step 121 correction — Organization and location management
 
-**Separate FR05 proposal awaiting approval.** Retain provisioning (41), Locations (48, 70) and the accepted Step 121 evidence. The organization row already has the required fields. Keep the 23 entities. No authority changes are approved here.
+**Separate FR05 design approved at `8830430` for isolated development. Lifecycle execution is gated by the suspension safety condition below.** Retain provisioning (41), Locations (48, 70) and the accepted Step 121 evidence. The organization row already has the required fields. Keep the 23 entities. Profile authority is limited to the protected Administrator binding.
 
 - **Tenant profile.** Propose a non-delegable profile operation restricted to the provisioned system Administrator with live Step 44 session and MFA age under 300 seconds. Use the existing protected browser transport for POST `/admin/organization/get` and `/admin/organization/update`. Resolve the single organization from verified context. Return name, address, immutable slug and revision only. Accept only trimmed nonempty name (100 characters maximum), address (255 maximum), expected updated_at and request UUID for changes within that context. Reject control characters, unknown fields, lifecycle flags, role/settings writes and target substitution. No organization directory. Neither `manage_locations` nor a custom role confers profile authority.
 - **Platform only.** Keep creation under restricted provisioning. Propose a separate private execute-only role with no object ownership or direct table access and a distinct authenticated platform worker. Require an independently verified, MFA-backed platform operator and a single-use approval from a different authorized platform reviewer, scoped to purpose, target ID, action, revision, reason code, request UUID and short expiry. No tenant token, role assignment, self-approval or browser route can supply platform identity. Use a disposable authority fixture until a provider and approval policy are approved. Allow active → suspended, suspended → active or confirmed terminal soft deletion from suspended only. Keep ID and slug reserved, preserve permitted history and leave purge to retention policy.
@@ -1531,7 +1531,7 @@ Management approved Step 120 (`3e0b6cd`), 122 (`2058d39`), 123 (`9d8a552`), 124 
 
 ## Steps 126–130 — Proposed interface package
 
-**Await joint management design approval.** Preserve [archived titles](roadmap-archive-2026-12-21.md), Step 114 layouts and [existing browser boundaries](../frontend/README.md#browser-operations-and-authority-step-117). Independent of Step 121. Reuse current entries, APIs, synthetic fixtures and disposable PostgreSQL. Record prior evidence separately, test remaining gaps through HTTPS and correct demonstrated defects only. For changed views check keyboard focus, accessible status, no page overflow at 390 and 1440 px, and clearing stale data on sign-out, denied requests or scope changes. No silent mutation replay. Retain distinct tests, elapsed times, documentation, commits and pushes per step and one affected regression before final review.
+**Joint design approval at `8830430` for isolated development. Final verification pending.** Preserve [archived titles](roadmap-archive-2026-12-21.md), Step 114 layouts and [existing browser boundaries](../frontend/README.md#browser-operations-and-authority-step-117). Independent of Step 121. Reuse current entries, APIs, synthetic fixtures and disposable PostgreSQL. Record prior evidence separately, test remaining gaps through HTTPS and correct demonstrated defects only. For changed views check keyboard focus, accessible status, no page overflow at 390 and 1440 px, and clearing stale data on sign-out, denied requests or scope changes. No silent mutation replay. Retain distinct tests, elapsed times, documentation, commits and pushes per step and one affected regression before final review.
 
 ### Step 126 — Permission management
 
@@ -1586,3 +1586,15 @@ Verified independent subject preference changes and channel-specific contact rep
 ### Step 130 — Live access terminal
 
 Extended synthetic terminal acceptance through existing verified devices and updated the isolated simulator launcher to migration 0034 for profile compatibility. Physical pilot settings unchanged. Final management verification pending.
+
+### Step 121 lifecycle review request — pending, no execution grant
+
+The binding constraint is the approved suspension safety condition. In [notification delivery](../backend/notification_delivery.py), prepare_notification commits before custody opens the destination and the adapter sends. A worker paused between those operations may resume after a database-only suspension. A final SELECT still leaves a gap. A sent message cannot be recalled. Expiry alone also cannot certify that every outstanding challenge has become unusable after a quick reactivation.
+
+Proposed resolution for isolated testing only, subject to separate management review:
+
+1. Introduce a durable per-tenant lifecycle revision distinct from profile edits. Bind outstanding authentication, enrollment and command proofs to it at issue and check at consumption. Invalidate sessions, refresh families and unused challenges in the same tenant-locked transaction as the state change. Never restore the old revision.
+2. Close new handoff admission for that tenant and drain admitted work before committing suspension. Require a positive worker shutdown or drain acknowledgement for in-flight sends. On uncertain provider outcomes quarantine the handoff for existing receipt reconciliation. Fail closed if drain cannot be established. Do not hold the authorization lock over network I/O or block safety actions.
+3. Revalidate the two independent approvals and consume the exact request once under the lock. Record state, actor, reviewer, reason and a protected receipt atomically. Test both orderings with a paused provider, proof consumer and simulated OPEN, then interrupt the worker before and after provider acceptance. Require no new starts or sends after suspension, no duplicate retry, no usable old proof after reactivation and unchanged sibling tenant and emergency behavior.
+
+The private check_pair helper verifies two role-specific signed fixture assertions. It cannot authorize a mutation, enforce durable consumption or attest a real platform identity. The above mechanism, its storage and platform role grants are pending. No production approval is implied.

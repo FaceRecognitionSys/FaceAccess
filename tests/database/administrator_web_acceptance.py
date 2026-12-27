@@ -117,6 +117,9 @@ def organization_context(port, admin):
         class Locations:
             def call(self, operation, **fields):
                 f.now[0] += 30
+                if operation=="organization:update" and fields.get("name")=="Rollback test":
+                    with audit_failure(f.observer,"profile121_update"):
+                        return f.clients["facility_management"].call(operation,**fields)
                 if fields.get("prefix")=="disable-test":
                     f.observer.execute("UPDATE faceaccess.organization SET is_active=false WHERE organization_id=%s",
                                        (f.foreign.organization_id,))

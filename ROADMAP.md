@@ -651,9 +651,9 @@ Management approved the conditional designs at `6faca7a`. Step 81 camera prepara
 
 Management accepted Step 82 preparation at `3ade84e` and Step 83's purchasing shortlist at `9eb2658` for planning. Proposed Steps 84–86 for a portable controller core, authenticated software integration and bench-readiness verification. Steps 81–83 remain pending and the approved count stays at 79/180. Joint design approval is pending.
 
-## Steps 126–130 — Pending joint design review
+## Steps 126–130 — Isolated verification awaiting management acceptance
 
-Management approved isolated completion of 120, 122, 123, 124 and 125 and the combined regression at `ae45fac`. Step 121 remains partial. Its [separate FR05 correction](docs/DECISIONS.md#step-121-correction--organization-and-location-management) proposes tenant profile editing and independently controlled platform lifecycle actions. No privileges have changed.
+Management approved isolated completion of 120, 122, 123, 124 and 125 and the combined regression at `ae45fac`. Step 121 remains partial. Its [separate FR05 correction](docs/DECISIONS.md#step-121-correction--organization-and-location-management) proposes tenant profile editing and independently controlled platform lifecycle actions. Lifecycle privileges remain disabled.
 
 | Step | Original title | Remaining interface checks |
 |---|---|---|
@@ -663,7 +663,7 @@ Management approved isolated completion of 120, 122, 123, 124 and 125 and the co
 | 129 | Notification preferences | Verified destinations, four channel combinations, consent changes and opt-out |
 | 130 | Live access terminal | Synthetic liveness, explicit password fallback, timeouts and simulated outcomes |
 
-[Acceptance criteria](docs/DECISIONS.md#steps-126130--proposed-interface-package) await management approval together. Keep independent checkpoints, evidence, commits and pushes. Physical dependencies at 81–83 remain open.
+[Acceptance criteria](docs/DECISIONS.md#steps-126130--proposed-interface-package) received joint design approval at `8830430`. Keep independent checkpoints, evidence, commits and pushes. Physical dependencies at 81–83 remain open.
 
 ### Step 121 — Organization profile and platform preflight
 

@@ -189,14 +189,17 @@ if ($BrowserStep -eq 76 -and $ThroughMigration -lt 31) { throw 'Notification del
 if ($BrowserStep -eq 77 -and $BrowserRegressions -and $ThroughMigration -lt 31) {
     throw 'The Steps 75–77 regression package requires migration 0031.'
 }
+if (($BrowserStep -ge 121) -and $ThroughMigration -lt 34) {
+    throw 'Use migration 0034 for current browser profiles from 121 onward.'
+}
 if ($BrowserStep -ge 120 -and $ThroughMigration -lt 33) {
     throw 'The current frontend package requires migration 0033.'
 }
 if ($BrowserStep -and -not $GateHistoryOnly) {
     throw 'Browser acceptance uses the isolated migration 0029 harness.'
 }
-if ($BrowserRegressions -and $BrowserStep -notin @(71, 74, 77, 78, 120, 125)) {
-    throw 'Final administration regressions require BrowserStep 71, 74, 77, 78, 120 or 125.'
+if ($BrowserRegressions -and $BrowserStep -notin @(71, 74, 77, 78, 120, 125, 128)) {
+    throw 'Final administration regressions require BrowserStep 71, 74, 77, 78, 120, 125 or 128.'
 }
 if ($focusedSuites.Count -gt 1) {
     throw 'Select one focused acceptance suite at a time.'
@@ -829,7 +832,9 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                                 }
                                 $browserSteps = @()
                                 if ($BrowserStep) { $browserSteps += $BrowserStep }
-                                if ($BrowserRegressions -and $BrowserStep -eq 125) {
+                                if ($BrowserRegressions -and $BrowserStep -eq 128) {
+                                    $browserSteps = @(121,127,128,67,120)
+                                } elseif ($BrowserRegressions -and $BrowserStep -eq 125) {
                                     $browserSteps = @(66,67,120,121,122,123,124,125)
                                 } elseif ($BrowserRegressions -and $BrowserStep -eq 120) {
                                     $browserSteps += @(66,67,69,70,71,72,73,115)
