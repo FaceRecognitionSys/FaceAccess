@@ -2,15 +2,16 @@
 
 **Last updated:** 2026-12-27
 
-**Current phase:** Functional application development | **Latest approved checkpoint:** Step 100 for isolated development and testing | **Production readiness:** Pending.
+**Current phase:** Functional application development | **Latest approved checkpoint:** Step 105 for isolated development and testing | **Production readiness:** Pending.
 
 ## Verified roadmap checkpoint
 
 | Item | Status |
 |---|---|
-| Latest completed step | **Step 100 — Access attempt logging** (isolated software approval). Steps 81–83 remain open. |
-| Overall progress | **96/180 steps completed (53.33%), 84 remaining** |
-| Next task | Final management verification of Steps 101–105. Wait for approval before counting any of these steps. |
+| Latest completed step | **Step 105 — WhatsApp Business API integration** (isolated approval). Steps 81–83 remain open. |
+| Overall progress | **101/180 steps completed (56.11%), 79 remaining** |
+| Next task | Joint management design approval for Steps 106–110. Start Step 106 — Notification consent and preferences after approval. |
+| Steps 101–105 evidence | Isolated completion approved at `bc1a192`, `600153c`, `d3f52f7`, `5c5bb3e` and `192b599`. Final regression accepted at `8b0358a`. [Acceptance record](tests/database/README.md#steps-101105-gate-access-control-and-notification-acceptance) |
 | Steps 99–100 evidence | Management approved isolated completion at `e059eda` and `4198fb3`, and accepted the final regression at `b97acef`. [Acceptance record](tests/database/README.md#steps-99100-manual-control-and-access-logging-acceptance) |
 | Steps 96–98 evidence | Isolated completion approved at `59a011e`, `93886ca` and `f0cedab`. Combined and affected regressions approved at `f1679e1`. [Acceptance record](tests/database/README.md#steps-9698-access-control-acceptance) |
 | Steps 93–95 evidence | Zone and schedule, access decision engine and simulated access granted workflow approved at `89461fa`, `f469ebf` and `c9b641c`. Combined and affected regressions approved at `48a76c2`. [Acceptance record](tests/database/README.md#steps-9395-access-control-acceptance) |
@@ -115,7 +116,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 - [ ] Implement user, location, plan, subscription and permission management.
 - [ ] Implement encrypted biometric enrollment and tenant-scoped recognition, including liveness detection and withdrawal concurrency.
 - [ ] Implement gate simulation and hardware integration, access history, statistics and dashboard.
-- [ ] Implement email and WhatsApp notifications, consent and delivery processing.
+- [ ] Obtain joint management approval for Steps 106–110. The existing consent and isolated delivery paths passed Steps 75–76 and 103–105. Provider onboarding, live templates and delivery assurance remain pending.
 - [ ] Complete integration, performance, security, privacy, recovery and physical safety acceptance tests.
 
 ## Verification status
@@ -166,7 +167,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Final management verification of Steps 101–105. Wait for approval before counting any of these steps.
+**Exact next task.** Joint management design approval for Steps 106–110. Start Step 106 — Notification consent and preferences after approval.
 
 ## Change log
 
@@ -441,3 +442,9 @@ Step 105 passed in 37.6 seconds on disposable PostgreSQL 17.12. The loopback sin
 Submitted Steps 101–105 for final management verification at `bc1a192`, `600153c`, `d3f52f7`, `5c5bb3e` and `192b599`. The final combined run and affected Steps 76, 95 and 99–100 passed. Fixed shared-route collisions between synthetic WhatsApp message IDs in the combined fixture. The package changed tests and documentation only. Approved progress remains **96/180 (53.33%), with 84 remaining**. [Acceptance and regression evidence](tests/database/README.md#steps-101105-gate-access-control-and-notification-acceptance)
 
 Measured wall time from the initial repository check at 10:14:50 to the final test and cleanup verification at 10:38:26 was about **23 minutes 36 seconds** before publication. The five intervals to successive step commits were about 4 min 8 sec, 4 min 36 sec, 2 min 26 sec, 1 min 51 sec and 1 min 50 sec. They include repository review and fixture corrections. Focused passing runs took 39.5, 73.1, 52.4, 35.6 and 37.6 seconds. Two earlier Step 102 runs took 44.2 and 56.1 seconds. The initial combined run took 141.5 seconds. Serial passing regressions took 147.8, 91.3, 71.3 and 50.3 seconds for the corrected package, Steps 99–100, Step 95 and Step 76 respectively.
+
+Management approved isolated completion of Steps 101–105 at `bc1a192`, `600153c`, `d3f52f7`, `5c5bb3e` and `192b599`, and accepted final regression `8b0358a`. Official progress is **101/180 (56.11%), with 79 remaining**.
+
+Reviewed the original Steps 106–110, FR32 and NFR12, migrations 0030–0031, the notification workers and adapter fixtures, and the verified Steps 75–76 and 103–105 results. Proposed distinct acceptance checks plus bounded reminder configuration and localized templates. This checkpoint is documentation only. Existing runtime evidence carries forward. [Proposed designs](docs/DECISIONS.md#steps-106110-proposed-notification-lifecycle-and-content-package)
+
+Approval recording, design and documentation verification took 2 min 3 sec before publication. Checked approved commit ancestry, exact original titles, progress arithmetic, diff scope, documentation references and sensitive-data patterns. No runtime tests were rerun.
