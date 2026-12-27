@@ -101,6 +101,70 @@ async function authentication() {
   assert.equal(await page.evaluate(() => performance.getEntriesByType("resource").some(entry => new URL(entry.name).origin !== location.origin)),false);
 }
 
+async function frontendFoundation() {
+  const entries = [
+    [config.origin, "FaceAccess Administration"],
+    [config.scenario.subject, "FaceAccess Biometric Consent"],
+    [config.scenario.notifications, "FaceAccess Notification Preferences"],
+    [config.scenario.terminal, "FaceAccess Password Terminal"],
+  ];
+  for (const [origin, heading] of entries) {
+    const entry = await context.newPage();
+    const response = await entry.goto(origin);
+    assert.equal(response?.status(), 200);
+    assert.equal(await entry.title(),heading);
+    await entry.locator("main").waitFor();
+    assert.equal(await entry.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    assert.deepEqual(await entry.evaluate(() => [localStorage.length,sessionStorage.length]), [0,0]);
+    assert.equal((await entry.context().cookies(origin)).length, 0);
+    await entry.close();
+  }
+
+  const admin = await context.newPage();
+  await admin.goto(config.origin);
+  assert.equal(await api(admin,"users/list",{organization:config.organization,after:0,active:true,prefix:null}),403);
+  const login = admin.waitForResponse(response => response.url() === endpoint("login"));
+  await signIn(admin,config.organization);
+  const access = (await (await login).json()).access_token;
+  assert.equal(typeof access,"string");
+  const authorized = {...headers,Authorization:`Bearer ${access}`};
+  const foreignAdminStatus=await api(admin,"users/get",{organization:config.foreign,user_id:config.scenario.foreign_user},authorized);
+  console.log(`115 diagnostic foreign administrator request status=${foreignAdminStatus}`);
+  assert.equal(foreignAdminStatus,403);
+
+  const subject = await context.newPage();
+  await subject.goto(config.scenario.subject);
+  const intent={action:"grant",consent_id:null,policy_version:"isolated-v1"};
+  const deniedSubject=await subject.evaluate(async ({intent,access}) => {
+    const unauth=await fetch("/subject/consent/view",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(intent)});
+    const foreign=await fetch("/subject/consent/view",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${access}`},body:JSON.stringify(intent)});
+    return [unauth.status,foreign.status];
+  },{intent,access});
+  assert.deepEqual(deniedSubject,[403,403]);
+
+  const notifications=await context.newPage();
+  await notifications.goto(config.scenario.notifications);
+  const deniedNotifications=await notifications.evaluate(async ({access}) => {
+    const unauth=await fetch("/notifications/read",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+    const foreign=await fetch("/notifications/read",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${access}`},body:"{}"});
+    return [unauth.status,foreign.status];
+  },{access});
+  assert.deepEqual(deniedNotifications,[403,403]);
+
+  const terminal=await context.newPage();
+  await terminal.goto(config.scenario.terminal);
+  const deniedTerminal=await terminal.evaluate(async ({access}) => {
+    const body={request_id:crypto.randomUUID(),username:"unprovisioned-browser-user",password:"invalid synthetic value"};
+    const unauth=await fetch("/terminal/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const foreign=await fetch("/terminal/check",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${access}`},body:JSON.stringify(body)});
+    return [unauth.status,foreign.status];
+  },{access});
+  assert.deepEqual(deniedTerminal,[403,403]);
+  assert.equal(await admin.evaluate(token => JSON.stringify([localStorage,sessionStorage]).includes(token),access),false);
+  assert.equal((await cookie()).httpOnly,true);
+  console.log("115 passed: one Chromium session loaded all four isolated HTTPS entries; unauthenticated and cross-service/foreign-tenant requests were denied; browser storage remained free of credentials");
+}
+
 async function navigateReport(name) {
   await page.getByRole("navigation",{name:"Administration sections"}).getByRole("button",{name,exact:true}).click();
 }
@@ -1649,7 +1713,8 @@ async function isolatedDemo() {
 }
 
 try {
-  if (config.step === 114) await frontendLayout();
+  if (config.step === 115) await frontendFoundation();
+  else if (config.step === 114) await frontendLayout();
   else if (config.step === 113) await isolatedDemo();
   else if (config.step === 112) await notificationHistory();
   else if (config.step === 66) {

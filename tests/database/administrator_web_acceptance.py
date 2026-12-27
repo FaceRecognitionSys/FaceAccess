@@ -70,6 +70,13 @@ def browser(f, step, *, clients=None, scenario=None, enable_console=False):
 
 
 def run(port, admin, step):
+    if step == 115:
+        from local_demo import application
+        from local_demo_acceptance import verify_frontend_foundation
+
+        with application(port,admin) as (f,listeners,state):
+            verify_frontend_foundation(f,listeners,state)
+        return
     if step == 66:
         with api_fixture(port,admin,login=False) as f:
             browser(f,step)

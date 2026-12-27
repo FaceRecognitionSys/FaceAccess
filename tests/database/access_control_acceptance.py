@@ -1001,12 +1001,18 @@ if __name__ == "__main__":
               "combined-96-98": ("96", "97", "98"), "combined-99-100": ("99", "100"),
               "combined-101-105": ("101", "102", "103", "104", "105"),
               "combined-103-105": ("103", "104", "105"),
-              "combined-106-110": ("106", "107", "108", "109", "110")}
+              "combined-106-110": ("106", "107", "108", "109", "110"),
+              "combined-111-115": ("111", "112", "113", "114", "115")}
     for step in groups.get(selection, (selection,)):
         if step == "114":
             from frontend_design_checkpoint import verify_layout
 
             verify_layout(port, admin)
+            continue
+        if step == "115":
+            from administrator_web_acceptance import run as verify_frontend
+
+            verify_frontend(port, admin, 115)
             continue
         if step == "113":
             from notification_outage_checkpoint import verify_notification_outage

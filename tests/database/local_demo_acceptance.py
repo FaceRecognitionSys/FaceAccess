@@ -37,18 +37,31 @@ def demo_browser(f, listeners, state, step):
     subject, subject_cert = listeners["Subject"]
     notification, notification_cert = listeners["Notifications"]
     config = dict(step=step, origin=origin, certificate_pin=certificate_pin(cert), organization=f.org,
+        foreign=f.foreign.organization_id,
         password=f.phrase, code=f.otp.now(), scenario=dict(terminal=terminal, terminal_pin=certificate_pin(terminal_cert),
             subject_origin=subject, subject_pin=certificate_pin(subject_cert), phrase=state["phrase"],
+            subject=subject, notifications=notification,
             access_phrase="Synthetic access " + uuid4().hex, point=state["point"], zone=state["zone"], user=state["user"],
+            foreign_user=f.foreign.user_id,
             visitor_role=f.roles["Visitor"], notification_origin=notification,
             other_pin=certificate_pin(notification_cert)))
     env = {key: value for key, value in os.environ.items() if not key.startswith("PG")}
     result = subprocess.run(["node", "tests/browser.mjs"], input=json.dumps(config), cwd=FRONTEND,
                             env=env, text=True, stdout=subprocess.PIPE, timeout=130)
+    for line in result.stdout.splitlines():
+        if line.startswith("115 diagnostic "):
+            print(line,flush=True)
     require(result.returncode == 0, "Integrated browser walkthrough failed")
+    if step == 115:
+        return None
     prefix=f"{step} history "
     history_line=next(line for line in result.stdout.splitlines() if line.startswith(prefix))
     return json.loads(history_line.removeprefix(prefix))
+
+
+def verify_frontend_foundation(f, listeners, state):
+    demo_browser(f,listeners,state,115)
+    print("115 passed: one Chromium session loaded all four HTTPS entries; anonymous and cross-service/foreign-tenant protected requests were denied; no access token appeared in browser storage",flush=True)
 
 
 def verify(f, listeners, state):

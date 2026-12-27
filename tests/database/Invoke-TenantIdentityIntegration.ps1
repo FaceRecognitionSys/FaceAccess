@@ -56,8 +56,8 @@ param(
     [switch]$ManualGateOnly,
     [switch]$GateOutcomeOnly,
     [switch]$GateHistoryOnly,
-    [ValidateSet('90','91','92','93','94','95','96','97','98','99','100','101','102','103','104','105','106','107','108','109','110','111','112','113','114','combined','combined-93-95','combined-96-98','combined-99-100','combined-101-105','combined-103-105','combined-106-110')][string]$AccessControlAcceptance,
-    [ValidateSet(66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78)][int]$BrowserStep,
+    [ValidateSet('90','91','92','93','94','95','96','97','98','99','100','101','102','103','104','105','106','107','108','109','110','111','112','113','114','115','combined','combined-93-95','combined-96-98','combined-99-100','combined-101-105','combined-103-105','combined-106-110','combined-111-115')][string]$AccessControlAcceptance,
+    [ValidateSet(66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 115)][int]$BrowserStep,
     [switch]$BrowserRegressions,
     [switch]$LocalDemo,
     [switch]$DemoSmoke,
@@ -68,7 +68,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if ($AccessControlAcceptance -and (-not $GateHistoryOnly -or $ThroughMigration -lt 31 -or ($AccessControlAcceptance -in '108','110','combined-106-110' -and $ThroughMigration -lt 32) -or $BrowserStep -or $LocalDemo)) {
+if ($AccessControlAcceptance -and (-not $GateHistoryOnly -or $ThroughMigration -lt 31 -or ($AccessControlAcceptance -in '108','110','115','combined-106-110','combined-111-115' -and $ThroughMigration -lt 32) -or $BrowserStep -or $LocalDemo)) {
     throw 'Access control acceptance requires the disposable gate history profile through at least migration 0031.'
 }
 if ($SoftwareControllerExecutable -and (-not $GateOutcomeOnly -or $ThroughMigration -ne 28)) {
@@ -790,12 +790,12 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                             New-ActivationTestLogins @{ manual_gate = 'faceaccess_manual_gate'; manual_gate_simulator = 'faceaccess_manual_gate_simulator';
                                 gate_outcome = 'faceaccess_gate_outcome'; gate_history = 'faceaccess_gate_history'; history_reader = 'faceaccess_history_reader' }
                             if ($AccessControlAcceptance) {
-                                if ($AccessControlAcceptance -in '103','104','105','106','107','108','109','110','111','112','113','114','combined-101-105','combined-103-105','combined-106-110') {
+                                if ($AccessControlAcceptance -in '103','104','105','106','107','108','109','110','111','112','113','114','115','combined-101-105','combined-103-105','combined-106-110','combined-111-115') {
                                     New-ActivationTestLogins @{ notify_preferences = 'faceaccess_notify_preferences';
                                         notify_verify = 'faceaccess_notify_verify'; notify_history = 'faceaccess_notify_history';
                                         notify_delivery = 'faceaccess_notify_delivery'; notify_receipts = 'faceaccess_notify_receipts' }
                                 }
-                                if ($AccessControlAcceptance -in '113','114') {
+                                if ($AccessControlAcceptance -in '113','114','115','combined-111-115') {
                                     New-ActivationTestLogins @{ face_enrollment_evidence = 'faceaccess_face_enrollment_evidence';
                                         face_enrollment = 'faceaccess_face_enrollment' }
                                 }
@@ -809,7 +809,7 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                                     New-ActivationTestLogins @{ notify_delivery = 'faceaccess_notify_delivery';
                                         notify_receipts = 'faceaccess_notify_receipts' }
                                 }
-                                if ($LocalDemo -or $BrowserStep -eq 74 -or ($BrowserRegressions -and $BrowserStep -ge 74)) {
+                                if ($LocalDemo -or $BrowserStep -in 74,115 -or ($BrowserRegressions -and $BrowserStep -ge 74)) {
                                     New-ActivationTestLogins @{ face_enrollment_evidence = 'faceaccess_face_enrollment_evidence';
                                         face_enrollment = 'faceaccess_face_enrollment' }
                                 }

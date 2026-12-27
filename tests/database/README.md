@@ -1292,3 +1292,17 @@ Use the disposable migration 0032 PostgreSQL 17.12 profile with the pinned activ
 **Step 113 — Notification testing.** The focused Chrome run passed in 104.9 seconds. During a loopback WhatsApp 429 outage, one facial grant completed a simulated OPEN. A protected subject opt-out cancelled the retry, and the provider recovered without a resend. Two access grants, one simulated OPEN, three jobs and two email acceptance receipts reconciled with the browser. The first 90.6-second run read gate history before the async outcome appeared. The browser now refreshes the authorized report within a bounded window. See the [notification evidence matrix](../../docs/NotificationEvidence.md) for FR32.1–FR32.6, NFR12 and remaining release gates.
 
 **Step 114 — UI/UX design.** Passed the 64.0-second Chrome baseline review. Each of 1440 and 390 px covered 21 workspace and subview checks, with no page-level horizontal overflow. Contrast samples were 15.58:1, 6.60:1 and 6.86:1. Keyboard navigation and focus visibility passed representative checks. Destination-heading focus and audit navigation are documented follow-ups. The unified screen map, layouts, accessible component and state specifications preserve security and simulation boundaries. Step 12 remains a postponed historical record without a second completion count.
+
+**Step 115 — Initialize React project.** Reused the existing four-entry React 19.3.1, TypeScript 5.9.3 and Vite 8.4.6 workspace. Node.js 22.20.0 and npm 10.9.3 ran two fresh offline `npm ci` installs and production builds from clean archives. Both emitted `index.html`, `subject.html`, `notifications.html` and `terminal.html`; the SHA-256 manifests for all ten output files matched. The repository's tracked frontend files were unchanged by the clean installs. A single Chromium test loaded each existing HTTPS origin, checked the correct document title and rendered main landmark, and confirmed no token or private data in initial browser storage. Anonymous admin, subject, notification and terminal requests were denied. A foreign tenant was denied on the administrator API, and the administrator bearer was rejected by each independent subject, notification and device authority. The administrator refresh cookie remained HttpOnly, and the access token was absent from local and session storage. The isolated runner used disposable PostgreSQL 17.12 and synthetic fixtures, then stopped and removed the cluster and credentials.
+
+Focused Step 115 command (set `FACEACCESS_VISION_MODELS` to the pinned local Step 57 model directory and use the pinned Python from `tests/vision/README.md`):
+
+```powershell
+$env:FACEACCESS_VISION_MODELS = Join-Path $env:LOCALAPPDATA 'FaceAccess\vision\models\48b10fa505aeb51fbd127fc60a5c660040e823b7'
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 `
+  -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 32 `
+  -AdministratorLoginOnly -RoleAdministrationOnly -BiometricAuthorizationOnly `
+  -GateHistoryOnly -BrowserStep 115 -ActivationPython $visionPython
+```
+
+The consolidated package selector is `-AccessControlAcceptance combined-111-115` with the same migration profile. It reruns the five approved acceptance checkpoints serially. Clean build reproduction commands and pinned versions are documented in [`frontend/README.md`](../../frontend/README.md). The five steps remain pending final management approval.
