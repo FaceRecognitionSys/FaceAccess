@@ -85,3 +85,7 @@ After approval, start with Windows USB recognition and indicator-only firmware w
 For this checkpoint, the disposable PostgreSQL 17.12 regression passed with `-ThroughMigration 28 -AdministratorLoginOnly -RoleAdministrationOnly -BiometricAuthorizationOnly -GateOutcomeOnly`. Step 64 covered simulated movement, safety observations, restart, concurrent start/outcome, deadlines and rollback. Step 62.1 covered password and face command compatibility, replay, protected acknowledgement, cancellation and audit rollback. The cluster stopped and its credentials were removed. These results cover the simulator model. The physical responses in the fault table await bench verification.
 
 The [software bench command](../firmware/README.md#step-86-software-bench) exercises the portable controller and synthetic inputs. The [commissioning checklist](MiniatureGateCommissioning.md) carries these provisional limits into a reviewable sign-off for future, separately authorized measurement.
+
+## Step 134 review
+
+Use the [revision 1 cost and connector schedule](GatePurchaseReview.md) for management review. Purchasing remains on hold.

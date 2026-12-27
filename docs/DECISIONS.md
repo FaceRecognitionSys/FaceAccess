@@ -1670,3 +1670,7 @@ Hardened narrow grid and header wrapping, control borders and field sizing. Adde
 ### Step 133 — Frontend testing
 
 See the [browser matrix](docs/FrontendEvidence.md) for all workspaces, actors, fixtures and remaining manual checks. The focused profile extends the sign-out race with two-tab redaction checks and denies direct manual commands when simulation is disabled. Step 121 remains partial. Pending verification.
+
+### Step 134 — Select hardware components
+
+Step 134 review sheet in docs/GatePurchaseReview.md reconciles the Step 83 options, wiring, budgets and release gates. WROOM remains preferred. C3 requires qualification. No procurement clearance, physical tests or output activation.
