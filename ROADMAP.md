@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 115 — Initialize React project** (isolated approval). Steps 81–83 remain open. |
 | Overall completion | **111 of 180 steps (61.67%), 69 remaining** |
-| Next task | Step 119 — Administrator dashboard. |
+| Next task | Step 120 — Receptionist dashboard. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -486,6 +486,8 @@ Step 116 — Frontend architecture. The shell focuses destination headings. Shar
 Step 117 — Connect frontend to backend. Mapped workspace operations and permissions in frontend/README.md. Kept the four HTTPS boundaries and existing mutation guards.
 
 Step 118 — Login interface. Added a named sign-in form, linked TOTP help, accessible status and invalid organization feedback. Refresh now times out after eight seconds with generic feedback.
+
+Step 119 — Administrator dashboard. Grouped the administration navigation, added a collapsible mobile menu and independently gated Administrative audit through the existing history API. Kept server checks authoritative.
 
 ## Production release gates
 

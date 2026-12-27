@@ -268,14 +268,15 @@ function EntitlementView({kind}:{kind:Kind}) {
   </>;
 }
 
-export function Entitlements() {
-  const [kind,setKind]=useState<Kind>("access-plans");
+export function Entitlements({capabilities}:{capabilities:ReadonlySet<string>}) {
+  const available=(Object.keys(kinds) as Kind[]).filter(key=>capabilities.has("manage_"+key.replaceAll("-","_")));
+  const [kind,setKind]=useState<Kind>(available[0]);
   return <section className="report" aria-labelledby="entitlements-title">
     <h2 id="entitlements-title">Entitlements</h2>
     <p className="muted">A subscription needs an eligible zone permission before it can contribute to entry authorization.</p>
     <nav className="workspace-nav management-tabs" aria-label="Entitlement sections">
-      {Object.entries(kinds).map(([key,value])=><button key={key} type="button" aria-current={kind===key ? "page" : undefined}
-        onClick={()=>setKind(key as Kind)}>{value.label}</button>)}
+      {available.map(key=><button key={key} type="button" aria-current={kind===key ? "page" : undefined}
+        onClick={()=>setKind(key)}>{kinds[key].label}</button>)}
     </nav>
     <EntitlementView key={kind} kind={kind}/>
   </section>;

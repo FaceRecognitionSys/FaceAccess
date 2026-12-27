@@ -212,7 +212,13 @@ async function frontendFoundation() {
   console.log("115 passed: one Chromium session loaded all four isolated HTTPS entries; unauthenticated and cross-service/foreign-tenant requests were denied; browser storage remained free of credentials");
 }
 
+async function openMenu() {
+  const toggle=page.getByRole("button",{name:"Menu",exact:true});
+  if(await toggle.isVisible() && await toggle.getAttribute("aria-expanded")==="false") await toggle.click();
+}
+
 async function navigateReport(name) {
+  await openMenu();
   await page.getByRole("navigation",{name:"Administration sections"}).getByRole("button",{name,exact:true}).click();
 }
 
@@ -376,13 +382,14 @@ async function facilities() {
   const access=(await (await login).json()).access_token;
   const authorized={...headers,Authorization:`Bearer ${access}`};
   await shell(page);
-  await navigateReport("Facilities");
   if(config.scenario.without_capability) {
-    await notice("Request denied");
+    assert.doesNotMatch(await page.locator("#workspace-menu").textContent(),/Facilities/);
+    assert.equal(await api(page,"facilities/locations/list",{organization:config.organization,after:0},authorized),403);
     assert.equal(await page.getByRole("table",{name:"Locations"}).count(),0);
     console.log("70 passed: Chrome denies facilities reads without manage_locations");
     return;
   }
+  await navigateReport("Facilities");
   await search("locations","Browser page");
   await button("Next page").click();
   await cell("Browser page 51");
@@ -518,8 +525,8 @@ async function entitlements() {
   await shell(page);
   await navigateReport("Entitlements");
   if(config.scenario.without_capability) {
-    await section("Zone permissions");
-    await notice("Request denied");
+    assert.equal(await button("Zone permissions").count(),0);
+    assert.equal(await api(page,"access-permissions/list",{organization:config.organization,after:0},authorized),403);
     assert.equal(await page.getByRole("table",{name:"Zone permissions"}).count(),0);
     console.log("71 passed: Chrome denies zone permissions without manage_access_permissions");
     return;
@@ -687,12 +694,20 @@ async function dashboard() {
   await signIn(page,config.organization);
   const access = (await (await login).json()).access_token;
   await shell(page);
+  const auth={...headers,Authorization:"Bearer "+access};
+  const scope={organization:config.organization,from_at:new Date(Date.now()-3600000).toISOString(),to_at:new Date().toISOString()};
+  const menu=page.locator("#workspace-menu");
+  if(config.scenario.no_audit) {
+    assert.doesNotMatch(await menu.textContent(),/Administrative audit/);
+    assert.equal(await api(page,"audit-history/list",scope,auth),403);
+    assert.equal((await loadReport()).status(),200);
+    return;
+  }
   if (config.scenario.without_capability) {
-    await loadReport();
-    await page.getByRole("status").filter({hasText:"Access denied"}).waitFor();
-    await navigateReport("Gate events");
-    assert.equal((await loadReport()).status(),403);
-    await page.getByRole("status").filter({hasText:"Access denied"}).waitFor();
+    assert.doesNotMatch(await menu.textContent(),/Gate events|Gate commands|Access decisions|Overview/);
+    for(const path of ["access-history/list","gate-history/events/list"]) assert.equal(await api(page,path,scope,auth),403);
+    await navigateReport("Administrative audit");
+    assert.equal((await loadReport()).status(),200);
     return;
   }
   const {point,day,next_day,command} = config.scenario;
@@ -727,6 +742,22 @@ async function dashboard() {
   await loadReport();
   await page.getByRole("cell",{name:"Denied",exact:true}).waitFor();
 
+  await navigateReport("Administrative audit");
+  await page.getByLabel("Exact action code").fill("admin_access_history_read");
+  await page.getByLabel("Outcome",{exact:true}).selectOption("SUCCESS");
+  const audit=await (await loadReport()).json();
+  assert.ok(audit.items.length>0);
+  const auditTable=page.getByRole("table",{name:"Administrative audit"});
+  await auditTable.waitFor();
+  assert.equal(await auditTable.getByRole("row").count(),audit.items.length+1);
+  for(const row of audit.items) {
+    assert.equal(row.action,"admin_access_history_read");
+    assert.deepEqual(Object.keys(row).sort(),["action","actor_type","actor_user_id","audit_log_id","occurred_at","outcome","target_type"]);
+  }
+  assert.equal(await api(page,"audit-history/list",{...scope,organization:config.foreign},auth),403);
+  await page.getByLabel("Outcome",{exact:true}).selectOption("FAILURE");
+  await loadReport();
+  await page.getByText("No matching records.").waitFor();
   await navigateReport("Gate commands");
   await page.getByLabel("Command status").selectOption("COMPLETED");
   const commands = await (await loadReport()).json();
@@ -762,6 +793,9 @@ async function dashboard() {
   await loadReport();
   await page.getByRole("status").filter({hasText:"service is unavailable"}).waitFor();
   await page.getByLabel("Device ID").fill("999999");
+  assert.equal((await loadReport()).status(),403);
+  await page.getByRole("status").filter({hasText:"fresh MFA"}).waitFor();
+  await navigateReport("Administrative audit");
   assert.equal((await loadReport()).status(),403);
   await page.getByRole("status").filter({hasText:"fresh MFA"}).waitFor();
   console.log("67 passed: protected browser reports, matching API totals, pages, provenance, scoped filters and failure states");
@@ -918,13 +952,14 @@ async function roles() {
   const access=(await (await login).json()).access_token;
   const authorized={...headers,Authorization:`Bearer ${access}`};
   await shell(page);
-  await navigateReport("Roles");
   if(config.scenario.without_capability) {
-    await status("Request denied");
+    assert.doesNotMatch(await page.locator("#workspace-menu").textContent(),/Roles/);
+    assert.equal(await api(page,"roles/list",{organization:config.organization,after:0},authorized),403);
     assert.equal(await page.getByRole("table",{name:"Roles"}).count(),0);
     console.log("72 passed: missing manage_roles denies the workspace");
     return;
   }
+  await navigateReport("Roles");
   await button("View Administrator").click();
   assert.equal(await button("Save role").count(),0);
   await button("Next roles page").click();
@@ -1008,13 +1043,14 @@ async function devices() {
   const access=(await (await login).json()).access_token;
   const authorized={...headers,Authorization:`Bearer ${access}`};
   await shell(page);
-  await navigateReport("Devices");
   if(config.scenario.without_capability) {
-    await notice("Request denied");
+    assert.doesNotMatch(await page.locator("#workspace-menu").textContent(),/Devices/);
+    assert.equal(await api(page,"devices/list",{organization:config.organization,after:0},authorized),403);
     assert.equal(await page.getByRole("table",{name:"Devices"}).count(),0);
     console.log("73 passed: missing manage_devices denies the workspace");
     return;
   }
+  await navigateReport("Devices");
   const {point,inactive,foreign_point,device,fingerprint}=config.scenario;
   const direct=(operation,fields)=>api(page,"devices/"+operation,
     {organization:config.organization,request_id:crypto.randomUUID(),...fields},authorized);
@@ -1291,7 +1327,7 @@ async function frontendLayout() {
     Overview:"Authorization overview", People:"People", Roles:"Roles", Facilities:"Facilities",
     Devices:"Devices", Entitlements:"Entitlements", Biometrics:"Biometrics", Notifications:"Notification history",
     "Access decisions":"Access decisions", "Gate commands":"Gate commands", "Gate events":"Gate events",
-    "Manual gate console":"Manual gate console",
+    "Administrative audit":"Administrative audit", "Manual gate console":"Manual gate console",
   };
   const labels = {Facilities:["Locations","Zones","Access points"],Entitlements:["Plans","Subscriptions","Zone permissions"]};
   const other = [
@@ -1329,9 +1365,11 @@ async function frontendLayout() {
     const record = {width,checked:0,overflow:[]};
     for (const [label,heading] of Object.entries(views)) {
       const tab=nav.getByRole("button",{name:label,exact:true});
+      await openMenu();
       await tab.click();
       await page.getByRole("heading",{name:heading,exact:true}).waitFor();
-      assert.equal(await tab.getAttribute("aria-current"),"page");
+      assert.equal(await page.locator("#workspace-menu [aria-current=page]").textContent(),label);
+      assert.equal(await page.evaluate(()=>document.activeElement.tagName),"H2");
       await measure(page,label,record);
       for (const section of labels[label]??[]) {
         await page.getByRole("button",{name:section,exact:true}).click();
@@ -1340,6 +1378,7 @@ async function frontendLayout() {
     }
     await page.getByText("Simulation only. Commands cannot move physical hardware.",{exact:true}).waitFor();
     const overview=nav.getByRole("button",{name:"Overview",exact:true});
+    await openMenu();
     await overview.focus();
     await page.keyboard.press("Tab");
     const focused=await page.evaluate(()=>({label:document.activeElement.textContent,width:getComputedStyle(document.activeElement).outlineWidth}));

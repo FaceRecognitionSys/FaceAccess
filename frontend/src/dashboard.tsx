@@ -5,6 +5,8 @@ import {administrator, ApiError} from "./session";
 type Filter = {name:string; label:string; kind:"date"|"date-time"|"number"|"text"|"choice"; options?:readonly string[]};
 type Values = Record<string,string|number|null>;
 type Cursor = string | {occurred_at:string;record_id:number} | null;
+type AuditRow = {audit_log_id:number; occurred_at:string; actor_type:string; actor_user_id:number|null;
+  action:string; target_type:string; outcome:string};
 type AccessRow = {access_log_id:number; occurred_at:string; access_point_id:number; device_id:number|null;
   user_id:number|null; anonymized:boolean; result:string; authentication_method:string; location_time_zone:string};
 export type CommandRow = {gate_command_id:number; command_id:string; access_point_id:number; device_id:number; requested_at:string;
@@ -147,9 +149,16 @@ export function StatisticsView() {
 }
 
 const historyDates = dates("date-time","at");
-export type HistoryKind = "access"|"commands"|"events";
+export type HistoryKind = "audit"|"access"|"commands"|"events";
 
 const history = {
+  audit: {path:"audit-history/list",title:"Administrative audit",description:"Approved administrative actions and their outcomes.",
+    filters:[...historyDates,{name:"actor_user_id",label:"Actor user ID",kind:"number"} as Filter,
+      choice("actor_type","Actor type",["USER","SYSTEM","DEVICE"]),choice("outcome","Outcome",["SUCCESS","DENIED","FAILURE"]),
+      {name:"action",label:"Exact action code",kind:"text"} as Filter],
+    headers:["Audit ID","Occurred (UTC)","Actor type","Actor ID","Action code","Target","Outcome"],
+    cells:(row:AuditRow)=>[row.audit_log_id,formatTime(row.occurred_at),displayEnum(row.actor_type),row.actor_user_id,
+      row.action,displayEnum(row.target_type),displayEnum(row.outcome)]},
   access: {path:"access-history/list",title:"Access decisions", description:"Authorization decisions are separate from gate outcomes.",
     filters:[...historyDates,{name:"user_id",label:"User ID",kind:"number"} as Filter,point,choice("result","Decision",["GRANTED","DENIED"]),method],
     headers:["Decision ID","Occurred (UTC)","Point","Device","User","Decision","Method","Location time zone"],
@@ -172,11 +181,12 @@ const history = {
 
 export function HistoryView({kind}: {kind:HistoryKind}) {
   const config = history[kind];
-  const report = useReport<Page<AccessRow|CommandRow|EventRow>>(config.path);
+  const report = useReport<Page<AuditRow|AccessRow|CommandRow|EventRow>>(config.path);
   const scope = useRef<Values|null>(null);
   function submit(values:Values) { scope.current = values;void report.load(values); }
   function change() { scope.current = null;report.invalidate(); }
-  function cells(row:AccessRow|CommandRow|EventRow) {
+  function cells(row:AuditRow|AccessRow|CommandRow|EventRow) {
+    if ("audit_log_id" in row) return history.audit.cells(row);
     if ("access_log_id" in row) return history.access.cells(row);
     return "gate_event_id" in row ? history.events.cells(row) : history.commands.cells(row);
   }

@@ -162,6 +162,11 @@ def run(port, admin, step):
         browser(f,step,scenario={"without_capability":True})
 
 
+    with api_fixture(port,admin,history=True,statistics=True,omit_capability="view_audit_logs",login=False) as f:
+        browser(f,step,scenario={"no_audit":True})
+    print("119 passed: independent audit and access navigation, direct denials and stale MFA", flush=True)
+
+
 def provide_test_operator(f):
     # Use a separate privileged test session for seeding. The browser signs in with the existing TOTP flow.
     from backend.administrator_auth import AdminTokens

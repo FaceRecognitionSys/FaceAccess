@@ -42,7 +42,7 @@ const profileFields=(values:FormData)=>({first_name:stringField(values,"first_na
   username:stringField(values,"username")});
 const contactState=(present:boolean,verified:boolean)=>present ? verified ? "Verified" : "Present · unverified" : "Missing";
 
-export function People() {
+export function People({canAssign}:{canAssign:boolean}) {
   const list=useAdminRead<Page<Profile>>();
   const detail=useAdminRead<Profile>();
   const contact=useAdminRead<Contact>();
@@ -137,7 +137,7 @@ export function People() {
       <SelectField name="active" label="Account status" value={active ? "active" : "inactive"}
         onChange={value=>invalidate(prefix,value==="active")} controlled><option value="active">Active</option><option value="inactive">Inactive</option></SelectField>
       <button type="submit">Search users</button>
-      <button type="button" className="primary" disabled={busy} onClick={()=>{setMode("create");setSelected(undefined);setFieldNotice("");detail.clear();}}>Add user</button>
+      {canAssign && <button type="button" className="primary" disabled={busy} onClick={()=>{setMode("create");setSelected(undefined);setFieldNotice("");detail.clear();}}>Add user</button>}
     </form>
     <QueryNotice message={list.message}/>
     {list.value && (list.value.items.length ? <DataTable caption="Users" headers={["Name","Username","Status","Role ID","Profile"]}
@@ -165,14 +165,14 @@ export function People() {
           <ConfirmAction label="Delete user" description={`Soft-delete ${selected.username}? Permitted historical records are retained.`}
             disabled={busy} run={()=>change("delete",{...revision,expected_active:selected.is_active},true)}/>
         </div>
-        <section className="management-section" aria-label="Role assignment">
+        {canAssign && <section className="management-section" aria-label="Role assignment">
           <h3>Role assignment</h3><button type="button" disabled={busy}
             onClick={()=>void role.load("roles/user",{user_id:selected.user_id})}>Load current role</button>
           <QueryNotice message={role.message}/>
           {role.value && <form className="editor-grid" onSubmit={assign}>
             <RolePicker key={role.value.role_id} label="New role" value={role.value.role_id}/><button type="submit" disabled={busy}>Assign role</button>
           </form>}
-        </section>
+        </section>}
         <section className="management-section" aria-label="Contact channels">
           <h3>Contact channels</h3><p>Email: {contactState(selected.email_present,selected.email_verified)} · WhatsApp: {contactState(selected.phone_present,selected.phone_verified)}</p>
           <SelectField name="channel" label="Contact channel" value={channel} onChange={value=>{setChannel(value as Channel);contact.clear();}}>
