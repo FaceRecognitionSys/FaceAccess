@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 100 — Access attempt logging** (isolated software approval). Steps 81–83 remain open. |
 | Overall completion | **96 of 180 steps (53.33%), 84 remaining** |
-| Next task | Run the combined Steps 101–105 acceptance and affected Step 76 and Steps 99–100 regressions, then submit the package for final management verification. |
+| Next task | Final management verification of Steps 101–105. Wait for approval before counting any of these steps. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -437,9 +437,9 @@ Management approved isolated completion and the combined and affected regression
 
 Management approved isolated completion of both steps and accepted the final regression at `b97acef`. The five-step packaging workflow is active. [Acceptance record](tests/database/README.md#steps-99100-manual-control-and-access-logging-acceptance)
 
-## Steps 101–105 — Proposed gate, access control and notification acceptance package
+## Steps 101–105 — Gate, access control and notification acceptance package
 
-| Step | Original title | Proposed acceptance focus |
+| Step | Original title | Acceptance status |
 |---|---|---|
 | 101 | **Gate simulation** | Focused isolated test passed. Pending final management verification. |
 | 102 | **Access control testing** | Focused isolated test passed. Pending final management verification. |
@@ -448,6 +448,8 @@ Management approved isolated completion of both steps and accepted the final reg
 | 105 | **WhatsApp Business API integration** | Focused isolated test passed. Pending final management verification. |
 
 Management approved all five designs at c56f94d. Preserve ordered, separate commits and evidence for all five steps. Steps 81–83, hardware and production release remain pending. [Original roadmap](docs/roadmap-archive-2026-12-21.md#phase-6--access-control), [proposed designs](docs/DECISIONS.md#steps-101105-proposed-gate-access-control-and-notification-acceptance)
+
+Steps 101–105 are tested and submitted for final management verification. Separate checkpoints are `bc1a192`, `600153c`, `d3f52f7`, `5c5bb3e` and `192b599`. The approved count remains **96/180 (53.33%), with 84 remaining**. [Acceptance and regression evidence](tests/database/README.md#steps-101105-gate-access-control-and-notification-acceptance)
 
 ## Production release gates
 

@@ -81,7 +81,8 @@ class WhatsAppFixture(BaseHTTPRequestHandler):
         self.wfile.write(payload)
 
     def response_body(self):
-        return json.dumps({"messages": [{"id": f"wamid.{len(self.server.calls)}"}]}).encode()
+        prefix = getattr(self.server, "message_prefix", "wamid")
+        return json.dumps({"messages": [{"id": f"{prefix}.{len(self.server.calls)}"}]}).encode()
 
 
 @contextmanager

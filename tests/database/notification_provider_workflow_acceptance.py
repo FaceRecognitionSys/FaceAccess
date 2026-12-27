@@ -37,6 +37,8 @@ class NotificationFixture:
         self.smtp.received = []
         self.wa = f.stack.enter_context(running(ThreadingHTTPServer(("127.0.0.1", 0), whatsapp_fixture)))
         self.wa.calls, self.wa.status, self.wa.token = [], 200, uuid4().hex
+        # The simulated provider route is shared across tenants in a combined run.
+        self.wa.message_prefix = f"wamid.fixture.{f.org}"
         self.routes = {
             "EMAIL": LocalSMTP("fixture-email", self.smtp.server_address[1]),
             "WHATSAPP": LocalWhatsApp("fixture-wa", self.wa.server_address[1], "1234", "v22.0", self.wa.token),
@@ -162,7 +164,7 @@ def verify_service(port, admin):
                 == {"status": "FAILED"}, "Lost provider reply did not become uncertain")
         sent = len(n.wa.calls)
         receipt = dict(channel="WHATSAPP", route="fixture-wa", occurrence=prepared["correlation"],
-                       message="wamid.fixture", event="provider:" + "3" * 64, status="DELIVERED")
+                       message=f"{n.wa.message_prefix}.receipt", event="provider:" + "3" * 64, status="DELIVERED")
         require(n.jobs(only_job)["WHATSAPP"]["last_error_code"] == "OUTCOME_UNKNOWN" and n.tick() == 0
                 and len(n.wa.calls) == sent and n.receipts.call("receipt", org=foreign, **receipt) is None
                 and n.receipts.call("receipt", org=f.org, **receipt) == {"recorded": True}
@@ -322,7 +324,8 @@ def verify_whatsapp(port, admin):
                                  "to": "12025550150", "type": "template",
                                  "template": {"name": "faceaccess_access_granted", "language": {"code": "en_US"}},
                                  "biz_opaque_callback_data": correlation}
-                and (accepted["status"], accepted["attempt_count"], message) == ("SENT", 1, "wamid.1"),
+                and (accepted["status"], accepted["attempt_count"], message)
+                == ("SENT", 1, f"{n.wa.message_prefix}.1"),
                 "WhatsApp sender route, recipient, approved fixture template or correlation differed")
 
         key = uuid4().bytes
