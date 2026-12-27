@@ -15,7 +15,7 @@ type PointPage = {items:Point[];next_after:number|null};
 type Receipt = {command_id:string;status:string;expires_at:string};
 type Intent = {request_id:string;access_point_id:number;operation:Operation;reason:string};
 type Outcome = Receipt & {provenance?:string; acknowledged_at?:string|null; completed_at?:string|null};
-type Phase = "idle"|"confirm"|"sending"|"unknown"|"recorded"|"denied";
+type Phase = "idle"|"confirm"|"sending"|"unknown"|"reconfirm"|"recorded"|"denied";
 
 function validReceipt(receipt:Receipt): boolean {
   return typeof receipt?.command_id === "string" && Number.isFinite(Date.parse(receipt.expires_at)) &&
@@ -26,6 +26,9 @@ export function GateConsole({active}: {active:boolean}) {
   const pointsRequest = useRef<AbortController|null>(null);
   const mutation = useRef<AbortController|null>(null);
   const history = useRef<AbortController|null>(null);
+  const returnFocus = useRef(false);
+  const review = useRef<HTMLButtonElement>(null);
+  const reconcile = useRef<HTMLButtonElement>(null);
   const busy = useRef(false);
   const [points,setPoints] = useState<Point[]>([]);
   const [cursor,setCursor] = useState<number|null>(null);
@@ -70,6 +73,19 @@ export function GateConsole({active}: {active:boolean}) {
     return () => window.clearTimeout(timer);
   },[active,outcome]);
 
+  useEffect(() => {
+    if (!active || !returnFocus.current) return;
+    if (phase === "idle") review.current?.focus();
+    if (phase === "unknown") reconcile.current?.focus();
+    returnFocus.current = false;
+  },[phase,active]);
+
+  function cancelReview() {
+    returnFocus.current = true;
+    if (phase === "reconfirm") setPhase("unknown");
+    else { setIntent(null); setPhase("idle"); }
+  }
+
   function prepare(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selection || !reasons[operation].some(value => value === reason) || phase !== "idle") return;
@@ -78,7 +94,7 @@ export function GateConsole({active}: {active:boolean}) {
   }
 
   async function submit() {
-    if (!intent || busy.current || (phase !== "confirm" && phase !== "unknown")) return;
+    if (!intent || busy.current || (phase !== "confirm" && phase !== "reconfirm")) return;
     busy.current = true;
     mutation.current = new AbortController();
     const controller = mutation.current;
@@ -120,6 +136,7 @@ export function GateConsole({active}: {active:boolean}) {
       for (let page=0; page<5; page++) {
         const result: {items:CommandRow[];next_cursor:string|null} = await administrator.request(
           "gate-history/commands/list",{...scope,cursor:next},controller.signal);
+        if (controller.signal.aborted || controller !== history.current) return;
         const updated = result.items.find(row => row.command_id === outcome.command_id);
         if (updated) {
           setClock(Date.now());
@@ -171,17 +188,18 @@ export function GateConsole({active}: {active:boolean}) {
         <option value="">Choose a reason</option>
         {reasons[operation].map(value => <option key={value} value={value}>{displayEnum(value)}</option>)}
       </select></div>
-      <button type="submit" className="primary" disabled={locked || !selection || !reason}>Review command</button>
+      <button ref={review} type="submit" className="primary" disabled={locked || !selection || !reason}>Review command</button>
     </form>
-    {intent && phase === "confirm" && <section className="panel command-confirm" aria-labelledby="confirm-title">
+    {intent && (phase === "confirm" || phase === "reconfirm") && <section className="panel command-confirm" aria-labelledby="confirm-title">
+      {phase === "reconfirm" && <p role="alert">An unrecorded command may be accepted now. Confirm only if the operation is still safe.</p>}
       <h3 id="confirm-title">Confirm simulated {intent.operation}</h3>
       <p>{selection?.name} (#{intent.access_point_id}) · {displayEnum(intent.reason)}</p>
       <div className="button-row"><button type="button" className="primary" onClick={() => void submit()}>Confirm command</button>
-        <button type="button" onClick={reset}>Cancel</button></div>
+        <button type="button" autoFocus onClick={cancelReview}>Cancel</button></div>
     </section>}
     <p role="status" className={statusMessage ? "" : "sr-only"}>{statusMessage}</p>
     {phase === "unknown" && <div className="panel command-confirm"><p>Reconciliation uses the original request. If it was never recorded, the server may accept it now.</p>
-      <button type="button" onClick={() => void submit()}>Reconcile original request</button></div>}
+      <button ref={reconcile} type="button" onClick={() => setPhase("reconfirm")}>Reconcile original request</button></div>}
     {phase === "denied" && <button type="button" onClick={reset}>Clear denied command</button>}
     {outcome && <section className="panel command-confirm" aria-labelledby="command-result">
       <h3 id="command-result">{visibleStatus}</h3><p className="muted">Command {outcome.command_id}</p>

@@ -1173,6 +1173,14 @@ async function gateConsole() {
   await signIn(page,config.organization);
   const access = (await (await login).json()).access_token;
   await shell(page);
+  if (config.scenario.no_control) {
+    assert.equal(await page.locator("#workspace-menu").getByText("Manual gate console").count(),0);
+    assert.equal(await api(page,"gate-commands/manual",{organization:config.organization,request_id:crypto.randomUUID(),
+      access_point_id:config.scenario.point,operation:"OPEN",reason:"AUTHORIZED_VISITOR"},
+      {...headers,Authorization:`Bearer ${access}`}),403);
+    console.log("131 passed: missing manual capability hidden and API denied");
+    return;
+  }
   await navigateReport("Manual gate console");
   await page.getByText("Simulation only. Commands cannot move physical hardware.",{exact:true}).waitFor();
   await page.getByRole("button",{name:"Load access points"}).click();
@@ -1198,6 +1206,20 @@ async function gateConsole() {
     await page.getByLabel("Reason",{exact:true}).selectOption(reason);
     await page.getByRole("button",{name:"Review command"}).click();
     await page.getByRole("heading",{name:`Confirm simulated ${operation}`,exact:true}).waitFor();
+  }
+
+  async function reconcileUnknown() {
+    const count=posted.length;
+    const button=page.getByRole("button",{name:"Reconcile original request"});
+    await button.click();
+    await page.getByText(/An unrecorded command may be accepted now/).waitFor();
+    assert.equal(await page.evaluate(()=>document.activeElement.textContent),"Cancel");
+    await page.keyboard.press("Enter");
+    await button.waitFor();
+    assert.ok(await button.evaluate(node=>node===document.activeElement));
+    assert.equal(posted.length,count);
+    await page.keyboard.press("Enter");
+    await page.getByRole("button",{name:"Confirm command",exact:true}).click();
   }
 
   async function checkCompletion() {
@@ -1242,6 +1264,7 @@ async function gateConsole() {
   await review("OPEN","AUTHORIZED_VISITOR");
   await page.getByRole("button",{name:"Cancel",exact:true}).click();
   assert.equal(posted.length,0);
+  assert.equal(await page.evaluate(()=>document.activeElement.textContent),"Review command");
   await review("OPEN","AUTHORIZED_VISITOR");
   await page.getByRole("button",{name:"Confirm command",exact:true}).evaluate(button => {button.click();button.click();});
   await page.getByRole("status").filter({hasText:"Command recorded"}).waitFor();
@@ -1256,7 +1279,7 @@ async function gateConsole() {
   await navigateReport("Gate commands");
   await navigateReport("Manual gate console");
   assert.equal(posted.length,2);
-  await page.getByRole("button",{name:"Reconcile original request"}).click();
+  await reconcileUnknown();
   await page.getByRole("status").filter({hasText:"Command recorded"}).waitFor();
   assert.equal(posted.length,3);
   assert.deepEqual(posted[1],posted[2]);
@@ -1280,10 +1303,21 @@ async function gateConsole() {
   await page.getByRole("status").filter({hasText:"Command status is unknown"}).waitFor();
   assert.equal(posted.length,5);
   releaseTimeout();
-  await page.getByRole("button",{name:"Reconcile original request"}).click();
+  await reconcileUnknown();
   await page.getByRole("heading",{name:"Expired before a recorded acknowledgement",exact:true}).waitFor();
   assert.deepEqual(posted[4],posted[5]);
+  let unblock, observed;
+  const started=new Promise(resolve=>{observed=resolve;});
+  const hold=new Promise(resolve=>{unblock=resolve;});
+  await page.route("**/admin/gate-history/commands/list",async route=>{
+    observed();
+    await hold;
+    await route.fulfill({json:{items:[],next_cursor:null}}).catch(()=>{});
+  },{times:1});
+  await page.getByRole("button",{name:"Check command status"}).click();
+  await started;
   await page.getByRole("button",{name:"New command"}).click();
+  unblock();
 
   await navigateReport("Gate events");
   await page.getByLabel("Event type",{exact:true}).selectOption("GATE_STOPPED");
@@ -1291,6 +1325,7 @@ async function gateConsole() {
   await page.getByRole("cell",{name:"Gate stopped",exact:true}).waitFor();
   await page.getByRole("cell",{name:"Simulated",exact:true}).waitFor();
   await navigateReport("Manual gate console");
+  assert.equal(await page.locator("#command-result").count(),0);
   await review("STOP","OPERATOR_SAFETY_CHECK");
   await page.getByRole("button",{name:"Confirm command",exact:true}).click();
   await page.getByRole("status").filter({hasText:"fresh MFA"}).waitFor();

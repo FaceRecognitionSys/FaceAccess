@@ -202,7 +202,14 @@ def run(port, admin, step):
         return
     for role in ("manual_gate_simulator","gate_outcome"):
         SERVICE_LOGINS[role] = "fa_step43_"+role
-    if step == 68:
+    if step in (68,131):
+        if step == 131:
+            with api_fixture(port,admin,facilities=True,devices=True,manual_gate=True,gate_history=True,
+                             login=False,omit_capability="manual_gate_control") as f:
+                fixture = provision_reports(f,port,admin)
+                browser(f,68,enable_console=True,scenario={"no_control":True,"point":fixture.point})
+                require(not rows(f,"SELECT 1 FROM faceaccess.gate_command WHERE organization_id=%s",f.org),
+                        "Missing manual capability created a command")
         gate_console(port,admin)
         return
     if step == 127:
@@ -798,6 +805,13 @@ def gate_console(port, admin):
             finally:
                 stop.set()
                 pending.result(timeout=8)
+        counts = rows(f,"""SELECT action,count(DISTINCT target_id) AS distinct_targets,count(*) AS total
+            FROM faceaccess.audit_log WHERE organization_id=%s
+            AND action IN ('step63_manual_queued','step63_manual_ack','step64_simulation_start')
+            GROUP BY action""", f.org)
+        require({r["action"]:(r["distinct_targets"],r["total"]) for r in counts} ==
+                {"step63_manual_queued":(4,4),"step63_manual_ack":(3,3),"step64_simulation_start":(3,3)},
+                "Unexpected duplicate command or expired start")
         require(outages.lost and exercised == ["OPEN","CLOSE","STOP"],"Browser did not exercise all simulator operations")
         commands = rows(f,"SELECT command_type,status FROM faceaccess.gate_command WHERE organization_id=%s ORDER BY gate_command_id",f.org)
         require(commands == [{"command_type":operation,"status":"COMPLETED"} for operation in exercised]

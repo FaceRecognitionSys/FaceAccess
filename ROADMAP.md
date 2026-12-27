@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 130 — Live access terminal** (isolated approval). Steps 81–83 and 121 remain open. |
 | Overall completion | **125/180 (69.44%), 55 remaining** |
-| Next task | Step 131 manual gate console acceptance. Step 121 remains gated separately. |
+| Next task | Step 132 responsive browser and keyboard verification. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -708,3 +708,7 @@ See [designs and measurable acceptance](docs/DECISIONS.md#steps-131135--proposed
 Management approved the separate correction and Steps 131–135 designs at `8045eaf`. The disposable PostgreSQL composition now exercises monotonic tenant revisions, dual signed approvals, durable single-use admission, an isolated recording child, termination evidence, quarantine and signed reconciliation. Defer drain if STOP is pending because the Step 63 session trigger cancels pending manual commands. No migration, service grant or application lifecycle writer enabled.
 
 **Partial, release blocked.** Only the test sink has exclusive sender access. Existing notification transports and challenge delivery can still bypass it. The private schema uses the disposable observer with no service grants. Before rollout replace fixture eligibility flags with live job checks, prove exclusive transport isolation including old workers, migrate every session, proof, challenge and start consumer to the same revision and test stale lock waiters. Require real supervisor loss and process-tree proof, restricted RLS identities, quiescent backfill and full concurrent lifecycle acceptance before enabling writes. No implicit recovery of lost process handles.
+
+### Step 131 — Manual gate control interface
+
+Simulation only. Unknown results now require another confirmation with a warning and original intent. Cancel restores keyboard focus. Ignore superseded history responses. The existing flag and three-grant check remain mandatory. Reuse Step 99 STOP and acknowledgement, Step 101 safety and Step 120 operator denial. Pending management review.

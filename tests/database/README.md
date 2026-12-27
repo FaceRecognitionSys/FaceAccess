@@ -1411,3 +1411,7 @@ Combined 121, 127, 128, 67 and 120 passed on the final frontend build through 00
 ### Step 121 — Disposable lifecycle barrier, partial
 
 Through migration 34, -BrowserStep 121 passed on disposable PG 17.12 and HTTPS (78.8 s). Fixed pending STOP cancellation and missing simulator fixture login. Verified STOP guard and acknowledgement, local egress, OPEN cancellation, session revocation, duplicate and stale admission denial, sibling send, missing handle timeout within 15 s + 0.5 s tolerance, cluster restart, killed child after sink acceptance, quarantine, one signed receipt, audit rollback, forced termination after 10 s, restoration and irreversible soft deletion. Seven lifecycle receipts. Profile/browser regression passed and cluster removed. No external send.
+
+### Step 131 — Manual gate control interface
+
+Built frontend and ran -ThroughMigration 34 -BrowserStep 131 with the focused browser flags on disposable PG 17.12. Passed (66.4 s). Missing manual authority hidden and POST denied, stale MFA, point and reason rejection, cancellation, double click, loss before and after commit, keyboard reconfirmation and delayed history. Four distinct queued receipts, three acknowledgements, starts and simulated outcomes (OPEN/CLOSE/STOP), no expired start. Replaced an untrusted test-only route.fetch with controlled late empty history. Windows logged connection resets on aborted requests. Cluster removed.
