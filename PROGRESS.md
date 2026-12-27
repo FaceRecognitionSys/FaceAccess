@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 130 — Live access terminal** (management-approved isolated completion). Steps 81–83 and 121 remain open. |
 | Overall progress | **125/180 (69.44%), 55 remaining** |
-| Next task | Step 132 responsive browser and keyboard verification. |
+| Next task | Step 133 frontend evidence matrix and affected serial regression. |
 | Isolated approval including regression `94754a1` | 126 `1431d3a`, 127 `c47b1f8`, 128 `9147b71`, 129 `cafb873`, 130 `169d026`. Step 121 profile and preflight `ea935e4` accepted as partial only. |
 | Isolated approval including regression `ae45fac` | Approved Step 120 correction `3e0b6cd`. Partial 121 `9ee73e7` remains uncounted. Approved 122 `2058d39`, 123 `9d8a552`, 124 `f7757c5` and 125 `b199847`. [Combined browser regression](tests/database/README.md#steps-120125--combined-browser-regression) |
 | Steps 116–120 evidence | Management approved isolated completion of 116 `dbd7490`, 117 `8e2df90`, 118 `8f39c49` and 119 `f5495b1` and regression `6934d96`. Only the Step 120 denial boundary was accepted at `f0ff47f`. [Combined verification](tests/database/README.md#steps-116120-combined-verification) |
@@ -171,7 +171,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 132 responsive browser and keyboard verification.
+**Exact next task.** Step 133 frontend evidence matrix and affected serial regression.
 
 ## Change log
 
@@ -596,3 +596,7 @@ Management approved the separate correction and Steps 131–135 designs at `8045
 ### Step 131 — Manual gate control interface
 
 Simulation only. Unknown results now require another confirmation with a warning and original intent. Cancel restores keyboard focus. Ignore superseded history responses. The existing flag and three-grant check remain mandatory. Reuse Step 99 STOP and acknowledgement, Step 101 safety and Step 120 operator denial. Pending management review. Built frontend and ran -ThroughMigration 34 -BrowserStep 131 with the focused browser flags on disposable PG 17.12. Passed (66.4 s). Missing manual authority hidden and POST denied, stale MFA, point and reason rejection, cancellation, double click, loss before and after commit, keyboard reconfirmation and delayed history. Four distinct queued receipts, three acknowledgements, starts and simulated outcomes (OPEN/CLOSE/STOP), no expired start. Replaced an untrusted test-only route.fetch with controlled late empty history. Windows logged connection resets on aborted requests. Cluster removed. Elapsed through review 20:13:53–20:17:12 local (199 s). Approved count remains 125/180.
+
+### Step 132 — Responsive design
+
+Hardened narrow grid and header wrapping, control borders and field sizing. Added the Organization profile stop to the keyboard path. Preserve inline confirmation and labeled scrollable tables. Screen-reader interaction, physical devices and browser toolbar zoom remain manual. Operator, chart and enrolled subject width checks join the final shared regression. Frontend build and focused -BrowserStep 132 through 34 on disposable PG 17.12. Corrected obsolete tab order, then passed (77.8 s). Four HTTPS entries, 23 views per width at 320, 390, 768, 1440 and 720×450 (200% reflow equivalent). No document or control bounds failures. People also passed CSS zoom 200%. Heading focus, Tab, keyboard sign-out and live-region presence passed. Text contrast samples 15.58, 6.60, 6.86 to one. Sampled focus and border contrast exceeded 3 to one. Cluster removed. Elapsed through review 20:17:23–20:20:45 local (202 s). Approved count remains 125/180.

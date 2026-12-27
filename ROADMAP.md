@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 130 — Live access terminal** (isolated approval). Steps 81–83 and 121 remain open. |
 | Overall completion | **125/180 (69.44%), 55 remaining** |
-| Next task | Step 132 responsive browser and keyboard verification. |
+| Next task | Step 133 frontend evidence matrix and affected serial regression. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -712,3 +712,7 @@ Management approved the separate correction and Steps 131–135 designs at `8045
 ### Step 131 — Manual gate control interface
 
 Simulation only. Unknown results now require another confirmation with a warning and original intent. Cancel restores keyboard focus. Ignore superseded history responses. The existing flag and three-grant check remain mandatory. Reuse Step 99 STOP and acknowledgement, Step 101 safety and Step 120 operator denial. Pending management review.
+
+### Step 132 — Responsive design
+
+Hardened narrow grid and header wrapping, control borders and field sizing. Added the Organization profile stop to the keyboard path. Preserve inline confirmation and labeled scrollable tables. Screen-reader interaction, physical devices and browser toolbar zoom remain manual. Operator, chart and enrolled subject width checks join the final shared regression.

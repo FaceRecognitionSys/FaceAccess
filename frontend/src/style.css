@@ -10,7 +10,10 @@
   --surface: #fff;
 }
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 300px; }
+body { margin: 0; min-width: 300px; overflow-wrap:anywhere; }
+input, select, label, .field, .report > *, .editor-grid > *, .filters > * { min-width:0; }
+button { max-width:100%; }
+.topbar, .workspace-header { flex-wrap:wrap; }
 .topbar {
   background: #102634; color: #fff; min-height: 70px; padding: .75rem clamp(1rem, 5vw, 4rem);
   display: flex; justify-content: space-between; align-items: center; gap: 1rem;
@@ -25,8 +28,8 @@ h1 { font-size: clamp(1.55rem, 4vw, 2.45rem); }
 .sign-in h1 { font-size: 1.55rem; }
 label { display: grid; gap: .35rem; font-weight: 620; }
 input, select, button { font: inherit; min-height: 2.7rem; border-radius: .46rem; padding: .45rem .7rem; }
-input, select { width: 100%; background: #fff; color: var(--ink); border: 1px solid #829aa9; }
-button { border: 1px solid #829aa9; color: var(--ink); background: #fff; cursor: pointer; font-weight: 650; }
+input, select { width: 100%; background: #fff; color: var(--ink); border: 1px solid #637f91; }
+button { border: 1px solid #637f91; color: var(--ink); background: #fff; cursor: pointer; font-weight: 650; }
 button:hover:not(:disabled) { filter: brightness(.94); }
 button:disabled { opacity: .65; cursor: default; }
 .primary { background: var(--accent); border-color: var(--accent); color: #fff; }

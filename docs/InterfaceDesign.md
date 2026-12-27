@@ -73,3 +73,7 @@ Workspace changes focus the visible report heading, including navigation by keyb
 ### Step 119 navigation
 
 The desktop rail groups management, reporting and simulation. Below 52 rem the Menu button exposes the same navigation with its expanded state. Selecting a workspace closes the menu and focuses the heading. Administrative audit has its own filters, UTC times and cursor paging. Keep audit outcomes separate from authorization, simulated gate activity and notification status. Step 119 supersedes the original focus and audit findings.
+
+### Step 132 responsive review
+
+At narrow widths the header wraps and fields shrink within their panels. Keep wide data inside named keyboard regions. Order Overview, Organization profile and People before Roles. The menu collapses after selection and focus moves to the heading. Use -BrowserStep 132 for automated bounds, status, contrast samples and keyboard checks. Manual assistive-technology review remains open.

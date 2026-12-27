@@ -67,7 +67,7 @@ async function operatorHistory() {
   await page.getByText("Report unavailable.").waitFor();
   assert.equal(await page.getByRole("table").count(),0);
   assert.equal(await load("Load report"),50);
-  for(const width of [390,1440]) {
+  for(const width of [320,390,768,1440]) {
     await page.setViewportSize({width,height:820});
     await page.getByRole("table",{name:"Recent decisions"}).waitFor();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -101,7 +101,7 @@ async function receptionistBoundary() {
   assert.equal(await cookie(),undefined);
   assert.equal(await page.getByLabel("Password").inputValue(),"");
   assert.equal(await page.getByLabel("Authenticator code").inputValue(),"");
-  for(const width of [390,1440]) {
+  for(const width of [320,390,768,1440]) {
     await page.setViewportSize({width,height:820});
     assert.equal(await page.locator("#workspace-menu, .report").count(),0);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -1011,7 +1011,7 @@ async function dashboard() {
       const table=page.getByRole("table",{name:"Daily authorization decisions · "+zone});
       assert.deepEqual(await table.locator("tbody tr").evaluateAll(rows=>rows.map(r=>Array.from(r.cells,c=>c.textContent))),
         data.daily.map(d=>[d.date,String(d.total),String(d.granted),String(d.denied)]));
-      for(const width of [390,1440]){
+      for(const width of [320,390,768,1440]){
         await page.setViewportSize({width,height:860});
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       }
@@ -1629,7 +1629,7 @@ async function biometrics() {
     assert.ok(await subject.evaluate(()=>window.captureStatus));
     const privateValues=[...Object.values(config.scenario.accounts),access,consentToken,enrollmentToken,first.request.evidence_id];
     for(const view of [subject,page]) {
-      for(const width of [390,1440]) {
+      for(const width of [320,390,768,1440]) {
         await view.setViewportSize({width,height:900});
         assert.ok(await view.evaluate(values=>{
           const surface=JSON.stringify([document.body.innerHTML,localStorage,sessionStorage,location.href]);
@@ -1749,7 +1749,7 @@ async function frontendLayout() {
   await signIn(page,config.organization);
   await shell(page);
   const views = {
-    Overview:"Authorization overview", People:"People", Roles:"Roles", Facilities:"Facilities",
+    "Organization profile":"Organization profile", Overview:"Authorization overview", People:"People", Roles:"Roles", Facilities:"Facilities",
     Devices:"Devices", Entitlements:"Entitlements", Biometrics:"Biometrics", Notifications:"Notification history",
     "Access decisions":"Access decisions", "Gate commands":"Gate commands", "Gate events":"Gate events",
     "Administrative audit":"Administrative audit", "Manual gate console":"Manual gate console",
@@ -1773,6 +1773,9 @@ async function frontendLayout() {
       const vals = [luminance(a),luminance(b)].sort((x,y)=>y-x);
       return Math.round((vals[0]+.05)/(vals[1]+.05)*100)/100;
     };
+    const border = getComputedStyle(document.querySelector(".topbar button")).borderTopColor;
+    const control = ratio(border.match(/\d+/g).map(n=>Number(n).toString(16).padStart(2,"0")).join(""),"#f1f5f7");
+    if (control<3 || ratio("#007aaf","#f1f5f7")<3) throw Error("Control contrast");
     return [ratio(css.getPropertyValue("--ink"),"#ffffff"),ratio(css.getPropertyValue("--muted"),"#ffffff"),
             ratio("#ffffff",css.getPropertyValue("--accent"))];
   });
@@ -1781,11 +1784,25 @@ async function frontendLayout() {
   const nav = page.getByRole("navigation",{name:"Administration sections"});
   const measure = async (view,label,record) => {
     record.checked++;
-    const overflows=await view.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);
-    if (overflows) record.overflow.push(label);
+    const overflows=await view.evaluate(()=>{
+      const clipped=[...document.querySelectorAll("input,select,button")].filter(el=>{
+        const box=el.getBoundingClientRect();
+        return box.width && !el.closest(".table-scroll") && (box.x< -1 || box.right>innerWidth+1);
+      });
+      return document.documentElement.scrollWidth>innerWidth+1 || clipped.length>0;
+    });
+    for(const table of await view.locator("table:visible").all()) {
+      assert.ok(await table.evaluate(el=>!!el.closest('[role=region][aria-label][tabindex="0"]')));
+    }
+    assert.ok(await view.locator("[role=status],[role=alert],[aria-live]").count());
+    if (overflows) {
+      console.error("Layout bounds",record.width,label);
+      record.overflow.push(label);
+    }
   };
-  for (const width of [1440,390]) {
-    const size = {width,height:900};
+  for (const width of [1440,390,320,768,720]) {
+    // 1440x900 at 200% browser zoom gives 720x450 CSS pixels.
+    const size = {width,height:width===720?450:900};
     await page.setViewportSize(size);
     const record = {width,checked:0,overflow:[]};
     for (const [label,heading] of Object.entries(views)) {
@@ -1805,6 +1822,8 @@ async function frontendLayout() {
     const overview=nav.getByRole("button",{name:"Overview",exact:true});
     await openMenu();
     await overview.focus();
+    await page.keyboard.press("Tab");
+    assert.equal(await page.evaluate(()=>document.activeElement.textContent),"Organization profile");
     await page.keyboard.press("Tab");
     const focused=await page.evaluate(()=>({label:document.activeElement.textContent,width:getComputedStyle(document.activeElement).outlineWidth}));
     assert.equal(focused.label,"People");
@@ -1827,6 +1846,15 @@ async function frontendLayout() {
     assert.deepEqual(record.overflow,[]);
     evidence.viewports.push(record);
   }
+  await page.setViewportSize({width:1440,height:900});
+  await page.evaluate(()=>document.documentElement.style.zoom="200%");
+  const zoom={width:1440,zoom:"200% CSS",checked:0,overflow:[]};
+  await measure(page,"People",zoom);
+  assert.deepEqual(zoom.overflow,[]);
+  evidence.viewports.push(zoom);
+  await page.getByRole("button",{name:"Sign out",exact:true}).focus();
+  await page.keyboard.press("Enter");
+  await page.getByLabel("Organization ID").waitFor();
   console.log("114 history "+JSON.stringify(evidence));
 }
 

@@ -1662,3 +1662,7 @@ Management approved the separate correction and Steps 131–135 designs at `8045
 ### Step 131 — Manual gate control interface
 
 Simulation only. Unknown results now require another confirmation with a warning and original intent. Cancel restores keyboard focus. Ignore superseded history responses. The existing flag and three-grant check remain mandatory. Reuse Step 99 STOP and acknowledgement, Step 101 safety and Step 120 operator denial. Pending management review.
+
+### Step 132 — Responsive design
+
+Hardened narrow grid and header wrapping, control borders and field sizing. Added the Organization profile stop to the keyboard path. Preserve inline confirmation and labeled scrollable tables. Screen-reader interaction, physical devices and browser toolbar zoom remain manual. Operator, chart and enrolled subject width checks join the final shared regression.

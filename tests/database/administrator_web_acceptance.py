@@ -147,6 +147,10 @@ def run(port, admin, step):
     if step == 120:
         receptionist_boundary(port, admin)
         return
+    if step == 132:
+        from frontend_design_checkpoint import verify_layout
+        verify_layout(port,admin)
+        return
     if step == 115:
         from local_demo import application
         from local_demo_acceptance import verify_frontend_foundation

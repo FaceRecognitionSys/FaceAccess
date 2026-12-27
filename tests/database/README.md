@@ -1415,3 +1415,7 @@ Through migration 34, -BrowserStep 121 passed on disposable PG 17.12 and HTTPS (
 ### Step 131 — Manual gate control interface
 
 Built frontend and ran -ThroughMigration 34 -BrowserStep 131 with the focused browser flags on disposable PG 17.12. Passed (66.4 s). Missing manual authority hidden and POST denied, stale MFA, point and reason rejection, cancellation, double click, loss before and after commit, keyboard reconfirmation and delayed history. Four distinct queued receipts, three acknowledgements, starts and simulated outcomes (OPEN/CLOSE/STOP), no expired start. Replaced an untrusted test-only route.fetch with controlled late empty history. Windows logged connection resets on aborted requests. Cluster removed.
+
+### Step 132 — Responsive design
+
+Frontend build and focused -BrowserStep 132 through 34 on disposable PG 17.12. Corrected obsolete tab order, then passed (77.8 s). Four HTTPS entries, 23 views per width at 320, 390, 768, 1440 and 720×450 (200% reflow equivalent). No document or control bounds failures. People also passed CSS zoom 200%. Heading focus, Tab, keyboard sign-out and live-region presence passed. Text contrast samples 15.58, 6.60, 6.86 to one. Sampled focus and border contrast exceeded 3 to one. Cluster removed.
