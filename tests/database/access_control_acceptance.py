@@ -1005,6 +1005,11 @@ if __name__ == "__main__":
 
             verify_service(port, admin)
             continue
+        if step == "104":
+            from notification_provider_workflow_acceptance import verify_smtp
+
+            verify_smtp(port, admin)
+            continue
         if step == "101":
             from gate_workflow_acceptance import verify_simulation
 

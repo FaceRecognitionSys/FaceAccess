@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 100 — Access attempt logging** (isolated software approval). Steps 81–83 remain open. |
 | Overall progress | **96/180 steps completed (53.33%), 84 remaining** |
-| Next task | Step 104 — Email provider integration. Verify SMTP envelope, safe content, retry and uncertain acceptance. |
+| Next task | Step 105 — WhatsApp Business API integration. Verify the local adapter and signed receipt contract. |
 | Steps 99–100 evidence | Management approved isolated completion at `e059eda` and `4198fb3`, and accepted the final regression at `b97acef`. [Acceptance record](tests/database/README.md#steps-99100-manual-control-and-access-logging-acceptance) |
 | Steps 96–98 evidence | Isolated completion approved at `59a011e`, `93886ca` and `f0cedab`. Combined and affected regressions approved at `f1679e1`. [Acceptance record](tests/database/README.md#steps-9698-access-control-acceptance) |
 | Steps 93–95 evidence | Zone and schedule, access decision engine and simulated access granted workflow approved at `89461fa`, `f469ebf` and `c9b641c`. Combined and affected regressions approved at `48a76c2`. [Acceptance record](tests/database/README.md#steps-9395-access-control-acceptance) |
@@ -166,7 +166,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 104 — Email provider integration. Verify SMTP envelope, safe content, retry and uncertain acceptance.
+**Exact next task.** Step 105 — WhatsApp Business API integration. Verify the local adapter and signed receipt contract.
 
 ## Change log
 
@@ -433,3 +433,5 @@ Management approved all five designs at commit c56f94d. Step 101 passed focused 
 Step 102 passed focused isolated testing. The corrected fixture passed in 73.1 seconds on disposable PostgreSQL 17.12. Permission suspension won an observed tenant-lock wait against acknowledgement. Its cancelled OPEN generated zero starts or events. Two access decisions and commands reconciled with one fresh password OPEN event. A second authenticated tenant saw zero records. The cluster and credentials were removed. Earlier fixture runs failed on peer setup and a synthetic facial handoff. The representative cancellation check uses the password route, and both methods retain their separate verified evidence. Final management verification pending at **96/180**. [Evidence](tests/database/README.md#steps-101105-gate-access-control-and-notification-acceptance)
 
 Step 103 passed focused isolated testing. Focused run passed in 52.4 seconds on disposable PostgreSQL 17.12. Four preference combinations produced 1, 1, 2 and 0 jobs in order. Rolled-back sources yielded zero jobs and repeated scans added zero duplicates. Two workers competed for one job. Foreign claims, destination decryption and receipts failed. Disabled routing, changed contact details and opt-out suppressed affected sends. An uncertain handoff was reconciled without a resend. A provider outage left one live access authorization and one simulated OPEN intact. Step 76 supplies prior lease expiry, event mapping and bounded one- and five-minute retry evidence. The cluster and credentials were removed. Final management verification pending at **96/180**. [Evidence](tests/database/README.md#steps-101105-gate-access-control-and-notification-acceptance)
+
+Step 104 passed focused isolated testing. Focused run passed in 35.6 seconds on disposable PostgreSQL 17.12. A non-relaying loopback sink verified the exact sender and recipient, safe header and body allowlists, one accepted handoff and a stable Message-ID across a safe 451 retry. A 550 refusal stopped retries and a lost reply after DATA produced an uncertain outcome without a duplicate send. Changing a verified email cancelled only the affected delivery while WhatsApp succeeded. Email opt-out stopped further handoff. The cluster and credentials were removed. Final management verification pending at **96/180**. [Evidence](tests/database/README.md#steps-101105-gate-access-control-and-notification-acceptance)

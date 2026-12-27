@@ -33,7 +33,13 @@ from user_management_api_smoke import api_fixture, tls_server
 class SMTPFixture(socketserver.StreamRequestHandler):
     def handle(self):
         self.wfile.write(b"220 isolated ESMTP\r\n")
+        sender, recipient = None, None
         while line := self.rfile.readline(8192):
+            command = line.lower()
+            if command.startswith(b"mail from:"):
+                sender = line.strip().split(b":", 1)[1]
+            elif command.startswith(b"rcpt to:"):
+                recipient = line.strip().split(b":", 1)[1]
             if line.startswith(b"data"):
                 self.wfile.write(b"354 ready\r\n")
                 message = bytearray()
@@ -42,9 +48,15 @@ class SMTPFixture(socketserver.StreamRequestHandler):
                         break
                     message.extend(part)
                 self.server.received.append(bytes(message))
-                self.wfile.write(b"250 accepted\r\n")
+                result = self.delivery_result(sender, recipient)
+                if result is None:
+                    return
+                self.wfile.write(f"{result} isolated result\r\n".encode("ascii"))
             else:
                 self.wfile.write(b"250 OK\r\n")
+
+    def delivery_result(self, sender, recipient):
+        return 250
 
 
 class WhatsAppFixture(BaseHTTPRequestHandler):

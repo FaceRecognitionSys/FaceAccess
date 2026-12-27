@@ -2,6 +2,10 @@
 
 import socketserver
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from email import policy
+from email.parser import BytesParser
 from functools import partial
 from http.server import ThreadingHTTPServer
 from uuid import uuid4
@@ -16,6 +20,7 @@ from biometric_management_smoke import change, rows
 from notification_delivery_acceptance import SMTPFixture, WhatsAppFixture, running
 from notification_preferences_acceptance import start
 from role_administration_smoke import permission_denied
+from user_management_api_smoke import api_fixture
 
 
 class NotificationFixture:
@@ -82,6 +87,21 @@ class NotificationFixture:
             require(api(conn, "change_notification_preference", (self.f.org, uid, expiry, uuid4(),
                         channel, "ACCESS_GRANTED", 1, False)) == {"change_notification_preference": {"revision": 2}},
                     "Authenticated opt-out did not advance consent")
+
+    def make_retry_due(self, job):
+        self.f.observer.execute("""UPDATE faceaccess.notification SET next_attempt_at=created_at
+            WHERE organization_id=%s AND notification_id=%s AND status='RETRY'""", (self.f.org, job["notification_id"]))
+
+
+@contextmanager
+def provider_fixture(port, admin, **options):
+    with api_fixture(port, admin, facilities=True) as f:
+        location = change(f, "facilities/locations/create", 201, name="Provider site", address="Synthetic", time_zone="UTC")
+        zone = change(f, "facilities/zones/create", 201, location_id=location["location_id"], name="Provider zone",
+                      description=None)
+        point = change(f, "facilities/access-points/create", 201, zone_id=zone["zone_id"], name="Provider point",
+                       type="GATE")["access_point_id"]
+        yield NotificationFixture(f, port, point, **options)
 
 
 def verify_service(port, admin):
@@ -183,4 +203,92 @@ def verify_service(port, admin):
         require(n.tick() == 1 and n.jobs(command["access_log_id"])["WHATSAPP"]["last_error_code"] == "OUTCOME_UNKNOWN",
                 "The committed access occurrence did not reach the asynchronous handoff")
     print("103 passed: four channel choices, transaction boundary, tenant isolation, competing claims, opt-out and outage",
+          flush=True)
+
+
+class SMTPSink(SMTPFixture):
+    def delivery_result(self, sender, recipient):
+        self.server.envelopes.append((sender, recipient))
+        return self.server.status
+
+
+def verify_smtp(port, admin):
+    with provider_fixture(port, admin, smtp_fixture=SMTPSink) as n:
+        n.smtp.envelopes, n.smtp.status = [], 250
+        uid = n.configure(0, ("EMAIL",))
+        both = n.configure(1, ("EMAIL", "WHATSAPP"))
+
+        def job(source):
+            return n.jobs(source)["EMAIL"]
+
+        def contents(index, item):
+            sender, recipient = n.smtp.envelopes[index]
+            message = BytesParser(policy=policy.default).parsebytes(n.smtp.received[index])
+            identifier = item["idempotency_key"] + "@faceaccess.invalid"
+            require((sender, recipient) == (b"<notifications@faceaccess.invalid>", b"<notify0@example.invalid>")
+                    and (message["From"], message["To"], message["Subject"], message["Message-ID"])
+                    == ("notifications@faceaccess.invalid", "notify0@example.invalid",
+                        "FaceAccess notification", f"<{identifier}>")
+                    and message.get_content_type() == "text/plain"
+                    and message.get_content().strip() == "An access request was granted."
+                    and set(message.keys()) == {"From", "To", "Subject", "Message-ID", "Content-Type",
+                                                "Content-Transfer-Encoding", "MIME-Version"},
+                    "Loopback SMTP envelope, correlation or content allowlist differed")
+            return identifier
+
+        accepted = n.source(uid)
+        require(n.tick() == 1 and len(n.smtp.received) == 1, "Expected one accepted SMTP handoff")
+        first = job(accepted)
+        require(first["status"] == "SENT" and first["attempt_count"] == 1
+                and first["provider_message_id"] == contents(0, first), "Acceptance was not correlated")
+        require(rows(n.f, """SELECT delivery_status FROM faceaccess.notification_delivery_event
+            WHERE organization_id=%s AND notification_id=%s""", n.f.org, first["notification_id"])
+            == [{"delivery_status": "ACCEPTED"}], "SMTP handoff did not record exactly one acceptance")
+
+        pending = n.source(uid)
+        n.smtp.status = 451
+        require(n.tick() == 1, "Temporary SMTP refusal did not reach DATA")
+        retry = job(pending)
+        delay = (retry["next_attempt_at"] - datetime.now(timezone.utc)).total_seconds()
+        require((retry["status"], retry["attempt_count"], retry["last_error_code"])
+                == ("RETRY", 1, "PROVIDER_TRANSIENT") and 50 < delay <= 60 and n.tick() == 0,
+                "Temporary SMTP refusal did not use bounded backoff")
+        n.make_retry_due(retry)
+        n.smtp.status = 250
+        require(n.tick() == 1, "Safe retry was not accepted")
+        retried = job(pending)
+        require(retried["status"] == "SENT" and retried["attempt_count"] == 2
+                and contents(1, retry) == contents(2, retried) == retried["provider_message_id"],
+                "Safe retry changed the original Message-ID")
+
+        rejected = n.source(uid)
+        n.smtp.status = 550
+        require(n.tick() == 1, "Permanent SMTP refusal did not reach DATA")
+        failure = job(rejected)
+        require((failure["status"], failure["attempt_count"], failure["last_error_code"], failure["next_attempt_at"])
+                == ("FAILED", 1, "PROVIDER_REJECTED", None), "Permanent SMTP refusal was scheduled again")
+        uncertain = n.source(uid)
+        n.smtp.status = None
+        require(n.tick() == 1, "Uncertain SMTP case did not reach DATA")
+        lost = job(uncertain)
+        require((lost["status"], lost["attempt_count"], lost["last_error_code"], lost["next_attempt_at"])
+                == ("FAILED", 1, "OUTCOME_UNKNOWN", None) and n.tick() == 0 and len(n.smtp.received) == 5,
+                "An uncertain SMTP acceptance was repeated")
+        contents(3, failure)
+        contents(4, lost)
+
+        changed = n.source(both)
+        n.generate()
+        profile = n.f.call("users/get", user_id=both)
+        change(n.f, "users/contact/write", user_id=both, channel="EMAIL", value="unverified@example.invalid",
+               expected_updated_at=profile["updated_at"])
+        require(n.tick() == 1 and len(n.smtp.received) == 5 and len(n.wa.calls) == 1
+                and job(changed)["status"] == "CANCELLED" and n.jobs(changed)["WHATSAPP"]["status"] == "SENT",
+                "Changed email destination reached SMTP or prevented independent WhatsApp delivery")
+        opted_out = n.source(uid)
+        n.generate()
+        n.opt_out(uid, "EMAIL")
+        require(n.tick() == 0 and len(n.smtp.received) == 5 and job(opted_out)["status"] == "CANCELLED",
+                "Email opt-out allowed a new SMTP handoff")
+    print("104 passed: SMTP envelope and content, stable safe retry, refusal, uncertain DATA and channel independence",
           flush=True)
