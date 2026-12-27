@@ -44,7 +44,7 @@ from user_management_api_smoke import api_fixture, tls_server
 
 
 @contextmanager
-def fixture(port, admin, *, gate_history=False, history=False, simulated_commands=False):
+def fixture(port, admin, *, gate_history=False, history=False, simulated_commands=False, time_zone="UTC"):
     for role in ("recognition_reader", "biometric_authorization", "access_decision",
                  "terminal_setup", "terminal_evidence", "terminal_verify", "terminal_proof"):
         SERVICE_LOGINS[role] = "fa_step43_" + role
@@ -55,7 +55,7 @@ def fixture(port, admin, *, gate_history=False, history=False, simulated_command
         user, password, (_, identity_password, _) = enrollment(f, port)
         uid = user["user_id"]
         site = change(f, "facilities/locations/create", 201, name="Synthetic acceptance",
-                      address="Synthetic", time_zone="UTC")["location_id"]
+                      address="Synthetic", time_zone=time_zone)["location_id"]
         zone = change(f, "facilities/zones/create", 201, location_id=site, name="Entry", description=None)["zone_id"]
         point = change(f, "facilities/access-points/create", 201, zone_id=zone, name="Entry", type="GATE")["access_point_id"]
         phrase = "Synthetic fixture " + new_token()
@@ -641,10 +641,10 @@ def terminal_browser(s, step, **scenario):
                  access_phrase=s.password, **scenario))
 
 
-def verify_decision_history(s, expected, since):
+def verify_decision_history(s, expected, since, *, time_zone="UTC"):
     actions = {"PASSWORD": ("step54_access_decision", s.terminal.id, "terminal_id", "proof_attempt"),
                "FACE": ("step61_biometric_access_decision", s.camera.id, "camera_id", "attempt_id")}
-    records = rows(s.f, """SELECT access_log_id,request_id,user_id,device_id,access_point_id,occurred_at,
+    records = rows(s.f, """SELECT access_log_id,request_id,user_id,device_id,access_point_id,occurred_at,recorded_at,
         location_time_zone,result,authentication_method FROM faceaccess.access_log
         WHERE organization_id=%s AND occurred_at >= %s ORDER BY access_log_id""", s.f.org, since)
     require([(row["authentication_method"], row["result"]) for row in records] == expected,
@@ -671,15 +671,18 @@ def verify_decision_history(s, expected, since):
                 and metadata[device_field] == device and metadata["reason"] == reason
                 and UUID(metadata[attempt_field]).version == 4, "Protected decision receipt differed")
         require(record["user_id"] == s.uid and record["device_id"] == device
-                and record["access_point_id"] == s.point and record["location_time_zone"] == "UTC",
+                and record["access_point_id"] == s.point and record["location_time_zone"] == time_zone,
                 "Decision lost subject, device or point binding")
         item = by_id[record["access_log_id"]]
         for field in ("user_id", "device_id", "access_point_id", "location_time_zone", "result", "authentication_method"):
             require(item[field] == record[field], "Protected history binding differed")
         require(datetime.fromisoformat(item["occurred_at"]) == record["occurred_at"]
+                and datetime.fromisoformat(item["recorded_at"]) == record["recorded_at"]
+                and record["recorded_at"] >= record["occurred_at"]
                 and not ({"metadata", "request_id", "password", "embedding", "proof_attempt", "attempt_id"} & item.keys()),
                 "History time or protected-field projection differed")
     s.f.call(path, 403, organization=s.f.foreign.organization_id, **scope)
+    return records, by_id
 
 
 def verify_denied_workflow(s, port):
@@ -872,19 +875,78 @@ def verify_alternative_authentication(s, port):
           flush=True)
 
 
+def verify_access_logging(s, port):
+    time_zone = "America/New_York"
+    initial = counts(s.f)
+    since = rows(s.f, "SELECT clock_timestamp() AS instant")[0]["instant"]
+    password_result(s, "DENIED", time_zone=time_zone)
+    face_result(s, "DENIED", time_zone=time_zone)
+    direct(s)
+    password = password_result(s, "GRANTED", time_zone=time_zone)
+    facial = face_result(s, "GRANTED", time_zone=time_zone)
+    before = counts(s.f)
+    authorize(s, password, 403)
+    face(s, facial, 503)
+    expected = [("PASSWORD", "DENIED"), ("FACE", "DENIED"), ("PASSWORD", "GRANTED"), ("FACE", "GRANTED")]
+    require(counts(s.f) == before, "Replay appended an extra access decision, command or session")
+    verify_decision_history(s, expected, since, time_zone=time_zone)
+
+    failed = uuid4()
+    with audit_failure(s.f.observer, "step61_biometric_access_decision"):
+        face(s, failed, 503)
+    require(counts(s.f) == before and not rows(s.f, """SELECT 1 FROM faceaccess.audit_log WHERE organization_id=%s
+        AND action='step61_biometric_access_decision' AND metadata->>'attempt_id'=%s""", s.f.org, str(failed)),
+        "Audit rollback left a committed decision or receipt")
+    face_result(s, "GRANTED", time_zone=time_zone)
+    records, history_by_id = verify_decision_history(s, expected + [("FACE", "GRANTED")], since, time_zone=time_zone)
+    fields = {"access_log_id", "occurred_at", "recorded_at", "location_time_zone", "user_id", "anonymized",
+              "access_point_id", "device_id", "result", "reason_code", "authentication_method", "liveness_result"}
+    require(all(set(item) == fields for item in history_by_id.values()), "Protected history exposed additional fields")
+
+    denied = records[0]
+    instant = denied["occurred_at"].astimezone(timezone.utc)
+    tick = timedelta(microseconds=1)
+    path = "access-history/list"
+    filters = dict(access_point_id=s.point, authentication_method="PASSWORD", result="DENIED")
+    included = window(instant, instant+tick)
+    excluded = window(instant-tick, instant)
+    record_id = denied["access_log_id"]
+    require(s.f.call(path, **included, **filters)["items"] == [history_by_id[record_id]]
+            and not s.f.call(path, **excluded, **filters)["items"]
+            and not s.f.call(path, **included, **(filters | {"authentication_method": "FACE"}))["items"],
+            "History violated exact time, point, method or result filtering")
+    # Project an anonymized synthetic row through the existing read path without changing the retention policy.
+    s.f.observer.execute("""UPDATE faceaccess.access_log SET user_id=NULL,user_anonymized_at=clock_timestamp()
+        WHERE organization_id=%s AND access_log_id=%s""", (s.f.org, record_id))
+    require(s.f.call(path, **included, **filters)["items"] ==
+            [history_by_id[record_id] | {"user_id": None, "anonymized": True}]
+            and not s.f.call(path, **included, **filters, user_id=s.uid)["items"],
+            "Anonymized history lost data or remained attributable to the subject")
+    s.f.observer.execute("""DELETE FROM faceaccess.role_capability WHERE organization_id=%s
+        AND role_id=%s AND capability_code='view_access_logs'""", (s.f.org, s.f.roles["Administrator"]))
+    s.f.call(path, 403, **included, **filters)
+    require(counts(s.f) == initial | {"access_decisions": initial["access_decisions"] + 5}
+            and rows(s.f, "SELECT count(*) AS n FROM faceaccess.gate_event WHERE organization_id=%s",
+                     s.f.org) == [{"n": 0}], "Decision-only logging produced unexpected records or movement")
+    print("100 passed: four paired decisions, one recovery, exact history, anonymization, privacy, replay and rollback",
+          flush=True)
+
+
 if __name__ == "__main__":
     port, admin, selection = int(sys.argv[1]), sys.argv[2], sys.argv[3]
-    if selection == "99":
-        from manual_access_workflow_acceptance import run
-
-        run(port, admin)
-        sys.exit(0)
     cases = {"90": identity, "91": verify_permissions, "92": partial(verify_subscriptions, admin=admin),
              "93": verify_schedules, "94": verify_decision_engine, "95": verify_granted_workflow,
-             "96": verify_denied_workflow, "97": verify_permission_expiration, "98": verify_alternative_authentication}
+             "96": verify_denied_workflow, "97": verify_permission_expiration, "98": verify_alternative_authentication,
+             "100": verify_access_logging}
     groups = {"combined": ("90", "91", "92"), "combined-93-95": ("93", "94", "95"),
-              "combined-96-98": ("96", "97", "98")}
+              "combined-96-98": ("96", "97", "98"), "combined-99-100": ("99", "100")}
     for step in groups.get(selection, (selection,)):
-        with fixture(port, admin, gate_history=step in {"95", "97"}, history=step in {"96", "98"},
-                     simulated_commands=step == "96") as scenario:
+        if step == "99":
+            from manual_access_workflow_acceptance import run
+
+            run(port, admin)
+            continue
+        with fixture(port, admin, gate_history=step in {"95", "97"}, history=step in {"96", "98", "100"},
+                     simulated_commands=step == "96",
+                     time_zone="America/New_York" if step == "100" else "UTC") as scenario:
             cases[step](scenario, port)

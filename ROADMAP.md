@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 98 — Alternative authentication** (isolated software approval). Steps 81–83 remain open. |
 | Overall completion | **94 of 180 steps (52.22%), 86 remaining** |
-| Next task | Step 100 — Access attempt logging. Step 99 focused acceptance passed. |
+| Next task | Combined Steps 99–100 and affected regressions before final management verification. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -433,7 +433,7 @@ Management approved isolated completion and the combined and affected regression
 | Step | Original title | Proposed acceptance focus |
 |---|---|---|
 | 99 | **Manual access control** | Chrome command control, active STOP, authorization denials, deadline and protected history passed. Final approval pending. |
-| 100 | **Access attempt logging** | Reconcile password and facial grants and denials across terminal feedback, stored decisions, protected receipts and tenant-scoped history. |
+| 100 | **Access attempt logging** | Four paired decisions and one recovery matched protected history. Boundaries, tenant and capability checks, anonymization, replay and audit rollback passed. Final approval pending. |
 | 101 | **Gate simulation** | Reconcile simulated movement, obstacle handling, emergency release and recovery from connection loss with protected event history. |
 
 Management approved only Steps 99–100 at `bbc0c7c`. Step 101 remains proposed for the planned Steps 101–105 package. The workflow changes to five compatible main steps per package once Step 100 receives final management approval. Steps 81–83, physical commissioning and production release remain pending. [Original roadmap](docs/roadmap-archive-2026-12-21.md#phase-6--access-control), [design and approval record](docs/DECISIONS.md#steps-99101-proposed-manual-control-access-logging-and-gate-simulation-acceptance)
