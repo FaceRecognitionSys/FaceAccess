@@ -74,7 +74,7 @@ def post(origin, context, path, body, status, token=None, *, csrf=True):
         return json.load(response)
 
 
-def run(port, admin, *, browser, provide_operator, build, certificate_pin):
+def run(port, admin, *, browser, provide_operator, build, certificate_pin, lifecycle=False):
     for role in ("notify_preferences", "notify_verify", "notify_history"):
         SERVICE_LOGINS[role] = f"fa_step43_{role}"
     with api_fixture(port, admin, facilities=True, login=False) as f:
@@ -159,6 +159,12 @@ def run(port, admin, *, browser, provide_operator, build, certificate_pin):
             update("EMAIL",0,True)
             update("WHATSAPP",0,True)
             update("EMAIL",0,False,403)
+            if lifecycle:
+                from notification_lifecycle_acceptance import verify_consent_handoff
+
+                verify_consent_handoff(f, port, admin, user, uid, contact, request, bearer, update,
+                                       messages, history, issued_at)
+                return
             update("EMAIL",1,False)
             update("WHATSAPP",1,False)
             update("EMAIL",2,True)

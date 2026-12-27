@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 105 — WhatsApp Business API integration** (isolated approval). Steps 81–83 remain open. |
 | Overall completion | **101 of 180 steps (56.11%), 79 remaining** |
-| Next task | Joint management design approval for Steps 106–110. Start Step 106 — Notification consent and preferences after approval. |
+| Next task | Step 107 — Email only, WhatsApp only or both. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -451,17 +451,17 @@ Management approved all five designs at c56f94d. Preserve ordered, separate comm
 
 Management approved isolated completion of Steps 101–105 at `bc1a192`, `600153c`, `d3f52f7`, `5c5bb3e` and `192b599`, and accepted final regression `8b0358a`. Official progress is **101/180 (56.11%), with 79 remaining**. [Acceptance and regression evidence](tests/database/README.md#steps-101105-gate-access-control-and-notification-acceptance)
 
-## Steps 106–110 — Proposed notification lifecycle and content package
+## Steps 106–110 — Notification lifecycle and content package
 
 | Step | Original title | Proposed scope |
 |---|---|---|
-| 106 | **Notification consent and preferences** | Verify the full consent and destination lifecycle through handoff, opt-out and tenant-isolated history. |
+| 106 | **Notification consent and preferences** | Passed protected consent-to-handoff acceptance. |
 | 107 | **Email only, WhatsApp only or both** | Carry forward all four channel choices and verify independent failure and tenant-specific routing. |
 | 108 | **Subscription expiration reminders** | Configure the advance reminder, preserve occurrence deduplication and verify renewal and expiry boundaries. |
 | 109 | **Security alerts** | Verify source qualification, current recipient authority, redaction and bounded delivery. |
 | 110 | **Notification templates** | Verify a versioned localized catalog, safe typed variables and both local provider contracts. |
 
-All five designs await joint management approval. Each step retains a separate implementation checkpoint, commit and test record. Use synthetic data and isolated providers. Production and physical release gates remain pending. [Proposed designs](docs/DECISIONS.md#steps-106110-proposed-notification-lifecycle-and-content-package)
+Management approved all five designs at `f885389` for isolated execution. Each step retains a separate implementation checkpoint, commit and test record. Use synthetic data and isolated providers. Production and physical release gates remain pending. [Proposed designs](docs/DECISIONS.md#steps-106110-proposed-notification-lifecycle-and-content-package)
 
 ## Production release gates
 
