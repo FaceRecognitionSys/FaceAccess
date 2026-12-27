@@ -1326,3 +1326,9 @@ TypeScript/Vite build and disposable PostgreSQL 17.12 Chrome runs passed. -Brows
 ### Step 120 — Receptionist dashboard
 
 -BrowserStep 120 passed (55.1 s, Chrome and disposable PostgreSQL 17.12). Verified the exact role grant, authorized report reads before a synthetic role change, then 403 for stale-token local and foreign reports, statistics, People, roles, facilities, devices and manual OPEN. Fresh login denied with cleared credentials, no refresh cookie, no navigation or overflow at 390 and 1440 px, no additional session or command. Only the denial path was available.
+
+### Steps 116–120 combined verification
+
+The final TypeScript/Vite build and serial Chrome regression passed in 294.7 s on disposable PostgreSQL 17.12 through migration 0032. Use `npm.cmd --prefix frontend run build` and the isolated Invoke-TenantIdentityIntegration.ps1 profile with `-ThroughMigration 32 -AdministratorLoginOnly -RoleAdministrationOnly -BiometricAuthorizationOnly -GateHistoryOnly -BrowserStep 120 -BrowserRegressions` and the documented vision interpreter and model directory. Ran 120, 66, 67, 69, 70, 71, 72, 73 and 115 in order. Verified receptionist denial, session coordination, audit and access separation, People confirmations, management navigation, missing capabilities with direct HTTP 403 responses, scoped mutations, and four-entry origin and storage boundaries. Reused the 114 layout walk on the same application code. The temporary cluster and credentials were removed.
+
+The receptionist test uses a disposable role change on an activated fixture. It checks denial of an old administrator token and new login. Positive receptionist tests require an approved session contract.
