@@ -2,15 +2,16 @@
 
 **Last updated:** 2026-12-27
 
-**Current phase:** Functional application development | **Latest approved checkpoint:** Step 125 for isolated development and testing | **Production readiness:** Pending.
+**Current phase:** Functional application development | **Latest approved checkpoint:** Step 130 for isolated development and testing | **Production readiness:** Pending.
 
 ## Verified roadmap checkpoint
 
 | Item | Status |
 |---|---|
-| Latest completed step | **Step 125 — Subscription management** (management-approved isolated completion). Steps 81–83 and 121 remain open. |
-| Overall progress | **120/180 (66.67%), 60 remaining** |
-| Next task | Final management verification of Steps 126–130. Separate Step 121 lifecycle fencing review pending. |
+| Latest completed step | **Step 130 — Live access terminal** (management-approved isolated completion). Steps 81–83 and 121 remain open. |
+| Overall progress | **125/180 (69.44%), 55 remaining** |
+| Next task | Obtain joint design approval for Steps 131–135 before starting Step 131 manual gate interface checks. Review Step 121 separately. |
+| Isolated approval including regression `94754a1` | 126 `1431d3a`, 127 `c47b1f8`, 128 `9147b71`, 129 `cafb873`, 130 `169d026`. Step 121 profile and preflight `ea935e4` accepted as partial only. |
 | Isolated approval including regression `ae45fac` | Approved Step 120 correction `3e0b6cd`. Partial 121 `9ee73e7` remains uncounted. Approved 122 `2058d39`, 123 `9d8a552`, 124 `f7757c5` and 125 `b199847`. [Combined browser regression](tests/database/README.md#steps-120125--combined-browser-regression) |
 | Steps 116–120 evidence | Management approved isolated completion of 116 `dbd7490`, 117 `8e2df90`, 118 `8f39c49` and 119 `f5495b1` and regression `6934d96`. Only the Step 120 denial boundary was accepted at `f0ff47f`. [Combined verification](tests/database/README.md#steps-116120-combined-verification) |
 | Steps 106–110 evidence | Isolated completion approved at `cf08ce3`, `80c4153`, `8491517`, `ac3cc66` and `6488075`. Final regression accepted at `4c1724b`. [Acceptance record](tests/database/README.md#steps-106110-notification-lifecycle-and-content-acceptance) |
@@ -170,7 +171,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Final management verification of Steps 126–130. Separate Step 121 lifecycle fencing review pending.
+**Exact next task.** Obtain joint design approval for Steps 131–135 before starting Step 131 manual gate interface checks. Review Step 121 separately.
 
 ## Change log
 
@@ -577,3 +578,11 @@ Extended synthetic terminal acceptance through existing verified devices and upd
 Step 121 partial profile and signature preflight `ea935e4`. Platform suspension, restoration and terminal deletion remain disabled pending [lifecycle review](docs/DECISIONS.md#step-121-lifecycle-review-request--pending-no-execution-grant). Submit Step 126 `1431d3a`, 127 `c47b1f8`, 128 `9147b71`, 129 `cafb873` and 130 `169d026` together for final management verification. **120/180 (66.67%), 60 remaining** pending approval.
 
 Final TypeScript/Vite build and serial -BrowserStep 128 -BrowserRegressions passed in 181.9 seconds on disposable PostgreSQL 17.12 through 0034. Confirmed profile rollback on injected audit failure, ordered decision paging and anonymization, aggregate reconciliation, administrator access and audit capability denials and separate operator permissions, expiry and replay. Server stopped and disposable cluster and credentials removed. Reused focused 126, 129 and 130 results recorded above. No prior migration edits or sensitive pattern matches identified in the package diff. Wall time from fetch through final test result 19:10:35–19:49:39 local (39 min 04 s including the interruption). No physical, production or external delivery changes.
+
+### 2026-12-27 — Isolated approval through 130 and next design package
+
+Management approved five isolated completions and the prior 181.9 s regression at `94754a1`. The increase of five brings approved progress to **125/180 (69.44%), 55 remaining**. Step 121 `ea935e4` remains partial. Submitted its [revised suspension design](docs/DECISIONS.md#step-121-separate-lifecycle-correction--proposed-drain-protocol) separately. Platform lifecycle writes remain disabled. Steps 81–83 and all production and physical release gates remain open.
+
+Prepared [Steps 131–135](docs/DECISIONS.md#steps-131135--proposed-verification-and-prototype-preparation) for joint approval. Next after approval is Step 131 simulator reconciliation and authority verification. Reviewed the browser controls, prior evidence, shortlist, commissioning plan, firmware and Windows installation inventory. SDK headers and temporary tool files exist but this shell has no exported environment. The firmware source matches the recorded build revision. No new runtime tests, firmware builds, emulation, physical measurements, purchases or implementation.
+
+Elapsed from the fetch check through documentation review was 196 seconds (19:54:37–19:57:53 local). Checked all seven checkpoint references and ancestry, archived titles, progress arithmetic, file scope and whitespace. Earlier test results remain historical evidence.

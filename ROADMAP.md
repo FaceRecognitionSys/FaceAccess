@@ -10,9 +10,9 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 125 — Subscription management** (isolated approval). Steps 81–83 and 121 remain open. |
-| Overall completion | **120/180 (66.67%), 60 remaining** |
-| Next task | Final management verification of Steps 126–130. Separate Step 121 lifecycle fencing review pending. |
+| Latest completed step | **Step 130 — Live access terminal** (isolated approval). Steps 81–83 and 121 remain open. |
+| Overall completion | **125/180 (69.44%), 55 remaining** |
+| Next task | Obtain joint design approval for Steps 131–135 before starting Step 131 manual gate interface checks. Review Step 121 separately. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -688,3 +688,17 @@ Verified independent subject preference changes and channel-specific contact rep
 ### Step 130 — Live access terminal
 
 Extended synthetic terminal acceptance through existing verified devices and updated the isolated simulator launcher to migration 0034 for profile compatibility. Physical pilot settings unchanged. Final management verification pending.
+
+## Steps 131–135 — Proposed package awaiting joint approval
+
+Management approved Steps 126–130 and regression `94754a1` for isolated development and testing. This supersedes their pending reviews above. Step 121 profile and preflight `ea935e4` remain partial. The [separate drain protocol](docs/DECISIONS.md#step-121-separate-lifecycle-correction--proposed-drain-protocol) requires management review before platform writes.
+
+| Step | Archived title | Distinct deliverable |
+|---|---|---|
+| 131 | Manual gate control interface | Simulator authority, uncertainty and reconciliation checks |
+| 132 | Responsive design | Four entries plus operator view, reflow and accessibility |
+| 133 | Frontend testing | Coverage matrix and remaining high-risk browser checks |
+| 134 | Select hardware components | Step 83 component, wiring and purchasing review sheet |
+| 135 | ESP32 development environment | Reproducible fresh Windows shell and dual-target verification |
+
+See [designs and measurable acceptance](docs/DECISIONS.md#steps-131135--proposed-verification-and-prototype-preparation). Preserve independent checkpoints, tests, documentation, commits and pushes after joint approval. Steps 81–83 remain open. Neither equipment purchases nor physical testing are authorized.
