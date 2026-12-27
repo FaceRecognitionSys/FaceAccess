@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 100 — Access attempt logging** (isolated software approval). Steps 81–83 remain open. |
 | Overall progress | **96/180 steps completed (53.33%), 84 remaining** |
-| Next task | **Step 102 — Access control testing.** Consolidate the evidence and verify cancellation before simulator acceptance. |
+| Next task | Step 103 — Notification service architecture. Verify tenant-scoped channel preferences, committed events and outage isolation. |
 | Steps 99–100 evidence | Management approved isolated completion at `e059eda` and `4198fb3`, and accepted the final regression at `b97acef`. [Acceptance record](tests/database/README.md#steps-99100-manual-control-and-access-logging-acceptance) |
 | Steps 96–98 evidence | Isolated completion approved at `59a011e`, `93886ca` and `f0cedab`. Combined and affected regressions approved at `f1679e1`. [Acceptance record](tests/database/README.md#steps-9698-access-control-acceptance) |
 | Steps 93–95 evidence | Zone and schedule, access decision engine and simulated access granted workflow approved at `89461fa`, `f469ebf` and `c9b641c`. Combined and affected regressions approved at `48a76c2`. [Acceptance record](tests/database/README.md#steps-9395-access-control-acceptance) |
@@ -166,7 +166,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Step 102: Access control testing.** Consolidate the isolated evidence and verify authorization changes before simulated movement. [Proposed designs](docs/DECISIONS.md#steps-101105-proposed-gate-access-control-and-notification-acceptance)
+**Exact next task.** Step 103 — Notification service architecture. Verify tenant-scoped channel preferences, committed events and outage isolation.
 
 ## Change log
 
@@ -429,3 +429,5 @@ Management approved isolated completion of Steps 99 and 100 at `e059eda` and `41
 Compared Steps 101–105 with the original roadmap, simulator and access-control evidence, existing PostgreSQL notification architecture and local provider adapters. Carried forward the Step 101 proposal and recorded distinct acceptance criteria across all five steps. Verified original titles, progress arithmetic and documentation scope. Existing test evidence carries forward. Approval recording, design and documentation checks took 1 min 51 sec before publication. Joint design approval remains pending. [Proposed designs](docs/DECISIONS.md#steps-101105-proposed-gate-access-control-and-notification-acceptance)
 
 Management approved all five designs at commit c56f94d. Step 101 passed focused acceptance in 39.5 seconds on disposable PostgreSQL 17.12. It reconciled simulated movement, obstacle and unknown feedback, STOP, emergency release during a service outage, expiry and recovery with protected history. Final verification is pending at **96/180**. [Evidence](tests/database/README.md#steps-101105-gate-access-control-and-notification-acceptance)
+
+Step 102 passed focused isolated testing. The corrected fixture passed in 73.1 seconds on disposable PostgreSQL 17.12. Permission suspension won an observed tenant-lock wait against acknowledgement. Its cancelled OPEN generated zero starts or events. Two access decisions and commands reconciled with one fresh password OPEN event. A second authenticated tenant saw zero records. The cluster and credentials were removed. Earlier fixture runs failed on peer setup and a synthetic facial handoff. The representative cancellation check uses the password route, and both methods retain their separate verified evidence. Final management verification pending at **96/180**. [Evidence](tests/database/README.md#steps-101105-gate-access-control-and-notification-acceptance)

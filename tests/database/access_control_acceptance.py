@@ -932,12 +932,71 @@ def verify_access_logging(s, port):
           flush=True)
 
 
+def verify_authorization_handoff(s, port, admin):
+    from gate_command_acceptance import ack_order
+
+    SERVICE_LOGINS["gate_simulator"] = "fa_step43_gate_simulator"
+    f = s.f
+    permission = direct(s)
+    certs, origin, peers = camera_listener(f)
+    controller = device_peer(f, certs, origin, peers, s.point, "GATE_CONTROLLER")
+    since = datetime.now(timezone.utc).replace(microsecond=0)
+    value = proof(s)
+    initial = authorize(s, value)
+    assert_decision(f, initial, value, s.uid, s.terminal.id, s.point, "GRANTED", zone="UTC")
+    cancelled = assert_binding(f, initial["decision_id"], controller, s.terminal.id, s.point, "PASSWORD")
+    session = jwt.decode(f.token, options={"verify_signature": False})
+    actor = (f.org, int(session["sid"]), f.subject.user_id, session["exp"])
+    mutation = ("permission_admin", "admin_permission_change", (*actor, "suspend", uuid4(),
+                permission["permission_id"], datetime.fromisoformat(permission["updated_at"]),
+                None, None, None, None, None, None, None))
+    ack_order(f, port, controller, cancelled, mutation, ack_first=False)
+    advance, model = harness_simulation(port, controller)
+    require(model.begin(cancelled["command_id"]) == (False, ()) and not rows(f, """
+        SELECT 1 FROM faceaccess.audit_log WHERE organization_id=%s AND target_id=%s
+        AND action='step64_simulation_start' UNION ALL SELECT 1 FROM faceaccess.gate_event
+        WHERE organization_id=%s AND gate_command_id=%s""",
+        f.org, cancelled["gate_command_id"], f.org, cancelled["gate_command_id"]),
+        "Cancelled OPEN left a movement start or outcome")
+
+    direct(s)
+    value = proof(s)
+    result = authorize(s, value)
+    assert_decision(f, result, value, s.uid, s.terminal.id, s.point, "GRANTED", zone="UTC")
+    accepted = assert_binding(f, result["decision_id"], controller, s.terminal.id, s.point, "PASSWORD")
+    require(acknowledge(port, controller, accepted["command_id"]) == "ACKNOWLEDGED"
+            and model.begin(accepted["command_id"]) == (True, ()), "Fresh password OPEN could not start")
+    outcome = advance()
+    require(model.record(outcome) == "COMPLETED", "Fresh password OPEN did not finish")
+    assert_completed_open(s, controller, accepted, outcome)
+
+    scope = window(since, datetime.now(timezone.utc) + timedelta(seconds=1))
+    filters = dict(scope, access_point_id=s.point)
+    decisions = f.call("access-history/list", **filters)["items"]
+    commands = read(f, COMMANDS, **filters)["items"]
+    events = read(f, EVENTS, **filters)["items"]
+    require({(x["access_log_id"], x["authentication_method"], x["result"]) for x in decisions}
+            == {(cancelled["access_log_id"], "PASSWORD", "GRANTED"), (accepted["access_log_id"], "PASSWORD", "GRANTED")}
+            and len(decisions) == 2 and len(commands) == 2
+            and {x["gate_command_id"]: x["status"] for x in commands}
+            == {cancelled["gate_command_id"]: "CANCELLED", accepted["gate_command_id"]: "COMPLETED"}
+            and [x["gate_command_id"] for x in events] == [accepted["gate_command_id"]],
+            "Protected history did not reconcile the two handoffs")
+    with api_fixture(port, admin, history=True, gate_history=True) as foreign:
+        # Query the same window with no point filter so the tenant policy controls the result.
+        require(foreign.org != f.org and not foreign.call("access-history/list", **scope)["items"]
+                and not read(foreign, COMMANDS, **scope)["items"] and not read(foreign, EVENTS, **scope)["items"],
+                "Foreign tenant history exposed a protected handoff")
+    print("102 passed: authorization change won observed lock wait, one fresh OPEN, two decisions, isolated history",
+          flush=True)
+
+
 if __name__ == "__main__":
     port, admin, selection = int(sys.argv[1]), sys.argv[2], sys.argv[3]
     cases = {"90": identity, "91": verify_permissions, "92": partial(verify_subscriptions, admin=admin),
              "93": verify_schedules, "94": verify_decision_engine, "95": verify_granted_workflow,
              "96": verify_denied_workflow, "97": verify_permission_expiration, "98": verify_alternative_authentication,
-             "100": verify_access_logging}
+             "100": verify_access_logging, "102": partial(verify_authorization_handoff, admin=admin)}
     groups = {"combined": ("90", "91", "92"), "combined-93-95": ("93", "94", "95"),
               "combined-96-98": ("96", "97", "98"), "combined-99-100": ("99", "100")}
     for step in groups.get(selection, (selection,)):
@@ -951,7 +1010,7 @@ if __name__ == "__main__":
 
             run(port, admin)
             continue
-        with fixture(port, admin, gate_history=step in {"95", "97"}, history=step in {"96", "98", "100"},
-                     simulated_commands=step == "96",
+        with fixture(port, admin, gate_history=step in {"95", "97", "102"}, history=step in {"96", "98", "100", "102"},
+                     simulated_commands=step in {"96", "102"},
                      time_zone="America/New_York" if step == "100" else "UTC") as scenario:
             cases[step](scenario, port)
