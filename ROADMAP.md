@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 95 — Access granted workflow** (isolated software approval). Steps 81–83 remain open. |
 | Overall completion | **91 of 180 steps (50.56%), 89 remaining** |
-| Next task | Joint management design review for Steps 96–98. Execution begins with Step 96 after approval. |
+| Next task | Step 97 — Automatic permission expiration. The Step 96 focused run passed. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -420,11 +420,11 @@ Management approved isolated completion and accepted the combined and affected r
 
 | Step | Original title | Proposed acceptance focus |
 |---|---|---|
-| 96 | **Access denied workflow** | Correlate browser feedback, evaluated denials and protected history. Verify that denied or unverifiable requests cannot start simulated movement. |
+| 96 | **Access denied workflow** | Two Chrome denials reconciled with protected history. Rejected proof and unavailable dependency produced no additional decision or movement. Final approval pending. |
 | 97 | **Automatic permission expiration** | Verify exact temporary-grant expiry, expiry during a lock wait, pending OPEN invalidation and continued access through independent grants. |
 | 98 | **Alternative authentication** | Verify explicit password fallback when recognition is unavailable or consent is withdrawn, with the same permission checks and live credential revocation. |
 
-Joint design approval is pending. Reuse existing terminal and simulator fixtures and carry forward verified component evidence. Preserve separate tests and commits for each step, run the combined regression and submit the package for final verification. Steps 81–83, physical commissioning and production release remain pending. [Original roadmap](docs/roadmap-archive-2026-12-21.md#phase-6--access-control), [proposed designs](docs/DECISIONS.md#steps-9698-proposed-access-control-acceptance-package)
+Management approved the designs at `da0e511`. Reuse existing terminal and simulator fixtures and carry forward verified component evidence. Preserve separate tests and commits for each step, run the combined regression and submit the package for final verification. Steps 81–83, physical commissioning and production release remain pending. [Original roadmap](docs/roadmap-archive-2026-12-21.md#phase-6--access-control), [approved designs](docs/DECISIONS.md#steps-9698-proposed-access-control-acceptance-package)
 
 ## Production release gates
 

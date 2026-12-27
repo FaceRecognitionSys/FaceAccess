@@ -10,6 +10,7 @@ from pathlib import Path
 from threading import Event
 from types import SimpleNamespace
 from unittest.mock import patch
+from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
 import jwt
@@ -20,10 +21,12 @@ from activation_concurrency import SERVICE_LOGINS, api, connect, require
 from activation_runtime_integration import worker_options
 from administrator_login_acceptance import audit_failure
 from administrator_login_smoke import observed_worker, start_worker
+from administrator_web_acceptance import FRONTEND, browser, certificate_pin
 from backend.activation_crypto import VerificationUnavailable, new_token
 from backend.activation_runtime import PrivateClient
 from backend.device_tls import DevicePeer
-from backend.recognition_pipeline import isolated_recognition
+from backend.recognition_pipeline import RecognitionResult, isolated_recognition
+from backend.terminal_web import create_terminal_web
 from biometric_authorization_acceptance import ROUTINE, arguments, call, wait_for_advisory
 from biometric_management_smoke import change, rows, subject_provider
 from facial_enrollment_smoke import confirm
@@ -37,18 +40,18 @@ from recognition_pipeline_smoke import insert_template
 from subscription_management_api_acceptance import wait_for_clock
 from terminal_password_smoke import counts, enroll_terminal, post, start_terminal
 from tests.vision.synthetic_faces import challenge_frames
-from user_management_api_smoke import api_fixture
+from user_management_api_smoke import api_fixture, tls_server
 
 
 @contextmanager
-def fixture(port, admin, *, gate_history=False):
+def fixture(port, admin, *, gate_history=False, history=False, simulated_commands=False):
     for role in ("recognition_reader", "biometric_authorization", "access_decision",
                  "terminal_setup", "terminal_evidence", "terminal_verify", "terminal_proof"):
         SERVICE_LOGINS[role] = "fa_step43_" + role
     models = Path(os.environ["FACEACCESS_VISION_MODELS"])
     key = AESGCM.generate_key(bit_length=256)
     with api_fixture(port, admin, facilities=True, devices=True, permissions=True, subscriptions=True,
-                     gate_history=gate_history) as f:
+                     gate_history=gate_history, history=history) as f:
         user, password, _ = enrollment(f, port)
         uid = user["user_id"]
         site = change(f, "facilities/locations/create", 201, name="Synthetic acceptance",
@@ -71,8 +74,10 @@ def fixture(port, admin, *, gate_history=False):
             db_options=worker_options(port, "recognition_reader", "access_accept"),
             authorization_db_options=worker_options(port, "biometric_authorization", "access_accept"),
             keys={(f.org, "recognition-fixture"): key})
-        pipeline = f.stack.enter_context(isolated_recognition(models, challenge_frames(), **recognition_options))
-        worker, _ = start_worker(f.stack, port, "access_decision", f.limiter)
+        pipeline = f.stack.enter_context(isolated_recognition(
+            models, challenge_frames(), simulated_commands=simulated_commands, **recognition_options))
+        worker, _ = start_worker(f.stack, port, "access_decision", f.limiter,
+                                 entry=partial(observed_worker, simulated_commands=simulated_commands))
         decision = PrivateClient(worker)
         certs, origin, *_ = start_terminal(f, port, access_decision=decision, facial_recognition=pipeline)
         yield SimpleNamespace(f=f, uid=uid, zone=zone, site=site, point=point, certs=certs, origin=origin,
@@ -627,11 +632,99 @@ def verify_granted_workflow(s, port):
           flush=True)
 
 
+def terminal_browser(s, step, **scenario):
+    app = partial(create_terminal_web, build=FRONTEND / "dist", terminal_port=urlsplit(s.origin).port,
+                  device_context=s.terminal.context, camera_context=s.camera.context)
+    with tls_server(app, s.f.root, export_cert=True) as (origin, cert):
+        browser(s.f, step, scenario=dict(terminal=origin, terminal_pin=certificate_pin(cert),
+                 access_phrase=s.password, **scenario))
+
+
+def verify_decision_history(s, expected, since):
+    actions = {"PASSWORD": ("step54_access_decision", s.terminal.id, "terminal_id", "proof_attempt"),
+               "FACE": ("step61_biometric_access_decision", s.camera.id, "camera_id", "attempt_id")}
+    records = rows(s.f, """SELECT access_log_id,request_id,user_id,device_id,access_point_id,occurred_at,
+        location_time_zone,result,authentication_method FROM faceaccess.access_log
+        WHERE organization_id=%s AND occurred_at >= %s ORDER BY access_log_id""", s.f.org, since)
+    require([(row["authentication_method"], row["result"]) for row in records] == expected,
+            "Stored decision methods or outcomes differed")
+    receipts = rows(s.f, """SELECT action,request_id,target_id,outcome,occurred_at,metadata FROM faceaccess.audit_log
+        WHERE organization_id=%s AND occurred_at >= %s
+        AND action IN ('step54_access_decision','step61_biometric_access_decision') ORDER BY audit_log_id""", s.f.org, since)
+    require(len(receipts) == len(records), "Unexpected protected decision receipt count")
+    scope = window(since.astimezone(timezone.utc), datetime.now(timezone.utc)+timedelta(seconds=1))
+    path = "access-history/list"
+    visible = s.f.call(path, **scope, access_point_id=s.point)["items"]
+    require(len(visible) == len(records), "Authorized history record count differed")
+    by_id = {item["access_log_id"]: item for item in visible}
+    for record, receipt in zip(records, receipts):
+        method, result = record["authentication_method"], record["result"]
+        action, device, device_field, attempt_field = actions[method]
+        metadata = receipt["metadata"]
+        reason = "EFFECTIVE_PERMISSION" if result == "GRANTED" else "NO_EFFECTIVE_PERMISSION"
+        require((receipt["action"], receipt["request_id"], receipt["target_id"],
+                 receipt["outcome"], receipt["occurred_at"]) ==
+                (action, record["request_id"], s.point, "SUCCESS" if result == "GRANTED" else "DENIED",
+                 record["occurred_at"])
+                and set(metadata) == {device_field, attempt_field, "reason"}
+                and metadata[device_field] == device and metadata["reason"] == reason
+                and UUID(metadata[attempt_field]).version == 4, "Protected decision receipt differed")
+        require(record["user_id"] == s.uid and record["device_id"] == device
+                and record["access_point_id"] == s.point and record["location_time_zone"] == "UTC",
+                "Decision lost subject, device or point binding")
+        item = by_id[record["access_log_id"]]
+        for field in ("user_id", "device_id", "access_point_id", "location_time_zone", "result", "authentication_method"):
+            require(item[field] == record[field], "Protected history binding differed")
+        require(datetime.fromisoformat(item["occurred_at"]) == record["occurred_at"]
+                and not ({"metadata", "request_id", "password", "embedding", "proof_attempt", "attempt_id"} & item.keys()),
+                "History time or protected-field projection differed")
+    s.f.call(path, 403, organization=s.f.foreign.organization_id, **scope)
+
+
+def verify_denied_workflow(s, port):
+    certs, origin, peers = camera_listener(s.f)
+    device_peer(s.f, certs, origin, peers, s.point, "GATE_CONTROLLER")
+    initial = counts(s.f)
+    since = rows(s.f, "SELECT clock_timestamp() AS instant")[0]["instant"]
+    password_call, face_call = s.decision.call, s.pipeline.recognize
+    password_requests = face_requests = 0
+
+    def reject_second_proof(operation, **fields):
+        nonlocal password_requests
+        password_requests += 1
+        if password_requests == 2:
+            fields["attempt_id"] = str(uuid4())
+        return password_call(operation, **fields)
+
+    def unavailable_second_face(*args, **kwargs):
+        nonlocal face_requests
+        face_requests += 1
+        if face_requests == 2:
+            return RecognitionResult("UNAVAILABLE")
+        return face_call(*args, **kwargs)
+
+    with patch.object(s.decision, "call", side_effect=reject_second_proof), patch.object(
+            s.pipeline, "recognize", side_effect=unavailable_second_face):
+        terminal_browser(s, 96)
+    require(password_requests == face_requests == 2, "Browser requests did not reach the expected fixture boundaries")
+    verify_decision_history(s, [("PASSWORD", "DENIED"), ("FACE", "DENIED")], since)
+    require(counts(s.f) == initial | {"access_decisions": initial["access_decisions"] + 2},
+            "Denial or unverified attempt created additional decisions, commands or sessions")
+    require(rows(s.f, """SELECT (SELECT count(*) FROM faceaccess.gate_event WHERE organization_id=%s) AS events,
+        (SELECT count(*) FROM faceaccess.audit_log WHERE organization_id=%s
+         AND action IN ('step62_simulator_ack','step64_simulation_start')) AS movement""", s.f.org, s.f.org)
+        == [{"events": 0, "movement": 0}], "Denied requests produced simulator activity")
+    print("96 passed: two browser denials, rejected proof, unavailable dependency, protected history, zero movement",
+          flush=True)
+
+
 if __name__ == "__main__":
     port, admin, selection = int(sys.argv[1]), sys.argv[2], sys.argv[3]
     cases = {"90": identity, "91": verify_permissions, "92": partial(verify_subscriptions, admin=admin),
-             "93": verify_schedules, "94": verify_decision_engine, "95": verify_granted_workflow}
+             "93": verify_schedules, "94": verify_decision_engine, "95": verify_granted_workflow,
+             "96": verify_denied_workflow}
     groups = {"combined": ("90", "91", "92"), "combined-93-95": ("93", "94", "95")}
     for step in groups.get(selection, (selection,)):
-        with fixture(port, admin, gate_history=step == "95") as scenario:
+        with fixture(port, admin, gate_history=step == "95", history=step == "96",
+                     simulated_commands=step == "96") as scenario:
             cases[step](scenario, port)

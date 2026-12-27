@@ -1224,7 +1224,7 @@ On 2026-12-27, management approved isolated completion of Steps 93–95 at `8946
 
 ## Steps 96–98 proposed access-control acceptance package
 
-**Joint management design approval pending.** Preserve the original Phase 6 titles and extend the existing browser, paired terminal and simulator fixtures. Use synthetic identities, procedural frames, disposable keys and PostgreSQL 17.12. Each step adds workflow evidence across existing boundaries. Prior component results carry forward for unchanged contracts. [Original roadmap](roadmap-archive-2026-12-21.md#phase-6--access-control), [paired and simulator acceptance](../tests/database/README.md#steps-9395-access-control-acceptance)
+**Management approved the designs at `da0e511`.** Preserve the original Phase 6 titles and extend the existing browser, paired terminal and simulator fixtures. Use synthetic identities, procedural frames, disposable keys and PostgreSQL 17.12. Each step adds workflow evidence across existing boundaries. Prior component results carry forward for unchanged contracts. [Original roadmap](roadmap-archive-2026-12-21.md#phase-6--access-control), [paired and simulator acceptance](../tests/database/README.md#steps-9395-access-control-acceptance)
 
 ### Step 96 — Access denied workflow
 

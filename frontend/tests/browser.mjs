@@ -1196,6 +1196,60 @@ async function terminalPassword() {
   console.log("77 passed: Chrome password setup, explicit confirmation, decision-only terminal, lost reply and revocation");
 }
 
+async function terminalDecisionScenario(sequence) {
+  await page.addInitScript(() => {
+    window.terminalTestReplies = [];
+    const fetchFromPage = window.fetch.bind(window);
+    window.fetch = async (input, options) => {
+      const response = await fetchFromPage(input, options);
+      if (input === "/terminal/check" || input === "/terminal/face") {
+        const body = await response.clone().json();
+        window.terminalTestReplies.push(body);
+      }
+      return response;
+    };
+  });
+  await page.goto(config.scenario.terminal);
+  const requests = [];
+  page.on("request", request => {
+    const path = new URL(request.url()).pathname;
+    if (request.method() === "POST" && ["/terminal/check", "/terminal/face"].includes(path)) requests.push(path);
+  });
+  const status = page.getByRole("status");
+  const password = page.getByLabel("Access password", {exact:true});
+  const expectedPaths = [];
+  for (const {method, code, message, result} of sequence) {
+    const path = method === "face" ? "/terminal/face" : "/terminal/check";
+    const button = page.getByRole("button", {name:method === "face" ? "Check synthetic face access" : "Check access", exact:true});
+    if (method === "password") {
+      await page.getByLabel("Username", {exact:true}).fill("access-visitor");
+      await password.fill(config.scenario.access_phrase);
+    }
+    const answered = page.waitForResponse(response => new URL(response.url()).pathname === path);
+    await button.click();
+    const response = await answered;
+    assert.equal(response.status(), code);
+    assert.match(response.headers()["cache-control"] ?? "", /no-store/);
+    await status.filter({hasText:message}).waitFor();
+    assert.equal(await status.textContent(), message);
+    const payload = await page.evaluate(() => window.terminalTestReplies.shift());
+    assert.deepEqual(payload, result ? {result} : {status:"denied"});
+    expectedPaths.push(path);
+    assert.deepEqual(requests, expectedPaths);
+    assert.equal(await password.inputValue(), "");
+  }
+  assert.deepEqual(requests, expectedPaths);
+}
+
+async function deniedWorkflow() {
+  await terminalDecisionScenario([
+    {method:"password", code:200, result:"DENIED", message:"Access decision: denied."},
+    {method:"face", code:200, result:"DENIED", message:"Access decision: denied. Try your access password."},
+    {method:"password", code:403, message:"Authentication could not be verified."},
+    {method:"face", code:503, message:"Face access is unavailable. The result is unknown. Check with an authorized operator."},
+  ]);
+}
+
 async function facialTerminal() {
   const {terminal,withdrawn,access_phrase:password}=config.scenario;
   await page.goto(terminal);
@@ -1386,6 +1440,7 @@ try {
   else if (config.step === 77) await terminalPassword();
   else if (config.step === 78) await facialTerminal();
   else if (config.step === 80) await isolatedDemo();
+  else if (config.step === 96) await deniedWorkflow();
   else throw new Error("Unknown checkpoint");
 } catch (error) {
   // Avoid test runner diagnostics that reproduce passwords, tokens or browser messages.
