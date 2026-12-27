@@ -3,6 +3,7 @@ import type {FormEvent} from "react";
 import {createRoot} from "react-dom/client";
 import {administrator, ApiError, claims, post} from "./session";
 import {DataTable, displayEnum, FilterForm, HistoryView, operatorFilters, StatisticsView} from "./dashboard";
+import {Organization} from "./organization";
 import type {HistoryKind} from "./dashboard";
 import {GateConsole} from "./gate-console";
 import {People} from "./people";
@@ -51,7 +52,7 @@ function SignIn({organization, pending, operatorLogin}: {organization: number | 
 }
 
 function Workspace({organization}: {organization:number|null}) {
-  const [view,setView] = useState<"overview"|HistoryKind|"console"|"people"|"roles"|"facilities"|"devices"|"entitlements"|"biometrics"|"notifications">("overview");
+  const [view,setView] = useState<"profile"|"overview"|HistoryKind|"console"|"people"|"roles"|"facilities"|"devices"|"entitlements"|"biometrics"|"notifications">("overview");
   const [capabilities,setCapabilities]=useState<Set<string>>();
   const [expanded,setExpanded]=useState(false);
   const [limited,setLimited]=useState(false);
@@ -93,7 +94,7 @@ function Workspace({organization}: {organization:number|null}) {
   const showConsole=consoleEnabled && can("manual_gate_control") && can("manage_locations") && can("view_access_logs");
   const sections=[
     ["Overview",[["overview","Overview","view_access_logs"]]],
-    ["Administration",[["people","People","manage_users"],["roles","Roles","manage_roles"]]],
+    ["Administration",[["profile","Organization profile",""],["people","People","manage_users"],["roles","Roles","manage_roles"]]],
     ["Resources",[["facilities","Facilities","manage_locations"],["devices","Devices","manage_devices"]]],
     ["Access",[["entitlements","Entitlements","manage_access_plans manage_subscriptions manage_access_permissions"],
       ["biometrics","Biometrics","manage_biometrics"]]],
@@ -111,7 +112,7 @@ function Workspace({organization}: {organization:number|null}) {
     {limited && <p role="status">Limited navigation. Role information is unavailable. Reload to check again.</p>}
     <nav id="workspace-menu" className="workspace-nav" data-open={expanded} aria-label="Administration sections">
       {sections.map(([group,items])=>{
-        const visible=items.filter(([id,,codes])=>id==="console"?showConsole:codes.split(" ").some(can));
+        const visible=items.filter(([id,,codes])=>id==="console"?showConsole:id==="profile"||codes.split(" ").some(can));
         return visible.length>0 && <div key={group} role="group" aria-label={group}>
           <span aria-hidden="true">{group}</span>
           {visible.map(([id,label])=><button type="button" key={id} aria-current={view===id?"page":undefined}
@@ -124,6 +125,7 @@ function Workspace({organization}: {organization:number|null}) {
     {view === "overview" && <StatisticsView/>}
     {view === "people" && <People canAssign={can("manage_roles")}/>}
     {view === "roles" && <Roles/>}
+    {view === "profile" && <Organization/>}
     {view === "facilities" && <Facilities/>}
     {view === "devices" && <Devices/>}
     {view === "biometrics" && <Biometrics/>}

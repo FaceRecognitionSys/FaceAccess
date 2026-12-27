@@ -331,3 +331,7 @@ The only runtime role granted the configurable generation and preparation routin
 ## 0033 operator boundary
 
 The existing login_password service executes operator_password and operator_password_result, login_mfa executes operator_factor and operator_finish, login_session executes operator_logout and history_reader executes operator_history. The corresponding non-login owners use column grants and existing forced tenant RLS. Only the history owner may call the private operator_live check. Session-owner triggers invalidate operator sessions and retire only attested credentials on reassignment. They require the envelope CHECK validator. The op120_ audit namespace is reserved by writer and immutable to services. No runtime role can create the disposable setup receipt.
+
+### 0034 profile
+
+Only facility_admin executes organization_profile via its existing non-login owner. Active tenant RLS and the admin guard apply. New column updates are limited to name, address and revision. No platform authority.

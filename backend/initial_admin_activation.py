@@ -34,7 +34,7 @@ _ROUTINES = {
     "login_mfa": frozenset({"operator_factor", "operator_finish", "admin_login_factor", "admin_login_totp_failed", "finish_admin_login"}),
     "login_session": frozenset({"operator_logout", "admin_session_action"}),
     "role_admin": frozenset({"admin_role_list", "admin_role_user", "admin_role_change"}),
-    "facility_admin": frozenset({"admin_facility_read", "admin_facility_change"}),
+    "facility_admin": frozenset({"admin_facility_read", "admin_facility_change", "organization_profile"}),
     "manual_gate": frozenset({"admin_manual_gate_command"}),
     "gate_outcome": frozenset({"start_gate_simulation", "finish_gate_simulation", "record_gate_simulation_observation"}),
     "gate_history": frozenset({"admin_gate_command_history", "admin_gate_event_history"}),

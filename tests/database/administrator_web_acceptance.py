@@ -130,6 +130,10 @@ def organization_context(port, admin):
             ==[{"action":"admin_facility_"+op} for op in ("create","update","deactivate")],"Location receipts")
         require(rows(f,"SELECT name,address FROM faceaccess.location WHERE organization_id=%s",f.foreign.organization_id)
                 ==[{"name":"Shared site","address":"Second street"}],"Foreign location changed")
+        require(rows(f,"SELECT name FROM faceaccess.organization WHERE organization_id=%s",f.org)
+                ==[{"name":"Updated synthetic organization"}],"Profile mismatch")
+        require(len(rows(f,"SELECT 1 FROM faceaccess.audit_log WHERE organization_id=%s AND action='profile121_update'",f.org))==1,
+                "Profile receipt mismatch")
         print("121 passed: tenant switch, late result, receipts, inactive tenant and protected locations",flush=True)
 
 

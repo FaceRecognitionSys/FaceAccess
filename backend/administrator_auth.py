@@ -14,7 +14,7 @@ from starlette.concurrency import run_in_threadpool
 from .activation_browser import _denied, protected_auth_app
 from .activation_crypto import VerificationUnavailable
 from .access_statistics_api import AccessStatisticsRequest, AccessStatisticsResponse
-from .facility_management_api import FACILITY_ROUTES
+from .facility_management_api import FACILITY_ROUTES, ProfileUpdate, Profile, TenantRequest
 from .permission_management_api import PERMISSION_ROUTES
 from .device_management_api import DEVICE_ROUTES
 from .biometric_management_api import BIO_ADMIN_ROUTES
@@ -300,6 +300,10 @@ def create_administrator_app(origin, password, mfa, sessions, signing_key, *,
                               service_route(user_management, operation, request_model, response_model, status),
                               methods=["POST"], name="admin_user_" + operation.replace("/", "_"))
     if facility_management is not None:
+        for verb, model in (("get", TenantRequest), ("update", ProfileUpdate)):
+            app.add_api_route("/admin/organization/"+verb,
+                              service_route(facility_management, "organization:"+verb, model, Profile, 200),
+                              methods=["POST"])
         for path, operation, request_model, response_model, status in FACILITY_ROUTES:
             app.add_api_route("/admin/facilities/" + path,
                               service_route(facility_management, operation, request_model, response_model, status),

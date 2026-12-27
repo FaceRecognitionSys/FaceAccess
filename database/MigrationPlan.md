@@ -62,3 +62,7 @@ Apply after 0031 with the existing notification delivery owner. The additive mig
 ## 0033 isolated receptionist sessions
 
 Apply after 0032 with the existing bootstrap. Extends the session method constraint, restricted operator functions, RLS, receipt indexes and invalidation triggers. No table additions or historical edits. Old compositions leave operator routes disabled. Run the isolated Step 120 acceptance before use. No production rollout.
+
+### 0034 organization profile
+
+Apply after 0033. Adds the tenant profile routine, RLS and protected receipt index without any lifecycle write route or table change.

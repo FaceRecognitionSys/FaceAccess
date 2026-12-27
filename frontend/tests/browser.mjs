@@ -487,6 +487,23 @@ async function facilities() {
     console.log("70 passed: Chrome denies facilities reads without manage_locations");
     return;
   }
+  if(config.step===121) {
+    const profile=page.waitForResponse(r=>r.url()===endpoint("organization/get"));
+    await navigateReport("Organization profile");
+    const initial=await (await profile).json();
+    assert.deepEqual(Object.keys(initial).sort(),["address","name","slug","updated_at"]);
+    await field("Organization name").fill("Updated synthetic organization");
+    const saved=page.waitForResponse(r=>r.url()===endpoint("organization/update"));
+    await button("Save profile").click();
+    assert.equal((await saved).status(),200);
+    await notice("Saved.");
+    const stale={organization:config.organization,expected_updated_at:initial.updated_at,name:"Old",address:"Old",
+      request_id:crypto.randomUUID()};
+    assert.equal(await api(page,"organization/update",stale,authorized),403);
+    assert.equal(await api(page,"organization/update",{...stale,is_active:false},authorized),422);
+    assert.equal(await api(page,"organization/get",{organization:config.foreign},authorized),403);
+    assert.equal(await api(page,"organization/suspend",stale,authorized),404);
+  }
   await navigateReport("Facilities");
   if(config.step===121) {
     const [first,second]=config.scenario.sites;

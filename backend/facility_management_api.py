@@ -118,6 +118,21 @@ class PointUpdate(PointDeactivate):
     name: UserText
 
 
+class ProfileUpdate(TenantRequest):
+    request_id: Correlation
+    expected_updated_at: Revision
+    name: UserText
+    address: Address
+
+
+class Profile(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str
+    address: str
+    slug: str
+    updated_at: Revision
+
+
 class FacilityRecord(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid", hide_input_in_errors=True)
 

@@ -15,7 +15,7 @@ class FacilityManagement:
 
     def __call__(self, operation, *, org, sid, actor, expires, **fields):
         kind, _, verb = operation.partition(":")
-        if kind not in _IDS or verb not in ("get", "list", "create", "update", "deactivate"):
+        if (kind not in _IDS and operation not in ("organization:get", "organization:update")) or verb not in ("get", "list", "create", "update", "deactivate"):
             raise VerificationUnavailable("Facility operation denied")
         with self.admission.reserve("facility_admin", self.source, org, report_unavailable=True) as admitted:
             if not admitted:
@@ -23,6 +23,11 @@ class FacilityManagement:
             return self._call(kind, verb, (org, sid, actor, expires), fields)
 
     def _call(self, kind, verb, binding, fields):
+        if kind == "organization":
+            return self.db.call("organization_profile", *binding,
+                                UUID(fields["request_id"]) if verb == "update" else None,
+                                datetime.fromisoformat(fields["expected_updated_at"]) if verb == "update" else None,
+                                fields.get("name"), fields.get("address"))
         target = fields.get(_IDS[kind])
         parent = fields.get(_PARENTS.get(kind))
         if verb in ("get", "list"):
