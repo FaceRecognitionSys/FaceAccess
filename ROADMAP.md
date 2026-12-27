@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 95 — Access granted workflow** (isolated software approval). Steps 81–83 remain open. |
 | Overall completion | **91 of 180 steps (50.56%), 89 remaining** |
-| Next task | Run the combined Steps 96–98 package and affected regressions before final management verification. |
+| Next task | Final management verification of Steps 96–98. Focused, combined and affected regression suites passed. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -425,6 +425,8 @@ Management approved isolated completion and accepted the combined and affected r
 | 98 | **Alternative authentication** | Chrome verified explicit fallback, equivalent permission outcomes, consent withdrawal and rejection of a still-fresh revoked proof. Final approval pending. |
 
 Management approved the designs at `da0e511`. Reuse existing terminal and simulator fixtures and carry forward verified component evidence. Preserve separate tests and commits for each step, run the combined regression and submit the package for final verification. Steps 81–83, physical commissioning and production release remain pending. [Original roadmap](docs/roadmap-archive-2026-12-21.md#phase-6--access-control), [approved designs](docs/DECISIONS.md#steps-9698-proposed-access-control-acceptance-package)
+
+The step checkpoints are `59a011e`, `93886ca` and `f0cedab`. The combined package and the affected Steps 93–95 and Step 78 regressions passed. Steps 96–98 await final management approval. [Acceptance evidence](tests/database/README.md#steps-9698-access-control-acceptance)
 
 ## Production release gates
 
