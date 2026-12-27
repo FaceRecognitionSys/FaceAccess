@@ -2,16 +2,16 @@
 
 **Last updated:** 2026-12-27
 
-**Current phase:** Functional application development | **Latest approved checkpoint:** Step 105 for isolated development and testing | **Production readiness:** Pending.
+**Current phase:** Functional application development | **Latest approved checkpoint:** Step 110 for isolated development and testing | **Production readiness:** Pending.
 
 ## Verified roadmap checkpoint
 
 | Item | Status |
 |---|---|
-| Latest completed step | **Step 105 — WhatsApp Business API integration** (isolated approval). Steps 81–83 remain open. |
-| Overall progress | **101/180 steps completed (56.11%), 79 remaining** |
-| Next task | Joint final management verification of Steps 106–110. Keep all five out of the approved count until approved. |
-| Steps 106–110 evidence | Isolated acceptance and affected regressions passed. Final management approval is pending. [Acceptance record](tests/database/README.md#steps-106110-notification-lifecycle-and-content-acceptance) |
+| Latest completed step | **Step 110 — Notification templates** (isolated approval). Steps 81–83 remain open. |
+| Overall progress | **106/180 steps completed (58.89%), 74 remaining** |
+| Next task | Joint management design approval for Steps 111–115. Start Step 111 — Background delivery and retries after approval. |
+| Steps 106–110 evidence | Isolated completion approved at `cf08ce3`, `80c4153`, `8491517`, `ac3cc66` and `6488075`. Final regression accepted at `4c1724b`. [Acceptance record](tests/database/README.md#steps-106110-notification-lifecycle-and-content-acceptance) |
 | Steps 101–105 evidence | Isolated completion approved at `bc1a192`, `600153c`, `d3f52f7`, `5c5bb3e` and `192b599`. Final regression accepted at `8b0358a`. [Acceptance record](tests/database/README.md#steps-101105-gate-access-control-and-notification-acceptance) |
 | Steps 99–100 evidence | Management approved isolated completion at `e059eda` and `4198fb3`, and accepted the final regression at `b97acef`. [Acceptance record](tests/database/README.md#steps-99100-manual-control-and-access-logging-acceptance) |
 | Steps 96–98 evidence | Isolated completion approved at `59a011e`, `93886ca` and `f0cedab`. Combined and affected regressions approved at `f1679e1`. [Acceptance record](tests/database/README.md#steps-9698-access-control-acceptance) |
@@ -168,7 +168,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Joint final management verification of Steps 106–110. Keep all five out of the approved count until approved.
+**Exact next task.** Joint management design approval for Steps 111–115. Start Step 111 — Background delivery and retries after approval.
 
 ## Change log
 
@@ -463,3 +463,9 @@ Step 110 — Notification templates. Passed in 34.1 seconds on migration 0032. V
 Steps 106–110 passed the isolated package and are submitted for final management verification. Checkpoints are `cf08ce3`, `80c4153`, `8491517`, `ac3cc66` and `6488075`. Approved progress remains **101/180 (56.11%), with 79 remaining**. The combined acceptance, affected delivery regressions and integrated isolated demo passed on disposable PostgreSQL. [Test record](tests/database/README.md#steps-106110-notification-lifecycle-and-content-acceptance)
 
 Measured wall time from 11:50:34 to final regression verification and cleanup at 12:09:59 was about **19 min 25 sec** before publication. Intervals to the five individual step commits were approximately 2 min 50 sec, 1 min 33 sec, 3 min 32 sec, 2 min 32 sec and 2 min 52 sec. The focused passing runs took 63.9, 46.5, 44.2, 43.1 and 34.1 seconds. The first Step 109 run took 31.9 seconds and exposed a missing test login binding. Final serial regression commands took 135.6, 88.1, 44.0 and 84.7 seconds in the recorded order.
+
+Management approved isolated completion of Steps 106–110 at `cf08ce3`, `80c4153`, `8491517`, `ac3cc66` and `6488075` and accepted final regression `4c1724b`. Official progress is **106/180 (58.89%), with 74 remaining**.
+
+Reviewed worker and history behavior, committed notification evidence, the existing React package and four protected entries, and the original roadmap. Proposed targeted new acceptance, a shared UI/UX design and a reproducible frontend checkpoint. Step 12 remains a postponed historical record and will not be counted again. Existing runtime evidence carries forward. [Proposed designs](docs/DECISIONS.md#steps-111115-proposed-notification-verification-and-frontend-foundation-package)
+
+Approval recording, design and documentation verification took 1 min 53 sec before publication. Checked approval ancestry, all five original titles, the postponed Step 12 record, progress arithmetic, documentation-only scope, evidence references and sensitive-data patterns. No runtime tests were rerun.
