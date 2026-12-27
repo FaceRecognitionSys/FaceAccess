@@ -1409,3 +1409,26 @@ Step 113 passed isolated verification and awaits final approval. [Acceptance rec
 Step 114 passed isolated verification and awaits final approval. [Acceptance record](../tests/database/README.md#steps-111115-notification-and-frontend-acceptance)
 
 Step 115 — Initialize React project — passed isolated acceptance at `95336fd`. The existing four-entry React workspace needed no application or dependency changes. Two clean offline lockfile installs produced the same ten-file build manifest. Chromium loaded each isolated HTTPS entry and rejected anonymous and cross-service/foreign-tenant protected requests. Step 115 and the other four steps remain pending final joint management approval. Physical, provider and production release requirements remain unchanged. [Acceptance and reproducibility record](../tests/database/README.md#steps-111115-notification-and-frontend-acceptance)
+
+Management approved isolated completion of Steps 111–115 at `6e2ee5c`, `e790cd5`, `d8952e8`, `655b014` and `95336fd`, and accepted regression `a78d6e2`. Official progress is 111/180 (61.67%), with 69 remaining.
+
+## Steps 116–120 proposed frontend package
+
+Design status: proposed; joint management approval pending. Reuse Steps 114–115, the existing React/TypeScript/Vite multi-entry application, APIs, role/capability definitions and session controls. No duplicate app, dependency, endpoint or authority is proposed. Existing authenticated browser behavior remains server-enforced. Synthetic data only.
+
+### Step 116 — Frontend architecture
+Review current entry ownership, component boundaries, navigation, local state, request helpers, accessibility and service boundaries. Acceptance: map all four entries and existing shared components; identify duplicated patterns and coupling; propose only changes tied to a measurable defect; test focus return to destinations after navigation/dialog closure and review the existing audit API gap. Preserve independent origins and in-memory access tokens. Do not add a router/state library absent a demonstrated requirement.
+
+### Step 117 — Connect frontend to backend
+Review actual same-origin HTTPS calls, typed request/response handling, CSRF/origin protection, tenant selection, refresh coordination and redacted errors. Acceptance: trace every workspace operation to its existing API and capability; verify no browser authority bypass, foreign-tenant request, raw secret/contact/biometric exposure or automatic mutation retry; classify missing UI/API coverage separately. Reuse current request helpers and server contracts.
+
+### Step 118 — Login interface
+Review sign-in, required TOTP, refresh, MFA freshness, expiry, logout and cross-tab coordination. Acceptance: keyboard and screen-reader form checks, generic denial feedback, bounded refresh behavior, session expiry, revoked session, logout and uncertain refresh cases; verify tokens remain memory-only and refresh remains HttpOnly. Reuse Step 66 evidence unless affected paths change. Do not change authentication protocol.
+
+### Step 119 — Administrator dashboard
+Review Overview, statistics, navigation and existing management/report workspaces. Acceptance: check capability-specific visibility and direct-route denial, responsive operation at 390 and 1440 px, loading/empty/denied/unavailable/uncertain states, destination-heading focus after navigation, and separation of access decisions, simulated movement and notification delivery. Add audit navigation only through the existing audit API and independent capability. No new backend privileges or endpoints.
+
+### Step 120 — Receptionist dashboard
+Inspect existing receptionist role/capabilities and authorized API contracts. Propose an operations workspace limited to already granted user lookup and access/history capabilities (only those verified in the role matrix); explicitly exclude role administration, entitlements, biometrics, tenant configuration and manual gate actions unless current approved capabilities already allow them. Acceptance: matrix each proposed UI action to an existing capability/API, prove denied actions remain unavailable and server-denied, test tenant isolation, responsive/accessibility states and synthetic browser flows. If the role matrix does not authorize a useful operation set, leave the screen scope pending rather than broaden privileges.
+
+Steps 116–120 await joint design approval. No implementation is authorized by this proposal.
