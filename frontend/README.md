@@ -80,3 +80,5 @@ Use the Administrator shell to edit name and address via /admin/organization/get
 Permission selectors require the matching list authority. The Administrator binding requires manage_users at sign-in. Zone permissions remain readable with manage_access_permissions when plan or zone selectors are unavailable.
 
 Step 127 requires clients to echo the entire access-history next_cursor including binding. Start again after scope change or server restart. The separate operator history retains its original opaque cursor.
+
+Overview displays labeled daily authorization bars and a numeric table from one response. Lengths share the peak day scale. The reporting zone controls date boundaries. Counts do not represent passage.

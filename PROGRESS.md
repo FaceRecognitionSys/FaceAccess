@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 125 — Subscription management** (management-approved isolated completion). Steps 81–83 and 121 remain open. |
 | Overall progress | **120/180 (66.67%), 60 remaining** |
-| Next task | Step 128 — Statistics dashboard. Separate Step 121 lifecycle fencing review pending. |
+| Next task | Step 129 — Notification preferences. Separate Step 121 lifecycle fencing review pending. |
 | Isolated approval including regression `ae45fac` | Approved Step 120 correction `3e0b6cd`. Partial 121 `9ee73e7` remains uncounted. Approved 122 `2058d39`, 123 `9d8a552`, 124 `f7757c5` and 125 `b199847`. [Combined browser regression](tests/database/README.md#steps-120125--combined-browser-regression) |
 | Steps 116–120 evidence | Management approved isolated completion of 116 `dbd7490`, 117 `8e2df90`, 118 `8f39c49` and 119 `f5495b1` and regression `6934d96`. Only the Step 120 denial boundary was accepted at `f0ff47f`. [Combined verification](tests/database/README.md#steps-116120-combined-verification) |
 | Steps 106–110 evidence | Isolated completion approved at `cf08ce3`, `80c4153`, `8491517`, `ac3cc66` and `6488075`. Final regression accepted at `4c1724b`. [Acceptance record](tests/database/README.md#steps-106110-notification-lifecycle-and-content-acceptance) |
@@ -170,7 +170,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 128 — Statistics dashboard. Separate Step 121 lifecycle fencing review pending.
+**Exact next task.** Step 129 — Notification preferences. Separate Step 121 lifecycle fencing review pending.
 
 ## Change log
 
@@ -559,3 +559,7 @@ Gated permission and subscription selectors independently. Without location auth
 ### Step 127 — Access history interface
 
 Bound administrative access cursors to the authenticated tenant, session, actor, normalized filters and position with a per-application HMAC. The existing UI passes the complete cursor back. Restart requires a fresh first page. Operator projection and audit cursor remain separate. Final management verification pending. -BrowserStep 127 passed in 33.6 s with 51 tied decisions in database order, 50+1 paging, anonymized display, exact half-open window, combined filters, reset, empty result, changed cursor/tenant/filter denial and four receipts. Step 55 -HistoryAcceptance passed in 67.6 s including permissions, rollback and recovery. Reuse Step 120 for the four-field operator projection and 24 h limit. Corrected missing denial reason in fixture. After Windows paging exhaustion deferred vision imports to their fixtures and reran serially with one OpenBLAS thread. Wall interval includes the interruption between 19:23 and 19:35. Elapsed through review 19:20:06–19:36:47 local (1001 s). Approved count remains 120/180.
+
+### Step 128 — Statistics dashboard
+
+Added a responsive daily bar chart with explicit date, total, granted and denied labels above the retained table. Uses the existing protected Overview response and a common scale. Final management verification pending. Build and -BrowserStep 128 passed (42.9 s and expanded 64.6 s). Compared each label and table row with 31 daily values, grouped totals and Other when present. Mixed and empty periods, UTC and New York on the March DST date, 390/1440 px, 32-day denial, injected 403/503 clearing and recovery, zero unauthorized automatic requests and direct missing-capability denial. Reuse Step 56 for DST and breakdown edge cases. Elapsed through review 19:36:55–19:40:02 local (187 s). Approved count remains 120/180.

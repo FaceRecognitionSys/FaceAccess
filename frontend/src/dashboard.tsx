@@ -127,6 +127,23 @@ export function DataTable({caption, headers, rows}: {caption:string;headers:stri
 const statisticsFilters = [...dates("date","date"),{name:"time_zone",label:"Reporting time zone",kind:"text"} as Filter,
   point,method,choice("breakdown","Breakdown",["access_point","authentication_method"])];
 
+function DailyChart({stats}:{stats:Statistics}) {
+  const peak=Math.max(1,...stats.daily.map(day=>day.total));
+  return <figure className="panel daily-chart">
+    <figcaption>Daily decisions · {stats.scope.time_zone}</figcaption>
+    <p className="muted">Granted first, then denied. Each bar uses the same scale.</p>
+    <ul>{stats.daily.map(day=><li key={day.date}>
+      <time dateTime={day.date}>{day.date}</time>
+      <svg width="100%" height="14" aria-hidden="true">
+        <rect width="100%" height="14" fill="#e1e9ed"/>
+        <rect width={100*day.granted/peak+"%"} height="14" fill="#00665e"/>
+        <rect x={100*day.granted/peak+"%"} width={100*day.denied/peak+"%"} height="14" fill="#973d16"/>
+      </svg>
+      <span>{day.total} total · {day.granted} granted · {day.denied} denied</span>
+    </li>)}</ul>
+  </figure>;
+}
+
 export function StatisticsView() {
   const report = useReport<Statistics>("access-statistics/summary");
   const stats = report.value;
@@ -139,6 +156,7 @@ export function StatisticsView() {
         {(["total","granted","denied"] as const).map(label => <dl className="panel metric" key={label}><dt>{displayEnum(label)}</dt><dd>{stats.totals[label]}</dd></dl>)}
       </div>
       {stats.totals.total === 0 && <p>No authorization decisions in this range.</p>}
+      <DailyChart stats={stats}/>
       <DataTable caption={`Daily authorization decisions · ${stats.scope.time_zone}`} headers={["Date","Total","Granted","Denied"]}
         rows={stats.daily.map(row => [row.date,row.total,row.granted,row.denied])}/>
       {stats.breakdown && <DataTable caption="Authorization breakdown" headers={["Group","Total","Granted","Denied"]}

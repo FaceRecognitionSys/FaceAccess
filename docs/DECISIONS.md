@@ -1574,3 +1574,7 @@ Gated permission and subscription selectors independently. Without location auth
 ### Step 127 — Access history interface
 
 Bound administrative access cursors to the authenticated tenant, session, actor, normalized filters and position with a per-application HMAC. The existing UI passes the complete cursor back. Restart requires a fresh first page. Operator projection and audit cursor remain separate. Final management verification pending.
+
+### Step 128 — Statistics dashboard
+
+Added a responsive daily bar chart with explicit date, total, granted and denied labels above the retained table. Uses the existing protected Overview response and a common scale. Final management verification pending.

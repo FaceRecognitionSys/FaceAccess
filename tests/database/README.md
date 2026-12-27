@@ -1389,3 +1389,7 @@ Build passed. Initial browser selector fixture timed out because 0010 requires m
 ### Step 127 — Access history interface
 
 -BrowserStep 127 passed in 33.6 s with 51 tied decisions in database order, 50+1 paging, anonymized display, exact half-open window, combined filters, reset, empty result, changed cursor/tenant/filter denial and four receipts. Step 55 -HistoryAcceptance passed in 67.6 s including permissions, rollback and recovery. Reuse Step 120 for the four-field operator projection and 24 h limit. Corrected missing denial reason in fixture. After Windows paging exhaustion deferred vision imports to their fixtures and reran serially with one OpenBLAS thread. Wall interval includes the interruption between 19:23 and 19:35.
+
+### Step 128 — Statistics dashboard
+
+Build and -BrowserStep 128 passed (42.9 s and expanded 64.6 s). Compared each label and table row with 31 daily values, grouped totals and Other when present. Mixed and empty periods, UTC and New York on the March DST date, 390/1440 px, 32-day denial, injected 403/503 clearing and recovery, zero unauthorized automatic requests and direct missing-capability denial. Reuse Step 56 for DST and breakdown edge cases.

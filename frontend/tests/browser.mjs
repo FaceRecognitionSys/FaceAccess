@@ -984,6 +984,49 @@ async function dashboard() {
   await shell(page);
   const auth={...headers,Authorization:"Bearer "+access};
   const scope={organization:config.organization,from_at:new Date(Date.now()-3600000).toISOString(),to_at:new Date().toISOString()};
+  if(config.step===128 && !config.scenario.without_capability) {
+    page.setDefaultTimeout(8000);
+    const chart=page.locator(".daily-chart");
+    const field=name=>page.getByLabel(name,{exact:true});
+    await field("From (inclusive)").fill("2026-03-01");
+    await field("To (exclusive)").fill("2026-04-01");
+    await field("Authentication method").selectOption("PASSWORD");
+    for(const [zone,kind,point] of [["UTC","authentication_method",config.scenario.point],
+      ["America/New_York","access_point",config.scenario.point],["UTC","authentication_method",999998]]) {
+      await field("Reporting time zone").fill(zone);
+      await field("Breakdown").selectOption(kind);
+      await field("Access point ID").fill(String(point));
+      const data=await (await loadReport()).json();
+      await chart.waitFor();
+      assert.equal(data.daily.length,31);
+      const groups=[...data.breakdown.items,...(data.breakdown.other?[data.breakdown.other]:[])];
+      for(const key of ["total","granted","denied"]) {
+        for(const rows of [data.daily,groups]) assert.equal(rows.reduce((sum,r)=>sum+r[key],0),data.totals[key]);
+      }
+      assert.equal(data.daily[zone==="UTC"?7:6].total,point===999998?0:52);
+      const values=await chart.locator("li").evaluateAll(rows=>rows.map(row=>row.textContent));
+      assert.deepEqual(values,data.daily.map(d=>d.date+d.total+" total · "+d.granted+" granted · "+d.denied+" denied"));
+      const table=page.getByRole("table",{name:"Daily authorization decisions · "+zone});
+      assert.deepEqual(await table.locator("tbody tr").evaluateAll(rows=>rows.map(r=>Array.from(r.cells,c=>c.textContent))),
+        data.daily.map(d=>[d.date,String(d.total),String(d.granted),String(d.denied)]));
+      for(const width of [390,1440]){
+        await page.setViewportSize({width,height:860});
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      }
+    }
+    for(const status of [503,403]) {
+      await page.route("**/access-statistics/summary",route=>route.fulfill({status,json:{status:"denied"}}),{times:1});
+      assert.equal((await loadReport()).status(),status);
+      assert.equal(await chart.count(),0);
+      assert.equal((await loadReport()).status(),200);
+      await chart.waitFor();
+    }
+    await field("To (exclusive)").fill("2026-04-02");
+    assert.equal((await loadReport()).status(),422);
+    assert.equal(await chart.count(),0);
+    console.log("128 passed: chart, daily table, breakdowns, 31/32 days, DST date shift, zero days and layouts");
+    return;
+  }
   if(config.step===127) {
     page.setDefaultTimeout(8000);
     await navigateReport("Access decisions");
@@ -1022,6 +1065,8 @@ async function dashboard() {
   }
   if (config.scenario.without_capability) {
     assert.doesNotMatch(await menu.textContent(),/Gate events|Gate commands|Access decisions|Overview/);
+    assert.equal(await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.endsWith("/access-statistics/summary")).length),0);
+    assert.equal(await api(page,"access-statistics/summary",{organization:config.organization,from_date:"2026-03-01",to_date:"2026-03-02"},auth),403);
     for(const path of ["access-history/list","gate-history/events/list"]) assert.equal(await api(page,path,scope,auth),403);
     await navigateReport("Administrative audit");
     assert.equal((await loadReport()).status(),200);
@@ -2159,7 +2204,7 @@ try {
   else if (config.step === 66) {
     await authentication();
     console.log("66 passed: Chrome HTTPS sign-in, MFA, CSRF, isolation, concurrent refresh, logout fencing and browser storage");
-  } else if ([67,127].includes(config.step)) {
+  } else if ([67,127,128].includes(config.step)) {
     await dashboard();
     if (config.scenario.without_capability) console.log("67 passed: browser denies reports without view_access_logs");
   } else if (config.step === 68) await gateConsole();
