@@ -1314,3 +1314,7 @@ TypeScript/Vite and -BrowserStep 69 passed (55.4 s, synthetic Chrome and disposa
 ### Step 117 — Connect frontend to backend
 
 Extended -BrowserStep 115 passed in 81.9 s on disposable 17.12. Valid application headers isolated anonymous, foreign administrator and cross-service denials. Own, exchanged and tenant-injected subject and notification requests returned 200/403/422. Session storage stayed empty on both. Reused Step 116's People run for redaction and single submission after lost reply and prior Steps 74 and 77 for sensitive flows.
+
+### Step 118 — Login interface
+
+TypeScript/Vite and -BrowserStep 66 passed in 44.4 s. Chrome checked keyboard order, accessibility tree, invalid IDs and codes, generic denial, real MFA login, concurrent rotation, logout fencing, revoked access, storage and cookie flags. Missing session and interrupted refresh each ended signed out after one request. Reused Step 44 expiry evidence. No human screen-reader assessment.

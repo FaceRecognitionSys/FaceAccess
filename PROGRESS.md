@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 115 — Initialize React project** (management-approved isolated completion). Steps 81–83 remain open. |
 | Overall progress | **111/180 steps completed (61.67%), 69 remaining** |
-| Next task | Step 118 — Login interface. |
+| Next task | Step 119 — Administrator dashboard. |
 | Steps 106–110 evidence | Isolated completion approved at `cf08ce3`, `80c4153`, `8491517`, `ac3cc66` and `6488075`. Final regression accepted at `4c1724b`. [Acceptance record](tests/database/README.md#steps-106110-notification-lifecycle-and-content-acceptance) |
 | Steps 101–105 evidence | Isolated completion approved at `bc1a192`, `600153c`, `d3f52f7`, `5c5bb3e` and `192b599`. Final regression accepted at `8b0358a`. [Acceptance record](tests/database/README.md#steps-101105-gate-access-control-and-notification-acceptance) |
 | Steps 99–100 evidence | Management approved isolated completion at `e059eda` and `4198fb3`, and accepted the final regression at `b97acef`. [Acceptance record](tests/database/README.md#steps-99100-manual-control-and-access-logging-acceptance) |
@@ -168,7 +168,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 118 — Login interface.
+**Exact next task.** Step 119 — Administrator dashboard.
 
 ## Change log
 
@@ -491,3 +491,5 @@ Measured wall time from the fresh remote comparison at 12:20:21.553 to final com
 Step 116 — Frontend architecture. The shell focuses destination headings. Shared inline confirmations restore the trigger on dismissal. See docs/InterfaceDesign.md for entry ownership. TypeScript/Vite and -BrowserStep 69 passed (55.4 s, synthetic Chrome and disposable PostgreSQL 17.12 through 0032), including Cancel and Escape, People focus and protected mutations. An initial 102.0 s layout attempt timed out locating the demo reviewer. Moved dismissal checks to the editable People fixture. Repeat the affected layout check with Step 119. Elapsed through evidence review 13:51:59–13:56:32 (273 seconds). Approval pending at 111/180.
 
 Step 117 — Connect frontend to backend. Mapped workspace operations and permissions in frontend/README.md. Kept the four HTTPS boundaries and existing mutation guards. Extended -BrowserStep 115 passed in 81.9 s on disposable 17.12. Valid application headers isolated anonymous, foreign administrator and cross-service denials. Own, exchanged and tenant-injected subject and notification requests returned 200/403/422. Session storage stayed empty on both. Reused Step 116's People run for redaction and single submission after lost reply and prior Steps 74 and 77 for sensitive flows. Elapsed through evidence review 13:56:52–13:58:50 (118 seconds). Approval pending at 111/180.
+
+Step 118 — Login interface. Added a named sign-in form, linked TOTP help, accessible status and invalid organization feedback. Refresh now times out after eight seconds with generic feedback. TypeScript/Vite and -BrowserStep 66 passed in 44.4 s. Chrome checked keyboard order, accessibility tree, invalid IDs and codes, generic denial, real MFA login, concurrent rotation, logout fencing, revoked access, storage and cookie flags. Missing session and interrupted refresh each ended signed out after one request. Reused Step 44 expiry evidence. No human screen-reader assessment. Elapsed through evidence review 13:59:11–14:00:38 (87 seconds). Approval pending at 111/180.

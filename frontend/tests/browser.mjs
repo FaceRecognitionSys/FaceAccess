@@ -45,6 +45,15 @@ async function authentication() {
   assert.equal(await page.evaluate(() => document.activeElement.getAttribute("name")),"organization");
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
 
+  const form=page.getByRole("form",{name:"Administrator sign-in"});
+  await form.waitFor();
+  const code=page.getByLabel("Authenticator code");
+  assert.match(await form.ariaSnapshot(),/Authenticator code/);
+  assert.equal(await code.getAttribute("aria-describedby"),"code-help");
+  await code.fill("123");
+  assert.equal(await code.evaluate(field=>field.validity.patternMismatch),true);
+  await signIn(page,"9999999999999999");
+  assert.ok(await page.getByLabel("Organization ID").evaluate(field=>field.validity.customError));
   const loginBody = {organization:config.organization,username:"admin",password:config.password,code:config.code};
   await page.route("**/admin/login",route => route.continue({headers:{...route.request().headers(),origin:"https://invalid.example"}}),{times:1});
   assert.equal(await api(page,"login",loginBody),403);
@@ -98,6 +107,21 @@ async function authentication() {
   assert.equal(await cookie(),undefined);
   const revoked = await api(page,"probe",{organization:config.organization},{...headers,Authorization:`Bearer ${access}`});
   assert.equal(revoked,403);
+  for (const lost of [false,true]) {
+    let attempts=0;
+    await page.route("**/admin/refresh",async route=>{
+      attempts++;
+      if(lost) await route.abort();
+      else await route.continue();
+    });
+    await page.evaluate(([key,id])=>sessionStorage.setItem(key,String(id)),[hint,config.organization]);
+    await page.reload();
+    await page.getByRole("status").filter({hasText:lost?"verification is unavailable":"session ended"}).waitFor();
+    assert.equal(attempts,1);
+    assert.equal(await page.evaluate(()=>sessionStorage.length),0);
+    assert.equal(await page.getByRole("navigation").count(),0);
+    await page.unroute("**/admin/refresh");
+  }
   assert.equal(await page.evaluate(() => performance.getEntriesByType("resource").some(entry => new URL(entry.name).origin !== location.origin)),false);
 }
 

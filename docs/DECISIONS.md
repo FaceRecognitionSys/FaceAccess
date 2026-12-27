@@ -1436,3 +1436,5 @@ Retain separate tested checkpoints and submit together for final verification.
 Step 116 — Frontend architecture The shell focuses destination headings. Shared inline confirmations restore the trigger on dismissal. See docs/InterfaceDesign.md for entry ownership. Final management verification pending.
 
 Step 117 — Connect frontend to backend Mapped workspace operations and permissions in frontend/README.md. Kept the four HTTPS boundaries and existing mutation guards. Final management verification pending.
+
+Step 118 — Login interface Added a named sign-in form, linked TOTP help, accessible status and invalid organization feedback. Refresh now times out after eight seconds with generic feedback. Final management verification pending.

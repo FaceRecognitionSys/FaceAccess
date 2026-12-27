@@ -20,7 +20,13 @@ function SignIn({organization, pending}: {organization: number | null; pending: 
     const form = event.currentTarget;
     const fields = new FormData(form);
     const organization = Number(fields.get("organization"));
-    if (!Number.isSafeInteger(organization) || organization <= 0 || pending) return;
+    if (pending) return;
+    if (!Number.isSafeInteger(organization) || organization <= 0) {
+      const field=form.elements.namedItem("organization") as HTMLInputElement;
+      field.setCustomValidity("Enter a valid organization ID.");
+      field.reportValidity();
+      return;
+    }
     const username = String(fields.get("username"));
     const password = String(fields.get("password"));
     const code = String(fields.get("code"));
@@ -29,14 +35,15 @@ function SignIn({organization, pending}: {organization: number | null; pending: 
     void administrator.login(organization,username,password,code);
   }
 
-  return <form className="panel sign-in" onSubmit={submit}>
-    <h1>Administrator sign-in</h1>
-    <label>Organization ID<input name="organization" inputMode="numeric" pattern="[1-9][0-9]{0,15}"
+  return <form className="panel sign-in" aria-labelledby="sign-in-title" aria-describedby="session-status" aria-busy={pending} onSubmit={submit}>
+    <h1 id="sign-in-title">Administrator sign-in</h1>
+    <label>Organization ID<input name="organization" onInput={event=>event.currentTarget.setCustomValidity("")} inputMode="numeric" pattern="[1-9][0-9]{0,15}"
       defaultValue={organization ?? ""} required /></label>
     <label>Username<input name="username" autoComplete="username" maxLength={100} required /></label>
     <label>Password<input name="password" type="password" autoComplete="current-password" maxLength={128} required /></label>
     <label>Authenticator code<input name="code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6}
-      autoComplete="one-time-code" required /></label>
+      autoComplete="one-time-code" aria-describedby="code-help" required /></label>
+    <small className="muted" id="code-help">Enter the six-digit code from your authenticator app.</small>
     <button className="primary" disabled={pending}>{pending ? "Please wait…" : "Sign in"}</button>
   </form>;
 }
@@ -93,7 +100,7 @@ function App() {
       {session.signedIn && <button type="button" onClick={() => void administrator.logout()}>Sign out</button>}
     </header>
     <main id="content" tabIndex={-1} className="layout">
-      <p role="status" className={session.notice ? "notice" : "sr-only"}>{session.notice}</p>
+      <p role="status" id="session-status" aria-atomic="true" className={session.notice ? "notice" : "sr-only"}>{session.notice}</p>
       {session.signedIn ? <Workspace key={session.organization} organization={session.organization}/>
         : <SignIn key={session.organization} organization={session.organization} pending={session.pending} />}
     </main>

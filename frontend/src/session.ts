@@ -110,7 +110,7 @@ class AdministratorSession {
     const pending = sessionLock(async () => {
       if (generation !== this.generation) return null;
       try {
-        const session = claims(organization, await post("refresh", {organization}));
+        const session = claims(organization, await post("refresh", {organization}, undefined, AbortSignal.timeout(8000)));
         if (generation !== this.generation) return null;
         this.install(session);
         return session;
