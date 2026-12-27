@@ -1006,10 +1006,10 @@ if __name__ == "__main__":
 
             verify_reminders(port, admin)
             continue
-        if step in {"106", "107"}:
-            from notification_lifecycle_acceptance import verify_channel_routing, verify_consent
+        if step in {"106", "107", "109"}:
+            from notification_lifecycle_acceptance import verify_channel_routing, verify_consent, verify_security_alerts
 
-            {"106": verify_consent, "107": verify_channel_routing}[step](port, admin)
+            {"106": verify_consent, "107": verify_channel_routing, "109": verify_security_alerts}[step](port, admin)
             continue
         if step in {"103", "104", "105"}:
             from notification_provider_workflow_acceptance import verify_service, verify_smtp, verify_whatsapp

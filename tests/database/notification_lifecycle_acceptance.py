@@ -2,16 +2,23 @@
 
 import time
 from dataclasses import replace
+from email import policy
+from email.parser import BytesParser
 from functools import partial
+from secrets import token_bytes
+from uuid import uuid4
 
-from activation_concurrency import require
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+from activation_concurrency import SERVICE_LOGINS, require
+from activation_runtime_integration import worker_options
 from administrator_login_smoke import post
 from administrator_web_acceptance import FRONTEND, browser, certificate_pin, provide_test_operator
 from backend.administrator_auth import AdminTokens, create_administrator_app
 from backend.notification_preferences import HistoryRow
 from biometric_management_smoke import change, rows
 from manual_gate_acceptance import ManualFixture
-from notification_preferences_acceptance import run
+from notification_preferences_acceptance import observed_service, run, start
 from notification_provider_workflow_acceptance import NotificationFixture, SMTPSink, provider_fixture
 from user_management_api_smoke import api_fixture, tls_server
 
@@ -110,3 +117,86 @@ def verify_channel_routing(port, admin):
                 and tuple((len(n.smtp.received), len(n.wa.calls)) for n in tenants)
                 == ((counts[0][0]+1, counts[0][1]), counts[1]), "Disabled channel used a fallback route")
     print("107 passed: both independent failure orderings, same-occurrence retries and two isolated route sets", flush=True)
+
+
+def alert_recipient(n, uid):
+    # The protected administrator profile is immutable in People. Seed a disposable verified envelope.
+    f = n.f
+    reference = f.key_ref.encode("ascii")
+    nonce = token_bytes(12)
+    aad = f"FA_CONTACT_V1|{f.org}|{uid}|EMAIL|".encode("ascii") + reference
+    envelope = bytes((1, len(reference))) + reference + nonce + AESGCM(f.key).encrypt(
+        nonce, b"security@example.invalid", aad)
+    f.observer.execute("""UPDATE faceaccess.app_user SET email_encrypted=%s,email_verified_at=clock_timestamp()
+        WHERE organization_id=%s AND user_id=%s""", (envelope, f.org, uid))
+    for event in ("SUSPICIOUS_ACCESS", "SPOOFING_DETECTED", "GATE_FAULT"):
+        for channel in ("EMAIL", "WHATSAPP"):
+            f.observer.execute("""INSERT INTO faceaccess.notification_preference(organization_id,user_id,channel,event_type,
+                is_enabled,opt_in_at,consent_revision,policy_version,updated_at)
+                VALUES(%s,%s,%s,%s,%s,clock_timestamp()-interval '1 minute',1,'notifications-isolated-v1',
+                    clock_timestamp())""", (f.org, uid, channel, event, channel == "EMAIL"))
+
+
+def verify_security_alerts(port, admin):
+    SERVICE_LOGINS["notify_history"] = "fa_step43_notify_history"
+    with provider_fixture(port, admin, smtp_fixture=SMTPSink) as n:
+        f = n.f
+        n.smtp.envelopes, n.smtp.status = [], 250
+        admin_uid = f.subject.user_id
+        unprivileged = n.configure(0, ())
+        for recipient in (admin_uid, unprivileged):
+            alert_recipient(n, recipient)
+
+        def denial(reason, liveness="NOT_APPLICABLE"):
+            result, = rows(f, """INSERT INTO faceaccess.access_log(organization_id,user_id,access_point_id,
+                request_id,occurred_at,location_time_zone,result,reason_code,authentication_method,liveness_result)
+                VALUES(%s,%s,%s,gen_random_uuid(),clock_timestamp(),'UTC','DENIED',%s,%s,%s) RETURNING access_log_id""",
+                f.org, unprivileged, n.point, reason, "FACE" if liveness == "FAILED" else "PASSWORD", liveness)
+            return result["access_log_id"]
+
+        def fault():
+            result, = rows(f, """INSERT INTO faceaccess.gate_event(organization_id,access_point_id,event_id,event_type,
+                severity,occurred_at) VALUES(%s,%s,gen_random_uuid(),'GATE_FAULT','WARNING',clock_timestamp())
+                RETURNING gate_event_id""", f.org, n.point)
+            return result["gate_event_id"]
+
+        ordinary = denial("NO_EFFECTIVE_PERMISSION")
+        with f.observer.transaction(force_rollback=True):
+            rolled_back = denial("SUSPICIOUS_ACCESS")
+            require(n.generate() == {"inserted": 0}, "Uncommitted security event reached the queue")
+        suspicious, spoofing, gate = denial("SUSPICIOUS_ACCESS"), denial("PRESENTATION_ATTACK", "FAILED"), fault()
+        require(n.generate() == {"inserted": 3} and n.generate() == {"inserted": 0}
+                and not n.jobs(ordinary) and not n.jobs(rolled_back), "Security source mapping or deduplication differed")
+        require(n.db.call("generate_notifications", f.foreign.organization_id, "fixture-email", None)
+                == {"inserted": 0}, "Foreign tenant was routed an alert")
+        expected = {
+            "SUSPICIOUS_ACCESS": (suspicious, None, "A suspicious access event was recorded."),
+            "SPOOFING_DETECTED": (spoofing, None, "A presentation-attack alert was recorded."),
+            "GATE_FAULT": (None, gate, "A gate fault was recorded."),
+        }
+        require(n.tick() == 3 and n.tick() == 0 and not n.wa.calls, "Alert consent or delivery count differed")
+        persisted = rows(f, """SELECT user_id,channel,event_type,access_log_id,gate_event_id,status
+            FROM faceaccess.notification WHERE organization_id=%s ORDER BY notification_id""", f.org)
+        require(len(persisted) == 3 and all(item["user_id"] == admin_uid and item["channel"] == "EMAIL"
+                and item["status"] == "SENT" and (item["access_log_id"], item["gate_event_id"])
+                == expected[item["event_type"]][:2] for item in persisted), "Unauthorized recipient or wrong event binding")
+        bodies = {BytesParser(policy=policy.default).parsebytes(value).get_content().strip() for value in n.smtp.received}
+        require(bodies == {data[2] for data in expected.values()} and len(n.smtp.received) == 3
+                and all(recipient == b"<security@example.invalid>" for _, recipient in n.smtp.envelopes),
+                "Alert content exposed data or changed from the fixed copy")
+        history, _ = start(f, observed_service, (worker_options(port, "notify_history", "109"), "notify_history"))
+        projection = read_history(f, history)["items"]
+        require(len(projection) == 3 and all(set(item) == set(HistoryRow.model_fields) for item in projection)
+                and {item["event_type"] for item in projection} == set(expected), "Alert history leaked private fields")
+
+        event = fault()
+        require(n.generate() == {"inserted": 1}, "Capability fencing fixture did not queue")
+        claim = uuid4()
+        job = n.call("claim_notification", claim)["notification_id"]
+        f.observer.execute("""DELETE FROM faceaccess.role_capability WHERE organization_id=%s AND role_id=%s
+            AND capability_code='receive_security_alerts'""", (f.org, f.roles["Administrator"]))
+        require(n.call("prepare_notification", job, claim, "fixture-email", "fixture-wa") is None
+                and rows(f, """SELECT status FROM faceaccess.notification WHERE organization_id=%s
+                    AND notification_id=%s AND gate_event_id=%s""", f.org, job, event) == [{"status": "CANCELLED"}]
+                and n.tick() == 0 and len(n.smtp.received) == 3, "A stale capability reached the provider")
+    print("109 passed: three classified sources, scoped recipient and consent, redacted history and capability fencing", flush=True)

@@ -1358,3 +1358,5 @@ Step 106 passed focused isolated acceptance. Passed protected consent-to-handoff
 Step 107 passed focused isolated acceptance. Passed complementary channel failure and two-tenant routing acceptance. Final verification awaits management approval. [Acceptance](../tests/database/README.md#steps-106110-notification-lifecycle-and-content-acceptance)
 
 Step 108 passed focused isolated acceptance. Implemented and passed the configurable reminder lifecycle on migration 0032. Final verification awaits management approval. [Acceptance](../tests/database/README.md#steps-106110-notification-lifecycle-and-content-acceptance)
+
+Step 109 passed focused isolated acceptance. Passed classified alert mapping, privacy and pre-handoff authority checks. Final verification awaits management approval. [Acceptance](../tests/database/README.md#steps-106110-notification-lifecycle-and-content-acceptance)
