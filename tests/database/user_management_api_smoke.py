@@ -55,7 +55,7 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissio
         operators = []
         if operator:
             from operator_acceptance import provision_operator
-            for i in range(7):
+            for i in range(9):
                 operators.append(provision_operator(observer, org, roles["Receptionist/Operator"],
                                                    RemoteCustody(PrivateClient(mfa_keys)), i))
 

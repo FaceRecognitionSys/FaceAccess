@@ -40,9 +40,10 @@ async function shell(page) {
 async function operatorHistory() {
   let adminCalls=0;
   page.on("request",request=>{if(request.url().startsWith(endpoint(""))) adminCalls++;});
+  if(config.scenario.expiry) await page.clock.install();
   await page.goto(config.origin+"/operator");
   await page.getByLabel("Organization ID").fill(String(config.organization));
-  await page.getByLabel("Username").fill("desk0");
+  await page.getByLabel("Username").fill(config.username);
   await page.getByLabel("Password").fill(config.password);
   await page.getByLabel("Authenticator code").fill(config.code);
   await page.getByRole("button",{name:"Sign in",exact:true}).click();
@@ -70,6 +71,14 @@ async function operatorHistory() {
     await page.setViewportSize({width,height:820});
     await page.getByRole("table",{name:"Recent decisions"}).waitFor();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+  if(config.scenario.expiry) {
+    await page.clock.fastForward(300_000);
+    await page.getByText("Session expired. Sign in again.",{exact:true}).waitFor();
+    assert.equal(await page.getByRole("table").count(),0);
+    assert.equal(await cookie(),undefined);
+    assert.equal(adminCalls,0);
+    return;
   }
   assert.equal(await load("Next page"),1);
   await page.getByLabel("Decision",{exact:true}).selectOption("DENIED");

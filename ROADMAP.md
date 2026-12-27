@@ -489,13 +489,13 @@ Step 118 — Login interface. Added a named sign-in form, linked TOTP help, acce
 
 Step 119 — Administrator dashboard. Grouped the administration navigation, added a collapsible mobile menu and independently gated Administrative audit through the existing history API. Kept server checks authoritative.
 
-Step 120 — Receptionist dashboard. Verified the Receptionist/Operator boundary. Only view_access_logs is seeded, while migrations 0011–0012 and 0021 require live Administrator identity for reports. No operations are reachable under this role. Dashboard implementation and positive flows remain pending a management decision on operator authentication and read scope. No privilege changes.
+Step 120 — Receptionist dashboard. Initial finding at `f0ff47f`, superseded for isolated testing by the separate correction below. Verified the Receptionist/Operator boundary. Only view_access_logs is seeded, while migrations 0011–0012 and 0021 require live Administrator identity for reports. No operations are reachable under this role. Dashboard implementation and positive flows remain pending a management decision on operator authentication and read scope. No privilege changes.
 
 Management approved isolated completion of Steps 116 `dbd7490`, 117 `8e2df90`, 118 `8f39c49` and 119 `f5495b1` and regression `6934d96`. Step 120 `f0ff47f` has boundary acceptance only and remains uncounted.
 
 ## Step 120 correction — Receptionist dashboard
 
-Management approved the isolated [contract](docs/DECISIONS.md#step-120-correction--receptionist-dashboard). The [verified matrix](frontend/README.md#step-120-receptionist-boundary) supports proposing a dedicated MFA session and a restricted tenant decision list under the existing grant. Keep all administrator operations inaccessible. Verify valid read, expiry, revocation, cross-purpose denial and privacy before requesting completion.
+Management approved the isolated [contract](docs/DECISIONS.md#step-120-correction--receptionist-dashboard). The [verified matrix](frontend/README.md#step-120-receptionist-boundary) limits this separate MFA session to a restricted tenant decision list under the existing grant. The isolated checks at `3e0b6cd` cover valid reads, expiry, revocation, cross-purpose denial and privacy. Real operator onboarding and recovery require separate approval.
 
 ## Steps 121–125 — Approved isolated interface verification package
 
@@ -509,7 +509,7 @@ Original titles preserved. [Designs and acceptance criteria](docs/DECISIONS.md#s
 | 124 | Zone and access point management | Parent selection, inherited inactivity, devices, scoped cancellation and preserved safety history (48, 70, 73). |
 | 125 | Subscription management | Plan dependencies, assignment, renewal, stored and derived status, suspension and revocation (49, 71, 92). |
 
-Retain separate checkpoints, focused test evidence, corrections, documentation, commits and pushes. Review shared regressions once and submit the package for final verification. Count only after final management approval.
+The five isolated checkpoints are `9ee73e7` (121), `2058d39` (122), `9d8a552` (123), `f7757c5` (124) and `b199847` (125). See the [focused evidence and shared regression](tests/database/README.md#steps-120125--combined-browser-regression). Final approval remains separate from design approval.
 
 Step 120 — Receptionist dashboard. Implemented the separate isolated /operator flow with password and TOTP workers, distinct five-minute session and JWT, no refresh, live revalidation and four-field decision history. Only the disposable synthetic composition enables it. All six designs received management authorization at 8be0749. Production provisioning and recovery remain open. Final verification pending.
 

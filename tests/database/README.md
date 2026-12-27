@@ -1356,3 +1356,24 @@ Build and -BrowserStep 124 passed (37.1 s). Extended Step 70 with similar siblin
 ### Step 125 — Subscription management isolated verification
 
 -BrowserStep 125 passed in 53.3 s, then build and corrected run passed in 60.4 s on disposable 17.12. Verified zero unauthorized selector requests, direct 403s without plan or term authority, 390/1440 px, prices, overlap denial, exact adjacent renewal and explicit indefinite closure, suspension, revocation, stale revision and retirement. One lost renewal produced one successor and one reconciliation read path. Four retained terms and exact receipts. Verified database projection at start/end and one microsecond before each with unchanged stored status and revision. Reused Step 92 for decision races.
+
+### Steps 120–125 — Combined browser regression
+
+Use the disposable Windows setup with the pinned synthetic vision environment and local Chrome. From the repository root run the following in PowerShell.
+
+```powershell
+$visionPython = Join-Path $env:LOCALAPPDATA 'FaceAccess/vision/cpython311-win64/Scripts/python.exe'
+$env:FACEACCESS_VISION_MODELS = Join-Path $env:LOCALAPPDATA 'FaceAccess/vision/models/48b10fa505aeb51fbd127fc60a5c660040e823b7'
+npm.cmd --prefix frontend run build
+if ($LASTEXITCODE) { throw 'Frontend build failed.' }
+pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 `
+    -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ThroughMigration 33 `
+    -AdministratorLoginOnly -RoleAdministrationOnly -BiometricAuthorizationOnly `
+    -GateHistoryOnly -BrowserStep 125 -BrowserRegressions -ActivationPython $visionPython
+```
+
+The eight serial profiles cover shared browser authentication (66), reports and audit navigation (67 including 119), the separately enabled operator correction (120) and the five workspaces (121–125). Each focused profile can also run alone by omitting `-BrowserRegressions` and choosing its `-BrowserStep`. Use migration 0033 for the current 120–125 profiles. Earlier Step 120 evidence through 0032 covered denial only. A failed fixture or interrupted run needs a fresh disposable cluster. Do not reuse an expired session, extend timeouts to defeat expiry checks or publish raw logs.
+
+**2026-12-27** — The first combined run reached Step 122 fixture creation and failed on an HTTPS read timeout across a roughly four-hour wall-clock gap (14,510.0 s reported). Cleanup succeeded. A fresh build and all eight profiles passed on disposable PostgreSQL 17.12 in 227.1 s with the original timeouts. This run includes the earlier operator checks. The supplemental operator tests are recorded separately below. No physical hardware or existing database was used.
+
+Supplemental `-BrowserStep 120` passed in 43.6 s with the same build. Advanced Chrome's clock by five minutes on a second operator to verify visible history is cleared with no admin call or cookie. The database expiry check uses a separate observed tenant-lock wait. A password proof consumed in the wrong MFA flow failed again on replay in the correct flow. Replacing the enrolled credential with a new ID for the same password denied both a pending attempt and fresh sign-in. The expanded fixture reconciled seven session issuances and nine successful read receipts. Both negative checks added zero issuances.

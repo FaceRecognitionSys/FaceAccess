@@ -66,8 +66,8 @@ def browser(f, step, *, clients=None, scenario=None, enable_console=False):
         if step == 121:
             data.update(second_code=f.second_otp.generate_otp(counter))
         if step == 120 and scenario:
-            op = f.operators[0]
-            data.update(password=op.password, code=op.otp.generate_otp(counter))
+            op = f.operators[7 if scenario.get('expiry') else 0]
+            data.update(username=op.username, password=op.password, code=op.otp.generate_otp(counter))
         env = {key:value for key,value in os.environ.items() if key not in {"PGPASSFILE","PGPASSWORD"}}
         result = subprocess.run(["node","tests/browser.mjs"],input=json.dumps(data),text=True,env=env,
                                 cwd=FRONTEND,timeout=125 if step in (74,77,123) else 90)

@@ -180,4 +180,32 @@ def verify_operator(f, fixture, port, admin, browser):
     require(count("op120_read")==8 and count("op120_issued")==6,"Unexpected operator read or login")
     require(not rows(f,"""SELECT 1 FROM faceaccess.auth_session JOIN faceaccess.auth_refresh_token USING(organization_id,session_id)
         WHERE organization_id=%s AND authentication_method='OPERATOR_PASSWORD_TOTP'""",org),"Operator refresh issued")
+    f.now[0]+=300
+    browser(f,120,scenario={"operator":True,"point":fixture.point,"expiry":True})
+    require(count("op120_read")==9 and count("op120_issued")==7,"Browser expiry receipt mismatch")
+
+    # A valid proof consumed by the wrong purpose cannot subsequently mint an operator session.
+    fresh = f.operators[8]
+    def proof():
+        f.now[0] += 300
+        handle = f.clients["password"].call("operator_password", org=org, username=fresh.username, password=fresh.password)
+        require(bool(handle), "Missing proof")
+        return handle
+
+    def reject(method, handle):
+        result = f.clients["mfa"].call(method, org=org, attempt=handle, code=fresh.otp.now())
+        require(result is None, "Unexpected MFA success")
+
+    consumed = proof()
+    reject("totp", consumed)
+    reject("operator_totp", consumed)
+    pending = proof()
+    with f.observer.transaction():
+        f.observer.execute("""UPDATE faceaccess.user_credential SET revoked_at=clock_timestamp()
+            WHERE organization_id=%s AND user_id=%s AND credential_type='PASSWORD'""", (org,fresh.user))
+        f.observer.execute("""INSERT INTO faceaccess.user_credential(organization_id,user_id,credential_type,secret_hash)
+            VALUES(%s,%s,'PASSWORD',%s)""", (org,fresh.user,create_password_hash(fresh.password)))
+    reject("operator_totp", pending)
+    login(8,403)
+    require(count("op120_issued")==7,"Credential substitution or proof replay")
     print("120 passed: operators, single-use MFA, limited history, revocations, lock waits and audit rollback",flush=True)
