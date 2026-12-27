@@ -54,3 +54,7 @@ Provision `bootstrap/26_notification_preferences_roles.sql` before applying 0030
 ## 0031 isolated notification delivery
 
 Run `bootstrap/27_notification_delivery_roles.sql` before 0031. The migration preserves the 23 entities. It adds source indexes and separate queue and receipt routines. Provider transport is an isolated background process. Access and gate writers retain their existing APIs.
+
+## 0032 configurable isolated reminders
+
+Apply after 0031 with the existing notification delivery owner. The additive migration keeps the 23 tables and prior checksums. The existing routine signatures select a 24-hour lead. Their overloads accept whole-hour leads from 1 through 168 and share the same tenant-scoped generation and handoff rules. There are no new service roles or table grants.

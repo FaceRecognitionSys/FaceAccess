@@ -323,3 +323,7 @@ The Step 85 disposable integration uses one short-lived adapter login with inher
 ## 0031 isolated notification delivery
 
 `faceaccess_notify_delivery` executes source polling, claiming, eligibility revalidation and provider outcome recording. Its owner has forced RLS, scoped source projections and a single encrypted-destination handoff. `faceaccess_notify_receipts` executes the exact route and occurrence reconciliation routine, with no destination grant. Only the separate isolated transport worker has decrypt-only custody. Authenticated callbacks bind signatures and configured routes before worker dispatch.
+
+## 0032 reminder routine overloads
+
+Only faceaccess_notify_delivery can execute the configurable generation and preparation routines. Their dedicated non-login owner uses the existing forced-RLS read and queue privileges. Receipt, history, subject, device and administrator roles receive no new access. The private clock predicate is restricted to its delivery owner.

@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 105 — WhatsApp Business API integration** (isolated approval). Steps 81–83 remain open. |
 | Overall completion | **101 of 180 steps (56.11%), 79 remaining** |
-| Next task | Step 108 — Subscription expiration reminders. |
+| Next task | Step 109 — Security alerts. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -457,7 +457,7 @@ Management approved isolated completion of Steps 101–105 at `bc1a192`, `600153
 |---|---|---|
 | 106 | **Notification consent and preferences** | Passed protected consent-to-handoff acceptance. |
 | 107 | **Email only, WhatsApp only or both** | Passed complementary channel failure and two-tenant routing acceptance. |
-| 108 | **Subscription expiration reminders** | Configure the advance reminder, preserve occurrence deduplication and verify renewal and expiry boundaries. |
+| 108 | **Subscription expiration reminders** | Implemented and passed the configurable reminder lifecycle on migration 0032. |
 | 109 | **Security alerts** | Verify source qualification, current recipient authority, redaction and bounded delivery. |
 | 110 | **Notification templates** | Verify a versioned localized catalog, safe typed variables and both local provider contracts. |
 

@@ -306,3 +306,7 @@ Apply bootstrap `25_gate_history_roles.sql` before migration 0029. Compose the i
 ## Isolated notification preferences and delivery (0030–0031)
 
 Apply bootstrap 26 before 0030 and bootstrap 27 before 0031 on a disposable target. The browser subject preference composition, scoped notification workers, loopback SMTP sink and WhatsApp API fixture are exercised by the documented harness. Tenant-enabled channels and local route configuration are explicit inputs. External transport remains disabled. [Test commands and evidence](../tests/database/README.md#step-76-notification-delivery-acceptance)
+
+## Isolated subscription reminders (0032)
+
+The trusted delivery composition may supply reminder_leads as a tenant-to-whole-hours mapping when starting the existing worker. Each configured tenant must have its own route entry. Missing entries use 24 hours. Changing the mapping requires a coordinated worker restart so concurrent workers on a tenant use identical settings. The poller and 24-hour catch-up remain in place. Test with the disposable migration 0032 profile.

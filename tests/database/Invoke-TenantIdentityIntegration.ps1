@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$PostgresBin,
-    [ValidateSet(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31)][int]$ThroughMigration = 2,
+    [ValidateSet(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32)][int]$ThroughMigration = 2,
     [string]$ActivationPython,
     [switch]$CredentialConstraintsOnly,
     [switch]$FlowConstraintsOnly,
@@ -56,7 +56,7 @@ param(
     [switch]$ManualGateOnly,
     [switch]$GateOutcomeOnly,
     [switch]$GateHistoryOnly,
-    [ValidateSet('90','91','92','93','94','95','96','97','98','99','100','101','102','103','104','105','106','107','combined','combined-93-95','combined-96-98','combined-99-100','combined-101-105')][string]$AccessControlAcceptance,
+    [ValidateSet('90','91','92','93','94','95','96','97','98','99','100','101','102','103','104','105','106','107','108','combined','combined-93-95','combined-96-98','combined-99-100','combined-101-105')][string]$AccessControlAcceptance,
     [ValidateSet(66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78)][int]$BrowserStep,
     [switch]$BrowserRegressions,
     [switch]$LocalDemo,
@@ -68,8 +68,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if ($AccessControlAcceptance -and (-not $GateHistoryOnly -or $ThroughMigration -ne 31 -or $BrowserStep -or $LocalDemo)) {
-    throw 'Access control acceptance requires the disposable migration 0031 gate history profile.'
+if ($AccessControlAcceptance -and (-not $GateHistoryOnly -or $ThroughMigration -lt 31 -or ($AccessControlAcceptance -eq '108' -and $ThroughMigration -lt 32) -or $BrowserStep -or $LocalDemo)) {
+    throw 'Access control acceptance requires the disposable gate history profile through at least migration 0031.'
 }
 if ($SoftwareControllerExecutable -and (-not $GateOutcomeOnly -or $ThroughMigration -ne 28)) {
     throw 'Software controller acceptance requires the disposable gate outcome profile.'
@@ -582,7 +582,7 @@ try {
         '0019_terminal_password_authentication.sql', '0020_terminal_access_decisions.sql', '0021_administrator_history.sql',
         '0022_access_statistics.sql', '0023_facial_enrollment.sql', '0024_facial_recognition_reads.sql',
         '0025_isolated_biometric_access.sql', '0026_isolated_gate_commands.sql', '0027_isolated_manual_gate_commands.sql',
-        '0028_isolated_gate_outcomes.sql', '0029_isolated_gate_history.sql', '0030_notification_preferences.sql', '0031_notification_delivery.sql')
+        '0028_isolated_gate_outcomes.sql', '0029_isolated_gate_history.sql', '0030_notification_preferences.sql', '0031_notification_delivery.sql', '0032_notification_reminders.sql')
     $lastIndex = $ThroughMigration - 1
     if ($manifest.Count -lt $ThroughMigration -or
         ($manifest[0..$lastIndex] -join '|') -cne ($expectedNames[0..$lastIndex] -join '|')) {
@@ -790,7 +790,7 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                             New-ActivationTestLogins @{ manual_gate = 'faceaccess_manual_gate'; manual_gate_simulator = 'faceaccess_manual_gate_simulator';
                                 gate_outcome = 'faceaccess_gate_outcome'; gate_history = 'faceaccess_gate_history'; history_reader = 'faceaccess_history_reader' }
                             if ($AccessControlAcceptance) {
-                                if ($AccessControlAcceptance -in '103','104','105','106','107','combined-101-105') {
+                                if ($AccessControlAcceptance -in '103','104','105','106','107','108','combined-101-105') {
                                     New-ActivationTestLogins @{ notify_preferences = 'faceaccess_notify_preferences';
                                         notify_verify = 'faceaccess_notify_verify'; notify_history = 'faceaccess_notify_history';
                                         notify_delivery = 'faceaccess_notify_delivery'; notify_receipts = 'faceaccess_notify_receipts' }

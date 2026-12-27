@@ -1001,6 +1001,11 @@ if __name__ == "__main__":
               "combined-96-98": ("96", "97", "98"), "combined-99-100": ("99", "100"),
               "combined-101-105": ("101", "102", "103", "104", "105")}
     for step in groups.get(selection, (selection,)):
+        if step == "108":
+            from notification_reminder_acceptance import verify_reminders
+
+            verify_reminders(port, admin)
+            continue
         if step in {"106", "107"}:
             from notification_lifecycle_acceptance import verify_channel_routing, verify_consent
 

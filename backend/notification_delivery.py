@@ -132,14 +132,21 @@ class LocalWhatsApp:
 
 
 class NotificationDelivery:
-    def __init__(self, db, routes, custody, receipts):
+    def __init__(self, db, routes, custody, receipts, *, reminder_leads=None):
         self.db, self.routes, self.custody, self.receipts = db, routes, custody, receipts
+        self.reminder_leads = dict(reminder_leads or {})
+        if any(type(org) is not int or org not in routes or type(lead) is not int or not 1 <= lead <= 168
+               for org, lead in self.reminder_leads.items()):
+            raise ValueError("Invalid notification reminder settings")
 
     def tick(self, org, *, limit=20):
         if type(limit) is not int or not 1 <= limit <= 20:
             raise ValueError("Invalid delivery batch limit")
         adapters = self.routes.get(org, {})
         configured = tuple(adapters[channel].route if channel in adapters else None for channel in ("EMAIL", "WHATSAPP"))
+        lead = self.reminder_leads.get(org, 24)
+        if lead != 24:
+            configured += (lead,)
         self.db.call("generate_notifications", org, *configured)
         processed = 0
         for _ in range(limit):
@@ -175,14 +182,15 @@ class NotificationDelivery:
         return processed
 
 
-def run_notification_delivery(db_options, routes, custody, receipt_channel, stop, *, interval=1.0):
+def run_notification_delivery(db_options, routes, custody, receipt_channel, stop, *, interval=1.0, reminder_leads=None):
     """Run in a background process with scoped roles and inherited custody/receipt channels."""
     if not .25 <= interval <= 60:
         raise ValueError("Invalid notification polling interval")
     with custody, receipt_channel, ConnectionPool(kwargs=db_options, min_size=0, max_size=1, timeout=2, num_workers=1,
                                                    open=True, check=ConnectionPool.check_connection) as pool:
         delivery = NotificationDelivery(ActivationDatabase(pool.connection, "notify_delivery", scalar=True),
-                                        routes, PrivateClient(custody), PrivateClient(receipt_channel))
+                                        routes, PrivateClient(custody), PrivateClient(receipt_channel),
+                                        reminder_leads=reminder_leads)
         while not stop.is_set():
             for tenant in routes:
                 if stop.is_set():

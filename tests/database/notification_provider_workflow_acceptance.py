@@ -101,8 +101,8 @@ class NotificationFixture:
 
 
 @contextmanager
-def provider_fixture(port, admin, **options):
-    with api_fixture(port, admin, facilities=True) as f:
+def provider_fixture(port, admin, *, subscriptions=False, **options):
+    with api_fixture(port, admin, facilities=True, subscriptions=subscriptions) as f:
         location = change(f, "facilities/locations/create", 201, name="Provider site", address="Synthetic", time_zone="UTC")
         zone = change(f, "facilities/zones/create", 201, location_id=location["location_id"], name="Provider zone",
                       description=None)
