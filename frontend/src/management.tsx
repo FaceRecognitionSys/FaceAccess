@@ -118,12 +118,22 @@ export function SelectField({name,label,value,children,required=true,onChange,co
 export function ConfirmAction({label,description,disabled,run}: {label:string;description:string;disabled:boolean;run:()=>unknown}) {
   const [open,setOpen] = useState(false);
   const confirm = useRef<HTMLButtonElement|null>(null);
-  useEffect(() => { if(open) confirm.current?.focus(); },[open]);
-  return open ? <div className="confirm-action" role="group" aria-label={`Confirm ${label.toLowerCase()}`}>
+  const trigger = useRef<HTMLButtonElement>(null);
+  const restore = useRef(false);
+  function cancel() {
+    restore.current=true;
+    setOpen(false);
+  }
+  useEffect(() => {
+    if(open) confirm.current?.focus();
+    else if(restore.current) trigger.current?.focus();
+    restore.current=false;
+  },[open]);
+  return open ? <div className="confirm-action" role="group" onKeyDown={event=>{if(event.key==="Escape") cancel();}} aria-label={`Confirm ${label.toLowerCase()}`}>
     <p>{description}</p><div className="button-row"><button type="button" ref={confirm} disabled={disabled}
       onClick={()=>{setOpen(false);void run();}}>Confirm {label.toLowerCase()}</button>
-    <button type="button" onClick={()=>setOpen(false)}>Cancel</button></div>
-  </div> : <button type="button" disabled={disabled} onClick={()=>setOpen(true)}>{label}</button>;
+    <button type="button" onClick={cancel}>Cancel</button></div>
+  </div> : <button ref={trigger} type="button" disabled={disabled} onClick={()=>setOpen(true)}>{label}</button>;
 }
 
 export const stringField = (values:FormData,name:string) => String(values.get(name) ?? "").trim();

@@ -190,6 +190,7 @@ async function people() {
   const access = (await (await login).json()).access_token;
   await shell(page);
   await navigateReport("People");
+  await page.waitForFunction(()=>document.activeElement.id==="people-title");
   await query("browser-list-");
   await button("Next users page").click();
   await visible("browser-list-51");
@@ -267,8 +268,13 @@ async function people() {
   await button("Reactivate user").click();
   await button("Confirm reactivate user").click();
   await visible(`Active · Role #${config.scenario.roles["Receptionist/Operator"]}`);
-  await button("Delete user").click();
-  await button("Cancel").click();
+  for(const escape of [false,true]) {
+    await button("Delete user").click();
+    assert.ok(await button("Confirm delete user").evaluate(el=>el===document.activeElement));
+    if(escape) await page.keyboard.press("Escape");
+    else await button("Cancel").click();
+    await page.waitForFunction(()=>document.activeElement.textContent==="Delete user");
+  }
   await button("Delete user").click();
   await button("Confirm delete user").click();
   await page.getByRole("heading",{name:"Profile · browser-person"}).waitFor({state:"detached"});
@@ -1296,6 +1302,8 @@ async function frontendLayout() {
     const people=page.getByRole("heading",{name:"People",exact:true});
     await people.waitFor();
     evidence.viewHeadingFocus=await people.evaluate(item=>item===document.activeElement);
+    assert.ok(evidence.viewHeadingFocus);
+    assert.deepEqual(record.overflow,[]);
     for (const [origin,heading,controls] of other) {
       const view=await context.newPage();
       await view.setViewportSize(size);
@@ -1305,6 +1313,7 @@ async function frontendLayout() {
       await measure(view,heading,record);
       await view.close();
     }
+    assert.deepEqual(record.overflow,[]);
     evidence.viewports.push(record);
   }
   console.log("114 history "+JSON.stringify(evidence));

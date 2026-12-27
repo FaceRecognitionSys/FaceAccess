@@ -30,7 +30,7 @@ button { border: 1px solid #829aa9; color: var(--ink); background: #fff; cursor:
 button:hover:not(:disabled) { filter: brightness(.94); }
 button:disabled { opacity: .65; cursor: default; }
 .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #007aaf; outline-offset: 3px; }
+h2:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #007aaf; outline-offset: 3px; }
 .topbar button:focus-visible { outline-color: #a1efe0; }
 .muted { color: var(--muted); }
 .notice { max-width: 44rem; margin: 0 auto 1rem; background: #fff; border-left: 4px solid var(--accent); padding: .65rem .85rem; }

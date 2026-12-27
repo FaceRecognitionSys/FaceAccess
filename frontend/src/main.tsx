@@ -1,4 +1,4 @@
-import {useEffect, useState, useSyncExternalStore} from "react";
+import {useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore} from "react";
 import type {FormEvent} from "react";
 import {createRoot} from "react-dom/client";
 import {administrator} from "./session";
@@ -51,10 +51,18 @@ function Workspace({organization}: {organization:number|null}) {
     }).catch(() => {});
     return () => controller.abort();
   },[]);
+  const workspace=useRef<HTMLElement>(null);
+  useLayoutEffect(()=>{
+    const title=workspace.current?.querySelector<HTMLElement>(".report:not([hidden]) h2");
+    if (title) {
+      title.tabIndex=-1;
+      title.focus();
+    }
+  },[view]);
   const tabs = [["overview","Overview"],["people","People"],["roles","Roles"],["facilities","Facilities"],["devices","Devices"],
     ["entitlements","Entitlements"],["biometrics","Biometrics"],["notifications","Notifications"],["access","Access decisions"],
     ["commands","Gate commands"],["events","Gate events"]] as const;
-  return <section className="workspace">
+  return <section className="workspace" ref={workspace}>
     <h1>Administration</h1>
     <p className="muted">Organization {organization}</p>
     <nav className="workspace-nav" aria-label="Administration sections">

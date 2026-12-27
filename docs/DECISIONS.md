@@ -1414,7 +1414,7 @@ Management approved isolated completion of Steps 111–115 at `6e2ee5c`, `e790cd
 
 ## Steps 116–120 proposed frontend package
 
-Design status: proposed; joint management approval pending. Reuse Steps 114–115, the existing React/TypeScript/Vite multi-entry application, APIs, role/capability definitions and session controls. No duplicate app, dependency, endpoint or authority is proposed. Existing authenticated browser behavior remains server-enforced. Synthetic data only.
+Management approved the five designs at `7bb46c6` for isolated execution. Reuse Steps 114–115, the existing React/TypeScript/Vite multi-entry application, APIs, role/capability definitions and session controls. No duplicate app, dependency, endpoint or authority is proposed. Existing authenticated browser behavior remains server-enforced. Synthetic data only.
 
 ### Step 116 — Frontend architecture
 Review current entry ownership, component boundaries, navigation, local state, request helpers, accessibility and service boundaries. Acceptance: map all four entries and existing shared components; identify duplicated patterns and coupling; propose only changes tied to a measurable defect; test focus return to destinations after navigation/dialog closure and review the existing audit API gap. Preserve independent origins and in-memory access tokens. Do not add a router/state library absent a demonstrated requirement.
@@ -1431,4 +1431,6 @@ Review Overview, statistics, navigation and existing management/report workspace
 ### Step 120 — Receptionist dashboard
 Inspect existing receptionist role/capabilities and authorized API contracts. Propose an operations workspace limited to already granted user lookup and access/history capabilities (only those verified in the role matrix); explicitly exclude role administration, entitlements, biometrics, tenant configuration and manual gate actions unless current approved capabilities already allow them. Acceptance: matrix each proposed UI action to an existing capability/API, prove denied actions remain unavailable and server-denied, test tenant isolation, responsive/accessibility states and synthetic browser flows. If the role matrix does not authorize a useful operation set, leave the screen scope pending rather than broaden privileges.
 
-Steps 116–120 await joint design approval. No implementation is authorized by this proposal.
+Retain separate tested checkpoints and submit together for final verification.
+
+Step 116 — Frontend architecture The shell focuses destination headings. Shared inline confirmations restore the trigger on dismissal. See docs/InterfaceDesign.md for entry ownership. Final management verification pending.

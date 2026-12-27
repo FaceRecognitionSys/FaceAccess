@@ -1306,3 +1306,7 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 `
 ```
 
 The consolidated package selector is `-AccessControlAcceptance combined-111-115` with the same migration profile. The serial combined run passed all five checkpoints: worker crash and recovery, notification-history/API parity, outage and browser reconciliation, 1440/390-pixel design review, and the four-entry HTTPS foundation smoke. PostgreSQL 17.12 stopped and the disposable cluster and credentials were removed. Windows loopback connection-reset diagnostics occurred during the notification scenario; its browser assertions and database reconciliation passed. Step 115's first focused attempts exposed harness setup and fixture assumptions (the sandboxed `pg_ctl` token restriction, missing model-path environment, an incorrect entry selector and incomplete request fixture). The runner was corrected and the focused and combined acceptance both passed; no application defect was found. Clean build reproduction commands and pinned versions are documented in [`frontend/README.md`](../../frontend/README.md). The five steps remain pending final management approval.
+
+### Step 116 — Frontend architecture
+
+TypeScript/Vite and -BrowserStep 69 passed (55.4 s, synthetic Chrome and disposable PostgreSQL 17.12 through 0032), including Cancel and Escape, People focus and protected mutations. An initial 102.0 s layout attempt timed out locating the demo reviewer. Moved dismissal checks to the editable People fixture. Repeat the affected layout check with Step 119.

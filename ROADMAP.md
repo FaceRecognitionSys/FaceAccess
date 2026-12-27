@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 115 — Initialize React project** (isolated approval). Steps 81–83 remain open. |
 | Overall completion | **111 of 180 steps (61.67%), 69 remaining** |
-| Next task | Joint management design approval for Steps 116–120. |
+| Next task | Step 117 — Connect frontend to backend. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -465,17 +465,23 @@ Management approved all five designs at `f885389` for isolated execution. Each s
 
 Management approved isolated completion of Steps 106–110 at `cf08ce3`, `80c4153`, `8491517`, `ac3cc66` and `6488075` and accepted final regression `4c1724b`. Official progress is **106/180 (58.89%), with 74 remaining**. [Test record](tests/database/README.md#steps-106110-notification-lifecycle-and-content-acceptance)
 
-## Steps 111–115 — Proposed notification verification and frontend foundation package
+## Steps 111–115 — Approved isolated notification verification and frontend foundation
 
 | Step | Original title | Proposed scope |
 |---|---|---|
-| 111 | **Background delivery and retries** | Verified for isolated use. Final approval pending. |
-| 112 | **Notification delivery history** | Verified for isolated use. Final approval pending. |
-| 113 | **Notification testing** | Verified for isolated use. Final approval pending. |
-| 114 | **UI/UX design** | Verified for isolated use. Final approval pending. |
-| 115 | **Initialize React project** | Checkpoint `95336fd`: clean lockfile installs, identical builds and one isolated four-entry HTTPS browser check passed. Final management approval pending. |
+| 111 | **Background delivery and retries** | Approved for isolated use. |
+| 112 | **Notification delivery history** | Approved for isolated use. |
+| 113 | **Notification testing** | Approved for isolated use. |
+| 114 | **UI/UX design** | Approved for isolated use. |
+| 115 | **Initialize React project** | Checkpoint `95336fd`: clean lockfile installs, identical builds and one isolated four-entry HTTPS browser check passed. Approved for isolated use. |
 
 Management approved the designs at `20350bf` for isolated execution. Each step keeps a separate checkpoint, commit and test record. Preserve production and physical release gates. [Proposed designs](docs/DECISIONS.md#steps-111115-proposed-notification-verification-and-frontend-foundation-package)
+
+## Steps 116–120 — Frontend implementation
+
+Management approved [these designs](docs/DECISIONS.md#steps-116120-proposed-frontend-package) at `7bb46c6`. Steps 111–115 and regression `a78d6e2` have final isolated approval. Keep the historical Step 12 record and physical blockers unchanged.
+
+Step 116 — Frontend architecture. The shell focuses destination headings. Shared inline confirmations restore the trigger on dismissal. See docs/InterfaceDesign.md for entry ownership.
 
 ## Production release gates
 
