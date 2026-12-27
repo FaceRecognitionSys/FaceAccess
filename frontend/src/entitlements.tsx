@@ -62,12 +62,13 @@ function PlanFields({plan}:{plan?:Plan}) {
   </>;
 }
 
-function GrantFields({grant}:{grant?:Grant}) {
-  const [subject,setSubject]=useState("user");
+type Selection={canListPlans:boolean;users:boolean;zones:boolean};
+function GrantFields({grant,users,canListPlans}:Selection & {grant?:Grant}) {
+  const [subject,setSubject]=useState(users?"user":"plan");
   return <>
     {!grant && <>
       <SelectField label="Grant subject" name="subject" value={subject} onChange={setSubject} controlled>
-        <option value="user">Direct user</option><option value="plan">Access plan</option>
+        {users && <option value="user">Direct user</option>}{canListPlans && <option value="plan">Access plan</option>}
       </SelectField>
       {subject==="user" ? <UserPicker label="Grant user" name="user_id"/> : <PlanPicker label="Grant plan" active/>}
       <FacilityPicker kind="zones" label="Grant zone" name="zone_id" active/>
@@ -86,24 +87,24 @@ function StateFilter({name,label,states}:{name:string;label:string;states:string
 
 const periodStates=["SCHEDULED","CURRENT","EXPIRED","SUSPENDED","REVOKED"];
 
-function EntitlementFilters({kind,canListPlans}:{kind:Kind;canListPlans:boolean}) {
+function EntitlementFilters({kind,canListPlans,users,zones}:Selection & {kind:Kind}) {
   const [grantScope,setGrantScope]=useState("");
   if(kind==="access-plans") return <>
     <TextField name="prefix" label="Search plans" required={false}/>
     <StateFilter name="active" label="Plan status" states={["ACTIVE","RETIRED"]}/>
   </>;
   if(kind==="subscriptions") return <>
-    <UserPicker label="Filter by user" name="user_id" required={false}/>
+    {users && <UserPicker label="Filter by user" name="user_id" required={false}/>}
     {canListPlans && <PlanPicker label="Filter by plan" required={false}/>}
     <StateFilter name="derived_state" label="Subscription period" states={periodStates}/>
   </>;
   return <>
-    <FacilityPicker kind="zones" label="Filter by zone" name="zone_id" required={false}/>
+    {zones && <FacilityPicker kind="zones" label="Filter by zone" name="zone_id" required={false}/>}
     <SelectField name="subject_filter" label="Subject filter" value={grantScope} onChange={setGrantScope} required={false} controlled>
-      <option value="">Any</option><option value="user">Direct user</option><option value="plan">Access plan</option>
+      <option value="">Any</option>{users && <option value="user">Direct user</option>}{canListPlans && <option value="plan">Access plan</option>}
     </SelectField>
-    {grantScope==="user" && <UserPicker label="Filter by user" name="user_id" required={false}/>}
-    {grantScope==="plan" && <PlanPicker label="Filter by plan" required={false}/>}
+    {users && grantScope==="user" && <UserPicker label="Filter by user" name="user_id" required={false}/>}
+    {canListPlans && grantScope==="plan" && <PlanPicker label="Filter by plan" required={false}/>}
     <StateFilter name="status" label="Permission status" states={["ACTIVE","SUSPENDED","REVOKED"]}/>
     <StateFilter name="period_state" label="Permission period" states={periodStates}/>
   </>;
@@ -139,7 +140,7 @@ function EntitlementFacts({item}:{item:Entitlement}) {
   </>;
 }
 
-function EntitlementView({kind,canListPlans}:{kind:Kind;canListPlans:boolean}) {
+function EntitlementView({kind,canListPlans,users,zones}:Selection & {kind:Kind}) {
   const spec=kinds[kind];
   const list=useAdminRead<Page<Entitlement>>();
   const detail=useAdminRead<Entitlement>();
@@ -224,8 +225,8 @@ function EntitlementView({kind,canListPlans}:{kind:Kind;canListPlans:boolean}) {
 
   return <>
     <form key={filterRevision} className="filters panel" onSubmit={search} onChange={()=>{dirty.current=true;list.clear();}}>
-      <EntitlementFilters kind={kind} canListPlans={canListPlans}/><button type="submit">Search</button>
-      {kind==="subscriptions" && !canListPlans ? <p className="muted">Assignment requires access to plans.</p> :
+      <EntitlementFilters users={users} zones={zones} kind={kind} canListPlans={canListPlans}/><button type="submit">Search</button>
+      {kind==="subscriptions" && (!canListPlans||!users) || kind==="access-permissions" && (!zones||(!users&&!canListPlans)) ? <p className="muted">Required selection permissions are missing.</p> :
       <button type="button" className="primary" disabled={busy} onClick={()=>{detail.clear();setError("");setRecord(undefined);setMode("create");}}>
         {kind==="subscriptions" ? "Add subscription" : `Add ${spec.single}`}</button>}
     </form>
@@ -242,7 +243,7 @@ function EntitlementView({kind,canListPlans}:{kind:Kind;canListPlans:boolean}) {
       {(mode==="create" || mode==="renew" || record && !isTerm(record)) &&
         <form className="editor-grid" key={`${mode}-${record?.updated_at ?? "new"}`} onSubmit={save}>
           {kind==="access-plans" && <PlanFields plan={record as Plan|undefined}/>}
-          {kind==="access-permissions" && <GrantFields grant={record as Grant|undefined}/>}
+          {kind==="access-permissions" && <GrantFields users={users} zones={zones} canListPlans={canListPlans} grant={record as Grant|undefined}/>}
           {kind==="subscriptions" && <>
             {mode==="create" && <><UserPicker label="Subscription user" name="user_id"/><PlanPicker label="Subscription plan" active/></>}
             <AbsoluteFields endOnly={mode==="renew"}/>
@@ -279,6 +280,6 @@ export function Entitlements({capabilities}:{capabilities:ReadonlySet<string>}) 
       {available.map(key=><button key={key} type="button" aria-current={kind===key ? "page" : undefined}
         onClick={()=>setKind(key)}>{kinds[key].label}</button>)}
     </nav>
-    <EntitlementView key={kind} kind={kind} canListPlans={capabilities.has("manage_access_plans")}/>
+    <EntitlementView users={capabilities.has("manage_users")} zones={capabilities.has("manage_locations")} key={kind} kind={kind} canListPlans={capabilities.has("manage_access_plans")}/>
   </section>;
 }

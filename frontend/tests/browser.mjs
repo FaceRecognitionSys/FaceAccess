@@ -734,12 +734,40 @@ async function entitlements() {
   await page.goto(config.origin);
   const login=page.waitForResponse(response=>response.url()===endpoint("login"));
   await signIn(page,config.organization);
-  const access=(await (await login).json()).access_token;
+  const signed=await login;
+  if(config.scenario.selector==="manage_users") {
+    assert.equal(signed.status(),403);
+    assert.equal(await page.locator("#workspace-menu").count(),0);
+    assert.equal(await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.endsWith("/users/list")).length),0);
+    console.log("126 passed: no admin sign-in or selector without manage_users");
+    return;
+  }
+  const access=(await signed.json()).access_token;
   const authorized={...headers,Authorization:`Bearer ${access}`};
   await shell(page);
   let planReads=0;
   page.on("request",request=>{if(request.url()===endpoint("access-plans/list")) planReads++;});
+  const missing=config.scenario.selector;
+  const path=({manage_users:"users/list",manage_locations:"facilities/zones/list",manage_access_plans:"access-plans/list"})[missing];
+  let unauthorized=0;
+  page.on("request",r=>{if(path && r.url()===endpoint(path)) unauthorized++;});
   await navigateReport("Entitlements");
+  if(missing) {
+    await section("Zone permissions");
+    await page.getByText("No matching zone permissions.",{exact:true}).waitFor();
+    if(missing==="manage_locations") {
+      assert.equal(await button("Add permission").count(),0);
+      assert.equal(await field("Filter by zone").count(),0);
+    } else {
+      await button("Add permission").click();
+      const value=missing==="manage_users"?"user":"plan";
+      for(const label of ["Subject filter","Grant subject"])
+        assert.equal(await field(label).locator('option[value="'+value+'"]').count(),0);
+    }
+    assert.equal(unauthorized,0);
+    console.log("126 passed: no requests for "+missing);
+    return;
+  }
   if(config.scenario.missing) {
     const plans=config.scenario.missing==="manage_access_plans";
     assert.equal(await button(plans?"Plans":"Subscriptions").count(),0);
@@ -894,6 +922,11 @@ async function entitlements() {
     user_id:config.scenario.foreign_user,zone_id:direct.zone_id},authorized),403);
   assert.equal(await api(page,"access-permissions/update",{...scope,...validity,request_id:crypto.randomUUID(),
     permission_id:direct.permission_id,expected_updated_at:direct.updated_at,zone_id:direct.zone_id},authorized),422);
+  if(config.step===126) {
+    for(const invalid of [{user_id:null},{start_time:"10:00"},{start_time:"10:00",end_time:"10:00"}])
+      assert.equal(await api(page,"access-permissions/create",{...scope,...validity,user_id:direct.user_id,
+        zone_id:direct.zone_id,request_id:crypto.randomUUID(),...invalid},authorized),422);
+  }
   const year=new Date().getUTCFullYear()+1;
   const march14=new Date(Date.UTC(year,2,14));
   const springDay=String(14-march14.getUTCDay()).padStart(2,"0");
@@ -2103,7 +2136,7 @@ try {
   } else if (config.step === 68) await gateConsole();
   else if ([69,122].includes(config.step)) await people();
   else if ([70,121,124].includes(config.step)) await facilities();
-  else if ([71,125].includes(config.step)) await entitlements();
+  else if ([71,125,126].includes(config.step)) await entitlements();
   else if (config.step === 72) await roles();
   else if (config.step === 73) await devices();
   else if ([74,123].includes(config.step)) await biometrics();

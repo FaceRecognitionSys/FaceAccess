@@ -167,7 +167,7 @@ def run(port, admin, step):
     if step in (70,124):
         facilities(port,admin,step)
         return
-    if step in (71,125):
+    if step in (71,125,126):
         entitlements(port,admin,step)
         return
     if step == 72:
@@ -475,6 +475,10 @@ def entitlements(port, admin, step=71):
             "admin_entitlement_term_revoke":2,"admin_permission_create":2,"admin_permission_update":1,
             "admin_permission_suspend":1,"admin_permission_revoke":2},"Unexpected protected entitlement receipt counts")
         print("71 passed: exact entitlement audit receipts, one reconciled write and scoped automatic OPEN cancellation",flush=True)
+    if step==126:
+        for capability in ("manage_users","manage_locations","manage_access_plans"):
+            with api_fixture(port,admin,facilities=True,subscriptions=True,permissions=True,omit_capability=capability,login=False) as f:
+                browser(f,126,scenario={"selector":capability})
     if step==125:
         for capability in ("manage_subscriptions","manage_access_plans"):
             with api_fixture(port,admin,subscriptions=True,omit_capability=capability,login=False) as f:

@@ -1566,3 +1566,7 @@ FR15–22, FR33–34. “Live” here means interactive use of the isolated term
 ### Step 121 — Organization profile and platform preflight
 
 Management approved the separate 121 correction and joint 126–130 designs at 8830430. Added the tenant profile editor with live Administrator binding, five-minute MFA, immutable slug, expected revision, request deduplication and protected receipts. Private isolated signature preflight checks independent operator and reviewer identity. Partial only. The provider can resume after prepare_notification commits and send outside the tenant lock in backend/notification_delivery.py::_handoff. Under the approved fencing condition, keep platform writes disabled pending separate review of a drain barrier for in-flight sends and durable invalidation across proof issuers. Proposed review scope includes a suspension epoch checked by every proof consumer, quiescing handoffs before suspension commits and preserving ambiguous outcomes. No platform execution role, single-use consumption, suspension, restoration, deletion or associated revocation, safety and race evidence claimed.
+
+### Step 126 — Permission management
+
+Gated permission and subscription selectors independently. Without location authority keep permission history but suppress grant creation. Without plan authority keep direct grants. No backend privilege changes. Final management verification pending.

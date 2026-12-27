@@ -76,3 +76,5 @@ The token stays in memory for at most five minutes with no refresh. Use the UTC 
 ### Organization profile
 
 Use the Administrator shell to edit name and address via /admin/organization/get and /admin/organization/update. Reload after uncertainty. No platform lifecycle actions.
+
+Permission selectors require the matching list authority. The Administrator binding requires manage_users at sign-in. Zone permissions remain readable with manage_access_permissions when plan or zone selectors are unavailable.

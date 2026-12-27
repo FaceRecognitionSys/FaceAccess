@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 125 — Subscription management** (management-approved isolated completion). Steps 81–83 and 121 remain open. |
 | Overall progress | **120/180 (66.67%), 60 remaining** |
-| Next task | Step 126 permission interface verification under approved designs. Separate Step 121 lifecycle fencing review pending. |
+| Next task | Step 127 — Access history interface. Separate Step 121 lifecycle fencing review pending. |
 | Isolated approval including regression `ae45fac` | Approved Step 120 correction `3e0b6cd`. Partial 121 `9ee73e7` remains uncounted. Approved 122 `2058d39`, 123 `9d8a552`, 124 `f7757c5` and 125 `b199847`. [Combined browser regression](tests/database/README.md#steps-120125--combined-browser-regression) |
 | Steps 116–120 evidence | Management approved isolated completion of 116 `dbd7490`, 117 `8e2df90`, 118 `8f39c49` and 119 `f5495b1` and regression `6934d96`. Only the Step 120 denial boundary was accepted at `f0ff47f`. [Combined verification](tests/database/README.md#steps-116120-combined-verification) |
 | Steps 106–110 evidence | Isolated completion approved at `cf08ce3`, `80c4153`, `8491517`, `ac3cc66` and `6488075`. Final regression accepted at `4c1724b`. [Acceptance record](tests/database/README.md#steps-106110-notification-lifecycle-and-content-acceptance) |
@@ -170,7 +170,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 126 permission interface verification under approved designs. Separate Step 121 lifecycle fencing review pending.
+**Exact next task.** Step 127 — Access history interface. Separate Step 121 lifecycle fencing review pending.
 
 ## Change log
 
@@ -551,3 +551,7 @@ Elapsed from the fetch check through documentation review was 139 seconds (19:06
 ### Step 121 — Organization profile and platform preflight
 
 Management approved the separate 121 correction and joint 126–130 designs at 8830430. Added the tenant profile editor with live Administrator binding, five-minute MFA, immutable slug, expected revision, request deduplication and protected receipts. Private isolated signature preflight checks independent operator and reviewer identity. Partial only. The provider can resume after prepare_notification commits and send outside the tenant lock in backend/notification_delivery.py::_handoff. Under the approved fencing condition, keep platform writes disabled pending separate review of a drain barrier for in-flight sends and durable invalidation across proof issuers. Proposed review scope includes a suspension epoch checked by every proof consumer, quiescing handoffs before suspension commits and preserving ambiguous outcomes. No platform execution role, single-use consumption, suspension, restoration, deletion or associated revocation, safety and race evidence claimed. Build passed. Corrected harness sequencing to run 0033 before 0034. -ThroughMigration 34 -BrowserStep 121 passed in 29.1 s with Chrome, two synthetic tenants, stale edit, lifecycle field, foreign scope and absent suspension route checks, one profile update receipt and unchanged migration history on rerun. platform_approval_test.py passed for three action pairs, self-review, key, purpose, revision, UUID, expiry and scope rejection. No platform writes. Elapsed through review 19:10:35–19:14:36 local (241 s). Approved count remains 120/180.
+
+### Step 126 — Permission management
+
+Gated permission and subscription selectors independently. Without location authority keep permission history but suppress grant creation. Without plan authority keep direct grants. No backend privilege changes. Final management verification pending. Build passed. Initial browser selector fixture timed out because 0010 requires manage_users for sign-in. Corrected to require 403 and no user request. Disposable PostgreSQL 17.12 through 0034 and -BrowserStep 126 passed (79.7 s). Zero requests to unauthorized selectors. Verified direct all-day grant edited to finite overnight, permanent daytime plan grant, XOR, partial/equal schedules, revision, suspension, revocations, filtered history, exact receipts and permission denial. Reused 50 for foreign zones, 91/97 for additive authorization and natural expiry, 93 for schedule boundaries. Elapsed through review 19:14:45–19:19:58 local (313 s). Approved count remains 120/180.

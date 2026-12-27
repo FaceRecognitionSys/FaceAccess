@@ -1381,3 +1381,7 @@ Supplemental `-BrowserStep 120` passed in 43.6 s with the same build. Advanced C
 ### Step 121 — Organization profile and platform preflight
 
 Build passed. Corrected harness sequencing to run 0033 before 0034. -ThroughMigration 34 -BrowserStep 121 passed in 29.1 s with Chrome, two synthetic tenants, stale edit, lifecycle field, foreign scope and absent suspension route checks, one profile update receipt and unchanged migration history on rerun. platform_approval_test.py passed for three action pairs, self-review, key, purpose, revision, UUID, expiry and scope rejection. No platform writes.
+
+### Step 126 — Permission management
+
+Build passed. Initial browser selector fixture timed out because 0010 requires manage_users for sign-in. Corrected to require 403 and no user request. Disposable PostgreSQL 17.12 through 0034 and -BrowserStep 126 passed (79.7 s). Zero requests to unauthorized selectors. Verified direct all-day grant edited to finite overnight, permanent daytime plan grant, XOR, partial/equal schedules, revision, suspension, revocations, filtered history, exact receipts and permission denial. Reused 50 for foreign zones, 91/97 for additive authorization and natural expiry, 93 for schedule boundaries.

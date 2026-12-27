@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 125 — Subscription management** (isolated approval). Steps 81–83 and 121 remain open. |
 | Overall completion | **120/180 (66.67%), 60 remaining** |
-| Next task | Step 126 permission interface verification under approved designs. Separate Step 121 lifecycle fencing review pending. |
+| Next task | Step 127 — Access history interface. Separate Step 121 lifecycle fencing review pending. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -668,3 +668,7 @@ Management approved isolated completion of 120, 122, 123, 124 and 125 and the co
 ### Step 121 — Organization profile and platform preflight
 
 Management approved the separate 121 correction and joint 126–130 designs at 8830430. Added the tenant profile editor with live Administrator binding, five-minute MFA, immutable slug, expected revision, request deduplication and protected receipts. Private isolated signature preflight checks independent operator and reviewer identity. Partial only. The provider can resume after prepare_notification commits and send outside the tenant lock in backend/notification_delivery.py::_handoff. Under the approved fencing condition, keep platform writes disabled pending separate review of a drain barrier for in-flight sends and durable invalidation across proof issuers. Proposed review scope includes a suspension epoch checked by every proof consumer, quiescing handoffs before suspension commits and preserving ambiguous outcomes. No platform execution role, single-use consumption, suspension, restoration, deletion or associated revocation, safety and race evidence claimed.
+
+### Step 126 — Permission management
+
+Gated permission and subscription selectors independently. Without location authority keep permission history but suppress grant creation. Without plan authority keep direct grants. No backend privilege changes. Final management verification pending.
