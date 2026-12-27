@@ -131,8 +131,8 @@ def face_result(s, expected, *, camera=None, time_zone="UTC", attempt=None, subm
     return attempt
 
 
-def direct(s):
-    return change(s.f, "access-permissions/create", 201, zone_id=s.zone, user_id=s.uid, **_UNBOUNDED)
+def direct(s, **limits):
+    return change(s.f, "access-permissions/create", 201, zone_id=s.zone, user_id=s.uid, **(_UNBOUNDED | limits))
 
 
 def identity(s, port):
@@ -718,13 +718,104 @@ def verify_denied_workflow(s, port):
           flush=True)
 
 
+def command_decision(conn, s, value):
+    routine = "authorize_terminal_access_with_simulated_command"
+    return api(conn, routine, (s.f.org, s.terminal.id, bytes.fromhex(s.terminal.fingerprint),
+               datetime.fromisoformat(s.terminal.until), UUID(value["attempt_id"]), UUID(value["request_id"])))[routine]
+
+
+def verify_permission_expiration(s, port):
+    SERVICE_LOGINS["gate_simulator"] = "fa_step43_gate_simulator"
+    initial = counts(s.f)
+    certs, origin, peers = camera_listener(s.f)
+    controller = device_peer(s.f, certs, origin, peers, s.point, "GATE_CONTROLLER")
+    _, model = harness_simulation(port, controller)
+    start = rows(s.f, "SELECT clock_timestamp()+interval '2 seconds' AS starts")[0]["starts"]
+    end = start + timedelta(seconds=8)
+    grant = direct(s, start_at=start.isoformat(), end_at=end.isoformat())
+    tick = timedelta(microseconds=1)
+    with connect(port, s.f.observer.info.user, "permission_expiration_boundary") as conn:
+        conn.execute("SELECT faceaccess.set_tenant_context(%s)", (s.f.org,))
+        conn.execute("SET LOCAL ROLE faceaccess_access_decision_owner")
+        for instant, allowed in ((start-tick, False), (start, True), (end-tick, True), (end, False), (end+tick, False)):
+            result = conn.execute("SELECT faceaccess_auth_internal.permission_applies(%s,%s,%s,%s) AS allowed",
+                                  (s.f.org, s.uid, s.zone, instant)).fetchone()
+            require(result["allowed"] is allowed, "Temporary permission boundary differed")
+    wait_for_clock(s.f.observer, start)
+    pair(s, "temporary permission current", "GRANTED")
+    waiting_proof = proof(s)
+    wait_for_clock(s.f.observer, end - timedelta(seconds=2))
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        with s.f.observer.transaction():
+            s.f.observer.execute("SELECT pg_advisory_xact_lock(%s::bigint)", (s.f.org,))
+            waiting = executor.submit(authorize, s, waiting_proof)
+            wait_for_advisory(s.f, "runtime_access_decision_441")
+            require(rows(s.f, "SELECT clock_timestamp()<%s AS current", end) == [{"current": True}],
+                    "Permission expired before the observed lock wait")
+            wait_for_clock(s.f.observer, end)
+        assert_decision(s.f, waiting.result(timeout=8), waiting_proof, s.uid, s.terminal.id,
+                        s.point, "DENIED", zone="UTC")
+    pair(s, "temporary permission expired", "DENIED")
+    stored = s.f.call("access-permissions/get", permission_id=grant["permission_id"])
+    require(stored["period_state"] == "EXPIRED" and stored["status"] == "ACTIVE"
+            and stored["updated_at"] == grant["updated_at"],
+            "Natural expiry rewrote stored permission status or revision")
+
+    cutoff = rows(s.f, "SELECT clock_timestamp()+interval '5 seconds' AS deadline")[0]["deadline"]
+    direct(s, end_at=cutoff.isoformat())
+    value = proof(s)
+    with connect(port, SERVICE_LOGINS["access_decision"], "permission_expiration_command") as conn:
+        wait_for_clock(s.f.observer, cutoff - timedelta(seconds=1.8))
+        response = command_decision(conn, s, value)
+    assert_decision(s.f, response, value, s.uid, s.terminal.id, s.point, "GRANTED", zone="UTC")
+    command = assert_binding(s.f, response["decision_id"], controller, s.terminal.id, s.point, "PASSWORD")
+    require(command["expires_at"] == cutoff, "OPEN deadline did not clip to the permission end")
+    wait_for_clock(s.f.observer, cutoff)
+    require(acknowledge(port, controller, command["command_id"]) == "EXPIRED"
+            and model.begin(command["command_id"]) == (False, ()), "Expired permission produced simulated movement")
+    scope = window(command["requested_at"].astimezone(timezone.utc)-timedelta(seconds=1),
+                   datetime.now(timezone.utc)+timedelta(seconds=1))
+    history = read(s.f, COMMANDS, **scope, access_point_id=s.point, status="EXPIRED")["items"]
+    require(len(history) == 1 and UUID(history[0]["command_id"]) == command["command_id"]
+            and history[0]["acknowledged_at"] is None and history[0]["completed_at"] is not None
+            and history[0]["provenance"] == "SIMULATED", "Expired OPEN lost protected history")
+    audit = rows(s.f, """SELECT action,outcome,metadata FROM faceaccess.audit_log WHERE organization_id=%s
+        AND target_type='gate_command' AND target_id=%s AND action IN
+        ('step62_command_queued','step62_simulator_ack','step64_simulation_start','step64_simulation_result')
+        ORDER BY audit_log_id""", s.f.org, command["gate_command_id"])
+    require(audit == [dict(action="step62_command_queued", outcome="SUCCESS", metadata={}),
+                      dict(action="step62_simulator_ack", outcome="DENIED", metadata={"reason": "EXPIRED"})],
+            "Expired OPEN had an unexpected acknowledgement or movement receipt")
+
+    plan, _ = plan_permission(s)
+    change(s.f, "subscriptions/create", 201, user_id=s.uid, plan_id=plan)
+    overlap_end = rows(s.f, "SELECT clock_timestamp()+interval '5 seconds' AS deadline")[0]["deadline"]
+    direct(s, end_at=overlap_end.isoformat())
+    pair(s, "direct and plan permissions overlap", "GRANTED")
+    wait_for_clock(s.f.observer, overlap_end)
+    pair(s, "independent plan after direct expiry", "GRANTED")
+    value = proof(s)
+    with connect(port, SERVICE_LOGINS["access_decision"], "permission_independent_command") as conn:
+        response = command_decision(conn, s, value)
+    assert_decision(s.f, response, value, s.uid, s.terminal.id, s.point, "GRANTED", zone="UTC")
+    independent = assert_binding(s.f, response["decision_id"], controller, s.terminal.id, s.point, "PASSWORD")
+    require(independent["requested_at"] > overlap_end and independent["expires_at"] > overlap_end,
+            "Fresh valid command inherited an expired grant deadline")
+    require(counts(s.f) == initial | {"access_decisions": initial["access_decisions"] + 11,
+                                     "commands": initial["commands"] + 2}, "Unexpected permission expiry record count")
+    require(rows(s.f, "SELECT count(*) AS n FROM faceaccess.gate_event WHERE organization_id=%s",
+                 s.f.org) == [{"n": 0}], "Expiry fixture produced a gate event")
+    print("97 passed: five exact boundaries, both methods, observed expiry wait, clipped OPEN and independent grant",
+          flush=True)
+
+
 if __name__ == "__main__":
     port, admin, selection = int(sys.argv[1]), sys.argv[2], sys.argv[3]
     cases = {"90": identity, "91": verify_permissions, "92": partial(verify_subscriptions, admin=admin),
              "93": verify_schedules, "94": verify_decision_engine, "95": verify_granted_workflow,
-             "96": verify_denied_workflow}
+             "96": verify_denied_workflow, "97": verify_permission_expiration}
     groups = {"combined": ("90", "91", "92"), "combined-93-95": ("93", "94", "95")}
     for step in groups.get(selection, (selection,)):
-        with fixture(port, admin, gate_history=step == "95", history=step == "96",
+        with fixture(port, admin, gate_history=step in {"95", "97"}, history=step == "96",
                      simulated_commands=step == "96") as scenario:
             cases[step](scenario, port)

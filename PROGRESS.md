@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 95 — Access granted workflow** (isolated software approval). Steps 81–83 remain open. |
 | Overall progress | **91/180 steps completed (50.56%), 89 remaining** |
-| Next task | **Step 97 — Automatic permission expiration.** Verify live expiry, pending OPEN invalidation and independent grants. |
+| Next task | **Step 98 — Alternative authentication.** Verify explicit browser fallback and live password revocation. |
 | Steps 93–95 evidence | Zone and schedule, access decision engine and simulated access granted workflow approved at `89461fa`, `f469ebf` and `c9b641c`. Combined and affected regressions approved at `48a76c2`. [Acceptance record](tests/database/README.md#steps-9395-access-control-acceptance) |
 | Steps 90–92 evidence | Isolated completion approved at `14ab7e3`, `ae3080d` and `f1d9d0f`. Combined PostgreSQL 17.12 and simulator regression approved at `8c34f07`. [Acceptance record](tests/database/README.md#steps-9092-access-control-acceptance) |
 | Step 87 evidence | Both official compilers and the exported Windows SDK verified. Two clean builds per target matched by image and effective configuration SHA-256. Both images passed startup inhibition and exact GPIO-map checks in QEMU. Management approved isolated completion. [Build evidence](firmware/README.md#step-87-esp-idf-build-profiles) |
@@ -164,7 +164,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task — Step 97 automatic permission expiration.** Step 96 focused acceptance passed. Verify the permission boundaries, observed lock wait and pending OPEN expiry. Steps 81–83 retain their prerequisites. [Approved designs](docs/DECISIONS.md#steps-9698-proposed-access-control-acceptance-package)
+**Exact next task — Step 98 alternative authentication.** Steps 96 and 97 passed focused acceptance. Verify browser fallback, equivalent permissions, consent withdrawal and credential revocation. Steps 81–83 retain their prerequisites. [Approved designs](docs/DECISIONS.md#steps-9698-proposed-access-control-acceptance-package)
 
 ## Change log
 
@@ -401,3 +401,5 @@ Management approved isolated completion of Steps 93–95 at `89461fa`, `f469ebf`
 Reviewed the original Steps 96–98 titles against the existing browser, policy, history and simulator evidence. Recorded the proposed acceptance designs and retained prior results. Verified original titles, progress arithmetic and documentation scope. Measured approval recording and design preparation through the documentation checks took 1 min 53 sec, before publication. Joint design approval remains pending. [Proposed designs](docs/DECISIONS.md#steps-9698-proposed-access-control-acceptance-package)
 
 Management approved the Steps 96–98 designs at `da0e511`. Step 96 passed its focused Chrome run in 44.6 seconds after a 56.7-second first run that needed a browser response fixture correction. Two evaluated denials matched protected receipts and history. A rejected proof and an unavailable dependency produced zero decision records or movement. Final verification pending at **91/180**. [Test evidence](tests/database/README.md#steps-9698-access-control-acceptance)
+
+Step 97 passed its focused run in 86.1 seconds. Verified five exact boundaries, both authentication methods, expiry during an observed lock wait, retained stored status and revision, clipped pending OPEN expiry and survival of an independent plan grant. Final management verification pending at **91/180**. [Test evidence](tests/database/README.md#steps-9698-access-control-acceptance)
