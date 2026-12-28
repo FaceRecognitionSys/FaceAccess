@@ -60,7 +60,7 @@ def browser(f, step, *, clients=None, scenario=None, enable_console=False):
         invalid_code = next(f"{value:06d}" for value in range(10) if f"{value:06d}" not in codes)
         data = dict(origin=origin, organization=f.org, foreign=f.foreign.organization_id, password=f.phrase,
                     code=f.otp.generate_otp(counter), invalid_code=invalid_code, step=step, scenario=scenario or {}, certificate_pin=pin)
-        if step == 121:
+        if step in (121, 149):
             data.update(second_code=f.second_otp.generate_otp(counter))
         if step == 120 and scenario:
             op = f.operators[7 if scenario.get('expiry') else 0]

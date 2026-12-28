@@ -209,6 +209,11 @@ def main():
         verify_prerequisites()
         return
     profile = os.environ.get("FACEACCESS_TEST_PROFILE") if sys.argv[4] == "verify" else None
+    if profile in ("149", "149-browser"):
+        from tenant_boundary_acceptance import verify_isolation, verify_browser
+        check = verify_browser if profile == "149-browser" else verify_isolation
+        check(int(sys.argv[1]), sys.argv[2])
+        return
     with application(int(sys.argv[1]), sys.argv[2], administrator_port=int(sys.argv[3]), lose_start=profile == "147") as (f, listeners, state):
         print("FaceAccess isolated simulation ready on loopback.", flush=True)
         for name, (origin, _) in listeners.items():

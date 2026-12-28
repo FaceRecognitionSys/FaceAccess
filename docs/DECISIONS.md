@@ -1928,3 +1928,7 @@ Step 147 passed the isolated rollback, lost-start and explicit read recovery wor
 ### Step 148 — End-to-end testing
 
 Step 148 synthetic subscription journey passed. Final management review pending. The independent notification HTTPS fixture verifies email only. Browser MFA, subject enrollment and terminal flows run with live database clocks. Test markers carry no sensitive content. The final history check compares exact record identifiers, command, outcome and delivery status. Retain Step 58 authenticated envelope and Step 113 notification browser evidence.
+
+### Step 149 — Multi-organization isolation testing
+
+Step 149 paired isolation controls passed in isolation. Management review pending. The single-connection history pool observes PID, transaction-local settings and committed receipts. The same local dispatcher and callback service serve both tenants. Chromium holds real People and paginated access responses through sign-out, then checks the second tenant and denied location creation. Reuse unchanged Step 90 `14ab7e3` peer and point substitutions, Step 137 `2a5cc83` TLS enrollment and Step 143 `23d78e5` wrong-point, foreign-controller and retirement controls.

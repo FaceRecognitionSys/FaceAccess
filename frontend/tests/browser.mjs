@@ -2168,6 +2168,62 @@ async function facialTerminal() {
   console.log(`78 Chrome timings ms: denied ${denied}, granted ${granted}, timeout ${timedOut}`);
 }
 
+async function pairedIsolation() {
+  page.setDefaultTimeout(12000);
+  const button = name => page.getByRole("button",{name,exact:true});
+  await page.goto(config.origin);
+  await signIn(page,config.organization);
+  await shell(page);
+  await page.evaluate(()=>{
+    const original=Response.prototype.json;
+    const hold=new Promise(resolve=>{window.releaseTenant=resolve;});
+    window.held=[];
+    Response.prototype.json=async function(){
+      const value=await original.call(this);
+      if(this.url.endsWith("/users/list") && value.users?.some(u=>u.first_name==="FirstScope"))
+        window.held.push("users");
+      else if(this.url.endsWith("/access-history/list") && value.items?.length===50 && value.next_cursor)
+        window.held.push("history");
+      else return value;
+      if(window.held.includes("history")) Response.prototype.json=original;
+      await hold;
+      return value;
+    };
+  });
+  await navigateReport("People");
+  await page.waitForFunction(()=>window.held.includes("users"));
+  await navigateReport("Access decisions");
+  await page.getByLabel("From (inclusive)",{exact:true}).fill(new Date(Date.now()-3600000).toISOString().slice(0,16));
+  await button("Load report").click();
+  await page.waitForFunction(()=>window.held.includes("history"));
+  await button("Sign out").click();
+  await page.getByRole("status").filter({hasText:"Signed out."}).waitFor();
+  const login=page.waitForResponse(r=>r.url()===endpoint("login"));
+  await signIn(page,config.foreign,{code:config.second_code});
+  const token=(await (await login).json()).access_token;
+  await shell(page);
+  await navigateReport("People");
+  await page.getByText(/SecondScope/).waitFor();
+  await page.evaluate(()=>window.releaseTenant());
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.equal(await page.getByText(/FirstScope/).count(),0);
+  await page.getByText(/SecondScope/).waitFor();
+  assert.equal(await button("Facilities").count(),0);
+  assert.equal(await api(page,"facilities/locations/create",{organization:config.foreign,
+    request_id:crypto.randomUUID(),name:"Denied",address:"Synthetic",time_zone:"UTC"},
+    {...headers,Authorization:"Bearer "+token}),403);
+  await navigateReport("Access decisions");
+  const reply=page.waitForResponse(r=>r.url()===endpoint("access-history/list"));
+  await button("Load report").click();
+  const result=await (await reply).json();
+  assert.deepEqual(result.items,[]);
+  assert.equal(result.next_cursor,null);
+  await page.getByText("No matching records.",{exact:true}).waitFor();
+  assert.equal(await page.getByRole("row").count(),0);
+  assert.equal(await button("Next page").count(),0);
+  console.log("149 passed: two delayed responses, new tenant, restricted mutation");
+}
+
 async function isolatedDemo() {
   context.setDefaultTimeout(15_000);
   const scenario=config.scenario;
@@ -2398,7 +2454,8 @@ async function isolatedDemo() {
 }
 
 try {
-  if (config.step === 120) await receptionistBoundary();
+  if (config.step === 149) await pairedIsolation();
+  else if (config.step === 120) await receptionistBoundary();
   else if (config.step === 115) await frontendFoundation();
   else if (config.step === 114) await frontendLayout();
   else if (config.step === 113) await isolatedDemo();

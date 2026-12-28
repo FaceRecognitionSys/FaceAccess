@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 135 — ESP32 development environment** (management-approved isolated completion). Steps 81–83, 121 and 134 remain open. |
 | Overall progress | **129/180 (71.67%), 51 remaining** |
-| Next task | Step 149 paired tenant isolation controls. |
+| Next task | Step 150 authentication expiry and committed logout/rotation races. |
 | Newly approved isolated steps | 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc`, 135 `ef5786c`. Partial only for 121 `3ce3a1e` and 134 `c4ff718`. |
 | Isolated approval including regression `94754a1` | 126 `1431d3a`, 127 `c47b1f8`, 128 `9147b71`, 129 `cafb873`, 130 `169d026`. Step 121 profile and preflight `ea935e4` accepted as partial only. |
 | Isolated approval including regression `ae45fac` | Approved Step 120 correction `3e0b6cd`. Partial 121 `9ee73e7` remains uncounted. Approved 122 `2058d39`, 123 `9d8a552`, 124 `f7757c5` and 125 `b199847`. [Combined browser regression](tests/database/README.md#steps-120125--combined-browser-regression) |
@@ -172,7 +172,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 149 paired tenant isolation controls.
+**Exact next task.** Step 150 authentication expiry and committed logout/rotation races.
 
 ## Change log
 
@@ -763,3 +763,11 @@ Step 148 synthetic subscription journey passed. Final management review pending.
 Step 147 demo command with `FACEACCESS_TEST_PROFILE=148`, Chromium and disposable PostgreSQL 17.12, passed in 89.16 s. Earlier attempts hit source admission 429s, an incorrect ACTIVE versus CURRENT assertion and a missed opening in the polling report. Separated bursts using the existing test admission clock, checked stored ACTIVE and derived CURRENT separately, and synchronized on the persisted OPEN and sink before suspension. No security deadlines changed. One 540-byte template, one finite plan-only permission, FACE grant, suspension, PASSWORD denial, withdrawal and template removal, direct grant and explicit PASSWORD grant. Three decisions, one simulated OPEN and two email jobs matched browser histories. Zero WhatsApp calls. Elapsed through review 09:06:59–09:17:49 Beirut time (650 s). Approved count unchanged at 129/180.
 
 Next task — Step 149 paired tenant isolation controls.
+
+### Step 149 — Multi-organization isolation testing
+
+Step 149 paired isolation controls passed in isolation. Management review pending.
+
+Local demo verification profile `149` on disposable PostgreSQL 17.12 through 0034. Both directions exercised equal names, separate valid sessions, 51 records each and 50+1 pagination. One pooled PID, seven transactions including rollback and absent context, exactly four and three successful history receipts. Foreign session, mutation, cursor, envelope and consent substitutions denied. Two local deliveries, six invalid signed-route combinations rejected, one accepted callback and one duplicate per tenant. Initial invalid mutation fixture lacked request ID (422). Added the ID and verified authorization denial (403). Browser initially expected the UI projection instead of raw users. Corrected and used visible visitors after the protected Administrator was correctly excluded. Ran `149-browser` in 32.02 s. Both held responses discarded, zero previous-tenant rows or cursor, restricted mutation denied with no persisted site. Final combined run will repeat the complete profile. Elapsed through review 09:18:00–09:26:13 Beirut time (493 s). Approved count unchanged at 129/180.
+
+Next task — Step 150 authentication expiry and committed logout/rotation races.
