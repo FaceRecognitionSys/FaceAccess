@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 135 — ESP32 development environment** (isolated approval). Steps 81–83, 121 and 134 remain open. |
 | Overall completion | **129/180 (71.67%), 51 remaining** |
-| Next task | Final affected combined regression for Steps 136–140. |
+| Next task | Management verification of isolated Steps 136–140 and their separate physical holds. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -769,3 +769,7 @@ The in-memory adapter and deterministic load passed native checks. The portable 
 ### Step 140 — Obstacle detection
 
 The native sensor-to-load matrix passed. Blockage during closure stopped travel immediately. Missing or invalid proof latched a fault, and holding reset or restoring the beam alone never resumed drive. Physical coverage and stopping measurements remain pending.
+
+### Steps 136–140 — Final affected regression
+
+Submitted for final management verification of isolated software only. Step 136 `56edb6f`, 137 `2a5cc83`, 138 `506d9f9`, 139 `7649b94` and 140 `3cacff2` retain separate evidence. The combined regression passed. Physical acceptance remains pending for all five. Steps 81–83, 121 and 134 remain open. Lifecycle writes, production access and physical dispatch remain disabled.

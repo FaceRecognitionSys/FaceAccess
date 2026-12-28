@@ -1773,3 +1773,7 @@ The in-memory adapter and deterministic load passed native checks. The portable 
 ### Step 140 — Obstacle detection
 
 The native sensor-to-load matrix passed. Blockage during closure stopped travel immediately. Missing or invalid proof latched a fault, and holding reset or restoring the beam alone never resumed drive. Physical coverage and stopping measurements remain pending. Run the load fixture without a network process. The controller stops before any diagnostic delivery can occur. Use the separate authenticated observation check for event-ID deduplication. Injected power, beam proof and position cannot establish real sensor coverage, distance, force or independent release performance.
+
+### Steps 136–140 — Final affected regression
+
+Submitted for final management verification of isolated software only. Step 136 `56edb6f`, 137 `2a5cc83`, 138 `506d9f9`, 139 `7649b94` and 140 `3cacff2` retain separate evidence. The combined regression passed. Physical acceptance remains pending for all five. Steps 81–83, 121 and 134 remain open. Lifecycle writes, production access and physical dispatch remain disabled. The approved scope ends with software simulation. Device credentials and real clocks, independent watchdog and release, transport across hosts, electrical cutoff, travel and obstruction performance still require separate qualification. No equipment purchased or connected, physical boards flashed, actuators enabled or production changes made.

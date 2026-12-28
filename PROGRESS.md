@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 135 — ESP32 development environment** (management-approved isolated completion). Steps 81–83, 121 and 134 remain open. |
 | Overall progress | **129/180 (71.67%), 51 remaining** |
-| Next task | Final affected combined regression for Steps 136–140. |
+| Next task | Management verification of isolated Steps 136–140 and their separate physical holds. |
 | Newly approved isolated steps | 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc`, 135 `ef5786c`. Partial only for 121 `3ce3a1e` and 134 `c4ff718`. |
 | Isolated approval including regression `94754a1` | 126 `1431d3a`, 127 `c47b1f8`, 128 `9147b71`, 129 `cafb873`, 130 `169d026`. Step 121 profile and preflight `ea935e4` accepted as partial only. |
 | Isolated approval including regression `ae45fac` | Approved Step 120 correction `3e0b6cd`. Partial 121 `9ee73e7` remains uncounted. Approved 122 `2058d39`, 123 `9d8a552`, 124 `f7757c5` and 125 `b199847`. [Combined browser regression](tests/database/README.md#steps-120125--combined-browser-regression) |
@@ -172,7 +172,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Final affected combined regression for Steps 136–140.
+**Exact next task.** Management verification of isolated Steps 136–140 and their separate physical holds.
 
 ## Change log
 
@@ -663,3 +663,11 @@ The native sensor-to-load matrix passed. Blockage during closure stopped travel 
 `pwsh -NoProfile -File ./Test-FaceAccessBench.ps1` passed in 10.17 s on Windows MSVC x64 C17 /W4 /WX. Nine hazards × before/during closure × connected/disconnected with passage gave 36 cases. Eight sample age/gap boundary checks isolated 100/101 ms from heartbeat timeout. Clear at 19 ms and a repeated timestamp at 20 ms stayed inhibited until a distinct 20 ms reading. Unpowered and unproved inputs, STOP, release, renewed proof, one endpoint and a new reset edge were checked. Temporary outputs removed. Elapsed through review 08:09:36–08:10:42 Beirut time (66 s). Approved count unchanged at 129/180.
 
 Next task — Final affected combined regression for Steps 136–140.
+
+### Steps 136–140 — Final affected regression
+
+Submitted for final management verification of isolated software only. Step 136 `56edb6f`, 137 `2a5cc83`, 138 `506d9f9`, 139 `7649b94` and 140 `3cacff2` retain separate evidence. The combined regression passed. Physical acceptance remains pending for all five. Steps 81–83, 121 and 134 remain open. Lifecycle writes, production access and physical dispatch remain disabled.
+
+Clean `3cacff2` on Windows, `pwsh -NoProfile -File ./Test-FaceAccessBench.ps1 -Integration` passed in 65.56 s. MSVC x64 C17 controller, two host profiles, monitor, supervisor and fake load passed alongside loopback mutual TLS 1.3, disposable PostgreSQL 17.12 through migration 0028, synthetic password and face decisions, manual control, one-use starts, outcomes, outage recovery and deduplicated observations. Cluster, credentials and native outputs removed. Git comparisons confirmed unchanged target inputs since 136 and unchanged TLS helper and enrollment test since 137. Reused those focused results. No repeated emulator or standalone enrollment run. Diff and sensitive pattern checks passed. Elapsed through review 08:10:51–08:12:17 Beirut time (86 s). Package elapsed from 07:50:49 through this review including checkpoint pushes 1288 s. Approved count unchanged at 129/180.
+
+Next task — Management verification of isolated Steps 136–140 and their separate physical holds.
