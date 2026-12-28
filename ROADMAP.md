@@ -10,9 +10,10 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 175 — Technical documentation** (`210c6d9`), local scope only. See the recovery roadmap for all remaining steps. |
-| Overall completion | **142/180 (78.89%), 38 remaining** |
-| Next task | Management verification of 176–180. Keep Step 180 partial pending independently authorized and confirmed delivery. Await separate recovery approval. |
+| Latest completed step | **Step 179 — Live demonstration preparation** (`2c8f107`), local scope only. Step 180 remains partial pending authorized delivery. |
+| Overall completion | **146/180 (81.11%), 34 remaining** |
+| Next task | Joint design approval for recovery Steps 12, 121, 152, 156 and 166. After approval, start Step 12 evidence reconciliation. |
+| Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -1086,12 +1087,11 @@ Management approved local documentation completion for 171 `64c9b49`, 172 `e8c4d
 
 ## Recovery roadmap
 
-This register accounts for **38 distinct outstanding numbers**. Each appears once under its primary dependency. Cross-dependencies remain binding. The active scopes for 81–83 follow their recorded revisions. The archived titles remain historical. Evidence from approved steps can support a gap without earning another completion. A local Step 180 candidate can precede external validation. Actual delivery remains pending until the authorized destination and conditions are known.
+This register accounts for **34 distinct outstanding numbers** after local approval of 176–179. Each appears once under its primary dependency. Cross-dependencies remain binding. The active scopes for 81–83 follow their recorded revisions. The archived titles remain historical. Evidence from approved steps can support a gap without earning another completion. Step 180 has two verified private candidates. Independent digest comparison, rights and attribution clearance, university instructions, owner and management approval, authorized delivery and acknowledgement remain outstanding.
 
 | Primary dependency | Steps | Remaining work and evidence needed to close |
 |---|---|---|
 | Software possible immediately after approval | 121 | Platform and DBA owners must integrate exclusive provider access for all senders, restricted identities, live eligibility, durable revision backfill, proof and session invalidation, bounded drains, crash fencing and uncertain receipt reconciliation. Reuse the disposable barrier. Prove dual approval and sibling, STOP and egress independence before any separate enablement review. |
-| Software possible immediately after approval | 176–179 | Complete the four local artifacts above in order. Reuse 171–175. Native editor and clean-host checks may be scheduled independently. Track any unavailable reviewer evidence explicitly. |
 | Physical equipment | 81 | Retain accepted blank-target capture. Witness Windows preview, contention, release, denial and restoration. Device disable requires separate administrator access. Record [camera checks](docs/WindowsCameraVerification.md) without people. |
 | Physical equipment | 83, 134 | Confirm exact parts, quotes within the $50 ceiling, pin and voltage compatibility, current margins, protection and mechanical fit against the [purchase review](docs/GatePurchaseReview.md). Require separate procurement authority. |
 | Physical equipment | 136–138 | After qualification, use an authorized unpowered-load bench to validate actual firmware startup and watchdog, board identity and key storage, enrollment, revocation, replay and communication loss. Preserve emulator evidence separately. |
@@ -1102,8 +1102,22 @@ This register accounts for **38 distinct outstanding numbers**. Each appears onc
 | External deployment and providers | 152, 156, 166 | Privacy, DBA and custody owners approve retention, erasure, independent ledger, key recovery and backup objectives. Prove scheduled integrity, quarantine and restoration without resurrecting authority or deleted data. Resolve retention policy before human data collection. |
 | External deployment and providers | 160–165 | Qualify target configuration, restricted identities, external custody and rotation, TLS and device trust before validating database, backend and frontend deployment, rollback and separation. Require independent target evidence. |
 | External deployment and providers | 167–169 | Prove monitoring ownership and incident routing, provider isolation, advisory freshness and protected release review. Keep local CI unless separately authorized. Require all [release gates](docs/ReleaseReview.md) and independent target decisions before revisiting production. |
-| University and owner approvals | 12 | Historical UI/UX postponement. Ask management to reconcile the original checkpoint with Step 114 and specify any distinct remaining evidence. No duplicate design work, automatic credit or denominator change. |
+| University and owner approvals | 12 | Historical UI/UX postponement. Reconcile the original title with Step 114 and subsequent evidence for explicit management disposition. No duplicate design work, automatic credit or denominator change. |
 | University and owner approvals | 170, 180 | Confirm repository access, licensing, attribution, permitted distribution and official submission instructions. Review the exact candidate digest and resolve blockers before a separately authorized handoff. Preserve proof of receipt if subsequently delivered. |
+
+### First recovery package — design pending joint approval
+
+The [five recovery designs](docs/DECISIONS.md#recovery-design-for-steps-12-121-152-156-and-166) revisit original numbers by dependency. This revision moves four approved deliverables out of the open register. It adds no step, changes no acceptance threshold and grants no new execution authority.
+
+| Original checkpoint | Local work proposed after approval | Closure dependency |
+|---|---|---|
+| 12. UI/UX design | Reconcile the archive with 114, the current navigation and later accessibility evidence. Correct stale descriptions and test only demonstrated gaps. | Management must decide whether distinct evidence satisfies the postponement. Preserve independent human checks. |
+| 121. Organization and location management | Extend the disposable barrier to all send paths and proof consumers. Test durable revisions, restricted identities, dual approval, crash fencing and bounded drain. | Platform, DBA and provider assurance of exclusive transport and safe cutover. Lifecycle writes stay disabled. |
+| 152. Biometric privacy and retention testing | Model expiry, holds, selective disposal and durable deletion evidence with synthetic policies. | Privacy and institutional policy plus custody evidence under O05/O06. |
+| 156. Backup and restoration testing | Replay independent restrictions against stale synthetic snapshots using 121 revisions and 152 deletion records. Verify quarantine. | Independent ledger, key recovery, approved objectives and witnessed recovery. |
+| 166. Automated backups | Test supervisor loss, verified publication, dry-run retention and scheduled restore via 156. | Storage resilience, operational scheduling, monitoring and authorized retention. |
+
+Preserve separate evidence, commits and management decisions for each checkpoint. If an upstream dependency is blocked, continue independent fixture work and clearly mark missing integration. No recovery step counts until its remaining conditions and final review pass. Preserve the broader sequence below for later authorization.
 
 ### Recommended sequence after the local Step 180 rehearsal
 
