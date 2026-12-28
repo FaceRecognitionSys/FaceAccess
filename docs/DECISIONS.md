@@ -2547,3 +2547,7 @@ Added an independent in-memory signed witness over the quiescent synthetic sourc
 ### Recovery 166 — Recover scheduled publication after supervisor loss
 
 Added a disposable SQLite publication ledger outside the source cluster, independent ephemeral authentication and recovery keys, atomic no-overwrite publication and a verified older restore path. The test custodian supplies sealed archives from the existing synthetic schedule to fresh one-shot processes. Partial. No persistent timer or pruning. Only the publication supervisor was destroyed, with the independent synthetic custodian retained. Durable off-host custody, storage guarantees, service identities, operating targets and witnessed disaster rehearsal remain pending.
+
+### Recovery 121 follow-up — Pin reserved approvals and verify offline closure
+
+The disposable drain now binds both exact signed assertions to the reserved request so new assertions for the same identities cannot finish an old reservation. The remaining application integration and external gates still apply.

@@ -3,6 +3,7 @@
 No application route, service grant, external transport or automatic backfill.
 """
 from contextlib import contextmanager
+from hashlib import sha256
 from time import monotonic, sleep
 from cryptography.exceptions import InvalidSignature
 from uuid import UUID, uuid4
@@ -101,13 +102,15 @@ class Barrier:
             people = [UUID(jwt.decode(t, k, algorithms=["EdDSA"], audience="platform-lifecycle",
                                       issuer="isolated-platform")["sub"])
                       for t,k in ((operator,self.keys["operator_key"]),(reviewer,self.keys["reviewer_key"]))]
+            # Pin the two signed assertions reserved by this specific drain.
+            binding = sha256((operator+"."+reviewer).encode("ascii")).digest()
             if finish:
                 if not self.db.execute("""UPDATE isolated121.approval SET consumed=true
-                    WHERE org=%s AND request=%s AND actor=%s AND reviewer=%s AND NOT consumed RETURNING org""",
-                    (org,rid,*people)).fetchone():
+                    WHERE org=%s AND request=%s AND actor=%s AND reviewer=%s AND binding=%s AND NOT consumed RETURNING org""",
+                    (org,rid,*people,binding)).fetchone():
                     return False
-            elif not self.db.execute("""INSERT INTO isolated121.approval VALUES (%s,%s,%s,%s,%s)
-                    ON CONFLICT DO NOTHING RETURNING org""",(org,rid,*people,target!="DRAINING")).fetchone():
+            elif not self.db.execute("""INSERT INTO isolated121.approval VALUES (%s,%s,%s,%s,%s,%s)
+                    ON CONFLICT DO NOTHING RETURNING org""",(org,rid,*people,target!="DRAINING",binding)).fetchone():
                 return False
             draining = target=="DRAINING"
             self.db.execute("""UPDATE isolated121.lifecycle SET revision=%s,phase=%s,pending=%s,

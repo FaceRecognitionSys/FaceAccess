@@ -1702,3 +1702,7 @@ FACEACCESS_TEST_PROFILE=156 through 0034 passed in 103.47 s. Encrypted A/B were 
 ### Recovery 166 — Recover scheduled publication after supervisor loss
 
 FACEACCESS_TEST_PROFILE=166 through 0034 passed in 117.36 s. Four abrupt exits, eight contenders, two-attempt quota ceiling, corrupted replica, wrong key, manifest substitution and two deduplicated publication alerts. Retention dry-run repeated across exact tick boundaries. A, verified primary and three-day-old simulated fallback remained quarantined (5.281, 4.797, 4.015 s restore checks respectively). Replayed 14 restrictions on A. Partial. No persistent timer or pruning. Only the publication supervisor was destroyed, with the independent synthetic custodian retained. Durable off-host custody, storage guarantees, service identities, operating targets and witnessed disaster rehearsal remain pending.
+
+### Recovery 121 follow-up — Pin reserved approvals and verify offline closure
+
+-BrowserStep 121 on disposable 17.12 through 0034 passed in 73.30 s. Rejected substituted and expired signatures and exercised local simulated passage, safe closure and emergency release while PostgreSQL was down. The remaining application integration and external gates still apply.

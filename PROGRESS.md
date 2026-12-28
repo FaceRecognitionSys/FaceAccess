@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 179 — Live demonstration preparation** (`2c8f107`), local scope only. Step 180 remains partial pending authorized delivery. |
 | Overall progress | **146/180 (81.11%), 34 remaining** |
-| Next task | Final affected recovery regression and management review. |
+| Next task | Combined regression for the approved recovery package. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
 | Management review including regression `918cc8b` | Approved 159 `660b0d1`. Partial only for 156 `47199cc`, 157 `06e515c`, 158 `7efc3a0` and 160 `a3bc086`. |
@@ -177,7 +177,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Final affected recovery regression and management review.
+**Exact next task.** Combined regression for the approved recovery package.
 
 ## Change log
 
@@ -1237,3 +1237,11 @@ Added a disposable SQLite publication ledger outside the source cluster, indepen
 FACEACCESS_TEST_PROFILE=166 through 0034 passed in 117.36 s. Four abrupt exits, eight contenders, two-attempt quota ceiling, corrupted replica, wrong key, manifest substitution and two deduplicated publication alerts. Retention dry-run repeated across exact tick boundaries. A, verified primary and three-day-old simulated fallback remained quarantined (5.281, 4.797, 4.015 s restore checks respectively). Replayed 14 restrictions on A. Partial. No persistent timer or pruning. Only the publication supervisor was destroyed, with the independent synthetic custodian retained. Durable off-host custody, storage guarantees, service identities, operating targets and witnessed disaster rehearsal remain pending. Elapsed through review 15:50:13–15:53:39 Beirut (206 s). Approved count stays 146/180.
 
 Next task — Final affected recovery regression and management review.
+
+### Recovery 121 follow-up — Pin reserved approvals and verify offline closure
+
+The disposable drain now binds both exact signed assertions to the reserved request so new assertions for the same identities cannot finish an old reservation.
+
+-BrowserStep 121 on disposable 17.12 through 0034 passed in 73.30 s. Rejected substituted and expired signatures and exercised local simulated passage, safe closure and emergency release while PostgreSQL was down. The remaining application integration and external gates still apply. Elapsed through review 15:53:39–15:55:53 Beirut (134 s). Approved count stays 146/180.
+
+Next task — Combined regression for the approved recovery package.

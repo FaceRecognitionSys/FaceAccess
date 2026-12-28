@@ -28,7 +28,7 @@ def verify_barrier(port, admin):
             CREATE TABLE isolated121.lifecycle(org bigint PRIMARY KEY, revision bigint NOT NULL,
                 phase text NOT NULL, pending uuid, deadline timestamptz);
             CREATE TABLE isolated121.approval(org bigint, request uuid, actor uuid NOT NULL, reviewer uuid NOT NULL,
-                consumed boolean NOT NULL, PRIMARY KEY(org,request), CHECK(actor<>reviewer));
+                consumed boolean NOT NULL, binding bytea NOT NULL, PRIMARY KEY(org,request), CHECK(actor<>reviewer));
             CREATE TABLE isolated121.queue(org bigint,revision bigint NOT NULL,job uuid,correlation uuid NOT NULL,
                 approved boolean NOT NULL,verified boolean NOT NULL,opted_in boolean NOT NULL,
                 valid_until timestamptz NOT NULL,cancelled boolean NOT NULL DEFAULT false,PRIMARY KEY(org,job));
@@ -41,12 +41,12 @@ def verify_barrier(port, admin):
             db.execute(f"ALTER TABLE isolated121.{name} FORCE ROW LEVEL SECURITY")
         initialize(db,org,other)
 
-        def pair(rev, action="suspend", peer=reviewer):
+        def pair(rev, action="suspend", peer=reviewer, *, original=None, lifetime=45):
             reason = dict(suspend="security_hold", reactivate="hold_cleared", delete="tenant_closed")[action]
-            request = Change(org, action, str(rev), reason, uuid4())
+            request = original or Change(org, action, str(rev), reason, uuid4())
             now = int(time())
             return (request, *(jwt.encode(dict(request.claims(), sub=str(user), purpose=purpose,
-                iat=now-1, exp=now+45, mfa_at=now-2, iss="isolated-platform", aud="platform-lifecycle"),
+                iat=now-1, exp=now+lifetime, mfa_at=now-2, iss="isolated-platform", aud="platform-lifecycle"),
                 key, algorithm="EdDSA") for key,user,purpose in zip(keys,(actor,peer),("operate","review"))))
 
         def job(tenant, verified=True):
@@ -77,7 +77,7 @@ def verify_barrier(port, admin):
         stop = fixture.http(fixture.request("STOP"))
         assert not gateway.change(*request) and fixture.command(stop)["status"]=="PENDING"
         assert fixture.invoke(fixture.ack_call(stop))=="ACKNOWLEDGED"
-        _, model = harness_simulation(port,fixture.controller)
+        advance, model = harness_simulation(port,fixture.controller)
         opened = fixture.http(fixture.request())
         race(lambda: gateway.change(*request))
         assert not gateway.change(*request)
@@ -97,7 +97,16 @@ def verify_barrier(port, admin):
         assert 10 < monotonic()-start < 15.5 and not gateway.eligible(org,2)
         assert not gateway.change(*request,finish=True)
         pg_bin = db.execute("SELECT setting FROM pg_config WHERE name='BINDIR'").fetchone()["setting"]
-        change_db(port, admin, pg_bin, f.directory, lambda: model.emergency_egress())
+        def offline():
+            model.emergency_egress()
+            model.obstacle(False)
+            model.passage()
+            assert model.state=="CLOSING"
+            advance()
+            assert model.state=="CLOSED"
+            model.emergency_egress()
+            assert model.state=="OPEN"
+        change_db(port, admin, pg_bin, f.directory, offline)
         db = f.stack.enter_context(connect(port, admin, "barrier121_restart", autocommit=True))
         gateway = Barrier(db, *(key.public_key() for key in keys))
         assert not gateway.change(*request,finish=True) and not sender().start(gateway,*late)
@@ -109,6 +118,9 @@ def verify_barrier(port, admin):
         paused.process.kill()
         paused.process.join(5)
         assert paused.poll() and paused.outcome=="UNKNOWN" and gateway.release(org,paused)
+        # A newly signed pair from the same identities cannot replace reserved assertions.
+        assert not gateway.change(*pair(2,original=retry[0],lifetime=40),finish=True)
+        assert not gateway.change(*pair(2,original=retry[0],lifetime=0),finish=True)
         with audit_failure(db,"isolated121_suspended"):
             try:
                 gateway.change(*retry,finish=True)
