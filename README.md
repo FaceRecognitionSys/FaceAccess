@@ -40,6 +40,8 @@ The console prints the administrator, subject, terminal and notification URLs af
 
 In the launcher console, `obstacle` and `clear` change the simulator's local sensor state. `inbox` saves the latest synthetic destination-verification code to a private file in the disposable directory. Press Enter to stop and remove the workspace, certificates and credentials. The opt-in profile uses procedural frames, loopback notification sinks and an in-memory gate simulator.
 
+For role-specific instructions, restrictions and recovery see the [user manual](docs/UserManual.md).
+
 ### Reviewer walkthrough
 
 1. Sign in to **Administrator** with the generated organization ID, password and current authenticator code. In **People**, create a sample visitor. In **Entitlements → Zone permissions**, grant the pre-provisioned `reviewer` subject access to **Demo zone**.

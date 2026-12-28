@@ -2389,3 +2389,7 @@ Eight editable diagram pairs reconciled at the approved baseline. Local verifica
 ### Step 173 — Installation guide
 
 Windows setup and offline replay guide linked from README. Disposable smoke and normal launch passed. See the Windows guide for prerequisite acquisition and troubleshooting. Tested pre-provisioned host and offline install, no clean OS or production assurance.
+
+### Step 174 — User manual
+
+Role-specific walkthroughs linked from the README. Independent user acceptance remains open. The standard synthetic launch omits the optional receptionist composition. The manual directs receptionists to the enabled fixture. It distinguishes command acknowledgement, simulated movement, explicit fallback and requests with uncertain outcomes.
