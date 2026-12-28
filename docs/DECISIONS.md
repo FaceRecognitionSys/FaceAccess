@@ -1780,7 +1780,7 @@ Submitted for final management verification of isolated software only. Step 136 
 
 ## Steps 141–145 — Proposed gate verification and commissioning package
 
-**Joint design approval pending.** Management accepted isolated evidence for 136 `56edb6f`, 137 `2a5cc83`, 138 `506d9f9`, 139 `7649b94`, 140 `3cacff2` and combined regression `8f8439b`. All five are **partial** until physically accepted. Preserve FR20–25, FR30 and NFR03–05, 09–11. No change to the controller policy, protocol, schema, privileges, hardware enablement or O08/O14. The following work is proposed only.
+**Software and offline designs approved at `3ccfdcd`.** Management accepted isolated evidence for 136 `56edb6f`, 137 `2a5cc83`, 138 `506d9f9`, 139 `7649b94`, 140 `3cacff2` and combined regression `8f8439b`. All five are **partial** until physically accepted. Preserve FR20–25, FR30 and NFR03–05, 09–11. No change to the controller policy, protocol, schema, privileges, hardware enablement or O08/O14. Implementation authority is limited to simulation and offline preparation.
 
 ### Step 141 — Safe gate closing
 
@@ -1833,3 +1833,7 @@ Verify deadline and reconnection together at the earlier eligibility cutoff or t
 Preapprove limits, sampling rates, repeat counts and measurement uncertainty for the exact assembly. Software timings are never hardware limits. Stop and hold on unexpected drive, compromised guarding or egress, unsafe clearance, failed cutoff, overcurrent, overheating or out-of-limit readings. Require recorded isolation and independent corrective review before any resumption. All rows must pass for the exact revision before release review. Deployment and real dispatch remain separate decisions.
 
 **Package verification after approval.** Separate numbered tests, documentation, commits and pushes. Run focused native traces for 141–142, disposable PostgreSQL and loopback mutual TLS with synthetic peers for 143, document consistency and negative readiness reviews for 144–145, then one affected combined bench regression. Repeat dual-target checks only for changed target inputs. Preserve prior evidence separately. Submit software, desk review and physical status independently for management verification.
+
+### Step 141 — Safe gate closing
+
+Partial. Online and offline passage closure passed with exactly one movement per qualified edge. Physical travel, clearance and stop measurements remain pending. The host load fixture correlates each start with one terminal result. Offline local closure remains independent of remote authorization. No controller or emulator input changed.

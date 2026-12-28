@@ -290,6 +290,86 @@ static void obstacles(void)
     puts("140 passed: 36 hazards, distinct clear, 8 age/gap cases, release and deliberate recovery");
 }
 
+static gate_output passage(rig *r, bool high, bool clear, bool link, bool reset)
+{
+    now += SAFETY_TICK_MS;
+    gate_feedback f = sense(r);
+    f.passage = high;
+    if (!clear) f.beam_clear = GATE_SIGNAL_OFF;
+    return cycle(r, &f, GATE_NO_COMMAND, link, reset, false);
+}
+
+static void passage_edges(bool link)
+{
+    rig r;
+    ready(&r, true);
+    assert(passage(&r, false, true, link, false).intent == GATE_HOLD);
+    assert(passage(&r, true, true, link, true).intent == GATE_HOLD);
+    assert(passage(&r, true, true, link, false).intent == GATE_HOLD);
+    assert(passage(&r, false, true, link, false).intent == GATE_HOLD);
+    assert(passage(&r, true, false, link, false).intent == GATE_HOLD);
+    for (int i = 0; i < 3; ++i)
+        assert(passage(&r, true, true, link, false).intent == GATE_HOLD);
+    assert(passage(&r, false, true, link, false).intent == GATE_HOLD && r.starts == 0);
+    for (int i = 0; i < TRAVEL; ++i)
+        assert(passage(&r, true, true, link, false).intent == GATE_DRIVE_CLOSE);
+    assert(passage(&r, true, true, link, false).motion_result == GATE_CLOSED_RESULT);
+    assert(passage(&r, true, true, link, false).intent == GATE_HOLD);
+    assert(r.starts == 1 && r.results == 1);
+}
+
+static void passage_competition(int steps, enum interruption cause)
+{
+    rig r;
+    ready(&r, true);
+    for (int i = 0; i < steps; ++i)
+        assert(passage(&r, true, true, false, false).intent == GATE_DRIVE_CLOSE);
+    int position = r.position;
+    now += SAFETY_TICK_MS;
+    gate_feedback f = sense(&r);
+    f.passage = true;
+    if (cause == OBSTRUCTION) f.beam_clear = GATE_SIGNAL_OFF;
+    if (cause == CUTOFF) f.cutoff_ok = GATE_SIGNAL_OFF;
+    gate_output out = cycle(&r, &f, cause == STOP ? GATE_COMMAND_STOP : GATE_NO_COMMAND,
+                            false, cause == RESET, cause == RELEASE);
+    assert(out.intent == GATE_HOLD && r.position == position && r.results == r.starts);
+    gate_result expected = cause == RESET || cause == CUTOFF ? GATE_FAILED :
+                           cause == OBSTRUCTION ? GATE_OBSTACLE : GATE_STOPPED_RESULT;
+    assert(out.motion_result == (steps ? expected : GATE_NO_RESULT));
+    if (cause == CUTOFF || (cause == RESET && steps)) assert(out.state == GATE_FAULT);
+    for (int i = 0; i < 3; ++i)
+        assert(passage(&r, true, true, true, false).intent == GATE_HOLD);
+    assert(r.starts == (unsigned)(steps != 0));
+}
+
+static void safe_closing(void)
+{
+    passage_edges(true);
+    passage_edges(false);
+    const enum interruption cases[] = {STOP, RELEASE, RESET, OBSTRUCTION, CUTOFF};
+    for (unsigned i = 0; i < sizeof cases / sizeof cases[0]; ++i) {
+        passage_competition(0, cases[i]);
+        passage_competition(2, cases[i]);
+        passage_competition(TRAVEL, cases[i]);
+    }
+    rig r;
+    ready(&r, true);
+    r.jammed = true;
+    assert(passage(&r, true, true, false, false).intent == GATE_DRIVE_CLOSE);
+    while (now + SAFETY_TICK_MS < r.started + GATE_MOTION_LIMIT_MS)
+        assert(passage(&r, true, true, false, false).intent == GATE_DRIVE_CLOSE);
+    r.position = 0;
+    assert(passage(&r, true, true, false, false).motion_result == GATE_FAILED);
+    assert(now - r.started == 1000 && r.results == 1);
+    assert(passage(&r, true, false, false, true).state == GATE_FAULT);
+    assert(passage(&r, true, true, false, true).state == GATE_FAULT);
+    assert(passage(&r, true, true, false, true).state == GATE_FAULT);
+    assert(passage(&r, true, true, false, false).state == GATE_FAULT);
+    assert(passage(&r, true, true, false, true).state == GATE_CLOSED);
+    assert(r.starts == 1);
+    puts("141 passed: passage edges online/offline, 15 precedence cases, endpoint timeout and recovery");
+}
+
 int main(void)
 {
     travel(false);
@@ -301,5 +381,6 @@ int main(void)
     adapter_inhibition();
     puts("139 passed: simulated load, travel, timing, suppression, feedback and interruptions");
     obstacles();
+    safe_closing();
     return 0;
 }

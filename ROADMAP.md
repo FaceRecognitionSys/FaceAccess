@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 135 — ESP32 development environment** (isolated approval). Steps 81–83, 121 and 134 remain open. |
 | Overall completion | **129/180 (71.67%), 51 remaining** |
-| Next task | Joint management design approval for Steps 141–145 before any implementation. |
+| Next task | Step 142 local STOP, release and inhibited reboot traces. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -778,7 +778,7 @@ Submitted for final management verification of isolated software only. Step 136 
 
 Management accepted isolated software verification for 136 `56edb6f`, 137 `2a5cc83`, 138 `506d9f9`, 139 `7649b94`, 140 `3cacff2` and combined regression `8f8439b`. **All five remain partial pending physical acceptance.** No additional completions. Step 135 remains the latest completed checkpoint. Progress remains **129/180 (71.67%), 51 remaining**. Steps 81–83, 121 and 134 stay open. Lifecycle writes and production access remain disabled.
 
-[Joint proposal and physical acceptance matrix](docs/DECISIONS.md#steps-141145--proposed-gate-verification-and-commissioning-package) preserves the original Phase 9 numbering and titles. All five designs await joint approval.
+[Joint proposal and physical acceptance matrix](docs/DECISIONS.md#steps-141145--proposed-gate-verification-and-commissioning-package) preserves the original Phase 9 numbering and titles. Management approved the software and desk review designs at `3ccfdcd`. Physical work remains blocked.
 
 | Step | Original title | Remaining work without hardware | Physical hold |
 |---|---|---|---|
@@ -789,3 +789,7 @@ Management accepted isolated software verification for 136 `56edb6f`, 137 `2a5cc
 | 145 | Hardware safety testing | Measurement records, hazard coverage and negative release checks | Instrumented testing and independent sign-off |
 
 After approval preserve separate evidence, commits and pushes per checkpoint and one affected combined regression. No physical work or deployment authority follows from software approval.
+
+### Step 141 — Safe gate closing
+
+Partial. Online and offline passage closure passed with exactly one movement per qualified edge. Physical travel, clearance and stop measurements remain pending.

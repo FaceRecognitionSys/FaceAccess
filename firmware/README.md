@@ -139,3 +139,9 @@ Run the load fixture without a network process. The controller stops before any 
 The approved scope ends with software simulation. Device credentials and real clocks, independent watchdog and release, transport across hosts, electrical cutoff, travel and obstruction performance still require separate qualification. No equipment purchased or connected, physical boards flashed, actuators enabled or production changes made.
 
 Clean `3cacff2` on Windows, `pwsh -NoProfile -File ./Test-FaceAccessBench.ps1 -Integration` passed in 65.56 s. MSVC x64 C17 controller, two host profiles, monitor, supervisor and fake load passed alongside loopback mutual TLS 1.3, disposable PostgreSQL 17.12 through migration 0028, synthetic password and face decisions, manual control, one-use starts, outcomes, outage recovery and deduplicated observations. Cluster, credentials and native outputs removed. Git comparisons confirmed unchanged target inputs since 136 and unchanged TLS helper and enrollment test since 137. Reused those focused results. No repeated emulator or standalone enrollment run. Diff and sensitive pattern checks passed.
+
+### Step 141 — Safe gate closing
+
+The host load fixture correlates each start with one terminal result. Offline local closure remains independent of remote authorization. No controller or emulator input changed.
+
+Windows MSVC x64 C17 /W4 /WX, `pwsh -NoProfile -File ./Test-FaceAccessBench.ps1` passed in 10.75 s. Held passage across reset, blocked edge then clear and repeated high produced no start. STOP, release, reset, obstruction and cutoff at three stages gave 15 inhibited updates without false completion. Endpoint at 1,000 ms failed and recovery required renewed clearance and deliberate reset. Prior native checks passed.
