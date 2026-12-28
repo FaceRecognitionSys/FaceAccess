@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 135 — ESP32 development environment** (management-approved isolated completion). Steps 81–83, 121 and 134 remain open. |
 | Overall progress | **129/180 (71.67%), 51 remaining** |
-| Next task | Final affected combined regression for Steps 141–145. |
+| Next task | Joint management verification of Steps 141–145 for software and offline scope only. Keep all physical checkpoints pending. |
 | Newly approved isolated steps | 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc`, 135 `ef5786c`. Partial only for 121 `3ce3a1e` and 134 `c4ff718`. |
 | Isolated approval including regression `94754a1` | 126 `1431d3a`, 127 `c47b1f8`, 128 `9147b71`, 129 `cafb873`, 130 `169d026`. Step 121 profile and preflight `ea935e4` accepted as partial only. |
 | Isolated approval including regression `ae45fac` | Approved Step 120 correction `3e0b6cd`. Partial 121 `9ee73e7` remains uncounted. Approved 122 `2058d39`, 123 `9d8a552`, 124 `f7757c5` and 125 `b199847`. [Combined browser regression](tests/database/README.md#steps-120125--combined-browser-regression) |
@@ -172,7 +172,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Final affected combined regression for Steps 141–145.
+**Exact next task.** Joint management verification of Steps 141–145 for software and offline scope only. Keep all physical checkpoints pending.
 
 ## Change log
 
@@ -721,3 +721,11 @@ Partial. [FA-145 R1](docs/GateSafetyMatrix.md) and its [blank measurement index]
 Windows Python 3.11 `python -B tests/firmware/check_safety_review.py` passed three offline tests. Verified the empty held index, one complete synthetic dossier of 38 examples and 646 adverse variants covering missing, duplicate, failed, unsigned, uncalibrated, mismatched, unresolved and out-of-bound evidence. All adverse variants returned HOLD. Elapsed through review 08:44:00–08:45:33 Beirut time (93 s). Approved count unchanged at 129/180.
 
 Next task — Final affected combined regression for Steps 141–145.
+
+### Steps 141–145 — Final affected regression
+
+Submitted 141 `9e440fc`, 142 `7246eca`, 143 `23d78e5`, 144 `6536b51` and 145 `b16764d` for joint software and offline verification. All five remain partial. Preserve the physical holds for 136–140, open 81–83, 121 and 134, disabled lifecycle writes and production restrictions.
+
+Clean `b16764d` on Windows. `python -B -m unittest discover -s tests/firmware -p "check_*.py" -v` passed all five offline tests. `pwsh -NoProfile -File ./Test-FaceAccessBench.ps1 -Integration` passed in 82.45 s with MSVC x64 C17, loopback TLS 1.3, disposable PostgreSQL 17.12 through 0028, native safety traces, simulated movements, receipt reconciliation, synthetic password and face workflows and diagnostic isolation. Temporary credentials, database and builds removed. Verified unchanged target inputs against `3ccfdcd`, retaining Step 136 emulator evidence. Corrected three relative paths in the decision register and verified 19 added local links. Elapsed through review 08:45:43–08:47:29 Beirut time (106 s). Package elapsed from 08:37:26 through review including checkpoint pushes 603 s. Approved count unchanged at 129/180.
+
+Next task — Joint management verification of Steps 141–145 for software and offline scope only. Keep all physical checkpoints pending.

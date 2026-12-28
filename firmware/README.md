@@ -163,3 +163,9 @@ Windows Python 3.11 `python -B tests/firmware/check_assembly.py` passed two offl
 Only the synthetic review path was exercised. Passing mock data has no release authority. Actual configuration, instrumentation, calibration, uncertainty, signature verification, independent disposition and staged approvals remain mandatory. Simulation deadlines cannot qualify hardware.
 
 Windows Python 3.11 `python -B tests/firmware/check_safety_review.py` passed three offline tests. Verified the empty held index, one complete synthetic dossier of 38 examples and 646 adverse variants covering missing, duplicate, failed, unsigned, uncalibrated, mismatched, unresolved and out-of-bound evidence. All adverse variants returned HOLD.
+
+### Steps 141–145 — Final affected regression
+
+No physical qualification, installation, procurement, flashing, powered tests, real biometric operations or deployment. The offline dossier is a review aid only.
+
+Clean `b16764d` on Windows. `python -B -m unittest discover -s tests/firmware -p "check_*.py" -v` passed all five offline tests. `pwsh -NoProfile -File ./Test-FaceAccessBench.ps1 -Integration` passed in 82.45 s with MSVC x64 C17, loopback TLS 1.3, disposable PostgreSQL 17.12 through 0028, native safety traces, simulated movements, receipt reconciliation, synthetic password and face workflows and diagnostic isolation. Temporary credentials, database and builds removed. Verified unchanged target inputs against `3ccfdcd`, retaining Step 136 emulator evidence. Corrected three relative paths in the decision register and verified 19 added local links.
