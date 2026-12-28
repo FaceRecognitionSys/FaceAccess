@@ -151,3 +151,9 @@ Windows MSVC x64 C17 /W4 /WX, `pwsh -NoProfile -File ./Test-FaceAccessBench.ps1`
 Remote direction requests cannot override local release or a latched fault. The local fixture has no API, database or diagnostic dependency. Power loss is modeled by discarding volatile state without recording completion. Remote STOP delivery is never assumed during an outage.
 
 `pwsh -NoProfile -File ./Test-FaceAccessBench.ps1` passed in 10.51 s on Windows MSVC x64 C17 /W4 /WX. 336 combinations of state, link, feedback, reset, progress and STOP/release inputs plus seven inhibited reboots. Stalled cases use the independent observer without sampling. Each interruption matched its start, preserved release while asserted and prevented automatic restart. Reused Steps 63, 99, 131 and 138 for authenticated manual authority, protected STOP history and diagnostic isolation.
+
+### Step 144 — Physical prototype
+
+[Assembly register](../docs/GateAssemblyPlan.md) is a logical schedule only. Both profiles leave J7/J8 on hold. Require qualified revisions, rated protection, segregated returns, reviewed drawings and independent staged approvals.
+
+Windows Python 3.11 `python -B tests/firmware/check_assembly.py` passed two offline checks. Matched both board reservations, unique assignments, held outputs, returns, observation points and all seven line items. Historical $36.79–46.79 range remains provisional against $50 delivered ceiling. No procurement decision.

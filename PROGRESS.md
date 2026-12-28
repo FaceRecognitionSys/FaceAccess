@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 135 — ESP32 development environment** (management-approved isolated completion). Steps 81–83, 121 and 134 remain open. |
 | Overall progress | **129/180 (71.67%), 51 remaining** |
-| Next task | Step 144 offline assembly plan, qualification register and connector review. |
+| Next task | Step 145 offline safety matrix, measurement templates and synthetic readiness checks. |
 | Newly approved isolated steps | 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc`, 135 `ef5786c`. Partial only for 121 `3ce3a1e` and 134 `c4ff718`. |
 | Isolated approval including regression `94754a1` | 126 `1431d3a`, 127 `c47b1f8`, 128 `9147b71`, 129 `cafb873`, 130 `169d026`. Step 121 profile and preflight `ea935e4` accepted as partial only. |
 | Isolated approval including regression `ae45fac` | Approved Step 120 correction `3e0b6cd`. Partial 121 `9ee73e7` remains uncounted. Approved 122 `2058d39`, 123 `9d8a552`, 124 `f7757c5` and 125 `b199847`. [Combined browser regression](tests/database/README.md#steps-120125--combined-browser-regression) |
@@ -172,7 +172,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 144 offline assembly plan, qualification register and connector review.
+**Exact next task.** Step 145 offline safety matrix, measurement templates and synthetic readiness checks.
 
 ## Change log
 
@@ -705,3 +705,11 @@ Partial. Both remote directions stopped at the first simulated offline tick. No 
 `pwsh -NoProfile -File ./Test-FaceAccessBench.ps1 -Integration` passed in 86.42 s, Windows MSVC x64 C17, disposable PostgreSQL 17.12 through 0028 and TLS 1.3. Verified 16 protected starts and 15 simulated results. One deliberately lost start remains unresolved. Per-command acknowledgement/start/result counts were 0/0/0 before acknowledgement, 1/0/0 after acknowledgement, 1/1/0 after lost start and 1/1/1 after reconciled finish. Restart discarded a staged receipt. Wrong point, foreign tenant, altered result, retired reconnect and expired command denied. Diagnostic limits remained eight observations, three attempts and five seconds. Outputs, database and temporary credentials removed. Elapsed through review 08:39:44–08:42:12 Beirut time (148 s). Approved count unchanged at 129/180.
 
 Next task — Step 144 offline assembly plan, qualification register and connector review.
+
+### Step 144 — Physical prototype
+
+Partial. [FA-144 R1](docs/GateAssemblyPlan.md) records front and plan drawings, swept volume and bypass, dimensions to qualify, parts A–G, J1–J9 and five gated stages. Mechanical dimensions, quotes and physical assembly remain pending.
+
+Windows Python 3.11 `python -B tests/firmware/check_assembly.py` passed two offline checks. Matched both board reservations, unique assignments, held outputs, returns, observation points and all seven line items. Historical $36.79–46.79 range remains provisional against $50 delivered ceiling. No procurement decision. Elapsed through review 08:42:23–08:43:49 Beirut time (86 s). Approved count unchanged at 129/180.
+
+Next task — Step 145 offline safety matrix, measurement templates and synthetic readiness checks.

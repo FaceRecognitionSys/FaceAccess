@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 135 — ESP32 development environment** (isolated approval). Steps 81–83, 121 and 134 remain open. |
 | Overall completion | **129/180 (71.67%), 51 remaining** |
-| Next task | Step 144 offline assembly plan, qualification register and connector review. |
+| Next task | Step 145 offline safety matrix, measurement templates and synthetic readiness checks. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -801,3 +801,7 @@ Partial. Local STOP and release inhibited simulated drive in all seven states. M
 ### Step 143 — Connection failure handling
 
 Partial. Both remote directions stopped at the first simulated offline tick. No automatic restart or replay occurred. A new command after deliberate recovery succeeded. Physical transport, reboot persistence and clock bounds remain pending.
+
+### Step 144 — Physical prototype
+
+Partial. [FA-144 R1](docs/GateAssemblyPlan.md) records front and plan drawings, swept volume and bypass, dimensions to qualify, parts A–G, J1–J9 and five gated stages. Mechanical dimensions, quotes and physical assembly remain pending.

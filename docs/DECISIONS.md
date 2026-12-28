@@ -1845,3 +1845,7 @@ Partial. Local STOP and release inhibited simulated drive in all seven states. M
 ### Step 143 — Connection failure handling
 
 Partial. Both remote directions stopped at the first simulated offline tick. No automatic restart or replay occurred. A new command after deliberate recovery succeeded. Physical transport, reboot persistence and clock bounds remain pending. The fixture closes the TLS client and explicitly supplies link state to the native host. Process restart closes private IPC, waits for exit and spawns a new controller. Only the known discarded staged command is reported as a fault. Never infer movement from an uncertain start. Reuse Step 97 eligibility clipping alongside the exact projected deadline test and two-second expiry across reconnect. No cross-clock claim.
+
+### Step 144 — Physical prototype
+
+Partial. [FA-144 R1](docs/GateAssemblyPlan.md) records front and plan drawings, swept volume and bypass, dimensions to qualify, parts A–G, J1–J9 and five gated stages. Mechanical dimensions, quotes and physical assembly remain pending. [Assembly register](GateAssemblyPlan.md) is a logical schedule only. Both profiles leave J7/J8 on hold. Require qualified revisions, rated protection, segregated returns, reviewed drawings and independent staged approvals.
