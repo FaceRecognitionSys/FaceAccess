@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 135 — ESP32 development environment** (management-approved isolated completion). Steps 81–83, 121 and 134 remain open. |
 | Overall progress | **129/180 (71.67%), 51 remaining** |
-| Next task | Joint management verification of Steps 141–145 for software and offline scope only. Keep all physical checkpoints pending. |
+| Next task | Joint management design approval of Steps 146–150 before implementation. |
 | Newly approved isolated steps | 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc`, 135 `ef5786c`. Partial only for 121 `3ce3a1e` and 134 `c4ff718`. |
 | Isolated approval including regression `94754a1` | 126 `1431d3a`, 127 `c47b1f8`, 128 `9147b71`, 129 `cafb873`, 130 `169d026`. Step 121 profile and preflight `ea935e4` accepted as partial only. |
 | Isolated approval including regression `ae45fac` | Approved Step 120 correction `3e0b6cd`. Partial 121 `9ee73e7` remains uncounted. Approved 122 `2058d39`, 123 `9d8a552`, 124 `f7757c5` and 125 `b199847`. [Combined browser regression](tests/database/README.md#steps-120125--combined-browser-regression) |
@@ -172,7 +172,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Joint management verification of Steps 141–145 for software and offline scope only. Keep all physical checkpoints pending.
+**Exact next task.** Joint management design approval of Steps 146–150 before implementation.
 
 ## Change log
 
@@ -729,3 +729,13 @@ Submitted 141 `9e440fc`, 142 `7246eca`, 143 `23d78e5`, 144 `6536b51` and 145 `b1
 Clean `b16764d` on Windows. `python -B -m unittest discover -s tests/firmware -p "check_*.py" -v` passed all five offline tests. `pwsh -NoProfile -File ./Test-FaceAccessBench.ps1 -Integration` passed in 82.45 s with MSVC x64 C17, loopback TLS 1.3, disposable PostgreSQL 17.12 through 0028, native safety traces, simulated movements, receipt reconciliation, synthetic password and face workflows and diagnostic isolation. Temporary credentials, database and builds removed. Verified unchanged target inputs against `3ccfdcd`, retaining Step 136 emulator evidence. Corrected three relative paths in the decision register and verified 19 added local links. Elapsed through review 08:45:43–08:47:29 Beirut time (106 s). Package elapsed from 08:37:26 through review including checkpoint pushes 603 s. Approved count unchanged at 129/180.
 
 Next task — Joint management verification of Steps 141–145 for software and offline scope only. Keep all physical checkpoints pending.
+
+### 2026-12-28 — Partial acceptance and Steps 146–150 design submission
+
+Management accepted software and offline evidence for Step 141 `9e440fc`, 142 `7246eca`, 143 `23d78e5`, 144 `6536b51`, 145 `b16764d` and combined regression `98428ea`. **All five remain partial pending physical acceptance.** Step 135 remains the latest counted checkpoint. Progress stays **129/180 (71.67%), 51 remaining**.
+
+[Joint proposal](docs/DECISIONS.md#steps-146150--risk-based-testing-proposal) separates 146 deterministic unit boundaries, 147 transaction and delivery reconciliation, 148 a subscription-driven browser journey, 149 paired organization isolation and 150 authentication races and expiry. Reuse previous access, notification, frontend and controller evidence. Each step retains its own future test evidence and commit.
+
+Joint management design approval of Steps 146–150 before implementation. Begin with Step 146 only after approval. Keep 81–83, 121 and 134 open, 136–145 physically pending and organization lifecycle writes disabled. All privacy, physical safety and production restrictions remain.
+
+Documentation only. Review and design elapsed 08:51:25–08:53:33 Beirut time (128 seconds). Verified the fetched development checkpoint, six commit ancestries, five archived titles, 12 local link targets, unchanged progress and clean diff checks. No implementation or runtime test execution.

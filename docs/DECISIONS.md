@@ -1857,3 +1857,62 @@ Partial. [FA-145 R1](GateSafetyMatrix.md) and its [blank measurement index](Gate
 ### Steps 141–145 — Final affected regression
 
 Submitted 141 `9e440fc`, 142 `7246eca`, 143 `23d78e5`, 144 `6536b51` and 145 `b16764d` for joint software and offline verification. All five remain partial. Preserve the physical holds for 136–140, open 81–83, 121 and 134, disabled lifecycle writes and production restrictions. No physical qualification, installation, procurement, flashing, powered tests, real biometric operations or deployment. The offline dossier is a review aid only.
+
+## Steps 146–150 — Risk-based testing proposal
+
+Management accepted software and offline evidence for Step 141 `9e440fc`, 142 `7246eca`, 143 `23d78e5`, 144 `6536b51`, 145 `b16764d` and combined regression `98428ea`. **All five remain partial pending physical acceptance.** Step 135 remains the latest counted checkpoint. Progress stays **129/180 (71.67%), 51 remaining**.
+
+**Joint design approval pending.** Preserve the [original Phase 10 titles](roadmap-archive-2026-12-21.md). Reuse the [access](Step102AccessControlEvidence.md), [notification](NotificationEvidence.md) and [frontend](FrontendEvidence.md) matrices with the [integration record](../tests/database/README.md). These provide baseline evidence. The checks below are proposals. No new application, protocol, schema, role, deployment or testing dependency is proposed.
+
+### Step 146 — Unit testing
+
+**Baseline.** Steps 57–60 exercise normalized embeddings, adjacent threshold values, candidate limits, landmark continuity and deadlines. Steps 108–111 cover reminder bounds, templates and durable retries. Steps 136 and 139–142 already exercise native timing and safety. Target small deterministic contracts whose combinations are harder to diagnose through browser tests.
+
+- Extend [matching tests](../tests/vision/test_face_matching.py) with synthetic unit vectors and fixed IDs. For all six orderings of three templates check a unique best score with two templates for one subject, then a cross-subject top tie. Require the same winning subject and template in the first case and AMBIGUOUS with no identity in the second. Equal scores within one subject retain the first supplied template under the documented database ordering. Place one malformed candidate first, middle and last. Require whole-set INVALID_INPUT with no partial winner.
+- Exercise [delivery](../backend/notification_delivery.py) with a controlled monotonic clock, fake database, custody and recording adapters. Batch limits 1 and 20 bound claim attempts, including skipped preparations. Reject 0, 21 and boolean limits before database work. For both channels verify one eligible handoff immediately below ten seconds and zero at or beyond ten seconds including custody delay. Missing preparation, invalid variables and custody failure must never send. Assert the existing skip, REJECTED and RETRY paths respectively, with no contact or envelope in diagnostics.
+- Record exact case counts, branch expectations and any correction. No live provider, model inference or database needed for these cases. No percentage coverage claim from selected tests.
+
+### Step 147 — Integration testing
+
+**Baseline.** Steps 52–61 and 90–102 cover stale consent, authorization and transactional receipts. Steps 103–113 cover delivery isolation. Steps 130, 138 and 143 cover browser uncertainty, transport and reconciliation. The remaining question is whether independently committed boundaries agree for the same occurrence.
+
+- Use disposable PostgreSQL, real restricted workers, synthetic recognition and loopback device TLS. In the opt-in simulated command composition inject an existing audit failure before commitment. Require no committed decision, OPEN, movement receipt or derived access notification from the failed transaction after a worker scan. Reuse existing retry semantics and require a fresh authorized attempt for the control.
+- For a committed grant followed by lost controller start response, reconcile one decision, one command, one protected start and zero invented completion events. Scan twice with one verified opted-in channel. Require exactly one job for that access event and destination, independent of gate uncertainty. Match authorized history and notification projections to persisted status. Reconcile a second read without another mutation. Distinguish read receipts from source events.
+- Exercise the affected browser history view during one unavailable read and explicit recovery. No stale result labelled current or automatic mutation replay. Use correlated observer IDs only inside fixtures. Keep full browser journey ownership in 148.
+
+### Step 148 — End-to-end testing
+
+Extend [the integrated walkthrough](../tests/database/local_demo_acceptance.py) and existing browser profiles. Step 80 already covers ordinary face grant, simulated OPEN, obstruction and password fallback. Step 113 covers channel outage and opt-out. Add a single synthetic subscription-driven journey across the four existing protected origins.
+
+1. Sign in with administrator MFA. Create or select a newly created eligible visitor bound to the independent fixture, active point and zone. Assign a finite active term and one plan-only zone permission. Verify no direct grant. Independently authenticate the subject, confirm current consent, run supervised synthetic enrollment and set up password fallback. Verify one encrypted template and metadata-only views. Verify and enable email only for access grants.
+2. Use a fresh successful liveness challenge and recognition for a facial grant. Require one simulated automatic OPEN, one start, one simulated OPENED event and one correlated grant email acceptance at the local sink. No external traffic.
+3. Suspend the sole term and explicitly try password. Require authenticated DENIED, no additional command or grant job. Withdraw consent independently and confirm face cannot release a grant. Add a direct grant while the term remains suspended. Select password explicitly and require GRANTED using the existing decision-only path with no new OPEN.
+4. Reconcile the three authenticated decisions, two grant emails, zero WhatsApp jobs for those grants and one automatic OPEN against scoped browser history, receipts and stored source IDs. Account separately for any fixture setup or pre-authentication rejection. Do not infer passage from a decision. Tear down processes, disposable keys and database. Use no people, real frames or persisted browser traces.
+
+### Step 149 — Multi-organization isolation testing
+
+**Baseline.** Reuse forced RLS and role evidence, mixed-template rejection, device/point binding, tenant-scoped callbacks, separate history projections and browser sign-out checks. Add paired valid controls with deliberately similar synthetic names and overlapping activity in tenants A and B. Never force globally unique identifiers to collide.
+
+| Boundary | Focused isolation check | Required oracle |
+|---|---|---|
+| Database and workers | Alternate A, failed or rolled-back work, missing context, B and A on the same observed pooled connection through existing restricted routines | Context never survives transaction end. Missing context fails closed. Only expected rows and receipts in each tenant |
+| API and sessions | Swap authenticated organization, session, target and bound history cursor individually in both directions | Contractual denial or empty authorized projection, no foreign rows, counts, mutation or success receipt |
+| Biometric and device | Use matching synthetic vectors in distinct tenants. Exchange a candidate envelope or consent binding and substitute the other enrolled peer or point | Only local candidates can win. Invalid binding yields no usable identity, access grant or command. No decrypted output retained |
+| Notifications | Alternate tenant work in the same delivery process. Cross route, occurrence and signed fixture receipt independently | Zero wrong-recipient sends or foreign status changes. Correct replay reconciles once |
+| Browser | Delay an A workspace response until logout and authenticated B entry. Check people, history and a privileged action against B's restricted capabilities | No old rows, totals, cursor, privileges or pending mutation applied to B. Direct unauthorized request denied server-side |
+
+Run positive controls before and after each swap. Verify zero cross-tenant disclosure and unauthorized side effects using observer counts, allowing required scoped denial audit. Reuse existing isolated peers and fixtures. Keep lifecycle writes disabled, including in test setup.
+
+### Step 150 — Authentication security testing
+
+Reuse Steps 43–44, 51, 53, 98, 118, 120, 133 and 137. Existing evidence covers Argon2id, throttle and cooldown, TOTP replay, simultaneous rotation, device certificate failures, operator expiry and password fallback. Focus on interactions between valid sessions and invalidated authority.
+
+- Extend [administrator tests](../tests/database/administrator_login_acceptance.py) with logout versus refresh on the same family in both committed orders using distinct connections and an observed lock wait. Logout first permits zero rotations. Rotation first permits at most one successor. After logout commit neither bearer nor either refresh generation may regain authority. A separate control family remains valid unless an account-wide revocation is under test.
+- Use existing test clocks for password-to-MFA proof expiry, access-token expiry and the receptionist five-minute maximum. Check just before, exactly at and after the effective cutoff with other bounds held valid. Reuse unchanged boundary evidence. Reject stale MFA and replayed counters, and verify live revocation after a wait. No new usable session on failed proof. Reconcile protected issuance and revocation receipts.
+- Cross administrator, [receptionist](../backend/operator_access.py), password-terminal and controller identities only on approved isolated routes. Require correct audience, current capability and verified peer. Verify operator history only, no administrator identity, refresh or mutation. A revoked password proof or retired device on reconnect cannot start a decision or movement. Verify generic failures and absence of tokens, passwords, codes, certificate keys and subject data from logs, URLs and browser storage. Preserve explicit password fallback. No recovery or production identity enablement.
+
+### Package evidence and limits
+
+After joint approval, record one checkpoint, focused command, fixture revision, expected and observed assertions, failure/correction history, elapsed time, commit and push per step. If an exact assertion already has unchanged evidence, cite its commit and input scope instead of rerunning it. Run one combined regression only for shared changed paths. Submit together for final management verification. Missing fixtures or approvals remain explicit blockers. Never relax timeouts or isolation to pass.
+
+Steps 81–83, 121 and 134 remain open. Steps 136–145 retain physical holds. Organization lifecycle writes stay disabled. Preserve the 23 application tables, real biometric and participant restrictions, independent emergency egress, external delivery and production gates. No hardware, procurement, production endpoints or real secrets.

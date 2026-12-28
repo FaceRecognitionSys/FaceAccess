@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 135 — ESP32 development environment** (isolated approval). Steps 81–83, 121 and 134 remain open. |
 | Overall completion | **129/180 (71.67%), 51 remaining** |
-| Next task | Joint management verification of Steps 141–145 for software and offline scope only. Keep all physical checkpoints pending. |
+| Next task | Joint management design approval of Steps 146–150 before implementation. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -813,3 +813,19 @@ Partial. [FA-145 R1](docs/GateSafetyMatrix.md) and its [blank measurement index]
 ### Steps 141–145 — Final affected regression
 
 Submitted 141 `9e440fc`, 142 `7246eca`, 143 `23d78e5`, 144 `6536b51` and 145 `b16764d` for joint software and offline verification. All five remain partial. Preserve the physical holds for 136–140, open 81–83, 121 and 134, disabled lifecycle writes and production restrictions.
+
+## 2026-12-28 — Phase 10 testing proposal
+
+Management accepted software and offline evidence for Step 141 `9e440fc`, 142 `7246eca`, 143 `23d78e5`, 144 `6536b51`, 145 `b16764d` and combined regression `98428ea`. **All five remain partial pending physical acceptance.** Step 135 remains the latest counted checkpoint. Progress stays **129/180 (71.67%), 51 remaining**.
+
+[Joint design and measurable criteria](docs/DECISIONS.md#steps-146150--risk-based-testing-proposal) follow the original titles. All five await joint design approval.
+
+| Step | Original title | Distinct proposed evidence |
+|---|---|---|
+| 146 | Unit testing | Matching permutations, malformed sets, delivery admission and handoff deadline |
+| 147 | Integration testing | Source rollback, uncertain gate start, delivery deduplication and protected read recovery |
+| 148 | End-to-end testing | One synthetic plan-based browser journey through suspension, withdrawal and explicit fallback |
+| 149 | Multi-organization isolation testing | Paired tenant controls across pooled connections, sessions, templates, peers, delivery and delayed browser responses |
+| 150 | Authentication security testing | Logout versus rotation, exact expiry and authority separation across actors |
+
+Preserve separate tests, commits and verification records after approval. Reuse unaffected evidence and run one focused combined regression. No lifecycle writes, hardware activity, real enrollment, external delivery or production activation.
