@@ -10,9 +10,10 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 179 — Live demonstration preparation** (`2c8f107`), local scope only. Step 180 remains partial pending authorized delivery. |
-| Overall completion | **146/180 (81.11%), 34 remaining** |
-| Next task | Management review of 12, 121, 152, 156 and 166. No subsequent package until authorized. |
+| Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
+| Overall completion | **147/180 (81.67%), 33 remaining** |
+| Next task | Management design review of the focused Step 121 application integration. No implementation before approval. |
+| First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
@@ -1087,25 +1088,31 @@ Management approved local documentation completion for 171 `64c9b49`, 172 `e8c4d
 
 ## Recovery roadmap
 
-This register accounts for **34 distinct outstanding numbers** after local approval of 176–179. Each appears once under its primary dependency. Cross-dependencies remain binding. The active scopes for 81–83 follow their recorded revisions. The archived titles remain historical. Evidence from approved steps can support a gap without earning another completion. Step 180 has two verified private candidates. Independent digest comparison, rights and attribution clearance, university instructions, owner and management approval, authorized delivery and acknowledgement remain outstanding.
+### Owner action register
 
-| Primary dependency | Steps | Remaining work and evidence needed to close |
+This register accounts for **33 distinct outstanding numbers** after management approved local Step 12 reconciliation. Each appears once under its primary dependency. Owner labels identify requested responsibilities. Named assignees and evidence require confirmation. The active revisions for 81–83 remain in force. Keep Step 114 counted once.
+
+| Primary dependency and responsible owner | Steps | Next action and evidence needed for closure |
 |---|---|---|
-| Software possible immediately after approval | 121 | Platform and DBA owners must integrate exclusive provider access for all senders, restricted identities, live eligibility, durable revision backfill, proof and session invalidation, bounded drains, crash fencing and uncertain receipt reconciliation. Reuse the disposable barrier. Prove dual approval and sibling, STOP and egress independence before any separate enablement review. |
-| Physical equipment | 81 | Retain accepted blank-target capture. Witness Windows preview, contention, release, denial and restoration. Device disable requires separate administrator access. Record [camera checks](docs/WindowsCameraVerification.md) without people. |
-| Physical equipment | 83, 134 | Confirm exact parts, quotes within the $50 ceiling, pin and voltage compatibility, current margins, protection and mechanical fit against the [purchase review](docs/GatePurchaseReview.md). Require separate procurement authority. |
-| Physical equipment | 136–138 | After qualification, use an authorized unpowered-load bench to validate actual firmware startup and watchdog, board identity and key storage, enrollment, revocation, replay and communication loss. Preserve emulator evidence separately. |
-| Physical equipment | 139–143 | Validate inhibited outputs, position and obstacle feedback, cutoff, passage and closing, independent emergency exit, STOP and power or network loss in staged witnessed tests. Require safe defaults and deliberate recovery. |
-| Physical equipment | 144–145, 157 | Follow the [assembly plan](docs/GateAssemblyPlan.md) and [safety matrix](docs/GateSafetyMatrix.md). Record as-built revision, calibrated electrical and mechanical measurements and independent witnesses. Endurance and interruption tests follow safety clearance. |
-| Human validation | 82, 153–154 | Require Step 81, approved [participant protocol](docs/PhysicalBiometricPilot.md), privacy controls, institutional and individual consent before any real capture. Separate pilot data, held-out recognition error rates and presentation-attack evaluation. Document sample limits and deletion. |
-| Human validation | 158 | Independent users execute the [eight scenarios](docs/UserAcceptance.md). Record accessibility issues, outcomes, retests and decisions. Synthetic browser automation supplies preparation only. |
-| External deployment and providers | 152, 156, 166 | Privacy, DBA and custody owners approve retention, erasure, independent ledger, key recovery and backup objectives. Prove scheduled integrity, quarantine and restoration without resurrecting authority or deleted data. Resolve retention policy before human data collection. |
-| External deployment and providers | 160–165 | Qualify target configuration, restricted identities, external custody and rotation, TLS and device trust before validating database, backend and frontend deployment, rollback and separation. Require independent target evidence. |
-| External deployment and providers | 167–169 | Prove monitoring ownership and incident routing, provider isolation, advisory freshness and protected release review. Keep local CI unless separately authorized. Require all [release gates](docs/ReleaseReview.md) and independent target decisions before revisiting production. |
-| University and owner approvals | 12 | Historical UI/UX postponement. Reconcile the original title with Step 114 and subsequent evidence for explicit management disposition. No duplicate design work, automatic credit or denominator change. |
-| University and owner approvals | 170, 180 | Confirm repository access, licensing, attribution, permitted distribution and official submission instructions. Review the exact candidate digest and resolve blockers before a separately authorized handoff. Preserve proof of receipt if subsequently delivered. |
+| Software • management, platform, security and DBA | 121 | Decide the [focused integration proposal](docs/DECISIONS.md#step-121-application-integration--recovery-proposal). Review migration and grants, real worker cutover, approval trust, gateway exclusivity, fencing and recovery evidence separately before any enablement. |
+| Hardware • Windows operator and host administrator | 81 | Retain accepted blank-target capture. Witness [preview, contention, release, permission denial and restoration](docs/WindowsCameraVerification.md) with no people. Record any unavailable device-disable privilege. |
+| Hardware • engineering and purchasing owners | 83, 134 | Qualify exact parts, quotations within $50, pin and voltage compatibility, current margins, protection and mechanical fit against the [purchase review](docs/GatePurchaseReview.md). Procurement needs separate authorization. |
+| Hardware • firmware and security owners | 136–138 | After qualification, authorize a load-inhibited bench and witness startup, watchdog, hardware identity and key storage, enrollment, revocation, replay and communications loss. Keep emulator results separate. |
+| Hardware • controls and safety reviewers | 139–143 | Verify inhibited outputs, position and obstacle sensing, cutoff, passage and closure, independent emergency exit, STOP and power/network interruption. Require witnessed safe defaults and deliberate recovery before any further motion. |
+| Hardware • prototype lead and independent safety witness | 144–145, 157 | Qualify [assembly](docs/GateAssemblyPlan.md), record the as-built revision and complete the [safety matrix](docs/GateSafetyMatrix.md) with calibrated measurements. Authorize endurance and interruption testing only after clearance. |
+| Participants • institution, privacy lead and consenting participants | 82, 153–154 | Require 81, approved [protocol](docs/PhysicalBiometricPilot.md), deletion controls and separate individual consent before capture. Separate pilot, held-out accuracy and presentation testing. Record errors, sample limitations and deletion evidence. |
+| Participants • independent user reviewers | 158 | Witness [eight tasks](docs/UserAcceptance.md), actual zoom, devices and assistive technology. Record role-specific outcomes, defects, retests and signatures. Step 12 closure confers no human acceptance. |
+| Deployment • privacy and custody owners | 152 | Resolve O05/O06 retention, exceptions and legal holds. Demonstrate selective erasure across live data, keys, replicas, restores and archives before collecting human data. |
+| Deployment • DBA, storage and recovery owners | 156, 166 | Approve recovery objectives, immutable storage, schedule and retention. Witness independent ledger completeness, key recovery, supervisor loss and quarantined restoration without authority revival. No real pruning approval implied. |
+| Deployment • operations, DBA and security | 160–165 | Qualify target configuration, secret custody and rotation, HTTPS and device trust, then database, backend and frontend installation, isolation, readiness and rollback. Supply independent evidence for each target. |
+| Deployment • operations, provider and release owners | 167–169 | Confirm monitoring and escalation, provider isolation, advisory freshness, CI costs and independent protected review. Keep CI local unless authorized. Reassess [production gates](docs/ReleaseReview.md) last. |
+| University and owner approvals • repository owner and university liaison | 170, 180 | Confirm repository governance, attribution, licensing, permitted distribution and university instructions. Independently compare the [private candidate](docs/DeliveryReview.md) digests, re-stage and re-review any changed scope, obtain exact handoff authority and preserve submission and acknowledgement separately. |
 
-### First recovery package — approved isolated design, verification pending
+### Focused recovery decision
+
+Management accepted the first recovery evidence at `f6acca1`. Only Step 12 closes locally. Prioritize 121 alone because transport admission, database privileges and proof validity must change together. After approval establish private database boundaries, migrate actual issuers and consumers, fence all transport paths, then verify cutover and failure ordering. Keep recovery 152, 156 and 166 partial under their independent evidence requirements. No new roadmap numbers or authority for unrelated work.
+
+### First recovery package — historical approved scope
 
 The [five recovery designs](docs/DECISIONS.md#recovery-design-for-steps-12-121-152-156-and-166) revisit original numbers by dependency. This revision moves four approved deliverables out of the open register. It adds no step, changes no acceptance threshold and grants no new execution authority.
 
@@ -1121,7 +1128,7 @@ Preserve separate evidence, commits and management decisions for each checkpoint
 
 ### Recommended sequence after the local Step 180 rehearsal
 
-1. Start owner and university clarification early, including 12 and 170. Reconcile the candidate against confirmed rules before closing 180. If the university allows a limited synthetic submission, disclose pending gates and obtain explicit approval of that scope.
+1. Start owner and university clarification early for 170 and 180. Reconcile the candidate against confirmed rules before closing 180. If the university allows a limited synthetic submission, disclose pending gates and obtain explicit approval of that scope.
 2. Prioritize 121 and the policy portions of 152, 156 and 166. In parallel schedule blank-target 81, component qualification 83/134 and independent synthetic usability 158. Avoid waiting on hardware for software work.
 3. Once approved, run 82 before independent 153/154. In parallel use 144 as a staged build record, test 136–138 with outputs inhibited, verify sensors and independent cutoff before any separately authorized movement in 139–143, then close 144/145 before 157.
 4. Under a separate external mandate qualify 160, 165 and 164, then 162, 161 and 163. Finish recovery and provider drills, 167 and 168, then reassess 169 last. Reopen affected evidence after any revision. No successor step numbers are created.
