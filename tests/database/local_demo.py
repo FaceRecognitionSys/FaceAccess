@@ -213,6 +213,17 @@ def main():
         from biometric_privacy_acceptance import run
         run(int(sys.argv[1]), sys.argv[2])
         return
+    if profile == "155":
+        import time
+        from backend.activation_runtime import SharedAdmission, _SOURCE_WINDOW
+
+        # Separate cold coordinators. Their real admission windows elapse concurrently.
+        limits = [SharedAdmission() for _ in range(4)]
+        print("155 waiting for real admission readiness", flush=True)
+        time.sleep(_SOURCE_WINDOW)
+        from mixed_load_acceptance import run
+        run(int(sys.argv[1]), sys.argv[2], limits)
+        return
     if profile == "151":
         from api_boundary_acceptance import run
         run(int(sys.argv[1]), sys.argv[2])

@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 150 — Authentication security testing** (isolated approval). Steps 81–83, 121 and 134 remain open. Steps 136–145 remain partial. |
 | Overall progress | **134/180 (74.44%), 46 remaining** |
-| Next task | Step 155 isolated mixed workloads and performance measurements. |
+| Next task | Steps 151–155 final affected regression and management submission. |
 | Isolated approval including regression `68cc98e` | Steps 146 `05c7584`, 147 `72b760f`, 148 `eee734e`, 149 `3446d8a` and 150 `0088fda`. |
 | Earlier approved isolated steps | 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc`, 135 `ef5786c`. Partial only for 121 `3ce3a1e` and 134 `c4ff718`. |
 | Isolated approval including regression `94754a1` | 126 `1431d3a`, 127 `c47b1f8`, 128 `9147b71`, 129 `cafb873`, 130 `169d026`. Step 121 profile and preflight `ea935e4` accepted as partial only. |
@@ -173,7 +173,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 155 isolated mixed workloads and performance measurements.
+**Exact next task.** Steps 151–155 final affected regression and management submission.
 
 ## Change log
 
@@ -841,3 +841,33 @@ Step 154 remains partial. Synthetic continuity and attempt isolation passed. O01
 Pinned CPU vision environment, unittest test_head_turn. All six methods passed in 0.504 s on the final rerun. Tested both directions at and beyond displacement 0.11, overlap 0.50, eye-span ratio 0.75 and return delta 0.12, including discontinuity against each preceding observation. Cancellation and five-second equality each discarded the worker channel. Replaying the prior reply during a fresh attempt produced no identity, matching or authorization calls. Each new correctly bound control reached both workers once. Elapsed through review 10:25:17–10:26:42 Beirut time (85 s). Approved count unchanged at 134/180.
 
 Next task — Step 155 isolated mixed workloads and performance measurements.
+
+### Step 155 — Performance and load testing
+
+Step 155 passed the isolated mixed workload. Recognition p95 was 1,071.045 ms with 100/100 correct matches. All 32 profiled HTTPS reads and 100 local jobs reconciled. Deployment capacity and production NFR01 remain open.
+
+Run on 2026-12-28 against application revision 6e368d5 with the Step 155 harness. PostgreSQL 17.12 through 0034, Python 3.11.9, OpenCV 4.13.0, NumPy 2.2.6 and psycopg 3.3.3. Initial run stopped at the SQL seed in all three phases (342.35 s, zero workloads). Escaped the modulo operator for psycopg. Fresh run passed in 452.59 s including real cold admission. Both disposable clusters and credential directories were removed.
+
+| Workload | Completed / offered | Seconds | Per second | p50 ms | p95 ms | Max ms |
+|---|---:|---:|---:|---:|---:|---:|
+| HTTPS, one client | 16/16 | 2.293 | 6.978 | 126.362 | 284.803 | 284.803 |
+| HTTPS, four clients | 16/16 | 2.262 | 7.072 | 535.220 | 630.586 | 630.586 |
+| Mixed paced history | 10/10 | 30.969 | 0.323 | 76.315 | 192.807 | 192.807 |
+| Mixed recognition | 100/100 | 66.919 | 1.494 | 629.920 | 1,071.045 | 1,388.541 |
+| Mixed local delivery | 100/100 | 62.511 | 1.600 | 19,891.346 | 33,304.624 | 61,920.793 |
+
+Two tenants per HTTPS run, two points and 51 decisions each. Eight reads per tenant, split evenly by endpoint. History p50/p95/max for one and four clients respectively were 23.852/126.362/126.362 and 531.775/574.793/574.793 ms. Statistics gave 235.588/284.803/284.803 and 535.220/630.586/630.586 ms. Exact data and receipts reconciled. No routine read failures, retries, busy responses or denials. Outside the timed profiles, one blocked tenant read returned a redacted 503 at 1,067.04 ms (55P03), with no success receipt. A sibling restricted connection succeeded during the wait and the blocked tenant succeeded after release. Observed reservations including setup and controls were 21 and 23, then 23 and 14 for the mixed fixtures.
+
+Cold worker readiness 2,566.854 ms. First match 1,119.161 ms. All 10 warm-ups matched in 12.129 s total. Separate overlap gave one match and one BUSY in 0.008 ms. All 111 admitted snapshots contained 1,000 individually encrypted templates for one synthetic subject. Timed attempts 1–100 all matched the expected identity. Zero ≥2 s, deadline misses, retries, denials or other failures. Eleven attempts overlapped HTTPS reads and 73 overlapped delivery ticks including empty polling. The p95 met isolated NFR01, compared with Step 60 serial p95 1,235.847 ms under a different workload. Earlier Step 78 browser grant 1,099 ms including 1,078 ms pipeline time is separate evidence.
+
+Each tenant queued 25 events across both channels. Each recorded 25 local SMTP and 25 local WhatsApp acceptances. One definite 451, one retry after at least 60 real seconds and 101 total attempts. Four ticks processed 20 each, two processed 10 each, one processed one and 39 were empty. Healthy-route delivery proceeded. A password grant with its receipt took 1,598.445 ms during backoff. No duplicate acceptance, wrong recipient, failed or unfinished job, gate command or unexplained backlog.
+
+| Sampled workload | Samples | CPU seconds / mean cores | Working MiB initial / peak / final | Connections initial / peak / final | Max lock waits | Backlog initial / peak / final | Peak processes |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| One client | 10 | 0.95 / 0.415 | 844.8 / 870.2 / 868.2 | 5 / 6 / 6 | 0 | 0 / 0 / 0 | 15 |
+| Four incl. contention | 14 | 1.09 / 0.326 | 830.7 / 901.0 / 863.4 | 5 / 8 / 6 | 1 | 0 / 0 / 0 | 17 |
+| Mixed | 256 | 73.41 / 1.097 | 3,629.7 / 3,895.0 / 3,725.2 | 21 / 25 / 24 | 2 | 100 / 100 / 0 | 63 |
+
+Final samples precede teardown. No outstanding admission leases. After teardown zero child processes and zero other client sessions. Progress wall time includes the unattended interval after the successful run finished at 10:41:54. Elapsed through review 10:26:42–10:48:00 Beirut time (1278 s). Approved count unchanged at 134/180.
+
+Next task — Steps 151–155 final affected regression and management submission.

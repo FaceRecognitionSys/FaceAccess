@@ -1498,3 +1498,33 @@ Ran the Step 147 disposable harness (PostgreSQL 17.12 through 0034) with FACEACC
 Reused `e98ad2d` for consent and command scoping, `baa7b93` and `9d8a552` for capture cleanup and browser privacy, `11b471b` for account invalidation, `359b6b5` for stale candidates, `eee734e` for explicit fallback. Test observations do not establish memory overwrite, backup deletion or cryptographic erasure. No new policy or data collection.
 
 Disposable profile 152 passed in 58.66 s. Seven templates across two tenants round-tripped 512 bytes in authenticated 540-byte envelopes. Metadata only. Consent eligible at −1 µs and ineligible at equality and +1 µs. After natural expiry the ciphertext remained unchanged but unavailable. Removal audit failure (expected internal P0001) preserved the template and pending commands. Retry, renewal, withdrawal and account soft deletion each left zero targeted templates, one scoped receipt and both original decisions. Old evidence denied. Checked twelve command records including STOP, independent password OPENs for active accounts and cancellation for the deleted account. Both unrelated controls unchanged. No checked canaries in audit, notification or database log surfaces. Cluster and temporary credentials removed.
+
+### Step 155 — Performance and load testing
+
+Use the Step 147 harness through 0034 with FACEACCESS_TEST_PROFILE=155. Windows 11 Home 10.0.26300, Ryzen 7 5800H (8 cores, 16 logical processors), 16,154,452 KiB visible RAM. Use the pinned YuNet 2023mar and SFace 2021dec CPU artifacts, OpenCV, OpenMP and OpenBLAS at one thread each. Private challenge and recognition use one slot and the unchanged five-second deadline. Four independent SharedAdmission instances start together and wait the real 300 s. Each uses its own source budget of 30 reservations per 300 s including provisioning. The fixture's ordinary test clock is disconnected from these coordinators.
+
+Report nearest-rank p50/p95/max in ms. Recognition includes capture, synthetic challenge, IPC, encrypted snapshot, custody and revalidation. Browser rendering and human reaction are outside this interval. Reuse Step 78 browser observations. Delivery runs from job creation to local acceptance and includes real retry delay. The Windows sampler observes the Python harness, its active children and disposable PostgreSQL client backends at 250 ms plus initial and final samples. CPU is summed observed process CPU time, divided by wall time for average logical cores. Peak working set sums sampled resident sets and may count shared pages more than once. Short-lived processes and peaks between samples can be missed. Connections include the observer. No production capacity inference.
+
+Run on 2026-12-28 against application revision 6e368d5 with the Step 155 harness. PostgreSQL 17.12 through 0034, Python 3.11.9, OpenCV 4.13.0, NumPy 2.2.6 and psycopg 3.3.3. Initial run stopped at the SQL seed in all three phases (342.35 s, zero workloads). Escaped the modulo operator for psycopg. Fresh run passed in 452.59 s including real cold admission. Both disposable clusters and credential directories were removed.
+
+| Workload | Completed / offered | Seconds | Per second | p50 ms | p95 ms | Max ms |
+|---|---:|---:|---:|---:|---:|---:|
+| HTTPS, one client | 16/16 | 2.293 | 6.978 | 126.362 | 284.803 | 284.803 |
+| HTTPS, four clients | 16/16 | 2.262 | 7.072 | 535.220 | 630.586 | 630.586 |
+| Mixed paced history | 10/10 | 30.969 | 0.323 | 76.315 | 192.807 | 192.807 |
+| Mixed recognition | 100/100 | 66.919 | 1.494 | 629.920 | 1,071.045 | 1,388.541 |
+| Mixed local delivery | 100/100 | 62.511 | 1.600 | 19,891.346 | 33,304.624 | 61,920.793 |
+
+Two tenants per HTTPS run, two points and 51 decisions each. Eight reads per tenant, split evenly by endpoint. History p50/p95/max for one and four clients respectively were 23.852/126.362/126.362 and 531.775/574.793/574.793 ms. Statistics gave 235.588/284.803/284.803 and 535.220/630.586/630.586 ms. Exact data and receipts reconciled. No routine read failures, retries, busy responses or denials. Outside the timed profiles, one blocked tenant read returned a redacted 503 at 1,067.04 ms (55P03), with no success receipt. A sibling restricted connection succeeded during the wait and the blocked tenant succeeded after release. Observed reservations including setup and controls were 21 and 23, then 23 and 14 for the mixed fixtures.
+
+Cold worker readiness 2,566.854 ms. First match 1,119.161 ms. All 10 warm-ups matched in 12.129 s total. Separate overlap gave one match and one BUSY in 0.008 ms. All 111 admitted snapshots contained 1,000 individually encrypted templates for one synthetic subject. Timed attempts 1–100 all matched the expected identity. Zero ≥2 s, deadline misses, retries, denials or other failures. Eleven attempts overlapped HTTPS reads and 73 overlapped delivery ticks including empty polling. The p95 met isolated NFR01, compared with Step 60 serial p95 1,235.847 ms under a different workload. Earlier Step 78 browser grant 1,099 ms including 1,078 ms pipeline time is separate evidence.
+
+Each tenant queued 25 events across both channels. Each recorded 25 local SMTP and 25 local WhatsApp acceptances. One definite 451, one retry after at least 60 real seconds and 101 total attempts. Four ticks processed 20 each, two processed 10 each, one processed one and 39 were empty. Healthy-route delivery proceeded. A password grant with its receipt took 1,598.445 ms during backoff. No duplicate acceptance, wrong recipient, failed or unfinished job, gate command or unexplained backlog.
+
+| Sampled workload | Samples | CPU seconds / mean cores | Working MiB initial / peak / final | Connections initial / peak / final | Max lock waits | Backlog initial / peak / final | Peak processes |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| One client | 10 | 0.95 / 0.415 | 844.8 / 870.2 / 868.2 | 5 / 6 / 6 | 0 | 0 / 0 / 0 | 15 |
+| Four incl. contention | 14 | 1.09 / 0.326 | 830.7 / 901.0 / 863.4 | 5 / 8 / 6 | 1 | 0 / 0 / 0 | 17 |
+| Mixed | 256 | 73.41 / 1.097 | 3,629.7 / 3,895.0 / 3,725.2 | 21 / 25 / 24 | 2 | 100 / 100 / 0 | 63 |
+
+Final samples precede teardown. No outstanding admission leases. After teardown zero child processes and zero other client sessions. Progress wall time includes the unattended interval after the successful run finished at 10:41:54.

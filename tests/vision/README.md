@@ -166,3 +166,7 @@ Pinned Python 3.11 unittest ran test_accuracy_accounting, adjacent float boundar
 The pipeline test uses a controlled clock, synthetic IPC replies and recording services without a database or hardware. Reuse `359b6b5` for suppressed custody, real worker cleanup and zero decisions or commands, `fae5f3a` for transaction binding and `169d026` for feedback. Synthetic geometry cannot establish presentation-attack accuracy, human usability or trusted capture.
 
 Pinned CPU vision environment, unittest test_head_turn. All six methods passed in 0.504 s on the final rerun. Tested both directions at and beyond displacement 0.11, overlap 0.50, eye-span ratio 0.75 and return delta 0.12, including discontinuity against each preceding observation. Cancellation and five-second equality each discarded the worker channel. Replaying the prior reply during a fresh attempt produced no identity, matching or authorization calls. Each new correctly bound control reached both workers once.
+
+### Step 155 — Mixed recognition workload
+
+See the [mixed load results](../database/README.md#step-155--performance-and-load-testing). One inference slot and thread, 1,000 encrypted synthetic templates. All 10 warm-ups and 100 timed attempts matched. Timed p50/p95/max were 629.920/1,071.045/1,388.541 ms. The separate overlap returned one match and one immediate BUSY. These measurements exclude human reaction and browser rendering.
