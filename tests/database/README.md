@@ -1606,3 +1606,35 @@ All references are logical identifiers. A local grant identifies tenant, purpose
 The policy model issues no provider calls or raw values. Version selection and approval of historical recovery are fixture decisions only. Existing local workers receive keys at construction. Tests replace processes and prove stale handles fail. There is no verified hot reload, online rewrap, distributed cache revocation, live multi-version verifier, external vault, production rotation or durable dual-approval service. Do not enable any of those paths based on the rehearsal. Reuse Step 156 for deleted-template quarantine, Step 148 for actual explicit fallback and Steps 103–105 for local delivery and signed callbacks.
 
 Profile 165 passed in 32.89 s and again in 37.78 s after expanding leak checks. Exercised 19 bindings and 10 purposes, wrong principal, purpose, tenant, operation, unknown version, inline input, interrupted rotation, sibling continuity, revoked use and restricted historical recovery. Real private MFA, contact and synthetic template workers rejected substitution. Replacement and restart rejected the earlier template. Argon2id control succeeded, logged-out session denied and no commands, decisions, templates or jobs persisted. No canaries observed in scoped runtime arguments, backend bundle inputs, local frontend artifacts, responses, readiness, output, audit or PostgreSQL log. Temporary keys, processes and cluster removed. No claim of forensic erasure.
+
+#### Repeating the isolated package
+
+From a clean development checkout in a fresh PowerShell 7 process on the tested Windows host, use the pinned Python environment, verified model directory, PostgreSQL 17.12 binaries with the approved extensions, Node 22.20.0, npm 10.9.3, installed Playwright/Chromium test tooling and populated package caches. Use the previously verified frontend workspace for the browser driver. The two release builds use separate temporary archives. No real environment file or account is required.
+
+```powershell
+$env:OPENBLAS_NUM_THREADS='1'
+$env:OMP_NUM_THREADS='1'
+$env:FACEACCESS_VISION_MODELS=Join-Path $env:LOCALAPPDATA 'FaceAccess/vision/models/48b10fa505aeb51fbd127fc60a5c660040e823b7'
+$python=Join-Path $env:LOCALAPPDATA 'FaceAccess/vision/cpython311-win64/Scripts/python.exe'
+& $python -B -m unittest discover -s tests/database -p test_offline_configuration.py -v
+if ($LASTEXITCODE) { throw 'Offline preflight failed' }
+$failed = @()
+foreach ($step in 161..165) {
+    $env:FACEACCESS_TEST_PROFILE = "$step"
+    pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 `
+        -PostgresBin 'C:\Program Files\PostgreSQL\17\bin' -ActivationPython $python `
+        -ThroughMigration 34 -AdministratorLoginOnly -RoleAdministrationOnly `
+        -BiometricAuthorizationOnly -GateHistoryOnly -LocalDemo -DemoVerify
+    if ($LASTEXITCODE) { $failed += $step }
+}
+Remove-Item -LiteralPath Env:FACEACCESS_TEST_PROFILE
+if ($failed.Count) { throw "Failed profiles $failed" }
+```
+
+Require the profile-specific pass messages and successful cleanup for each run. Recheck the signature fingerprint against reviewed grants for any future schema change. Do not refresh the expected digest just to accept drift. Compare backend hashes only for the same commit because the manifest embeds the revision. Offline wheel hashes establish equality with the pinned cache. Independent upstream provenance review remains a release gate.
+
+### Steps 161–165 — Final affected regression
+
+The rehearsal used local dependencies and temporary resources only. No live deployment, payments, provider delivery, real biometrics, public listener, hardware or machine trust changes. Retain independent release provenance, capacity, database recovery and erasure, real hosting and certificate operations, external custody and rotation gates. Organization lifecycle writes and all other release switches remain disabled. Steps 81–83, 121, 134, 136–145, 152–154, 156–158 and 160 retain their existing holds. No work beyond this package.
+
+Final serial regression on Windows at `e56fa59` exited zero. Step 160 preflight passed four tests in 0.153 s with all seven switches off. Profile 161 passed in 54.40 s (matching 64-file inventories, 30 offline wheels, manifest SHA-256 cc5320e106b0156a8a4ee924bc4fe2bd3c08fd9e5c5b4f8c51020dc77cb62082). Profile 162 passed in 33.96 s with the same 38-login and 94-signature fingerprint. Profile 163 passed in 69.74 s with the same ten-file digest and four Chromium entries. Profile 164 passed in 34.90 s including all twelve trust swaps, actual TLS 1.3 revocation and valid sibling. Profile 165 passed in 41.49 s across 19 operation bindings with no observed canary leaks. Five disposable cluster and credential cleanups confirmed. No final tracebacks or connection resets. Reviewed changed files, whitespace, sensitive patterns and commit ancestry. No tracked runtime, migration or privilege changes.

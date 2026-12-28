@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160 remain partial. |
 | Overall progress | **137/180 (76.11%), 43 remaining** |
-| Next task | One affected serial regression across Steps 161–165, followed by management verification. |
+| Next task | Management verification of Steps 161–165 with all external acceptance and production holds retained. |
 | Management review including regression `918cc8b` | Approved 159 `660b0d1`. Partial only for 156 `47199cc`, 157 `06e515c`, 158 `7efc3a0` and 160 `a3bc086`. |
 | Isolated approval including regression `16a6e8e` | Steps 151 `675b8b4` and 155 `3d2860c`. Partial only for 152 `75798b5`, 153 `1f63330` and 154 `6e368d5`. |
 | Isolated approval including regression `68cc98e` | Steps 146 `05c7584`, 147 `72b760f`, 148 `eee734e`, 149 `3446d8a` and 150 `0088fda`. |
@@ -175,7 +175,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** One affected serial regression across Steps 161–165, followed by management verification.
+**Exact next task.** Management verification of Steps 161–165 with all external acceptance and production holds retained.
 
 ## Change log
 
@@ -1001,3 +1001,11 @@ Isolated policy and custody checks passed. External key management, hot rotation
 Profile 165 passed in 32.89 s and again in 37.78 s after expanding leak checks. Exercised 19 bindings and 10 purposes, wrong principal, purpose, tenant, operation, unknown version, inline input, interrupted rotation, sibling continuity, revoked use and restricted historical recovery. Real private MFA, contact and synthetic template workers rejected substitution. Replacement and restart rejected the earlier template. Argon2id control succeeded, logged-out session denied and no commands, decisions, templates or jobs persisted. No canaries observed in scoped runtime arguments, backend bundle inputs, local frontend artifacts, responses, readiness, output, audit or PostgreSQL log. Temporary keys, processes and cluster removed. No claim of forensic erasure. Elapsed through review 12:04:31–12:07:17 Beirut time (166 s). Total wall time from 11:50:42 through review was 995 s. Approved count unchanged at 137/180.
 
 Next task — One affected serial regression across Steps 161–165, followed by management verification.
+
+### Steps 161–165 — Final affected regression
+
+Submitted for final management verification. Local evidence passed for backend `a8b0681`, database `810119a`, frontend `f49ed67`, HTTPS `0c0590b` and secrets `e56fa59`. All five remain partial for actual deployment assurance. Approved progress remains **137/180 (76.11%), 43 remaining**.
+
+Final serial regression on Windows at `e56fa59` exited zero. Step 160 preflight passed four tests in 0.153 s with all seven switches off. Profile 161 passed in 54.40 s (matching 64-file inventories, 30 offline wheels, manifest SHA-256 cc5320e106b0156a8a4ee924bc4fe2bd3c08fd9e5c5b4f8c51020dc77cb62082). Profile 162 passed in 33.96 s with the same 38-login and 94-signature fingerprint. Profile 163 passed in 69.74 s with the same ten-file digest and four Chromium entries. Profile 164 passed in 34.90 s including all twelve trust swaps, actual TLS 1.3 revocation and valid sibling. Profile 165 passed in 41.49 s across 19 operation bindings with no observed canary leaks. Five disposable cluster and credential cleanups confirmed. No final tracebacks or connection resets. Reviewed changed files, whitespace, sensitive patterns and commit ancestry. No tracked runtime, migration or privilege changes. Elapsed through review 12:07:17–12:11:47 Beirut time (270 s). Total wall time from 11:50:42 through review was 1265 s. Approved count unchanged at 137/180.
+
+Next task — Management verification of Steps 161–165 with all external acceptance and production holds retained.

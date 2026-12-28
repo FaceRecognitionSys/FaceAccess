@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160 remain partial. |
 | Overall completion | **137/180 (76.11%), 43 remaining** |
-| Next task | One affected serial regression across Steps 161–165, followed by management verification. |
+| Next task | Management verification of Steps 161–165 with all external acceptance and production holds retained. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -977,3 +977,7 @@ TLS rehearsal passed. Operational PKI, trusted time, real device custody, public
 ### Step 165 — Secrets management
 
 Isolated policy and custody checks passed. External key management, hot rotation, incident response and independent recovery assurance remain open.
+
+### Steps 161–165 — Final affected regression
+
+Submitted for final management verification. Local evidence passed for backend `a8b0681`, database `810119a`, frontend `f49ed67`, HTTPS `0c0590b` and secrets `e56fa59`. All five remain partial for actual deployment assurance. Approved progress remains **137/180 (76.11%), 43 remaining**.
