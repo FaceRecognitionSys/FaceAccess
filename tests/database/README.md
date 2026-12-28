@@ -1486,3 +1486,9 @@ Serial Windows regression on `0088fda` passed. Three unit methods (37 cases, 0.0
 | 150 | 49.83 | Both committed race orders, unaffected control families, nine deadline cases and replay checks passed |
 
 Windows logged loopback connection resets on browser shutdown. All four harness exits were zero. The package diff passed whitespace and credential-pattern checks. No changes to production code. Earlier controls cited at each step remain prior evidence. Total elapsed from 09:00:55 to 09:34:17 Beirut time through regression review was 33 min 22 s, including fixture corrections and reruns.
+
+### Step 151 — API security testing
+
+Administrator HistoryQuery uses history_reader/admin_access_history. SubjectGrant resolves independent evidence via bio_evidence and applies consent via bio_consent/apply_biometric_consent. DeviceIdentityRequest uses the mTLS device_identity/verify_device path. Each accepted limit −1 and limit, rejected +1 fixed and streamed before dispatch, and rejected three invalid bodies. People prefixes with %, _, apostrophe and dot matched exactly one user each. Reused Step 47 `71f0e63` and the Step 149–150 controls. Fixed routine identifiers and bound values remain unchanged.
+
+Ran the Step 147 disposable harness (PostgreSQL 17.12 through 0034) with FACEACCESS_TEST_PROFILE=151 in 38.40 s. Passed 21 HTTPS cases across three routes, four literal prefixes, replay and operator denial with one profile receipt, history outage and recovery, exact routine grants and no direct rights for five service identities. Confirmed 23 forced-RLS tables. The first completed run incorrectly required RLS on schema_migrations. Applied the application count separately and retained ledger access denial. No service authority changed. No canaries in checked audit, diagnostic or PostgreSQL surfaces.

@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 150 — Authentication security testing** (isolated approval). Steps 81–83, 121 and 134 remain open. Steps 136–145 remain partial. |
 | Overall completion | **134/180 (74.44%), 46 remaining** |
-| Next task | Obtain joint management design approval for Steps 151–155 before starting Step 151 API security testing. |
+| Next task | Step 152 consent expiry, template independence and cleanup verification. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -858,7 +858,7 @@ Submitted 146 `05c7584`, 147 `72b760f`, 148 `eee734e`, 149 `3446d8a` and 150 `00
 
 Management approved isolated completion of Step 146 `05c7584`, 147 `72b760f`, 148 `eee734e`, 149 `3446d8a` and 150 `0088fda`, including final regression `68cc98e`. **134/180 (74.44%) completed, 46 remaining.** Steps 81–83, 121 and 134 remain open. Steps 136–145 retain physical holds. Organization lifecycle writes remain disabled.
 
-[Steps 151–155](docs/DECISIONS.md#steps-151155--proposed-testing-package) await joint design approval. Each retains its original number and a separate test record, commit, push and management checkpoint.
+[Steps 151–155](docs/DECISIONS.md#steps-151155--proposed-testing-package) received joint approval for isolated testing at `08f637c`. Each retains its original number and a separate test record, commit, push and management checkpoint.
 
 | Step | Original title | Proposed isolated evidence | Remaining boundary |
 |---|---|---|---|
@@ -868,4 +868,8 @@ Management approved isolated completion of Step 146 `05c7584`, 147 `72b760f`, 14
 | 154 | Anti-spoofing testing | Challenge continuity boundaries, late replies and failure isolation | Partial until approved presentation testing with representative equipment |
 | 155 | Performance and load testing | Mixed workloads, p95 recognition time, delivery throughput, resource use and contention | Human latency and production capacity remain unverified |
 
-Obtain joint management design approval for Steps 151–155 before starting Step 151 API security testing. Reuse prior evidence and run only affected checks after approval. Preserve all privacy, safety and production gates.
+Record separate isolated results. Reuse prior evidence and run only affected checks after approval. Preserve all privacy, safety and production gates.
+
+### Step 151 — API security testing
+
+Step 151 passed on isolated HTTPS and PostgreSQL. Final management verification pending.
