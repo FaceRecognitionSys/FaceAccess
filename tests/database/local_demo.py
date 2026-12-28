@@ -209,6 +209,10 @@ def main():
         verify_prerequisites()
         return
     profile = os.environ.get("FACEACCESS_TEST_PROFILE") if sys.argv[4] == "verify" else None
+    if profile == "152":
+        from biometric_privacy_acceptance import run
+        run(int(sys.argv[1]), sys.argv[2])
+        return
     if profile == "151":
         from api_boundary_acceptance import run
         run(int(sys.argv[1]), sys.argv[2])

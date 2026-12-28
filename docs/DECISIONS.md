@@ -1996,3 +1996,7 @@ For each workload report offered/completed counts, elapsed time, throughput, p50
 ### Step 151 — API security testing
 
 Step 151 passed on isolated HTTPS and PostgreSQL. Final management verification pending. Administrator HistoryQuery uses history_reader/admin_access_history. SubjectGrant resolves independent evidence via bio_evidence and applies consent via bio_consent/apply_biometric_consent. DeviceIdentityRequest uses the mTLS device_identity/verify_device path. Each accepted limit −1 and limit, rejected +1 fixed and streamed before dispatch, and rejected three invalid bodies. People prefixes with %, _, apostrophe and dot matched exactly one user each. Reused Step 47 `71f0e63` and the Step 149–150 controls. Fixed routine identifiers and bound values remain unchanged.
+
+### Step 152 — Biometric privacy and retention testing
+
+Step 152 isolated privacy checks passed. Retention assurance remains partial under O06. No retention job or organization lifecycle writes ran. Reused `e98ad2d` for consent and command scoping, `baa7b93` and `9d8a552` for capture cleanup and browser privacy, `11b471b` for account invalidation, `359b6b5` for stale candidates, `eee734e` for explicit fallback. Test observations do not establish memory overwrite, backup deletion or cryptographic erasure. No new policy or data collection.

@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 150 — Authentication security testing** (isolated approval). Steps 81–83, 121 and 134 remain open. Steps 136–145 remain partial. |
 | Overall progress | **134/180 (74.44%), 46 remaining** |
-| Next task | Step 152 consent expiry, template independence and cleanup verification. |
+| Next task | Step 153 frozen matching and aggregate reporting checks. |
 | Isolated approval including regression `68cc98e` | Steps 146 `05c7584`, 147 `72b760f`, 148 `eee734e`, 149 `3446d8a` and 150 `0088fda`. |
 | Earlier approved isolated steps | 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc`, 135 `ef5786c`. Partial only for 121 `3ce3a1e` and 134 `c4ff718`. |
 | Isolated approval including regression `94754a1` | 126 `1431d3a`, 127 `c47b1f8`, 128 `9147b71`, 129 `cafb873`, 130 `169d026`. Step 121 profile and preflight `ea935e4` accepted as partial only. |
@@ -173,7 +173,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 152 consent expiry, template independence and cleanup verification.
+**Exact next task.** Step 153 frozen matching and aggregate reporting checks.
 
 ## Change log
 
@@ -817,3 +817,11 @@ Step 151 passed on isolated HTTPS and PostgreSQL. Final management verification 
 Ran the Step 147 disposable harness (PostgreSQL 17.12 through 0034) with FACEACCESS_TEST_PROFILE=151 in 38.40 s. Passed 21 HTTPS cases across three routes, four literal prefixes, replay and operator denial with one profile receipt, history outage and recovery, exact routine grants and no direct rights for five service identities. Confirmed 23 forced-RLS tables. The first completed run incorrectly required RLS on schema_migrations. Applied the application count separately and retained ledger access denial. No service authority changed. No canaries in checked audit, diagnostic or PostgreSQL surfaces. Elapsed through review 09:43:56–10:15:38 Beirut time (1902 s, including the interruption before resuming at 10:13:11). Approved total unchanged at 134/180.
 
 Next task — Step 152 consent expiry, template independence and cleanup verification.
+
+### Step 152 — Biometric privacy and retention testing
+
+Step 152 isolated privacy checks passed. Retention assurance remains partial under O06. No retention job or organization lifecycle writes ran.
+
+Disposable profile 152 passed in 58.66 s. Seven templates across two tenants round-tripped 512 bytes in authenticated 540-byte envelopes. Metadata only. Consent eligible at −1 µs and ineligible at equality and +1 µs. After natural expiry the ciphertext remained unchanged but unavailable. Removal audit failure (expected internal P0001) preserved the template and pending commands. Retry, renewal, withdrawal and account soft deletion each left zero targeted templates, one scoped receipt and both original decisions. Old evidence denied. Checked twelve command records including STOP, independent password OPENs for active accounts and cancellation for the deleted account. Both unrelated controls unchanged. No checked canaries in audit, notification or database log surfaces. Cluster and temporary credentials removed. Elapsed through review 10:15:38–10:18:17 Beirut time (159 s). Approved total unchanged at 134/180.
+
+Next task — Step 153 frozen matching and aggregate reporting checks.
