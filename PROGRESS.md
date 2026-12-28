@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160–165 remain partial. |
 | Overall progress | **137/180 (76.11%), 43 remaining** |
-| Next task | Step 169 local release gate reconciliation and rollback drill. |
+| Next task | Step 170 repository exposure review and local export rehearsal. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
 | Management review including regression `918cc8b` | Approved 159 `660b0d1`. Partial only for 156 `47199cc`, 157 `06e515c`, 158 `7efc3a0` and 160 `a3bc086`. |
 | Isolated approval including regression `16a6e8e` | Steps 151 `675b8b4` and 155 `3d2860c`. Partial only for 152 `75798b5`, 153 `1f63330` and 154 `6e368d5`. |
@@ -176,7 +176,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 169 local release gate reconciliation and rollback drill.
+**Exact next task.** Step 170 repository exposure review and local export rehearsal.
 
 ## Change log
 
@@ -1046,3 +1046,11 @@ Local PowerShell verification passed. Production and hosted automation remain bl
 Reviewed 06e25e0 against 971d7eb with -PairBuilds. Offline profiles 161 and 163 passed in 50.500 and 61.796 s. Normalized backend digest c62fe45b5ba0012a549eaa2aa31016ccfa1c33183ee917683b280f07bb75798d and frontend digest 333144ceac17fe7a63e89018fcc39d61e6aeb17a129adc78fda40b26aed851ab. Profile 167 passed in 1.735 s and again in 2.078 s with required success markers. Four selection fixtures, seven failure/cleanup paths including killed sleepers and six review cases passed. Zero promotions. Local vulnerability intelligence unknown. Reuse 5b0c0f2 for unchanged DB, TLS and custody and 8f8439b for native regression. Elapsed through review 12:34:05–12:39:54 Beirut time (349 s). Total wall time from 12:29:55 through review was 599 s. Approved count unchanged at 137/180.
 
 Next task — Step 169 local release gate reconciliation and rollback drill.
+
+### Step 169 — Production verification
+
+Readiness review reconciled 52 requirements and 15 open decisions. Production remains BLOCKED, including all seven switches. Only independent real-target evidence and management review can revisit this hold.
+
+The initial source count detected three repeated decision references. Counted distinct register IDs while retaining exact summary uniqueness. Python 3.11.9 production_review.py passed 40 negative gate cases, seven switch attempts and one complete synthetic example, all BLOCKED. Four in-memory drills showed 300–600 ns containment and 4,000–16,000 ns fallback or quarantine selection. These measure fixture logic only. Candidate corruption selected a compatible fallback. Schema, trust and recovery failures quarantined. No invalidated grant, send or start. Local STOP, egress and permitted history survived. Elapsed through review 12:39:54–12:42:04 Beirut time (130 s). Total wall time from 12:29:55 through review was 729 s. Approved count unchanged at 137/180.
+
+Next task — Step 170 repository exposure review and local export rehearsal.
