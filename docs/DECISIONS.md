@@ -2199,3 +2199,7 @@ Management approved the isolated package at `56cd090`. Step 161 passed locally. 
 ### Step 162 — Database deployment
 
 Disposable PostgreSQL deployment passed. Keep independent DBA review, production certificate custody, recovery and erasure holds. Set FACEACCESS_TEST_PROFILE=162 with the Step 161 harness. It creates a hostssl-only cluster and ephemeral server pin. Bootstrap, runner and clients use verify-full. Compare grants with Step 160 plus the frozen 0034 signature digest. Provisioning shares its login with enrollment approval, authentication handles password enrollment and two reminder operations have overloads. Inspect effective worker and PUBLIC exposure, owner and membership boundaries. Rollback injection runs on a temporary copy only. Reuse 47199cc for stale and corrupt restores. Require denial on missing reconciliation even with a valid ledger. No live cutover or down migration.
+
+### Step 163 — Frontend deployment
+
+Two local offline builds and four protected browser entries passed. Actual hosting, proxy, cache and domain qualification remain pending. Use FACEACCESS_TEST_PROFILE=163 through 0034. The fixture installs from the local npm cache with scripts disabled, selects validated static directories between requests without restarting APIs, restores the previous directory and rejects damaged updates. Reuse Step 148 for successful terminal authorization. Identical builds demonstrate repeatability and controlled selection only. External version skew and live domain cookie isolation still need review.

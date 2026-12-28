@@ -240,6 +240,9 @@ async function frontendFoundation() {
     const response = await entry.goto(origin);
     assert.equal(response?.status(), 200);
     assert.equal(await entry.title(),heading);
+    const reload = await entry.reload();
+    assert.equal(reload?.status(),200);
+    assert.equal(await entry.title(),heading);
     await entry.locator("main").waitFor();
     assert.equal(await entry.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(await entry.evaluate(() => [localStorage.length,sessionStorage.length]), [0,0]);
@@ -311,7 +314,13 @@ async function frontendFoundation() {
   },{access});
   assert.deepEqual(deniedTerminal,[403,403]);
   assert.equal(await admin.evaluate(token => JSON.stringify([localStorage,sessionStorage]).includes(token),access),false);
-  assert.equal((await cookie()).httpOnly,true);
+  const refreshCookie=await cookie();
+  assert.ok(refreshCookie.httpOnly && refreshCookie.secure && refreshCookie.sameSite==="Strict");
+  assert.equal(await api(admin,"users/list",{organization:config.organization},authorized),200);
+  for (const view of [admin,subject,notifications,terminal]) {
+    assert.equal(await view.evaluate(token => [location.href,document.body.innerText,
+      JSON.stringify(localStorage),JSON.stringify(sessionStorage)].some(value => value.includes(token)),access),false);
+  }
   console.log("115 passed: one Chromium session loaded all four isolated HTTPS entries; unauthenticated and cross-service/foreign-tenant requests were denied; browser storage remained free of credentials");
 }
 

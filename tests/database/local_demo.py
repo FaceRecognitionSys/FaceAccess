@@ -134,7 +134,7 @@ def run_simulator(port, admin, controller, stop, obstruction, errors, lose_start
 
 
 @contextmanager
-def application(port, admin, *, administrator_port=0, lose_start=False):
+def application(port, admin, *, administrator_port=0, lose_start=False, release=None):
     roles = ("recognition_reader", "biometric_authorization", "terminal_setup", "terminal_evidence", "terminal_verify",
              "terminal_proof", "access_decision", "gate_simulator", "manual_gate_simulator", "gate_outcome",
              "notify_preferences", "notify_verify", "notify_history", "notify_delivery", "notify_receipts")
@@ -142,6 +142,11 @@ def application(port, admin, *, administrator_port=0, lose_start=False):
     with api_fixture(port, admin, facilities=True, subscriptions=True, permissions=True, devices=True,
                      biometrics=True, history=True, statistics=True, manual_gate=True, gate_history=True,
                      login=False, realtime=True) as f:
+        if release:
+            # Don't issue a mutation until cold Windows child imports have finished.
+            from backend.activation_runtime import send, receive
+            send(f.worker, {"operation": "unavailable_probe"})
+            require(f.worker.poll(30) and receive(f.worker) == {"ok": False}, "Worker readiness")
         provide_test_operator(f)
         visitor = change(f, "users/create", 201, role_id=f.roles["Visitor"], first_name="Synthetic", last_name="Reviewer", username="reviewer")
         uid = visitor["user_id"]
@@ -184,7 +189,7 @@ def application(port, admin, *, administrator_port=0, lose_start=False):
         history, preferences, verification, smtp, whatsapp = delivery_fixtures(f, port, uid, phrase)
         # Finish the synthetic provisioning window before admitting any reviewer traffic.
         f.now[0] += 300
-        build = FRONTEND / "dist"
+        build = release.builds[0] if release else FRONTEND / "dist"
         apps = {
             "Administrator": partial(create_administrator_web, build=build, notification_history=history,
                                      enable_gate_console=True, **f.clients),
@@ -195,6 +200,8 @@ def application(port, admin, *, administrator_port=0, lose_start=False):
                                 device_context=terminal.context, camera_context=camera.context),
             "Notifications": partial(create_notification_subject_web, build=build, **preferences),
         }
+        if release:
+            apps = {name: release.bind(name, app) for name, app in apps.items()}
         listeners = {name: f.stack.enter_context(tls_server(app, f.root, export_cert=True,
                      port=administrator_port if name == "Administrator" else 0)) for name, app in apps.items()}
         for origin, cert in listeners.values():
@@ -215,6 +222,10 @@ def main():
         return
     if profile == "162":
         from database_release import run
+        run(int(sys.argv[1]), sys.argv[2])
+        return
+    if profile == "163":
+        from frontend_release import run
         run(int(sys.argv[1]), sys.argv[2])
         return
     if profile == "156":
