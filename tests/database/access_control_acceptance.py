@@ -52,6 +52,7 @@ def fixture(port, admin, *, gate_history=False, history=False, simulated_command
     key = AESGCM.generate_key(bit_length=256)
     with api_fixture(port, admin, facilities=True, devices=True, permissions=True, subscriptions=True,
                      gate_history=gate_history, history=history, before_workers=before_workers,
+                     operator=before_workers is not None, second_login=before_workers is not None,
                      manual_gate=before_workers is not None) as f:
         user, password, (_, identity_password, _) = enrollment(f, port)
         uid = user["user_id"]

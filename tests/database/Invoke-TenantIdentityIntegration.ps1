@@ -831,7 +831,9 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                             } elseif ($BrowserStep -or $LocalDemo) {
                                 if ($ThroughMigration -eq 35) {
                                     New-ActivationTestLogins @{transition='fa121_transition';gateway='fa121_gateway';
-                                        supervisor='fa121_supervisor';reader='fa121_reader'}
+                                        supervisor='fa121_supervisor';reader='fa121_reader';
+                                        fresh_device='faceaccess_device_identity';fresh_access='faceaccess_access_decision';
+                                        fresh_gateway='fa121_gateway'}
                                 } elseif ($BrowserStep -eq 121) {
                                     $roles121 = @{}
                                     foreach ($purpose in @('issuer','gateway','supervisor','receipt')) {
@@ -851,7 +853,7 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                                     New-ActivationTestLogins @{ notify_delivery = 'faceaccess_notify_delivery';
                                         notify_receipts = 'faceaccess_notify_receipts' }
                                 }
-                                if ($LocalDemo -or $BrowserStep -in 74,115,123,132 -or ($BrowserRegressions -and $BrowserStep -ge 74)) {
+                                if ($ThroughMigration -eq 35 -or $LocalDemo -or $BrowserStep -in 74,115,123,132 -or ($BrowserRegressions -and $BrowserStep -ge 74)) {
                                     New-ActivationTestLogins @{ face_enrollment_evidence = 'faceaccess_face_enrollment_evidence';
                                         face_enrollment = 'faceaccess_face_enrollment' }
                                 }

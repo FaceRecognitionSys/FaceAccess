@@ -10,14 +10,17 @@ from psycopg.rows import tuple_row
 from .platform_approval import check_pair
 
 
-def transaction(db, query, params):
+def transaction(db, query, params, *, deadline=None):
     info = db.info
     if (info.dbname != "faceaccess_role_test" or info.host != "127.0.0.1" or info.port == 5432
             or not db.autocommit or info.transaction_status != 0):
         raise PermissionError("Fresh isolated database connection required")
     with db.transaction(), db.cursor(row_factory=tuple_row) as cur:
         cur.execute("SET LOCAL statement_timeout='1s'")
-        return cur.execute(query, params).fetchone()[0]
+        result = cur.execute(query, params).fetchone()[0]
+        if deadline is not None and monotonic() >= deadline:
+            raise TimeoutError("Drain deadline elapsed")
+        return result
 
 
 class Platform:
@@ -45,7 +48,8 @@ class Platform:
             return False
         result = transaction(self.db, "SELECT lifecycle.change(%s,%s,%s,%s,%s,%s,%s,%s,%s)",
                              (*key, int(request.revision), request.action, UUID(claims[0]["sub"]),
-                              UUID(claims[1]["sub"]), digest, expires, finish))
+                              UUID(claims[1]["sub"]), digest, expires, finish),
+                             deadline=self.deadlines[key] if finish else None)
         if result and request.action == "suspend" and not finish:
             self.deadlines[key] = start + 15
         elif result:
@@ -54,9 +58,15 @@ class Platform:
 
     def drain(self, request, operator, reviewer, reap):
         deadline = self.deadlines.get((request.organization, request.request_id), 0)
+        attempted = False
         while monotonic() < deadline:
-            reap(request.organization, terminate=monotonic() >= deadline - 5)
-            if self.change(request, operator, reviewer, finish=True):
-                return True
-            sleep(.05)
+            terminate = not attempted and monotonic() >= deadline - 5
+            attempted |= terminate
+            reap(request.organization, terminate=terminate)
+            try:
+                if self.change(request, operator, reviewer, finish=True):
+                    return True
+            except TimeoutError:
+                return False
+            sleep(max(0, min(.05, deadline-monotonic())))
         return False

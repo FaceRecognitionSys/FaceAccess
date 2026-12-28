@@ -39,6 +39,9 @@ def _send(payload, deadline, supervisor, org, incarnation):
     group = wintypes.HANDLE(api.CreateJobObjectW(None, ctypes.c_wchar_p(_name(incarnation))))
     if not group:
         raise OSError("Job unavailable")
+    if ctypes.get_last_error() == 183:  # ERROR_ALREADY_EXISTS
+        api.CloseHandle(group)
+        raise OSError("Sender incarnation collision")
     try:
         limits = _Limits(flags=0x2000 | 0x8, active=1)  # kill on close, active process limit
         if not api.SetInformationJobObject(group, 9, ctypes.byref(limits), ctypes.sizeof(limits)):
@@ -164,8 +167,8 @@ class Gateway:
 
 class ExitMonitor:
     """Open a query-only job handle before payload release and retain it to exit."""
-    def __init__(self, db):
-        self.db = db
+    def __init__(self, options):
+        self.options = options
         self.handles = {}
         self.api = ctypes.WinDLL("kernel32", use_last_error=True)
         self.api.OpenJobObjectW.restype = wintypes.HANDLE
@@ -191,8 +194,10 @@ class ExitMonitor:
             return False
         if operation == "watch":
             return True
-        if not transaction(self.db,"SELECT lifecycle.exited(%s,%s)",key):
-            return False
+        import psycopg
+        with psycopg.connect(**self.options, autocommit=True) as db:
+            if not transaction(db,"SELECT lifecycle.exited(%s,%s)",key):
+                return False
         self.api.CloseHandle(self.handles.pop(key))
         return True
 
@@ -203,14 +208,12 @@ class ExitMonitor:
 
 
 def run_exit_monitor(connection, options):
-    import psycopg
     from .activation_runtime import serve
-    with psycopg.connect(**options, autocommit=True) as db:
-        monitor = ExitMonitor(db)
-        try:
-            serve(connection, monitor)
-        finally:
-            monitor.close()
+    monitor = ExitMonitor(options)
+    try:
+        serve(connection, monitor)
+    finally:
+        monitor.close()
 
 
 def run_gateway(connection, db_options, monitor, custody, routes, **options):

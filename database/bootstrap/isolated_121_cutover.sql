@@ -1,5 +1,28 @@
 -- Disposable rehearsal only. No default bootstrap or deployment grant.
 BEGIN;
+-- The verified disposable bootstrap administrator runs this inventory under
+-- quiescence. Never infer a clean legacy inventory through filtered RLS.
+DO $$
+BEGIN
+    IF current_database()<>'faceaccess_role_test' OR inet_server_addr() IS DISTINCT FROM '127.0.0.1'::inet
+       OR inet_server_port()=5432 OR NOT EXISTS(SELECT FROM pg_roles WHERE rolname=current_user AND rolsuper) THEN
+        RAISE EXCEPTION 'Wrong cutover authority';
+    END IF;
+    LOCK TABLE faceaccess.organization,faceaccess.auth_session,faceaccess.auth_refresh_token,
+        faceaccess.gate_command,faceaccess.notification,faceaccess_auth_internal.device_enrollment,
+        faceaccess_auth_internal.initial_admin_activation_flow IN SHARE ROW EXCLUSIVE MODE NOWAIT;
+    IF EXISTS(SELECT FROM faceaccess.organization o LEFT JOIN lifecycle.state s ON s.org=o.organization_id
+        WHERE s.org IS NULL OR s.phase<>CASE WHEN o.deleted_at IS NOT NULL THEN 'DELETED'
+            WHEN o.is_active THEN 'ACTIVE' ELSE 'SUSPENDED' END)
+        OR EXISTS(SELECT FROM faceaccess.auth_session WHERE revoked_at IS NULL)
+        OR EXISTS(SELECT FROM faceaccess.auth_refresh_token WHERE revoked_at IS NULL)
+        OR EXISTS(SELECT FROM faceaccess_auth_internal.device_enrollment WHERE state='OPEN')
+        OR EXISTS(SELECT FROM faceaccess_auth_internal.initial_admin_activation_flow WHERE closed_at IS NULL)
+        OR EXISTS(SELECT FROM faceaccess.notification WHERE status IN ('PENDING','PROCESSING','RETRY'))
+        OR EXISTS(SELECT FROM faceaccess.gate_command WHERE status IN ('PENDING','ACKNOWLEDGED')) THEN
+        RAISE EXCEPTION 'Unreconciled legacy authority';
+    END IF;
+END $$;
 SET LOCAL ROLE faceaccess_owner;
 SET LOCAL search_path=pg_catalog;
 DO $$
@@ -67,7 +90,7 @@ CREATE POLICY lifecycle_jobs ON faceaccess.notification AS RESTRICTIVE FOR SELEC
     USING (authority_revision::text=current_setting('lifecycle.epoch',true)
         OR current_setting('lifecycle.outcome',true)=pg_current_xact_id_if_assigned()::text);
 CREATE POLICY lifecycle_enroll ON faceaccess_auth_internal.device_enrollment AS RESTRICTIVE FOR SELECT TO faceaccess_device_identity_owner
-    USING (authority_revision::text=current_setting('lifecycle.epoch',true));
+    USING (state='CONSUMED' OR authority_revision::text=current_setting('lifecycle.epoch',true));
 CREATE POLICY lifecycle_enrollment_proof ON faceaccess.audit_log AS RESTRICTIVE FOR SELECT TO faceaccess_enrollment_owner
     USING (action<>'initial_admin_enrollment_authorized' OR authority_revision::text=current_setting('lifecycle.epoch',true));
 
@@ -100,6 +123,18 @@ CREATE POLICY proof_revision ON faceaccess.audit_log AS RESTRICTIVE FOR SELECT
         OR authority_revision::text=current_setting('lifecycle.epoch',true)
            AND current_setting('lifecycle.transaction',true)=pg_current_xact_id_if_assigned()::text||':'||organization_id::text);
 
+-- Installed only by the quiescent migration authority. Never let a stale
+-- worker attach to a new generation by guessing a revision or setting a GUC.
+CREATE TABLE lifecycle.worker_generation(
+    org bigint REFERENCES lifecycle.state, principal oid NOT NULL, revision bigint NOT NULL CHECK(revision>0),
+    PRIMARY KEY(org,principal)
+);
+ALTER TABLE lifecycle.worker_generation ENABLE ROW LEVEL SECURITY;
+ALTER TABLE lifecycle.worker_generation FORCE ROW LEVEL SECURITY;
+CREATE POLICY own_generation ON lifecycle.worker_generation FOR SELECT TO fa121_reader_owner
+    USING (principal=session_user::regrole::oid AND org::text=current_setting('lifecycle.pin',true));
+GRANT SELECT ON lifecycle.worker_generation TO fa121_reader_owner;
+
 -- A caller-supplied transaction setting is never sufficient. Compare the
 -- generation with the protected state after the advisory wait on every use.
 CREATE POLICY check_live ON lifecycle.state FOR SELECT TO fa121_reader_owner
@@ -107,8 +142,9 @@ CREATE POLICY check_live ON lifecycle.state FOR SELECT TO fa121_reader_owner
 SET LOCAL ROLE fa121_reader_owner;
 CREATE FUNCTION lifecycle.current_generation(o bigint) RETURNS boolean
 LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $$
-    SELECT EXISTS (SELECT FROM lifecycle.state WHERE org=o AND phase='ACTIVE'
-        AND o=faceaccess.current_tenant_id() AND revision::text=current_setting('lifecycle.epoch',true));
+    SELECT EXISTS (SELECT FROM lifecycle.state JOIN lifecycle.worker_generation USING(org,revision)
+        WHERE org=o AND phase='ACTIVE' AND o=faceaccess.current_tenant_id()
+          AND revision::text=current_setting('lifecycle.epoch',true));
 $$;
 REVOKE ALL ON FUNCTION lifecycle.current_generation(bigint) FROM PUBLIC;
 SET LOCAL ROLE faceaccess_owner;
@@ -156,7 +192,8 @@ BEGIN
     END IF;
     PERFORM pg_advisory_xact_lock(o);
     PERFORM set_config('lifecycle.pin',o::text,true);
-    SELECT revision INTO n FROM lifecycle.state WHERE org=o AND phase='ACTIVE' AND revision=expected;
+    SELECT revision INTO n FROM lifecycle.state JOIN lifecycle.worker_generation USING(org,revision)
+        WHERE org=o AND phase='ACTIVE' AND revision=expected;
     IF n IS NULL THEN RAISE EXCEPTION 'Authority unavailable' USING ERRCODE='42501'; END IF;
     PERFORM set_config('lifecycle.epoch',n::text,true);
     PERFORM set_config('lifecycle.transaction',pg_current_xact_id()::text||':'||o::text,true);

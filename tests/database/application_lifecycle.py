@@ -1,10 +1,16 @@
 """Exercise the 0035 opt-in migration through the ordinary disposable application."""
 import sys
 from uuid import UUID, uuid4
+from pathlib import Path
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 
 from activation_concurrency import connect, verify_target_environment
 from psycopg.errors import InsufficientPrivilege
-from user_management_api_smoke import api_fixture
+from datetime import datetime, timezone, timedelta
+from concurrent.futures import ThreadPoolExecutor
+from unittest.mock import patch
+from time import sleep, monotonic
 
 
 def authority(port, admin):
@@ -28,9 +34,35 @@ def authority(port, admin):
                     assert reader.execute("SELECT lifecycle.pin(%s,1)",(o,)).fetchone()["pin"] == 1 and active
                 except InsufficientPrivilege:
                     assert not active
-        assert not db.execute("""SELECT FROM pg_class WHERE relnamespace='lifecycle'::regnamespace
+        assert not db.execute("""SELECT 1 FROM pg_class WHERE relnamespace='lifecycle'::regnamespace
             AND relkind='r' AND NOT (relrowsecurity AND relforcerowsecurity)""").fetchone()
         print("0035 migration and interrupted backfill passed", flush=True)
+
+
+def verify_catalog(db):
+    from backend.offline_configuration import GRANTS
+    expected = {key:set(names) for key,names in GRANTS.items()}
+    expected["provisioning"].update(expected.pop("enrollment_approval"))
+    expected["authentication"] = expected.pop("enrollment")
+    expected["notify_delivery"] -= {"finish_notification","prepare_notification"}
+    expected["notify_verify"] -= {"notification_destination"}
+    expected.update(fresh_device=expected["device_identity"],fresh_access=expected["access_decision"])
+    for routine in db.execute("""SELECT p.proname,p.oid::regprocedure::text signature,
+            ARRAY(SELECT rolname FROM pg_roles WHERE starts_with(rolname,'fa_step43_')
+                AND has_function_privilege(oid,p.oid,'EXECUTE') ORDER BY rolname) allowed
+            FROM pg_proc p WHERE pronamespace='faceaccess_api'::regnamespace"""):
+        wanted = sorted("fa_step43_"+name for name,allowed in expected.items() if routine["proname"] in allowed)
+        assert routine["allowed"]==wanted, routine["signature"]
+    assert not db.execute("""SELECT 1 FROM pg_roles r WHERE starts_with(rolname,'fa_step43_')
+        AND (rolbypassrls OR rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication
+          OR (SELECT count(*) FROM pg_auth_members WHERE member=r.oid)<>1
+          OR EXISTS(SELECT 1 FROM pg_auth_members WHERE member=r.oid AND (set_option OR admin_option))
+          OR EXISTS(SELECT 1 FROM pg_namespace WHERE nspname IN ('faceaccess','faceaccess_auth_internal','faceaccess_api','lifecycle')
+                AND has_schema_privilege(r.oid,oid,'CREATE'))
+          OR EXISTS(SELECT 1 FROM pg_class WHERE relnamespace IN ('faceaccess'::regnamespace,'lifecycle'::regnamespace,
+                'faceaccess_auth_internal'::regnamespace) AND relkind='r' AND
+                (has_any_column_privilege(r.oid,oid,'SELECT,INSERT,UPDATE,REFERENCES')
+                 OR has_table_privilege(r.oid,oid,'DELETE,TRUNCATE,TRIGGER'))))""").fetchone()
 
 
 def rights(client):
@@ -49,21 +81,36 @@ def rights(client):
         calls = conn.execute("""SELECT proname FROM pg_proc WHERE pronamespace='lifecycle'::regnamespace
             AND has_function_privilege(oid,'EXECUTE')""").fetchall()
         assert sorted(row["proname"] for row in calls) == sorted(names), role
-        assert not conn.execute("""SELECT FROM pg_class WHERE relnamespace='lifecycle'::regnamespace
+        assert not conn.execute("""SELECT 1 FROM pg_class WHERE relnamespace='lifecycle'::regnamespace
            AND relkind='r' AND has_any_column_privilege(oid,'SELECT,INSERT,UPDATE,REFERENCES')""").fetchone()
-        assert not conn.execute("""SELECT FROM pg_roles WHERE rolname=current_user
+        assert not conn.execute("""SELECT 1 FROM pg_roles WHERE rolname=current_user
             AND (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb)""").fetchone()
-    assert not client("notify_delivery").execute("""SELECT FROM pg_proc WHERE pronamespace='faceaccess_api'::regnamespace
+    assert not client("notify_delivery").execute("""SELECT 1 FROM pg_proc WHERE pronamespace='faceaccess_api'::regnamespace
        AND proname IN ('prepare_notification','finish_notification') AND has_function_privilege(oid,'EXECUTE')""").fetchone()
 
 
 def install(stack, db, org, sibling):
     import os
     import json
-    from pathlib import Path
-    from unittest.mock import patch
     from backend import lifecycle_authority
-    db.execute(Path("database/bootstrap/isolated_121_cutover.sql").read_text())
+    cutover = Path("database/bootstrap/isolated_121_cutover.sql").read_text()
+    # A conflicting legacy organization must abort the whole cutover.
+    from psycopg.errors import RaiseException
+    try:
+        db.execute("BEGIN")
+        db.execute("UPDATE lifecycle.state SET phase='SUSPENDED' WHERE org=%s",(org,))
+        db.execute(cutover)
+        raise AssertionError("Conflicting inventory accepted")
+    except RaiseException:
+        db.execute("ROLLBACK")
+    assert not db.execute("SELECT to_regprocedure('lifecycle.status(bigint,uuid)') p").fetchone()["p"]
+    db.execute(cutover)
+    db.execute("""INSERT INTO lifecycle.worker_generation
+        SELECT s.org,r.oid,s.revision FROM lifecycle.state s CROSS JOIN pg_roles r
+        WHERE s.phase='ACTIVE' AND starts_with(r.rolname,'fa_step43_') AND r.rolcanlogin
+            AND NOT starts_with(r.rolname,'fa_step43_fresh_') AND
+            (has_function_privilege(r.oid,'lifecycle.pin(bigint,bigint)','EXECUTE')
+             OR r.rolname='fa_step43_gateway')""")
     cohort = json.dumps({org: 1, sibling: 1})
     stack.enter_context(patch.dict(os.environ, FACEACCESS_ISOLATED_EPOCHS=cohort))
     stack.enter_context(patch.object(lifecycle_authority, "_COHORT", lifecycle_authority._cohort()))
@@ -82,7 +129,6 @@ def transport(f, port, point):
     from notification_delivery_acceptance import running
     from backend.notification_preferences import DestinationVerifier
     from backend.initial_admin_activation import ActivationDatabase
-    from datetime import datetime, timezone, timedelta
     from functools import partial
     import json
 
@@ -149,7 +195,7 @@ def transport(f, port, point):
     assert n.receipts.call("receipt",org=f.org,**event)=={"recorded":True}
     assert n.receipts.call("receipt",org=f.org,**event)=={"recorded":False}
     assert worker.tick(f.org)==0 and len(n.wa.calls)==3
-    assert not f.observer.execute("SELECT FROM lifecycle.admission WHERE NOT exited").fetchone()
+    assert not f.observer.execute("SELECT 1 FROM lifecycle.admission WHERE NOT exited").fetchone()
     print("121 local SMTP, WhatsApp retry, destination challenge and legacy refusal passed",flush=True)
     return n, worker, process, monitor, inbox, uid
 
@@ -166,7 +212,7 @@ def verify_application(port, admin):
     from access_control_acceptance import fixture, direct, proof, authorize, password_result, face_result, face
     from administrator_login_acceptance import audit_failure
     from psycopg.errors import RaiseException
-    with fixture(port, admin, before_workers=install) as s:
+    with fixture(port, admin, before_workers=install, history=True) as s:
         f = s.f
         org, other, db = f.org, f.foreign.organization_id, f.observer
         keys = [Ed25519PrivateKey.generate() for _ in range(2)]
@@ -181,7 +227,26 @@ def verify_application(port, admin):
         def client(purpose):
             return f.stack.enter_context(connect(port, "fa_step43_"+purpose, "private_application", autocommit=True))
         platform = Platform(client("transition"), *(k.public_key() for k in keys))
+        verify_catalog(db)
         rights(client)
+        f.now[0]+=300
+        operator = f.operators[0]
+        receptionist, cookie = f.request("login", dict(organization=org, username=operator.username,
+            password=operator.password,code=operator.otp.now()),operator=True,status=200)
+        assert not cookie
+        now = datetime.now(timezone.utc)
+        window = dict(organization=org,from_at=(now-timedelta(hours=1)).isoformat(),to_at=now.isoformat())
+        def desk(status):
+            f.now[0]+=300
+            return f.request("access-history/list",window,operator=True,status=status,
+                             token=receptionist["access_token"])[0]
+        desk(200)
+        f.now[0]+=300
+        sibling,_ = f.request("login",dict(organization=other,username="admin",password=f.phrase,
+                                            code=f.second_otp.now()),status=200)
+        f.now[0]+=300
+        rotated, refresh = f.request("refresh",dict(organization=org),cookie=f.refresh,status=200)
+        assert refresh != f.refresh and rotated["access_token"]
         direct(s)
         password_result(s,"GRANTED")
         face_result(s,"GRANTED")
@@ -190,6 +255,15 @@ def verify_application(port, admin):
         manual = ManualFixture(f, port, admin)
         notifications, worker, process, monitor, inbox, uid = transport(f,port,manual.point)
         first = pair(1)
+        from biometric_management_smoke import change
+        pending = change(f,"devices/register",201,access_point_id=manual.point,device_type="TERMINAL",
+                         name="Pending enrollment")
+        _,pending_fp = s.certs.client(org,pending["device_id"])
+        change(f,"devices/authorize-enrollment",201,device_id=pending["device_id"],
+               expected_revision=pending["revision"],fingerprint=pending_fp)
+        assert not platform.change(*pair(1,"delete"))
+        assert not platform.change(*pair(1,lifetime=0))
+        assert not platform.change(first[0],first[2],first[1])
         from gate_outcome_acceptance import harness_simulation
         from backend.lifecycle_authority import pin
         advance, model = harness_simulation(port,manual.controller)
@@ -218,11 +292,8 @@ def verify_application(port, admin):
         assert platform.status(first[0]) is None
         client_reader = client("reader")
         from threading import Event
-        from datetime import datetime, timezone, timedelta
-        from concurrent.futures import ThreadPoolExecutor
         from backend.activation_crypto import VerificationUnavailable
         from backend.activation_crypto import new_token
-        from time import sleep
         inbox.accepted, inbox.release = Event(), Event()
         attempt = uuid4()
         def race_challenge():
@@ -245,9 +316,16 @@ def verify_application(port, admin):
         assert not monitor.call("exited",org=org,incarnation=str(live))
         stale = proof(s)
         opened = manual.http(manual.request())
-        from concurrent.futures import ThreadPoolExecutor
-        from time import sleep
-        with ThreadPoolExecutor(1) as pool:
+        captured, resume = Event(), Event()
+        real_capture = s.pipeline._capture.capture
+        def pause_capture(*args, **kwargs):
+            value = real_capture(*args,**kwargs)
+            captured.set()
+            assert resume.wait(3)
+            return value
+        with ThreadPoolExecutor(3) as pool, patch.object(s.pipeline._capture,"capture",pause_capture):
+            delayed = pool.submit(face,s,uuid4(),503)
+            assert captured.wait(4)
             with db.transaction():
                 db.execute("SELECT pg_advisory_xact_lock(%s)",(org,))
                 blocked = pool.submit(platform.change,*first)
@@ -259,7 +337,26 @@ def verify_application(port, admin):
                 else:
                     raise AssertionError("Missing transition lock wait")
                 assert client_reader.execute("SELECT lifecycle.pin(%s,1)",(other,)).fetchone()["pin"]==1
+                waiting = pool.submit(authorize,s,stale,503)
+                for _ in range(50):
+                    if db.execute("""SELECT 1 FROM pg_locks WHERE locktype='advisory'
+                        AND NOT granted AND pid<>%s AND pg_backend_pid()=ANY(pg_blocking_pids(pid))""",
+                        (platform.db.info.backend_pid,)).fetchone():
+                        break
+                    sleep(.005)
+                else:
+                    raise AssertionError("Missing authorization lock wait")
             assert blocked.result()
+            resume.set()
+            delayed.result()
+            waiting.result()
+        assert db.execute("""SELECT 1 FROM faceaccess_auth_internal.device_enrollment WHERE organization_id=%s
+            AND device_id=%s AND state='CANCELLED' AND digest IS NULL""",(org,pending["device_id"])).fetchone()
+        f.now[0]+=300
+        f.request("probe",dict(organization=other),token=sibling["access_token"],status=204)
+        assert desk(503)=={"status":"denied"}
+        f.now[0]+=300
+        f.request("refresh",dict(organization=org),cookie=refresh,status=503)
         assert platform.status(first[0]) == "DRAINING"
         assert manual.command(opened)["status"] == "CANCELLED"
         assert not platform.change(*first,finish=True)
@@ -299,13 +396,89 @@ def verify_application(port, admin):
         face(s,uuid4(),503)
         assert db.execute("SELECT count(*) n FROM faceaccess.access_log WHERE organization_id=%s AND device_id IS NOT NULL",(org,)).fetchone()["n"]==2
         assert client("reader").execute("SELECT lifecycle.pin(%s,1)",(other,)).fetchone()["pin"] == 1
-        assert not db.execute("SELECT FROM faceaccess.auth_session WHERE organization_id=%s AND revoked_at IS NULL",(org,)).fetchone()
-        assert not db.execute("SELECT FROM faceaccess.auth_refresh_token WHERE organization_id=%s AND revoked_at IS NULL",(org,)).fetchone()
-        again = pair(3)
-        assert platform.change(*again) and platform.change(*again,finish=True)
-        deletion = pair(4,"delete")
+        assert not db.execute("SELECT 1 FROM faceaccess.auth_session WHERE organization_id=%s AND revoked_at IS NULL",(org,)).fetchone()
+        assert not db.execute("SELECT 1 FROM faceaccess.auth_refresh_token WHERE organization_id=%s AND revoked_at IS NULL",(org,)).fetchone()
+        # A new revision-aware consumer must reject an old proof independently
+        # of the stale worker rejection above.
+        from backend import lifecycle_authority
+        from backend.initial_admin_activation import ActivationDatabase
+        from functools import partial
+        from activation_runtime_integration import change_db
+        try:
+            client_reader.execute("SELECT lifecycle.pin(%s,3)",(org,))
+            raise AssertionError("Old principal guessed a new generation")
+        except InsufficientPrivilege:
+            pass
+        assert db.execute("""INSERT INTO lifecycle.worker_generation
+            SELECT s.org,r.oid,s.revision FROM lifecycle.state s CROSS JOIN pg_roles r
+            WHERE s.org=%s AND s.phase='ACTIVE' AND starts_with(r.rolname,'fa_step43_fresh_')
+              AND r.rolcanlogin""",(org,)).rowcount==3
+        with patch.dict(lifecycle_authority._COHORT,{org:3}):
+            fresh = ActivationDatabase(partial(connect,port,"fa_step43_fresh_access","new_cohort"),
+                                       "access_decision",scalar=True)
+            assert fresh.call("authorize_terminal_access",org,s.terminal.id,bytes.fromhex(s.terminal.fingerprint),
+                              datetime.fromisoformat(s.terminal.until),UUID(stale["attempt_id"]),uuid4()) is None
+            device = ActivationDatabase(partial(connect,port,"fa_step43_fresh_device","fresh_device"),
+                                        "device_identity",scalar=True)
+            assert device.call("verify_device",org,s.terminal.id,bytes.fromhex(s.terminal.fingerprint),
+                               datetime.fromisoformat(s.terminal.until))
+        # The suspended backfill tenant can only be deleted with its own approvals.
+        suspended = db.execute("SELECT org FROM lifecycle.state WHERE phase='SUSPENDED'").fetchone()["org"]
+        deletion = pair(1,"delete",Change(suspended,"delete","1","tenant_closed",uuid4()))
         rollback("deleted",deletion)
-        assert platform.change(*deletion) and not platform.change(*pair(5,"reactivate"))
+        assert platform.change(*deletion) and not platform.change(*deletion)
+        assert not platform.change(*pair(2,"reactivate",Change(suspended,"reactivate","2","hold_cleared",uuid4())))
+        assert db.execute("SELECT deleted_at IS NOT NULL gone FROM faceaccess.organization WHERE organization_id=%s",
+                          (suspended,)).fetchone()["gone"]
+        print("121 terminal deletion, rollback, replay and reactivation denial passed",flush=True)
+        # Lose the sender before payload release. No exit evidence may be
+        # invented from elapsed time, a PID check or the database restart.
+        gw = client("fresh_gateway")
+        lost_id, orphan = uuid4(), uuid4()
+        assert gw.execute("SELECT lifecycle.challenge(%s,3,%s,'EMAIL',%s,%s,now()+interval '1 minute')",
+                          (org,uid,lost_id,orphan)).fetchone()["challenge"]
+        again = pair(3)
+        start = monotonic()
+        assert platform.change(*again)
+        attempts = []
+        def lost_handle(tenant, *, terminate):
+            assert tenant == org
+            if terminate:
+                attempts.append(monotonic()-start)
+        assert not platform.drain(*again,lost_handle)
+        duration = monotonic()-start
+        assert len(attempts)==1 and 10 <= attempts[0] < 11 and 15 <= duration < 15.6
+        assert platform.status(again[0])=="DRAINING"
+        print(f"121 missing exit proof pending in {duration:.3f}s, termination request at {attempts[0]:.3f}s",flush=True)
+        pg_bin = db.execute("SELECT setting FROM pg_config WHERE name='BINDIR'").fetchone()["setting"]
+        def offline():
+            model.emergency_egress()
+            model.obstacle(False)
+            model.passage()
+            assert model.state=="CLOSING"
+            model.obstacle(True)
+            assert model.state=="STOPPED"
+            model.emergency_egress()
+            model.obstacle(False)
+            model.passage()
+            advance()
+            assert model.state=="CLOSED"
+            model.emergency_egress()
+            assert model.state=="OPEN"
+        change_db(port,admin,pg_bin,f.directory,offline)
+        db = f.stack.enter_context(connect(port,admin,"check_restart",autocommit=True))
+        f.observer = db
+        platform = Platform(client("transition"), *(k.public_key() for k in keys))
+        assert platform.status(again[0])=="DRAINING" and not platform.change(*again,finish=True)
+        assert client("reader").execute("SELECT lifecycle.pin(%s,1)",(other,)).fetchone()["pin"]==1
+        retry = pair(4)
+        assert platform.change(*retry) and not platform.change(*retry,finish=True)
+        assert not monitor.call("exited",org=org,incarnation=str(orphan))
+        # Roll back the unresolved synthetic interruption scenario only by
+        # ending the disposable cluster. Terminal deletion is tested separately.
+        print("121 restart preserved the missing-handle fence and offline safety",flush=True)
+        assert db.execute("SELECT count(*) n FROM faceaccess.audit_log WHERE organization_id=%s AND starts_with(action,'org121_')",
+                          (org,)).fetchone()["n"] == 5
         print("121 passed platform transitions, stale requests, pending OPEN, sibling and session revocation", flush=True)
 
 

@@ -1188,3 +1188,7 @@ Submitted 12 (6a0511d) for a distinct local reconciliation decision. Retain part
 ### Step 121 isolated execution checkpoint
 
 Migration base `f5750e4` and the application rehearsal extend the single open 121 checkpoint. Real domain workers, loopback delivery, independent exit observation and dual-approved transactions have run against disposable PostgreSQL. Keep lifecycle writes disabled everywhere else. Remaining acceptance precedes management review. The 33-step owner register remains in force.
+
+### Step 121 • credential generation and interruption checkpoint
+
+The disposable application run checked separate worker logins, interrupted backfill, protected transitions, concurrent capture and password authorization, gateway loss and database restart. The unresolved admission stayed fenced through restart. Keep production and ordinary lifecycle writes disabled pending the remaining acceptance and independent assurance.
