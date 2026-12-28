@@ -284,7 +284,7 @@ def restricted(ctl, db, connect, name, s, sibling, attempt):
                         "Retired device")
         ctl.execute(sql.SQL("ALTER ROLE {} NOLOGIN PASSWORD NULL").format(sql.Identifier(user)))
 
-def run(port, admin, folder):
+def run(port, admin, folder, *, schedule=None):
     verify_target_environment(port)
     for role in ("terminal_verify","terminal_proof","terminal_evidence","terminal_setup"):
         SERVICE_LOGINS[role] = "fa_step43_" + role
@@ -299,15 +299,18 @@ def run(port, admin, folder):
         epoch = uuid4()
         record = dict(epoch=epoch, exposure=exposure(f.observer,s))
         require(not any(record["exposure"].values()), "Source invalidation")
-        b = snapshot(folder, f, port, admin, b"B", key)
+        if schedule:
+            b, second_key = schedule(folder, f, port, admin)
+        else:
+            b, second_key = snapshot(folder, f, port, admin, b"B", key), key
         with recovery(folder, f, admin, port) as (ctl, connect, target, env, path):
-            for label, sealed, manifest, state in (a,b):
+            for slot, (label, sealed, manifest, state), archive_key in (("a",a,key),("b",b,second_key)):
                 start = time.monotonic()
-                name = "restore_"+label.decode().lower()
+                name = "restore_"+slot
                 ctl.execute(sql.SQL("CREATE DATABASE {} TEMPLATE template0").format(sql.Identifier(name)))
                 ctl.execute(sql.SQL("REVOKE ALL ON DATABASE {} FROM PUBLIC").format(sql.Identifier(name)))
                 tool(folder, "pg_restore", "-h", HOST, "-p", str(target), "-U", admin, "-w", "--exit-on-error",
-                     "--single-transaction", "-d", name, data=unseal(key,label,sealed,manifest), env=env)
+                     "--single-transaction", "-d", name, data=unseal(archive_key,label,sealed,manifest), env=env)
                 with connect(name) as db:
                     check(db, path, target)
                     restored = inventory(db)
@@ -316,7 +319,7 @@ def run(port, admin, folder):
                     observed = exposure(db,s)
                     for bad in (None, dict(record,epoch=uuid4()),dict(epoch=epoch),dict(record,exposure={})):
                         require(not reconciled(observed,bad,epoch), "Incomplete reconciliation")
-                    if label == b"A":
+                    if slot == "a":
                         require(not reconciled(observed,record,epoch) and all(observed.values())
                                 and observed["templates"] == 3, "Missing resurrection evidence")
                     else:

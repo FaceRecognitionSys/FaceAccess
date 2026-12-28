@@ -236,6 +236,13 @@ def main():
         from custody_release import run
         run(int(sys.argv[1]), sys.argv[2])
         return
+    if profile == "166":
+        from backup_schedule import scheduled
+        from restore_acceptance import run
+        from release_holds import held
+        with held():
+            run(int(sys.argv[1]),sys.argv[2],Path(sys.argv[5]),schedule=scheduled)
+        return
     if profile == "156":
         from restore_acceptance import run
         run(int(sys.argv[1]), sys.argv[2], Path(sys.argv[5]))

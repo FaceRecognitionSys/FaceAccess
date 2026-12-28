@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160–165 remain partial. |
 | Overall completion | **137/180 (76.11%), 43 remaining** |
-| Next task | Joint management design review of Steps 166–170. After approval only, begin Step 166 with a disposable scheduled backup and quarantine rehearsal. |
+| Next task | Step 167 bounded monitoring and offline alert delivery. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -986,7 +986,7 @@ Submitted for final management verification. Local evidence passed for backend `
 
 Management accepted partial isolated verification for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`, including combined regression `5b0c0f2`. No completions were added. **137/180 (76.11%), 43 remaining**.
 
-The [original roadmap](docs/roadmap-archive-2026-12-21.md#phase-11--deployment) closes Phase 11 at 169 and starts Phase 12 at 170. The [five designs](docs/DECISIONS.md#steps-166170--local-verification-and-delivery-review) are pending joint approval. The first four build a local release evidence record. The fifth checks which materials can safely be shared for university review.
+The [original roadmap](docs/roadmap-archive-2026-12-21.md#phase-11--deployment) closes Phase 11 at 169 and starts Phase 12 at 170. The [five designs](docs/DECISIONS.md#steps-166170--local-verification-and-delivery-review) received isolated management approval at `27e780f`. The first four build a local release evidence record. The fifth checks which materials can safely be shared for university review.
 
 | Step | Original title | Local work after approval | Independent acceptance still required |
 |---|---|---|---|
@@ -1005,3 +1005,7 @@ After approval, test, correct, document, commit and push each checkpoint separat
 - **Later delivery planning only.** Steps 171–176 can reconcile diagrams and prepare API, installation, user, technical and test documentation. Steps 177–180 can draft the report and slides, rehearse a synthetic demonstration and check a local submission archive. These remain future checkpoints. Faculty requirements, independent evaluation and delivery cannot be inferred. The postponed Step 12 remains historical with Step 114 evidence counted once.
 
 No production admission, lifecycle writes, physical capture, real enrollment, production biometric authorization, external delivery or hardware dispatch. No hosted automation, paid service, permission change, publication or merge into main.
+
+### Step 166 — Automated backups
+
+Isolated designs approved at `27e780f`. Synthetic schedule and quarantined restore passed. Persistent scheduling, storage resilience, O05/O06 retention and real recovery approval remain pending.
