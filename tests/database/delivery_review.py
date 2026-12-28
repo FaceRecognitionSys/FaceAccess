@@ -1,7 +1,9 @@
-"""Local delivery rehearsal only. Never print matching content or retain an export."""
+"""Local delivery review. Only --stage-180 retains the two frozen private candidates."""
 from collections import Counter
 from hashlib import sha256
 import io
+import os
+import sys
 from pathlib import Path
 import re
 import subprocess as sp
@@ -39,11 +41,22 @@ def git(*args):
     return sp.check_output(["git",*args],cwd=ROOT,timeout=60)
 
 
+# Reviewed rendered copies only. Any new binary requires another content review.
+PDF = {
+    "docs/Defense.pdf": "79b18359cc0f4cd771bf85a49ab038926f760120a10c5770b6b63da7847c2be1",
+    "docs/Report.pdf": "7a6f9b04dd12521425ff484d5c8c672f45ad0cd50710e6e21da07db4ea73c730",
+}
+PAGES = {"docs/Report.html", "docs/Defense.html"}
+FROZEN = "2c8f107b454c4d1df2122e54f3c5e35a5593fa2f"
+
+
 def risk(name,data):
     if FORBIDDEN.search(name):
         return "path"
     if SECRET.search(data) or TOKENS.search(data):
         return "credential"
+    if name in PDF:
+        return "reviewed_pdf" if sha256(data).hexdigest() == PDF[name] else "binary"
     if data.startswith(PNG) and name.lower().endswith(".png"):
         return "diagram"
     if b"\x00" in data:
@@ -69,7 +82,7 @@ def history():
         process.stdin.close()
         check(process.wait(timeout=10)==0)
     print("reachable blobs",sorted(result.items()),flush=True)
-    check(set(result)<={"diagram","text"})
+    check(set(result)<={"diagram","text","reviewed_pdf"})
 
 
 def inventory(rev):
@@ -83,14 +96,14 @@ def inventory(rev):
             data = source.read(name)
             level = risk(name,data)
             counts[level] += 1
-            if level not in ("text","diagram"):
+            if level not in ("text","diagram","reviewed_pdf"):
                 continue
-            check(name in ROOT_FILES or path.suffix in TYPES.get(path.parts[0],set()))
+            check(name in ROOT_FILES or name in PAGES or name in PDF or path.suffix in TYPES.get(path.parts[0],set()))
             if level=="diagram" or name.endswith(".drawio"):
                 check(str(path.with_suffix(".drawio")).replace("\\","/") in paths and
                       name.rsplit(".",1)[0]+".png" in paths)
             if name.endswith(".md"):
-                for link in re.findall(r"\]\(([^)#\s]+)",data.decode("utf-8-sig")):
+                for link in re.findall(r"\]\(([^)#\s]+)(?:#[^\s)]*)?\)",data.decode("utf-8-sig")):
                     if ":" not in link:
                         target = ((ROOT/name).parent/link).resolve().relative_to(ROOT).as_posix()
                         check(target in paths or any(p.startswith(target.rstrip("/")+"/") for p in paths))
@@ -100,7 +113,7 @@ def inventory(rev):
     return output
 
 
-def export(files, folder):
+def export(files, folder, destination=None):
     with io.BytesIO() as buffer:
         with zipfile.ZipFile(buffer,"w") as archive:
             for name in sorted(files):
@@ -109,10 +122,15 @@ def export(files, folder):
                 entry.external_attr = 0o100644 << 16
                 archive.writestr(entry,files[name])
         digest = sha256(buffer.getvalue()).hexdigest()
+        if destination is not None:
+            with destination.open("xb") as stream:
+                stream.write(buffer.getvalue())
+            buffer = io.BytesIO(destination.read_bytes())
+            check(sha256(buffer.getvalue()).hexdigest() == digest)
         with zipfile.ZipFile(buffer) as archive:
             check(archive.namelist()==sorted(files))
             for name in archive.namelist():
-                check(risk(name,archive.read(name)) in ("text","diagram"))
+                check(risk(name,archive.read(name)) in ("text","diagram","reviewed_pdf"))
             archive.extractall(folder)
     hashes = {p.relative_to(folder).as_posix():sha256(p.read_bytes()).digest()
               for p in folder.rglob("*") if p.is_file()}
@@ -139,6 +157,36 @@ def run():
     print("170 passed:",rev,len(files),a,"two ephemeral exports, submission blocked")
 
 
+def stage():
+    check(git("rev-parse",FROZEN).decode().strip() == FROZEN)
+    check(risk("docs/Report.pdf",b"unexpected") == "binary")
+    history()
+    parent = Path(os.environ["LOCALAPPDATA"]) / "FaceAccess"
+    check(parent.is_absolute() and not parent.resolve().is_relative_to(ROOT))
+    folder = Path(tempfile.mkdtemp(prefix="review-180-",dir=parent))
+    archives = []
+    for label in ("A","B"):
+        files = inventory(FROZEN)
+        required = {"API.md","Installation.md","UserManual.md","TestResults.md","TechStack.md",
+                    "Demonstration.md","DeliveryReview.md","ReleaseReview.md","Requirements.md"}
+        check({"docs/"+name for name in required} | PAGES | set(PDF) <= files.keys())
+        check(sum(name.endswith(".drawio") for name in files) == 8)
+        rows = ["path\tbytes\tsha256\tdisposition"]
+        for name,data in sorted(files.items()):
+            group = name.partition("/")[0]
+            kind = {"tests":"verification","docs":"documentation"}.get(group,"source or setup")
+            rows.append(f"{name}\t{len(data)}\t{sha256(data).hexdigest()}\t{kind} | private review")
+        files["MANIFEST.tsv"] = ("\n".join(rows)+"\n").encode()
+        archives.append(export(files,folder/label,folder/(label+".zip")))
+    check(archives[0] == archives[1])
+    print(folder.name,len(rows)-1,"payload files",archives[0],"manifest",sha256(files["MANIFEST.tsv"]).hexdigest())
+    print("Private review only. Submission blocked.")
+
+
 if __name__=="__main__":
     with held():
-        run()
+        if sys.argv[1:] == ["--stage-180"]:
+            stage()
+        else:
+            check(len(sys.argv) == 1)
+            run()

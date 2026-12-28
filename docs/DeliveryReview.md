@@ -24,7 +24,7 @@ No root license or complete redistribution notice set established. Maintainer an
 
 ## University prerequisites
 
-All are pending. This checklist maps existing materials only. It does not initiate subsequent work.
+This historical checklist describes the Step 170 baseline. Steps 171–175 subsequently received local documentation approval. See the private review checkpoint below for the remaining holds.
 
 | Roadmap item | Existing input | Required before handoff |
 |---|---|---|
@@ -40,3 +40,29 @@ All are pending. This checklist maps existing materials only. It does not initia
 | 180 | Rehearsal archive | University and management sign-off on exact final files |
 
 University liaison must confirm official rubric, submission rights, audience and visibility, required naming, formats, attribution, size, deadline and submission channel. No submission assumption follows from a public repository.
+
+## Step 180 — Private review checkpoint
+
+**Staged only.** The two local ZIPs are private candidates for verification. Neither has distribution authorization, a submission receipt or an acknowledgement. No release or upload was made. The frozen payload precedes this review record to avoid hashing itself.
+
+| Input | Revision or digest |
+|---|---|
+| development source, [runbook](Demonstration.md) and browser checks | `2c8f107b454c4d1df2122e54f3c5e35a5593fa2f` |
+| Diagram pairs, API, installation, user manual and technical guide | Local documentation review through `28094c6` |
+| [Results](TestResults.md), [report](Report.pdf), [defense](Defense.pdf) | `d3c1e73`, `48debc6`, `8af24b7` respectively. Edit [manuscript](Report.html) and [slides with notes](Defense.html) in place with adjacent figures. |
+| A.zip and B.zip SHA-256 | `d71aa40463a38af50b4f8ece3ed87e9a4f0af621b262d737c0168aa23f8dbdcf` |
+| MANIFEST.tsv SHA-256 | `c058df17a10f4b27a532ccbc6e9572a6ab0f056faa2a87db67bc123e82fe7b0f` |
+
+On Windows with the [installation environment](Installation.md), run `& $python -B tests/database/delivery_review.py --stage-180` from the **review checkout containing this update** with PYTHONPATH set to its root and $python pointing to the dedicated interpreter. It needs the frozen Git object and the private local FaceAccess application data directory. The frozen checkout contains the original Step 170 tool, without this later staging option. No archive needs to be put in Git. Tested with Git 2.56.1.windows.2, CPython 3.11.9, PowerShell 7.6.11, Node 22.20.0, npm 10.9.3 and PostgreSQL 17.12. Use the same Git archive and line-ending configuration. Stop on any mismatch.
+
+Each clean export includes 376 payload files and a manifest listing their paths, lengths, hashes and review dispositions. The manifest excludes itself. Both ZIPs have fixed timestamps and no extra fields or comments. All extracted payloads and both manifest digests matched. Checked 1,219 internal references in 39 Markdown files including the page-8 fallback. Offline setup needs separately verified model, runtime and package caches. No vendor packages, models, database data, certificates or Git history are bundled.
+
+The initial handoff check mistook a PowerShell URI cast for a link. The corrected parser requires a complete Markdown target. Reachable history at freeze included 2,263 text blobs, 34 diagram blobs and two reviewed PDFs. PDF admission requires exact hashes. Reviewed rendered pages, local file references, author fields, slide notes, diagram sources and prior Step 170 exposure evidence. These checks cannot certify every historical object or guarantee absence of private metadata. Any unresolved exposure blocks distribution.
+
+### Independent sign-off
+
+1. A second reviewer must reproduce the archive and compare both digests above independently. Confirm file dispositions, diagram source fidelity, readable figures, extracted setup, disclosures and unresolved risks. Recheck personal data, binary metadata, history and licensing separately under owner oversight.
+2. Confirm attribution and redistribution rights for source, figures and dependencies, including the outstanding notice requirements above. Obtain owner permission, academic instructions and management authorization for the exact digest, destination and audience. Rebuild and re-review any change.
+3. Only an authorized submitter can record submission with date, digest and receipt. Record acknowledgement separately. Until then Step 180 stays partial. The [recovery roadmap](../ROADMAP.md#recovery-roadmap) and [release holds](ReleaseReview.md) continue independently.
+
+A separate fresh extraction of B passed the isolated launcher with offline npm installation, build, model preflight and migrations. Four origins were ready at 52.326 s, protected administrator login passed at 53.679 s, and the temporary cluster and credentials were removed at 62.046 s. This reused installed prerequisites on the same Windows host. The temporary smoke extraction was removed. Keep both private staging copies outside source control.

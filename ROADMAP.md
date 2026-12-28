@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 175 — Technical documentation** (`210c6d9`), local scope only. See the recovery roadmap for all remaining steps. |
 | Overall completion | **142/180 (78.89%), 38 remaining** |
-| Next task | Step 180 freeze and verify two private delivery candidates. |
+| Next task | Combined verification of Steps 176–180 before management review. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -1127,3 +1127,7 @@ Edit docs/Defense.html directly. Keep the two diagram PNGs adjacent. Use arrows,
 ### Step 179 — Live demonstration preparation
 
 The docs/Demonstration.md runbook extends the isolated presenter walkthrough. Profile 148 now explicitly tests denial after withdrawal before granting independent access. Checkpoint diagnostics use expected labels and command states only.
+
+### Step 180 — Final project delivery (partial)
+
+Private candidates A and B freeze 2c8f107. See docs/DeliveryReview.md for manifests, exact digests and remaining sign-offs. Staged only, unsubmitted and uncounted.
