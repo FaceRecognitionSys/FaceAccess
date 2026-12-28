@@ -10,20 +10,20 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 155 — Performance and load testing** (isolated approval). Steps 81–83, 121 and 134 remain open. Steps 136–145 and 152–154 remain partial. |
-| Overall completion | **136/180 (75.56%), 44 remaining** |
-| Next task | Management verification of Steps 156–160. Retain all external acceptance and production holds. |
+| Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160 remain partial. |
+| Overall completion | **137/180 (76.11%), 43 remaining** |
+| Next task | Joint management design approval for Steps 161–165. Only after approval, begin Step 161 with the isolated backend packaging and recovery rehearsal. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
-## Existing phase summary
+## Existing phase summary (historical planning view)
 
 | Phase | Deliverables | Acceptance criteria | Status |
 |---|---|---|---|
 | 1. Requirements and architecture | Requirements, technology choices, initial diagrams, approved 23-table baseline | Decisions recorded, open issues tracked, requirements mapped | In progress, conditional approval |
 | 2. Design alignment and development setup | Align diagrams after authorization, document tested Python 3.11.9, FastAPI, Uvicorn, PostgreSQL 17.12 and pgvector environment, establish reproducible configuration | Reproducible setup, no committed secrets, updated diagrams reviewed | In progress, initial environment and API tests confirmed |
 | 3. Database and security foundation | Implement approved schema and migrations, tenant-aware keys, RLS, constrained provisioning, authentication, sessions, roles, MFA and retention workflows | Cross-tenant isolation, escalation prevention, concurrent token rotation, deletion and restore tests pass | Planned foundation complete for development and isolated testing through migration 0013. Implement remaining specialized routines alongside their backend features. Production gates remain open. |
-| 4. Management and access control | Users, organizations, locations, zones, devices, plans, subscriptions, permissions, dashboard APIs | FR01–FR14 and FR29–FR31 demonstrated, including expiry and time-zone boundaries | Current phase. Management approved Step 47 as the first backend feature. |
+| 4. Management and access control | Users, organizations, locations, zones, devices, plans, subscriptions, permissions, dashboard APIs | FR01–FR14 and FR29–FR31 demonstrated, including expiry and time-zone boundaries | Management approved Step 47 as the first backend feature. |
 | 5. Biometrics and alternative access | YuNet, SFace, encrypted templates, consent lifecycle, tenant-scoped Python matching, secure terminal password flow, liveness | FR15–FR19, FR33–FR34 demonstrated, withdrawal race tests pass, NFR01 and NFR02 measured | Planned |
 | 6. Hardware and access history | Simulated gate first, then ESP32 prototype, safe local control, physical event recording and reporting | FR20–FR28 demonstrated, duplicate/stale command handling, offline denial and independent emergency egress validated | Planned |
 | 7. Notifications and dashboard | Email and official WhatsApp API, durable queue, opt-in history, signed webhooks, dashboard integration | FR31–FR32.6 demonstrated, tenant isolation, opt-out races, provider failures and retry tests pass | Planned |
@@ -939,3 +939,21 @@ Offline configuration tests passed. Production release remains blocked. All seve
 ### Steps 156–160 — Final affected regression
 
 Submitted for final management verification on 2026-12-28. Step 156 `47199cc` retains external recovery and erasure holds. Step 157 `06e515c` requires physical qualification. Step 158 `7efc3a0` requires independent user sign-off. Step 159 `660b0d1` records issue dispositions and the tracking correction. Step 160 `a3bc086` verifies the offline contract only. No new completions counted. Progress remains **136/180 (75.56%), 44 remaining**.
+
+## 2026-12-28 — Management disposition and Phase 11 proposal
+
+Management approved Step 159 `660b0d1` only. The review corrected obsolete tracking entries and retained the measured performance baseline. Management accepted partial isolated verification for Step 156 `47199cc`, Step 157 `06e515c`, Step 158 `7efc3a0` and Step 160 `a3bc086`, including regression `918cc8b`. Only one completion was added. **137/180 (76.11%), 43 remaining**.
+
+Retain the original [Phase 11 sequence](docs/roadmap-archive-2026-12-21.md#phase-11--deployment). The [five proposed designs and acceptance criteria](docs/DECISIONS.md#steps-161165--isolated-deployment-rehearsals) await joint approval. Each row separates the work possible on existing equipment from the evidence needed for real deployment.
+
+| Step | Original title | Proposed local checkpoint | External evidence still required |
+|---|---|---|---|
+| 161 | Backend deployment | Two clean package builds, isolated worker startup, failure, shutdown and compatible rollback | Target host isolation, signed provenance and representative capacity |
+| 162 | Database deployment | Guarded disposable provisioning, verified TLS, ledger and privilege comparison, failed migration and restore hold | DBA sign-off, real recovery objectives, revocation replay and erasure assurance |
+| 163 | Frontend deployment | Two clean builds, four protected entries, header checks and rollback without mixed assets | Approved origins, hosting boundary and real release verification |
+| 164 | HTTPS configuration | Separate disposable trust chains, refusal cases, renewal and live revocation | Operational PKI, DNS, device custody and renewal evidence |
+| 165 | Secrets management | Synthetic custody permissions, rotation, revocation, outage, recovery and leak checks | Approved external custody, key recovery, rotation and independent review |
+
+Reuse the existing Windows workstation and temporary local fixtures with no new paid services. Step 161 can use the existing disposable schema and TLS fixtures. Recheck shared boundaries once after the later steps. After approval retain a focused test record, correction history, elapsed time, commit and push for each step, followed by a combined regression and management review. No production rollout follows from a local pass.
+
+External recovery and erasure (156), physical reliability (157), independent user acceptance (158) and production assurance (160) remain outstanding. Preserve Steps 81–83, 121, 134, 136–145 and 152–154. Organization lifecycle writes and all release switches stay disabled.

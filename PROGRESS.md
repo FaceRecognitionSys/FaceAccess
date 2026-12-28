@@ -2,15 +2,16 @@
 
 **Last updated:** 2026-12-28
 
-**Current phase:** Phase 10 testing | **Latest approved checkpoint:** Step 155 for isolated testing | **Production readiness:** Pending.
+**Current phase:** Phase 11 deployment planning | **Latest approved checkpoint:** Step 159 | **Production readiness:** Blocked.
 
 ## Verified roadmap checkpoint
 
 | Item | Status |
 |---|---|
-| Latest completed step | **Step 155 — Performance and load testing** (isolated approval). Steps 81–83, 121 and 134 remain open. Steps 136–145 and 152–154 remain partial. |
-| Overall progress | **136/180 (75.56%), 44 remaining** |
-| Next task | Management verification of Steps 156–160. Retain all external acceptance and production holds. |
+| Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160 remain partial. |
+| Overall progress | **137/180 (76.11%), 43 remaining** |
+| Next task | Joint management design approval for Steps 161–165. Only after approval, begin Step 161 with the isolated backend packaging and recovery rehearsal. |
+| Management review including regression `918cc8b` | Approved 159 `660b0d1`. Partial only for 156 `47199cc`, 157 `06e515c`, 158 `7efc3a0` and 160 `a3bc086`. |
 | Isolated approval including regression `16a6e8e` | Steps 151 `675b8b4` and 155 `3d2860c`. Partial only for 152 `75798b5`, 153 `1f63330` and 154 `6e368d5`. |
 | Isolated approval including regression `68cc98e` | Steps 146 `05c7584`, 147 `72b760f`, 148 `eee734e`, 149 `3446d8a` and 150 `0088fda`. |
 | Earlier approved isolated steps | 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc`, 135 `ef5786c`. Partial only for 121 `3ce3a1e` and 134 `c4ff718`. |
@@ -162,7 +163,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 | Backend | Initial API endpoint successfully tested; feature implementation and verification pending |
 | Frontend, hardware, integration tests | Implementation and verification pending |
 
-## Next milestone
+## Historical milestone and external dependencies
 
 **Step 43.7 structure approved for isolated development and testing.** A01–A13 are complete. 43.7a passed its local acceptance run with actual local operator password/TOTP checks, a synthetic proof and delivery registry, and protected HTTPS handoffs. External IdP, organizational proof/legacy attestation, delivery and KMS assurance remain open. All V01–V08 criteria remain required. See the [completion plan and blockers](ROADMAP.md#step-437-completion-plan).
 
@@ -174,7 +175,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Management verification of Steps 156–160. Retain all external acceptance and production holds.
+**Exact next task.** Joint management design approval for Steps 161–165. Only after approval, begin Step 161 with the isolated backend packaging and recovery rehearsal.
 
 ## Change log
 
@@ -948,3 +949,15 @@ Submitted for final management verification on 2026-12-28. Step 156 `47199cc` re
 Final serial regression at `a3bc086` exited zero. Four offline tests passed in 0.159 s. Pending checklist, eight referenced revisions and review links passed. The native bench passed in 11.09 s with two 1,000-cycle runs, matching 793197d5 digests and 36 fault traces. Firmware and its tests were unchanged since the dual-target QEMU run at `06e515c`. No emulator rerun. PostgreSQL 17.12 profile 156 passed in 80.75 s. Quarantined A again exposed ten categories including three templates. B had zero affected records. Browser profile 120 passed in 52.53 s and 148 in 108.87 s. Three decisions, one simulated OPEN and two local grant emails reconciled. Profile 148 logged 17 Windows 10054 connection closure callbacks. All assertions passed and disposable cluster and credential cleanup succeeded. Package whitespace and added document link checks passed. Elapsed through review 11:33:24–11:38:26 Beirut time (302 s). Total wall time from 11:00:52 through review was 2254 s. Approved count unchanged at 136/180.
 
 Next task — Management verification of Steps 156–160. Retain all external acceptance and production holds.
+
+### 2026-12-28 — Step 159 approval and Steps 161–165 design submission
+
+Management approved Step 159 `660b0d1` only. The review corrected obsolete tracking entries and retained the measured performance baseline. Management accepted partial isolated verification for Step 156 `47199cc`, Step 157 `06e515c`, Step 158 `7efc3a0` and Step 160 `a3bc086`, including regression `918cc8b`. Only one completion was added. **137/180 (76.11%), 43 remaining**.
+
+Step 156 retains independent recovery, revocation and deletion reconciliation and erasure assurance. Step 157 needs physical qualification. Step 158 needs independent user acceptance. Step 160 needs a real environment and signed operational evidence. Retain Steps 81–83, 121, 134, 136–145 and 152–154. No organization lifecycle writes or production activation.
+
+Submitted [five Phase 11 proposals](docs/DECISIONS.md#steps-161165--isolated-deployment-rehearsals) for joint management approval. The [roadmap](ROADMAP.md#2026-12-28--management-disposition-and-phase-11-proposal) distinguishes local checks and external gates. Reuse the Step 160 offline validator, disposable restore harness, four-entry frontend and authenticated device transport. Proposed evidence covers 161 backend package reproducibility and worker recovery, 162 database TLS and effective permissions, 163 static build isolation and rollback, 164 certificate renewal and revocation, and 165 purpose-limited custody and recovery. Each keeps a separate future checkpoint, test record, commit and push.
+
+Documentation only. No runtime test reruns or operational changes. No accounts, cloud provisioning, domain purchases, service deployment, hardware activity or charges. Next task — joint management review before Step 161.
+
+Fetched development at `918cc8b` with a clean matching checkout. Verified five original titles, five local and external acceptance sections, eight evidence revisions, completion arithmetic, 18 changed local references, whitespace and sensitive patterns. Elapsed through design review 11:44:00–11:48:06 Beirut time (246 s).
