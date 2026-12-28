@@ -2466,7 +2466,7 @@ Submitted for management review only. Results d3c1e73, report 48debc6, defense 8
 
 ## Recovery design for Steps 12, 121, 152, 156 and 166
 
-**28 December 2026 • proposed for joint management approval.** Management approved local completion of 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107` with combined verification `ce1b3ba`. Step 180 `f043765` remains partial. This starts recovery planning at 146/180 (81.11%), 34 outstanding. It changes neither the frozen candidate nor distribution authority.
+**28 December 2026 • management approved isolated recovery at `ead5577`.** Management approved local completion of 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107` with combined verification `ce1b3ba`. Step 180 `f043765` remains partial. This starts recovery planning at 146/180 (81.11%), 34 outstanding. It changes neither the frozen candidate nor distribution authority.
 
 Each checkpoint below adds missing evidence to the existing acceptance criteria. Preserve their negative cases, prior failures and external holds. After approval, use disposable clusters, synthetic data, loopback sinks and independent test identities only. Keep application lifecycle writes and all seven [release switches](ReleaseReview.md) disabled. Review exact migrations, grants and custody changes before adoption. No live purge, scheduled task, production restore or release is authorized.
 
@@ -2551,3 +2551,7 @@ Added a disposable SQLite publication ledger outside the source cluster, indepen
 ### Recovery 121 follow-up — Pin reserved approvals and verify offline closure
 
 The disposable drain now binds both exact signed assertions to the reserved request so new assertions for the same identities cannot finish an old reservation. The remaining application integration and external gates still apply.
+
+### Recovery combined — First recovery package verification
+
+Submitted 12 (6a0511d) for a distinct local reconciliation decision. Retain partial 121 (831c224 and 1a1677a), 152 (9cc2bf1), 156 (eac5b05) and 166 (7ba85b0). No additional credit or change to the frozen delivery candidate. Live issuers, provider fencing and platform writes remain blocked. No purge, external storage, independent recovery assurance, operational release or further recovery package authorized.

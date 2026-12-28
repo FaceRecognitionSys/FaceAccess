@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 179 — Live demonstration preparation** (`2c8f107`), local scope only. Step 180 remains partial pending authorized delivery. |
 | Overall completion | **146/180 (81.11%), 34 remaining** |
-| Next task | Combined regression for the approved recovery package. |
+| Next task | Management review of 12, 121, 152, 156 and 166. No subsequent package until authorized. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
@@ -1105,11 +1105,11 @@ This register accounts for **34 distinct outstanding numbers** after local appro
 | University and owner approvals | 12 | Historical UI/UX postponement. Reconcile the original title with Step 114 and subsequent evidence for explicit management disposition. No duplicate design work, automatic credit or denominator change. |
 | University and owner approvals | 170, 180 | Confirm repository access, licensing, attribution, permitted distribution and official submission instructions. Review the exact candidate digest and resolve blockers before a separately authorized handoff. Preserve proof of receipt if subsequently delivered. |
 
-### First recovery package — design pending joint approval
+### First recovery package — approved isolated design, verification pending
 
 The [five recovery designs](docs/DECISIONS.md#recovery-design-for-steps-12-121-152-156-and-166) revisit original numbers by dependency. This revision moves four approved deliverables out of the open register. It adds no step, changes no acceptance threshold and grants no new execution authority.
 
-| Original checkpoint | Local work proposed after approval | Closure dependency |
+| Original checkpoint | Approved local scope | Closure dependency |
 |---|---|---|
 | 12. UI/UX design | Reconcile the archive with 114, the current navigation and later accessibility evidence. Correct stale descriptions and test only demonstrated gaps. | Management must decide whether distinct evidence satisfies the postponement. Preserve independent human checks. |
 | 121. Organization and location management | Extend the disposable barrier to all send paths and proof consumers. Test durable revisions, restricted identities, dual approval, crash fencing and bounded drain. | Platform, DBA and provider assurance of exclusive transport and safe cutover. Lifecycle writes stay disabled. |
@@ -1173,3 +1173,7 @@ Added a disposable SQLite publication ledger outside the source cluster, indepen
 ### Recovery 121 follow-up — Pin reserved approvals and verify offline closure
 
 The disposable drain now binds both exact signed assertions to the reserved request so new assertions for the same identities cannot finish an old reservation. The remaining application integration and external gates still apply.
+
+### Recovery combined — First recovery package verification
+
+Submitted 12 (6a0511d) for a distinct local reconciliation decision. Retain partial 121 (831c224 and 1a1677a), 152 (9cc2bf1), 156 (eac5b05) and 166 (7ba85b0). No additional credit or change to the frozen delivery candidate. Live issuers, provider fencing and platform writes remain blocked. No purge, external storage, independent recovery assurance, operational release or further recovery package authorized.
