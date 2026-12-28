@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 155 — Performance and load testing** (isolated approval). Steps 81–83, 121 and 134 remain open. Steps 136–145 and 152–154 remain partial. |
 | Overall progress | **136/180 (75.56%), 44 remaining** |
-| Next task | Step 159 review reproducible defects, incomplete features, performance and release risks. |
+| Next task | Step 160 offline deployment configuration validator and negative controls. |
 | Isolated approval including regression `16a6e8e` | Steps 151 `675b8b4` and 155 `3d2860c`. Partial only for 152 `75798b5`, 153 `1f63330` and 154 `6e368d5`. |
 | Isolated approval including regression `68cc98e` | Steps 146 `05c7584`, 147 `72b760f`, 148 `eee734e`, 149 `3446d8a` and 150 `0088fda`. |
 | Earlier approved isolated steps | 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc`, 135 `ef5786c`. Partial only for 121 `3ce3a1e` and 134 `c4ff718`. |
@@ -119,11 +119,11 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 - [ ] Resolve outstanding architectural and operational decisions in the decision register.
 - [ ] Record reproducible setup instructions and pin remaining dependency versions using the verified environment.
 - [ ] Implement and validate each remaining specialized database routine and its least-privilege grants alongside the backend feature that uses it.
-- [ ] Implement authentication, refresh rotation, administrative MFA and terminal password fallback.
-- [ ] Implement user, location, plan, subscription and permission management.
-- [ ] Implement encrypted biometric enrollment and tenant-scoped recognition, including liveness detection and withdrawal concurrency.
-- [ ] Implement gate simulation and hardware integration, access history, statistics and dashboard.
-- [ ] Obtain joint management approval for Steps 106–110. The existing consent and isolated delivery paths passed Steps 75–76 and 103–105. Provider onboarding, live templates and delivery assurance remain pending.
+- [ ] Verify production MFA recovery, identity assurance and key custody separately from tested administrator, operator and terminal flows.
+- [ ] Keep Step 121 platform lifecycle writes disabled pending the separate integration and review. Preserve isolated management features.
+- [ ] Complete authorized real camera, retention, representative recognition and presentation testing under Steps 81–82 and 152–154.
+- [ ] Qualify the physical prototype under Steps 83, 134 and 136–145. Preserve independent emergency egress.
+- [ ] Complete external provider onboarding, approved templates and delivery assurance separately from the isolated notification implementation.
 - [ ] Complete integration, performance, security, privacy, recovery and physical safety acceptance tests.
 
 ## Verification status
@@ -174,7 +174,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 159 review reproducible defects, incomplete features, performance and release risks.
+**Exact next task.** Step 160 offline deployment configuration validator and negative controls.
 
 ## Change log
 
@@ -924,3 +924,11 @@ All eight scripted outcomes have automated evidence. Step 158 remains partial un
 npm.cmd --prefix frontend run build passed. Disposable PostgreSQL 17.12 through 0034 with -BrowserStep 120 passed in 65.13 s. R1/R2 covered restricted 50 + 1 paging, aborted read and explicit recovery, expiry, denial and expected audit failures. Step 147 harness with FACEACCESS_TEST_PROFILE=148 passed in 110.01 s. A1/A2, S1/S2 and T1/T2 covered MFA, finite plan and suspension, one encrypted template then withdrawal, face grant, suspended password denial and explicit direct-grant fallback. Three decisions, one simulated opening and two local emails matched history. Zero unauthorized effects observed. Opt-out and operator edit denial retain separate prior evidence. Windows logged connection resets during closure. Both disposable clusters and credentials were removed. No attended results or signatures. Elapsed through review 11:23:46–11:28:14 Beirut time (268 s). Approved count unchanged at 136/180.
 
 Next task — Step 159 review reproducible defects, incomplete features, performance and release risks.
+
+### Step 159 — Bug fixes and optimization
+
+Defect review recorded. Corrected five obsolete pending items. No reproducible runtime regression warranted code changes or optimization. Step 121 remains separately blocked.
+
+The scoped pending-work check failed on the previous checklist and passed after correction. Step 43, disabled production activation and physical safety controls remained present. Verified all review links and eight distinct referenced commits against HEAD. No runtime tests repeated or new performance claims. Elapsed through review 11:28:14–11:29:37 Beirut time (83 s). Approved count unchanged at 136/180.
+
+Next task — Step 160 offline deployment configuration validator and negative controls.

@@ -2097,3 +2097,7 @@ Native and dual-target reliability traces passed. Step 157 stays partial pending
 ### Step 158 — User acceptance testing
 
 All eight scripted outcomes have automated evidence. Step 158 remains partial until authorized independent user acceptance. [Eight tasks and independent record template](UserAcceptance.md). The Chromium script uses actual Tab order and Enter for administrator sign-in, operator report reload and pagination, subject consent review and confirmation, and terminal synthetic challenge initiation. Other operations reuse existing controls. The subject and terminal checks inspect Web Storage and password fields. Reuse Step 151 `675b8b4` for the rejected operator profile edit, Step 129 `cafb873` for opt-out with 51 cancellations and unaffected preferences, and Step 149 `3446d8a` for tenant switching. Those controls are prior evidence only.
+
+### Step 159 — Bug fixes and optimization
+
+Defect review recorded. Corrected five obsolete pending items. No reproducible runtime regression warranted code changes or optimization. Step 121 remains separately blocked. See [review](../../docs/Step159Review.md) for priorities, source evidence, owners and retest requirements. Preserve existing controls, real-world holds and the Step 155 baseline.
