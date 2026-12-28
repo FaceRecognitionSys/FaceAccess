@@ -442,6 +442,14 @@ try {
     Invoke-Pg initdb @('-D', $data, '--username', $admin, '--auth=scram-sha-256',
         '--pwfile', $passwordFile, '--encoding=UTF8', '--no-locale')
     Remove-Item -LiteralPath $passwordFile
+    $deploymentTls = $LocalDemo -and $DemoVerify -and $env:FACEACCESS_TEST_PROFILE -eq '162'
+    if ($deploymentTls) {
+        & $ActivationPython -B tests/database/database_release.py init $cluster
+        if ($LASTEXITCODE) { throw 'Disposable TLS setup failed.' }
+        $env:PGSSLMODE = 'verify-full'
+        $env:PGSSLROOTCERT = Join-Path $data 'server.crt'
+        $env:PGGSSENCMODE = 'disable'
+    }
     $startAttempted = $true
     Invoke-Pg pg_ctl @('-D', $data, '-l', $log, '-o', "-h 127.0.0.1 -p $port",
         '-w', '-t', '30', 'start')
@@ -647,6 +655,10 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
             Invoke-Pg psql ($adminConnection + @('-c',
                 "DELETE FROM faceaccess.user_credential WHERE credential_type = 'TOTP' AND mfa_key_ref = 'legacy-test-only'"))
             Write-Host 'Verified legacy TOTP preflight rejects migration 0009 and preserves history.'
+        }
+        if ($deploymentTls) {
+            & $ActivationPython -B tests/database/database_release.py migrate $cluster $admin $psql
+            if ($LASTEXITCODE) { throw 'Disposable TLS migration test failed.' }
         }
         & $runner -Database $database -Psql $psql
         if ($FlowConstraintsOnly) {

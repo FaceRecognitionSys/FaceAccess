@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160 remain partial. |
 | Overall completion | **137/180 (76.11%), 43 remaining** |
-| Next task | Step 162 disposable PostgreSQL deployment and TLS verification. |
+| Next task | Step 163 offline frontend builds and protected static release switching. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -961,3 +961,7 @@ External recovery and erasure (156), physical reliability (157), independent use
 ### Step 161 — Backend deployment
 
 Management approved the isolated package at `56cd090`. Step 161 passed locally. Signed provenance, live host isolation and capacity remain pending.
+
+### Step 162 — Database deployment
+
+Disposable PostgreSQL deployment passed. Keep independent DBA review, production certificate custody, recovery and erasure holds.

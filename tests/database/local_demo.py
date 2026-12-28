@@ -213,6 +213,10 @@ def main():
         from backend_release import run
         run(int(sys.argv[1]), sys.argv[2])
         return
+    if profile == "162":
+        from database_release import run
+        run(int(sys.argv[1]), sys.argv[2])
+        return
     if profile == "156":
         from restore_acceptance import run
         run(int(sys.argv[1]), sys.argv[2], Path(sys.argv[5]))

@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160 remain partial. |
 | Overall progress | **137/180 (76.11%), 43 remaining** |
-| Next task | Step 162 disposable PostgreSQL deployment and TLS verification. |
+| Next task | Step 163 offline frontend builds and protected static release switching. |
 | Management review including regression `918cc8b` | Approved 159 `660b0d1`. Partial only for 156 `47199cc`, 157 `06e515c`, 158 `7efc3a0` and 160 `a3bc086`. |
 | Isolated approval including regression `16a6e8e` | Steps 151 `675b8b4` and 155 `3d2860c`. Partial only for 152 `75798b5`, 153 `1f63330` and 154 `6e368d5`. |
 | Isolated approval including regression `68cc98e` | Steps 146 `05c7584`, 147 `72b760f`, 148 `eee734e`, 149 `3446d8a` and 150 `0088fda`. |
@@ -175,7 +175,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 162 disposable PostgreSQL deployment and TLS verification.
+**Exact next task.** Step 163 offline frontend builds and protected static release switching.
 
 ## Change log
 
@@ -969,3 +969,11 @@ Management approved the isolated package at `56cd090`. Step 161 passed locally. 
 Profile 161 passed in 59.77 s. Two 64-file inventories from 56cd090 matched (release SHA-256 ad257843445c95f7c6329c6580708808ee05d8e537c994faaeb861644e2c0fd4). Installed 30 hash-locked wheels offline. Rejected a missing wheel, changed and missing runtime files, wrong model and incompatible schema. Two clean launches of the intact bundle passed MFA, probe, list, foreign denial and five scope denials per launch. A closed worker produced 503 while session checks survived. No residual children, listener, bundle or cluster. Prior evidence 49a0188 covers partial occupied-port startup and 1506dfd covers provider outage independence. Elapsed through review 11:50:42–11:54:10 Beirut time (208 s). Total wall time from 11:50:42 through review was 208 s. Approved count unchanged at 137/180.
 
 Next task — Step 162 disposable PostgreSQL deployment and TLS verification.
+
+### Step 162 — Database deployment
+
+Disposable PostgreSQL deployment passed. Keep independent DBA review, production certificate custody, recovery and erasure holds.
+
+PostgreSQL 17.12 profile 162 passed in 38.54 s. Two TLS waiters observed, 34 normalized checksums matched, reruns stable, injected transactional failure left neither DDL nor history, drift rejected. Checked 23 forced RLS tables, 38 service logins and 94 signatures. Plaintext, wrong CA, wrong hostname and ambiguous directories denied. Two authorized tenants reused one pooled connection across commit, rollback and denied contexts. The initial statistics snapshot obscured new waiters. Refreshing it exposed both waits. Restricted worker access to data_directory was correctly denied. Moved TLS observation to the observer without changing rights. Temporary cluster removed. Elapsed through review 11:54:10–11:57:54 Beirut time (224 s). Total wall time from 11:50:42 through review was 432 s. Approved count unchanged at 137/180.
+
+Next task — Step 163 offline frontend builds and protected static release switching.
