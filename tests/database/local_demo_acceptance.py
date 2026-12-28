@@ -38,7 +38,7 @@ def demo_browser(f, listeners, state, step):
     notification, notification_cert = listeners["Notifications"]
     config = dict(step=step, origin=origin, certificate_pin=certificate_pin(cert), organization=f.org,
         foreign=f.foreign.organization_id,
-        password=f.phrase, code=f.otp.now(), scenario=dict(barrier=str(f.root / "checkpoint") if step == 147 else None, terminal=terminal, terminal_pin=certificate_pin(terminal_cert),
+        password=f.phrase, code=f.otp.now(), scenario=dict(barrier=str(f.root / "checkpoint") if step in (147, 148) else None, terminal=terminal, terminal_pin=certificate_pin(terminal_cert),
             subject_origin=subject, subject_pin=certificate_pin(subject_cert), phrase=state["phrase"],
             subject=subject, notifications=notification,
             access_phrase="Synthetic access " + uuid4().hex, point=state["point"], zone=state["zone"], user=state["user"],
@@ -154,6 +154,53 @@ def verify_rollback(f, listeners, state, port):
     check_journey(f, history, state, uncertain=True)
 
 
+def verify_subscription(f, listeners, state):
+    from concurrent.futures import ThreadPoolExecutor
+
+    verified_preferences(listeners, state, ("EMAIL",))
+    barrier = f.root / "checkpoint"
+    with ThreadPoolExecutor(1) as pool:
+        browser = pool.submit(demo_browser, f, listeners, state, 148)
+        until = time.monotonic() + 100
+        while not barrier.exists() and not browser.done() and time.monotonic() < until:
+            time.sleep(.05)
+        if browser.done():
+            browser.result()
+        require(barrier.exists(), "Missing enrollment checkpoint")
+        require(rows(f, """SELECT octet_length(embedding_encrypted) AS size FROM faceaccess.face_data
+            WHERE organization_id=%s AND user_id=%s""", f.org, state["user"]) == [{"size": 540}],
+            "Expected one encrypted enrollment")
+        require(rows(f, """SELECT p.user_id IS NULL AND s.status='ACTIVE' AND s.end_at IS NOT NULL
+            AND clock_timestamp() >= s.start_at AND clock_timestamp() < s.end_at AS eligible
+            FROM faceaccess.permission p LEFT JOIN faceaccess.user_access_plan s
+            ON s.organization_id=p.organization_id AND s.plan_id=p.plan_id AND s.user_id=%s
+            WHERE p.organization_id=%s AND p.zone_id=%s""", state["user"], f.org, state["zone"])
+            == [{"eligible": True}], "Expected only the finite plan grant")
+        # Separate the scripted administration burst from the access phase.
+        # Only the fixture admission clock advances. MFA and SQL clocks stay live.
+        f.now[0] += 300
+        barrier.with_suffix(".ok").touch()
+        until = time.monotonic() + 30
+        while not barrier.with_suffix(".granted").exists() and not browser.done() and time.monotonic() < until:
+            time.sleep(.05)
+        if browser.done():
+            browser.result()
+        until = time.monotonic() + 8
+        while not rows(f, "SELECT 1 FROM faceaccess.gate_event WHERE organization_id=%s AND event_type='GATE_OPENED'",
+                       f.org) or not state["smtp"].received:
+            if time.monotonic() > until:
+                states = rows(f, "SELECT status FROM faceaccess.gate_command WHERE organization_id=%s", f.org)
+                raise AssertionError(f"Expected OPEN and grant mail, states={states}, mail={len(state['smtp'].received)}")
+            time.sleep(.05)
+        barrier.with_suffix(".opened").touch()
+        history = browser.result()
+    require(not rows(f, "SELECT 1 FROM faceaccess.face_data WHERE organization_id=%s", f.org),
+            "Withdrawal retained a template")
+    require(rows(f, "SELECT status FROM faceaccess.user_access_plan WHERE organization_id=%s", f.org)
+            == [{"status": "SUSPENDED"}], "Fallback restored the term")
+    check_journey(f, history, state, uncertain=False)
+
+
 def check_journey(f, history, state, *, uncertain):
     access = rows(f, """SELECT access_log_id,result,authentication_method,user_id,access_point_id
         FROM faceaccess.access_log WHERE organization_id=%s ORDER BY access_log_id""", f.org)
@@ -163,7 +210,10 @@ def check_journey(f, history, state, *, uncertain):
         WHERE organization_id=%s""", f.org)
     jobs = rows(f, """SELECT notification_id,channel,status,access_log_id FROM faceaccess.notification
         WHERE organization_id=%s""", f.org)
-    require([(a["authentication_method"], a["result"]) for a in access] == [("FACE", "GRANTED")]
+    expected = [("FACE", "GRANTED")]
+    if not uncertain:
+        expected.extend([("PASSWORD", "DENIED"), ("PASSWORD", "GRANTED")])
+    require([(a["authentication_method"], a["result"]) for a in access] == expected
             and all(a["user_id"] == state["user"] and a["access_point_id"] == state["point"] for a in access),
             "Unexpected decisions")
     require(len(commands) == 1 and commands[0]["source"] == "AUTOMATIC" and commands[0]["command_type"] == "OPEN"
@@ -172,8 +222,15 @@ def check_journey(f, history, state, *, uncertain):
         AND target_id=%s AND target_type='gate_command' AND action IN
         ('step62_simulator_ack','step64_simulation_start','step64_simulation_result') ORDER BY audit_log_id""",
         f.org, commands[0]["gate_command_id"])
-    require([a["action"] for a in actions] == ["step62_simulator_ack", "step64_simulation_start"]
-            and commands[0]["status"] == "ACKNOWLEDGED" and not events, "Lost start gained an outcome")
+    expected_actions = ["step62_simulator_ack", "step64_simulation_start"]
+    if uncertain:
+        require(commands[0]["status"] == "ACKNOWLEDGED" and not events, "Lost start gained an outcome")
+    else:
+        expected_actions.append("step64_simulation_result")
+        require(commands[0]["status"] == "COMPLETED" and len(events) == 1 and events[0]["event_type"] == "GATE_OPENED"
+                and events[0]["gate_command_id"] == commands[0]["gate_command_id"]
+                and events[0]["provenance"] == "SIMULATED", "Expected one simulated OPEN")
+    require([a["action"] for a in actions] == expected_actions, "Unexpected audit sequence")
     require(sorted(j["access_log_id"] for j in jobs) == [a["access_log_id"] for a in access if a["result"] == "GRANTED"]
             and all(j["channel"] == "EMAIL" and j["status"] == "SENT" for j in jobs)
             and len(state["smtp"].received) == len(jobs) and not state["whatsapp"].calls
@@ -185,4 +242,7 @@ def check_journey(f, history, state, *, uncertain):
         ("notifications", jobs, ("notification_id","channel","status")),
     ):
         require(sorted(history[name]) == sorted([r[k] for k in keys] for r in records), "History mismatch: " + name)
+    if not uncertain:
+        print("148 passed: three decisions, one simulated OPEN and two grant emails reconciled", flush=True)
+        return
     print("147 passed: rollback, lost start, repeated scans and protected browser recovery", flush=True)

@@ -1924,3 +1924,7 @@ Step 146 focused synthetic tests passed. Management verification pending. No inf
 ### Step 147 — Integration testing
 
 Step 147 passed the isolated rollback, lost-start and explicit read recovery workflow. Management verification pending. Use `Invoke-TenantIdentityIntegration.ps1 -ThroughMigration 34 -AdministratorLoginOnly -RoleAdministrationOnly -BiometricAuthorizationOnly -GateHistoryOnly -LocalDemo -DemoVerify` with the existing -PostgresBin, -ActivationPython and FACEACCESS_VISION_MODELS setup. Test profile 147 uses a disposable trigger and non-secret synchronization marker. No production behavior changed.
+
+### Step 148 — End-to-end testing
+
+Step 148 synthetic subscription journey passed. Final management review pending. The independent notification HTTPS fixture verifies email only. Browser MFA, subject enrollment and terminal flows run with live database clocks. Test markers carry no sensitive content. The final history check compares exact record identifiers, command, outcome and delivery status. Retain Step 58 authenticated envelope and Step 113 notification browser evidence.

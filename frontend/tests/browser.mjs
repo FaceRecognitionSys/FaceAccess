@@ -2172,6 +2172,7 @@ async function isolatedDemo() {
   context.setDefaultTimeout(15_000);
   const scenario=config.scenario;
   const rollback=config.step===147;
+  const journey=config.step===148;
   const outage=config.step===113;
   const button=(view,name)=>view.getByRole("button",{name,exact:true});
   const field=(view,name)=>view.getByLabel(name,{exact:true});
@@ -2185,7 +2186,7 @@ async function isolatedDemo() {
   await page.goto(config.origin);
   await signIn(page,config.organization);
   await shell(page);
-  if (!outage && !rollback) {
+  if (config.step===80) {
     await navigateReport("People");
     await button(page,"Add user").click();
     await field(page,"First name").fill("Synthetic");
@@ -2201,16 +2202,39 @@ async function isolatedDemo() {
     await page.getByRole("heading",{name:"Profile · walkthrough"}).waitFor();
   }
   await navigateReport("Entitlements");
-  await button(page,"Zone permissions").click();
-  await button(page,"Add permission").click();
-  for(const [label,id,query] of [["grant user",scenario.user,"reviewer"],["grant zone",scenario.zone,"Demo zone"]]) {
+  async function choose(label,id,query) {
     await field(page,`Find ${label}`).fill(query);
     await button(page,`Find options for ${label}`).click();
     const picker=field(page,label[0].toUpperCase()+label.slice(1));
     await picker.locator(`option[value="${id}"]`).waitFor({state:"attached"});
     await picker.selectOption(String(id));
   }
-  await request(page,"/admin/access-permissions/create",()=>button(page,"Create permission").click(),201);
+  async function grant(plan) {
+    await button(page,"Zone permissions").click();
+    await button(page,"Add permission").click();
+    if (plan) {
+      await field(page,"Grant subject").selectOption("plan");
+      await choose("grant plan",plan,"Journey");
+    } else await choose("grant user",scenario.user,"reviewer");
+    await choose("grant zone",scenario.zone,"Demo zone");
+    const permission=await request(page,"/admin/access-permissions/create",()=>button(page,"Create permission").click(),201);
+    assert.equal(permission.plan_id,plan ?? null);
+    assert.equal(permission.user_id,plan ? null : scenario.user);
+  }
+  let term;
+  if (journey) {
+    await button(page,"Add plan").click();
+    await field(page,"Plan name").fill("Journey");
+    await field(page,"Duration in days").fill("5");
+    const plan=await request(page,"/admin/access-plans/create",()=>button(page,"Create plan").click(),201);
+    await button(page,"Subscriptions").click();
+    await button(page,"Add subscription").click();
+    await choose("subscription user",scenario.user,"reviewer");
+    await choose("subscription plan",plan.plan_id,"Journey");
+    term=await request(page,"/admin/subscriptions/create",()=>button(page,"Assign subscription").click(),201);
+    assert.ok(term.end_at && Date.parse(term.end_at)-Date.parse(term.start_at)===5*86400000);
+    await grant(plan.plan_id);
+  } else await grant();
 
   const subject=await context.newPage();
   await subject.goto(scenario.subject_origin);
@@ -2242,10 +2266,12 @@ async function isolatedDemo() {
 
   const terminal=await context.newPage();
   await terminal.goto(scenario.terminal);
-  if (rollback) {
-    await button(terminal,"Check synthetic face access").click();
-    await status(terminal,/unavailable|could not be verified/i);
-    writeFileSync(scenario.barrier,"rollback");
+  if (rollback || journey) {
+    if (rollback) {
+      await button(terminal,"Check synthetic face access").click();
+      await status(terminal,/unavailable|could not be verified/i);
+    }
+    writeFileSync(scenario.barrier,"checkpoint");
     for(let i=0;i<200 && !existsSync(scenario.barrier+".ok");i++) await new Promise(resolve=>setTimeout(resolve,50));
     assert.ok(existsSync(scenario.barrier+".ok"));
     await terminal.reload();
@@ -2299,20 +2325,39 @@ async function isolatedDemo() {
     assert.equal(await choice.getAttribute("aria-pressed"),"false");
     assert.equal(await button(preferences,"Email for access granted").getAttribute("aria-pressed"),"true");
   }
+  async function passwordDecision(result) {
+    await field(terminal,"Username").fill("reviewer");
+    await field(terminal,"Access password").fill(scenario.access_phrase);
+    await button(terminal,"Check access").click();
+    await status(terminal,`Access decision: ${result}.`);
+  }
+  if (journey) {
+    writeFileSync(scenario.barrier+".granted","granted");
+    for(let i=0;i<200 && !existsSync(scenario.barrier+".opened");i++) await new Promise(resolve=>setTimeout(resolve,50));
+    assert.ok(existsSync(scenario.barrier+".opened"));
+    await page.bringToFront();
+    await button(page,"Subscriptions").click();
+    const current=await request(page,"/admin/subscriptions/get",
+      ()=>button(page,`View Subscription #${term.user_access_plan_id}`).click());
+    assert.equal(current.status,"ACTIVE");
+    assert.equal(current.derived_state,"CURRENT");
+    await button(page,"Suspend subscription").click();
+    const suspended=await request(page,"/admin/subscriptions/suspend",()=>button(page,"Confirm suspend subscription").click());
+    assert.equal(suspended.derived_state,"SUSPENDED");
+    await passwordDecision("denied");
+  }
   if (!rollback) {
-  await subjectSignIn("Consent");
-  await field(subject,"Consent action").selectOption("withdraw");
-  await field(subject,"Consent ID").fill(String(consent.consent_id));
-  await review();
-  await request(subject,"/biometrics/consents/withdraw",()=>button(subject,"Confirm and apply").click());
-  await button(terminal,"Check synthetic face access").click();
-  await status(terminal,"Try your access password.");
-  await field(terminal,"Username").fill("reviewer");
-  await field(terminal,"Access password").fill(scenario.access_phrase);
-  await button(terminal,"Check access").click();
-  await status(terminal,"Access decision: granted.");
-
-  if (!outage) {
+    await subjectSignIn("Consent");
+    await field(subject,"Consent action").selectOption("withdraw");
+    await field(subject,"Consent ID").fill(String(consent.consent_id));
+    await review();
+    await request(subject,"/biometrics/consents/withdraw",()=>button(subject,"Confirm and apply").click());
+    await button(terminal,"Check synthetic face access").click();
+    await status(terminal,"Try your access password.");
+    if(journey) await grant();
+    await passwordDecision("granted");
+  }
+  if (config.step===80) {
     await navigateReport("Manual gate console");
     await request(page,"/admin/facilities/access-points/list",()=>button(page,"Load access points").click());
     await field(page,"Access point").selectOption(String(scenario.point));
@@ -2323,11 +2368,10 @@ async function isolatedDemo() {
     await status(page,"Command recorded");
     await new Promise(resolve=>setTimeout(resolve,700));
   }
-  }
   await navigateReport("Gate events");
   const events=await request(page,"/admin/gate-history/events/list",()=>button(page,"Load report").click());
   if (!rollback) await page.getByRole("cell",{name:"Gate opened",exact:true}).waitFor();
-  if (!outage && !rollback) await page.getByRole("cell",{name:"Obstacle detected",exact:true}).waitFor();
+  if (config.step===80) await page.getByRole("cell",{name:"Obstacle detected",exact:true}).waitFor();
   await navigateReport("Access decisions");
   const access=await request(page,"/admin/access-history/list",()=>button(page,"Load report").click());
   await page.getByRole("cell",{name:"Granted",exact:true}).first().waitFor();
@@ -2338,6 +2382,7 @@ async function isolatedDemo() {
   let notifications;
   for(let index=0;index<10;index++) {
     notifications=await request(page,"/admin/notifications/list",()=>button(page,"Search notifications").click());
+    if (journey && notifications.items.filter(item=>item.status==="SENT").length===2) break;
     if (rollback && notifications.items.some(item=>item.status==="SENT")) break;
     if (outage ? notifications.items.filter(item=>["SENT","CANCELLED"].includes(item.status)).length===3
                : notifications.items.filter(item=>["SENT","FAILED"].includes(item.status)).length===4) break;
@@ -2374,7 +2419,7 @@ try {
   else if ([75,129].includes(config.step)) await notifications();
   else if (config.step === 77) await terminalPassword();
   else if ([78,130].includes(config.step)) await facialTerminal();
-  else if ([80,147].includes(config.step)) await isolatedDemo();
+  else if ([80,147,148].includes(config.step)) await isolatedDemo();
   else if (config.step === 96) await deniedWorkflow();
   else if (config.step === 98) await alternativeAuthentication();
   else if (config.step === 99) await gateConsole();

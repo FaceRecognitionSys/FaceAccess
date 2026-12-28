@@ -216,7 +216,10 @@ def main():
         if sys.argv[4] == "verify":
             from local_demo_acceptance import verify
 
-            if profile == "147":
+            if profile == "148":
+                from local_demo_acceptance import verify_subscription
+                verify_subscription(f, listeners, state)
+            elif profile == "147":
                 from local_demo_acceptance import verify_rollback
                 verify_rollback(f, listeners, state, int(sys.argv[1]))
             else:
