@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160 remain partial. |
 | Overall progress | **137/180 (76.11%), 43 remaining** |
-| Next task | Step 164 isolated HTTPS trust, expiry, renewal and revocation. |
+| Next task | Step 165 scoped synthetic custody and recovery checks. |
 | Management review including regression `918cc8b` | Approved 159 `660b0d1`. Partial only for 156 `47199cc`, 157 `06e515c`, 158 `7efc3a0` and 160 `a3bc086`. |
 | Isolated approval including regression `16a6e8e` | Steps 151 `675b8b4` and 155 `3d2860c`. Partial only for 152 `75798b5`, 153 `1f63330` and 154 `6e368d5`. |
 | Isolated approval including regression `68cc98e` | Steps 146 `05c7584`, 147 `72b760f`, 148 `eee734e`, 149 `3446d8a` and 150 `0088fda`. |
@@ -175,7 +175,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 164 isolated HTTPS trust, expiry, renewal and revocation.
+**Exact next task.** Step 165 scoped synthetic custody and recovery checks.
 
 ## Change log
 
@@ -985,3 +985,11 @@ Two local offline builds and four protected browser entries passed. Actual hosti
 Node 22.20.0 and npm 10.9.3 produced matching ten-file inventories from 810119a with unchanged lockfiles. Inventory digest 9bed6213c9be4bbefc841301a27e040e93773367d3d8bfe1f85aeaca0d681da7. Profile 163 passed in 67.16 s. Verified exact document and asset bytes in both directories and after rollback, response headers, wrong Host and origin, path traversal, entry substitution, missing route, malformed and partial release rejection. Chromium reloaded four entries and verified restricted requests, scoped tokens, protected refresh cookie and storage. Initial seed returned 503. Added a bounded 30 s IPC readiness probe before the fixture write. No mutation retry or change to API timeouts. Elapsed through review 11:57:54–12:01:32 Beirut time (218 s). Total wall time from 11:50:42 through review was 650 s. Approved count unchanged at 137/180.
 
 Next task — Step 164 isolated HTTPS trust, expiry, renewal and revocation.
+
+### Step 164 — HTTPS configuration
+
+TLS rehearsal passed. Operational PKI, trusted time, real device custody, public domains and renewal drills remain pending.
+
+Profile 164 passed in 39.14 s. Four TLS 1.3 trust domains rejected twelve cross-scope swaps, wrong purposes, missing client proof, wrong names, expired and future leaves. Four replacement certificates verified. Corrected two original test errors, first using a CA-issued matrix server instead of the separate pinned loopback leaf, then reading client replacement evidence at the server. Actual device listener rejected downgrade, plaintext with spoofed headers, identity substitution and replay. Observed one microsecond before and at both validity boundaries without changing system time. Retirement denied the next request on the same socket and reconnect. Sibling succeeded. No added decision, session or command across the scoped exercise. Expected P0001 rollback probes passed. Elapsed through review 12:01:32–12:04:31 Beirut time (179 s). Total wall time from 11:50:42 through review was 829 s. Approved count unchanged at 137/180.
+
+Next task — Step 165 scoped synthetic custody and recovery checks.
