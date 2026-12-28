@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160–165 remain partial. |
 | Overall progress | **137/180 (76.11%), 43 remaining** |
-| Next task | Step 168 local verification pipeline and protected review controls. |
+| Next task | Step 169 local release gate reconciliation and rollback drill. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
 | Management review including regression `918cc8b` | Approved 159 `660b0d1`. Partial only for 156 `47199cc`, 157 `06e515c`, 158 `7efc3a0` and 160 `a3bc086`. |
 | Isolated approval including regression `16a6e8e` | Steps 151 `675b8b4` and 155 `3d2860c`. Partial only for 152 `75798b5`, 153 `1f63330` and 154 `6e368d5`. |
@@ -176,7 +176,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 168 local verification pipeline and protected review controls.
+**Exact next task.** Step 169 local release gate reconciliation and rollback drill.
 
 ## Change log
 
@@ -1038,3 +1038,11 @@ Local health, overload, safety isolation and incident controls passed. Staffing,
 Windows Python 3.11.9 monitoring_review.py passed twice including invalid metric values on the final run. One producer offered 1,000 observations to a stalled sink. 64 queued, 936 drops counted, 64 drained, none left. Peak record 300 bytes, maximum injected lag 1,000 ms. Final loop wall time 2.078 ms, working-set delta +20,480 bytes. CPU delta below counter resolution (previous run 15.625 ms). Seven open and recovery pairs, two additional recovery incidents, two lost transitions explicitly counted. No canaries exposed. Simulated OPEN and obstruction stop succeeded, missing authority denied. Elapsed through review 12:32:35–12:34:05 Beirut time (90 s). Total wall time from 12:29:55 through review was 250 s. Approved count unchanged at 137/180.
 
 Next task — Step 168 local verification pipeline and protected review controls.
+
+### Step 168 — CI/CD pipeline
+
+Local PowerShell verification passed. Production and hosted automation remain blocked. No deployment or publication path.
+
+Reviewed 06e25e0 against 971d7eb with -PairBuilds. Offline profiles 161 and 163 passed in 50.500 and 61.796 s. Normalized backend digest c62fe45b5ba0012a549eaa2aa31016ccfa1c33183ee917683b280f07bb75798d and frontend digest 333144ceac17fe7a63e89018fcc39d61e6aeb17a129adc78fda40b26aed851ab. Profile 167 passed in 1.735 s and again in 2.078 s with required success markers. Four selection fixtures, seven failure/cleanup paths including killed sleepers and six review cases passed. Zero promotions. Local vulnerability intelligence unknown. Reuse 5b0c0f2 for unchanged DB, TLS and custody and 8f8439b for native regression. Elapsed through review 12:34:05–12:39:54 Beirut time (349 s). Total wall time from 12:29:55 through review was 599 s. Approved count unchanged at 137/180.
+
+Next task — Step 169 local release gate reconciliation and rollback drill.

@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160–165 remain partial. |
 | Overall completion | **137/180 (76.11%), 43 remaining** |
-| Next task | Step 168 local verification pipeline and protected review controls. |
+| Next task | Step 169 local release gate reconciliation and rollback drill. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -1013,3 +1013,7 @@ Isolated designs approved at `27e780f`. Synthetic schedule and quarantined resto
 ### Step 167 — Monitoring and error reporting
 
 Local health, overload, safety isolation and incident controls passed. Staffing, routing and production thresholds remain open.
+
+### Step 168 — CI/CD pipeline
+
+Local PowerShell verification passed. Production and hosted automation remain blocked. No deployment or publication path.
