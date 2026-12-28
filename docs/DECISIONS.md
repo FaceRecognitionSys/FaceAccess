@@ -2381,3 +2381,7 @@ After joint approval, finish, verify, correct, document, commit and push each nu
 ### Step 171 — Update all design diagrams
 
 Eight editable diagram pairs reconciled at the approved baseline. Local verification passed. Final management review pending. Use `pwsh -File tests/Verify-Diagrams.ps1` to verify the project’s flat mxGraph pages or add `-WriteExports` to fit labels and export. ERDiagram covers migrations 0001–0034 and the conditional one-OPEN index. ClassDiagram retains conceptual associations. UseCaseDiagram restricts reception to sign-in and history. AccessActivityDiagram and AccessSequenceDiagram distinguish proof, decision, optional simulator and asynchronous sinks. SystemArchitectureDiagram separates local custody and physical holds. Both Step43Activation views remain scoped to migration 0009 and its session-free protocol.
+
+### Step 172 — API documentation
+
+[API reference](docs/API.md) and searchable generated catalog verified against all eight local service compositions. The catalog includes optional routes, generated help on the separate baseline app and static mounts. Metadata and input examples describe contract shape only. Recheck raw responses and worker authorization separately when changing implementations.
