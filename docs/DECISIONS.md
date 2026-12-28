@@ -2207,3 +2207,25 @@ Two local offline builds and four protected browser entries passed. Actual hosti
 ### Step 164 — HTTPS configuration
 
 TLS rehearsal passed. Operational PKI, trusted time, real device custody, public domains and renewal drills remain pending. Use profile 164 through 0034. Matrix uses paired TLS memory BIOs and disposable test CAs. Operations owns HTTPS servers, DBA owns database TLS, device security owns the device server and client CA. Review issuer, SAN, EKU and validity before switch. Stage replacement before expiry, prove a fresh handshake and isolate any failed candidate. In a compromise withdraw trust and deny access immediately. Never roll back to revoked material. For devices require the enrolled fingerprint and tenant URI on a non-resumed TLS 1.3 connection and retire before separate re-enrollment. Reuse 162 and 163 for database and browser checks. Step 137 controls reran. Actual certificate issuance, approved renewal deadlines and alerts remain external. No system trust changes.
+
+### Step 165 — Secrets management
+
+Isolated policy and custody checks passed. External key management, hot rotation, incident response and independent recovery assurance remain open. Use profile 165 with the same isolated harness. Distinguish policy-only authorization from real worker operations. No activation or live key hot-swap path was added.
+#### Synthetic custody inventory for Step 165
+
+All references are logical identifiers. A local grant identifies tenant, purpose, principal and version. Issue only to the intended consumer and expire at lease end, test shutdown or earlier revocation. Never use these test lifetimes as operational defaults. Record action, version, outcome and correlation only. Stage replacements before expiry and on dependency changes. On compromise revoke immediately, close affected channels and pools, fence outstanding work and require a fresh authorization decision. Do not retry uncertain sends or grant requests. External policy, expiry thresholds and approval identities remain open.
+
+| Purpose | Owner and permitted consumers | Rotation and recovery approval |
+|---|---|---|
+| Signing | Security, private issuer and public verifier | Security reviewer checks version cutover and invalidates compromised authority and affected sessions |
+| MFA | Identity, enrollment wrap and verification unwrap | Independent identity reviewer checks factor binding and controlled rewrap |
+| Contact | Privacy, profile seal and authorized delivery open | Privacy reviewer checks retained destination rights and channel binding |
+| Biometric | Privacy, capture seal and isolated matcher | Privacy and security review consent and deletion ledger before any recovery |
+| Email | Messaging, scoped mailer | Messaging reviewer verifies destination, consent and uncertain receipts before resumption |
+| WhatsApp | Messaging, scoped sender | Separate provider authorization and template review before resumption |
+| Webhook | Messaging security, route-specific signature verifier | Security reviewer verifies callback scope and deduplication after replacement |
+| Database | DBA, distinct bootstrap, migration and restricted runtime clients | DBA reviews each short-lived identity, takes old pools out of service and checks grants per Step 162 |
+| TLS | Operations, separate web, database, device listener and device client identities | PKI reviewer checks scope, renewal and revocation per Step 164 |
+| Recovery | Recovery lead, quarantine-only restore | Independent DBA and privacy approval, never restore revoked authority |
+
+The policy model issues no provider calls or raw values. Version selection and approval of historical recovery are fixture decisions only. Existing local workers receive keys at construction. Tests replace processes and prove stale handles fail. There is no verified hot reload, online rewrap, distributed cache revocation, live multi-version verifier, external vault, production rotation or durable dual-approval service. Do not enable any of those paths based on the rehearsal. Reuse Step 156 for deleted-template quarantine, Step 148 for actual explicit fallback and Steps 103–105 for local delivery and signed callbacks.
