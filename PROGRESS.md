@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160–165 remain partial. |
 | Overall progress | **137/180 (76.11%), 43 remaining** |
-| Next task | Step 167 bounded monitoring and offline alert delivery. |
+| Next task | Step 168 local verification pipeline and protected review controls. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
 | Management review including regression `918cc8b` | Approved 159 `660b0d1`. Partial only for 156 `47199cc`, 157 `06e515c`, 158 `7efc3a0` and 160 `a3bc086`. |
 | Isolated approval including regression `16a6e8e` | Steps 151 `675b8b4` and 155 `3d2860c`. Partial only for 152 `75798b5`, 153 `1f63330` and 154 `6e368d5`. |
@@ -176,7 +176,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 167 bounded monitoring and offline alert delivery.
+**Exact next task.** Step 168 local verification pipeline and protected review controls.
 
 ## Change log
 
@@ -1030,3 +1030,11 @@ Isolated designs approved at `27e780f`. Synthetic schedule and quarantined resto
 Profile 166 on Windows PostgreSQL 17.12 passed in 69.93 s. Three 02:00 UTC slots included a delayed tick and two competing starters. A second gap recorded two misses and one latest catch-up. Four authenticated publications remained intact through five injected failure modes with two attempts and one terminal event each. Dry-run selected only slot 1. Simulated age at catch-up was 1 microsecond. Scheduled ciphertext 1,333,470 bytes. Quarantined restores checked in 3.265 s (ten stale categories) and 3.171 s (all zero) with restricted identities, preserved sibling and no admitted consumer. Temporary cluster cleaned up. Added and checked the Step 160 wrapper separately for the final regression. Elapsed through review 12:29:55–12:32:35 Beirut time (160 s). Total wall time from 12:29:55 through review was 160 s. Approved count unchanged at 137/180.
 
 Next task — Step 167 bounded monitoring and offline alert delivery.
+
+### Step 167 — Monitoring and error reporting
+
+Local health, overload, safety isolation and incident controls passed. Staffing, routing and production thresholds remain open.
+
+Windows Python 3.11.9 monitoring_review.py passed twice including invalid metric values on the final run. One producer offered 1,000 observations to a stalled sink. 64 queued, 936 drops counted, 64 drained, none left. Peak record 300 bytes, maximum injected lag 1,000 ms. Final loop wall time 2.078 ms, working-set delta +20,480 bytes. CPU delta below counter resolution (previous run 15.625 ms). Seven open and recovery pairs, two additional recovery incidents, two lost transitions explicitly counted. No canaries exposed. Simulated OPEN and obstruction stop succeeded, missing authority denied. Elapsed through review 12:32:35–12:34:05 Beirut time (90 s). Total wall time from 12:29:55 through review was 250 s. Approved count unchanged at 137/180.
+
+Next task — Step 168 local verification pipeline and protected review controls.

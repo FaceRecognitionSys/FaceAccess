@@ -2306,3 +2306,7 @@ After approval, preserve one tested commit and push per numbered checkpoint. Rec
 ### Step 166 — Automated backups
 
 Isolated designs approved at `27e780f`. Synthetic schedule and quarantined restore passed. Persistent scheduling, storage resilience, O05/O06 retention and real recovery approval remain pending. Use the Steps 161–165 PowerShell harness with FACEACCESS_TEST_PROFILE=166. A test-only supervisor serializes starters and retains keys and manifest independently in memory across scheduler restarts. Simulate an interruption after atomic hard-link publication. Authenticate slot, UUID, source, migration head and version. Timeout and partial-write faults are injected. No service, OS schedule, persistent backup or pruning. Only disposable test data lives within the harness. Supervisor loss and independent recovery remain external.
+
+### Step 167 — Monitoring and error reporting
+
+Local health, overload, safety isolation and incident controls passed. Staffing, routing and production thresholds remain open. Run python -B tests/database/monitoring_review.py with root and tests/database on PYTHONPATH. Injected 5 s cadence, 1 s timeout, 15 s stale limit, clock regression, death and restart are independent of release state. CPU and memory are process samples. Pool wait, queue, latency, safety and backup ages are synthetic. Reuse 3d2860c for observed contention, 1506dfd for provider outage, a8b0681 for worker loss and 06e515c for independent emergency controls. No public health endpoint or telemetry export.
