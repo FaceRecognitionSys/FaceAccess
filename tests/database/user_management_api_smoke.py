@@ -33,7 +33,7 @@ from role_administration_smoke import permission_denied
 @contextmanager
 def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissions=False, devices=False,
                 biometrics=False, history=False, statistics=False, manual_gate=False, gate_history=False, omit_capability=None,
-                login=True, realtime=False, operator=False, second_login=False, admission=None):
+                login=True, realtime=False, operator=False, second_login=False, admission=None, before_workers=None):
     verify_target_environment(port)
     require(admin.startswith("fa_test_"), "Unexpected disposable login")
     SERVICE_LOGINS.update({role: f"fa_step43_{role}" for role in ("login_password", "login_mfa", "login_session", "role_admin", "user_admin")})
@@ -52,6 +52,8 @@ def api_fixture(port, admin, *, facilities=False, subscriptions=False, permissio
         roles = {row["name"]: row["role_id"] for row in observer.execute(
             "SELECT name,role_id FROM faceaccess.role WHERE organization_id=%s", (org,))}
 
+        if before_workers:
+            before_workers(stack, observer, org, foreign.organization_id)
         operators = []
         if operator:
             from operator_acceptance import provision_operator

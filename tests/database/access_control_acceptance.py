@@ -44,14 +44,15 @@ from user_management_api_smoke import api_fixture, tls_server
 
 
 @contextmanager
-def fixture(port, admin, *, gate_history=False, history=False, simulated_commands=False, time_zone="UTC"):
+def fixture(port, admin, *, gate_history=False, history=False, simulated_commands=False, time_zone="UTC", before_workers=None):
     for role in ("recognition_reader", "biometric_authorization", "access_decision",
                  "terminal_setup", "terminal_evidence", "terminal_verify", "terminal_proof"):
         SERVICE_LOGINS[role] = "fa_step43_" + role
     models = Path(os.environ["FACEACCESS_VISION_MODELS"])
     key = AESGCM.generate_key(bit_length=256)
     with api_fixture(port, admin, facilities=True, devices=True, permissions=True, subscriptions=True,
-                     gate_history=gate_history, history=history) as f:
+                     gate_history=gate_history, history=history, before_workers=before_workers,
+                     manual_gate=before_workers is not None) as f:
         user, password, (_, identity_password, _) = enrollment(f, port)
         uid = user["user_id"]
         site = change(f, "facilities/locations/create", 201, name="Synthetic acceptance",
@@ -65,6 +66,12 @@ def fixture(port, admin, *, gate_history=False, history=False, simulated_command
         def consent_change(action, consent=None):
             policy = "isolated-v1" if action == "grant" else None
             evidence = confirm(subject, token, action, consent_id=consent, policy_version=policy)
+            if before_workers is not None:
+                from backend.initial_admin_activation import ActivationDatabase
+                worker = ActivationDatabase(partial(connect,port,"fa_step43_bio_consent","lifecycle_consent"),
+                                            "bio_consent",scalar=True)
+                return worker.call("apply_biometric_consent",f.org,uid,uuid4(),UUID(evidence["evidence_id"]),
+                                   action,consent,policy)
             return call(port, "bio_consent", "access_accept_consent", "apply_biometric_consent",
                         (f.org, uid, uuid4(), UUID(evidence["evidence_id"]), action, consent, policy))
 

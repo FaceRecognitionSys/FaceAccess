@@ -13,6 +13,8 @@ import psycopg
 from psycopg import sql
 from psycopg.rows import dict_row
 
+from .lifecycle_authority import pin, revision
+
 from .activation_crypto import (
     MFAKeyCustody,
     VerificationUnavailable,
@@ -101,6 +103,12 @@ class ActivationDatabase:
         self._allowed = _ROUTINES[authority]
         self._scalar = scalar
 
+    def check_revision(self, org, expected=None):
+        if revision(org) is not None:
+            with self._connect() as conn, conn.transaction():
+                pin(conn, org, expected)
+        return revision(org)
+
     def call(self, routine: str, *arguments, statement_timeout_ms: int | None = None):
         if routine not in self._allowed:
             raise ValueError("Routine outside this worker's authority")
@@ -126,6 +134,8 @@ class ActivationDatabase:
                         if timeout <= 0:
                             raise ActivationTransactionError("Recognition deadline expired")
                         conn.execute("SELECT set_config('statement_timeout', %s, true)", (f"{timeout}ms",))
+                    if routine != "record_notification_receipt":
+                        pin(conn, arguments[1] if routine == "admin_session_action" else arguments[0])
                     with conn.cursor(row_factory=dict_row) as cur:
                         result = cur.execute(query, arguments).fetchone()
                         if result is None:

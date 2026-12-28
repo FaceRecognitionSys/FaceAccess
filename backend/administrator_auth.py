@@ -9,6 +9,8 @@ import json
 import secrets
 
 import jwt
+
+from .lifecycle_authority import revision
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi import Request, Response
 from fastapi.responses import JSONResponse
@@ -94,6 +96,9 @@ class AdminTokens:
             "iss": _ISSUER, "aud": self.audience, "sub": str(session["user"]),
             "sid": str(session["sid"]), "org": session["org"], "iat": session["iat"], "exp": session["exp"],
         }
+        epoch = revision(session["org"])
+        if epoch is not None:
+            claims["epoch"] = epoch
         if not 0 < claims["exp"] - claims["iat"] <= 300:
             raise VerificationUnavailable("Invalid administrator token lifetime")
         return jwt.encode(claims, self._key, algorithm="EdDSA", headers={"typ": self.token_type})
@@ -110,6 +115,7 @@ class AdminTokens:
             claims = decoded["payload"]
             header = decoded["header"]
             if (header != {"alg": "EdDSA", "typ": self.token_type}
+                or claims.get("epoch") != revision(organization)
                 or type(claims["org"]) is not int or claims["org"] != organization
                 or any(type(claims[k]) is not int for k in ("iat", "exp"))
                 or not 0 < claims["exp"] - claims["iat"] <= 300):
@@ -119,7 +125,7 @@ class AdminTokens:
                     and claims["sid"] == str(sid) and claims["sub"] == str(user)):
                 return None
             return (sid, user, claims["exp"]) if include_expiry else (sid, user)
-        except (jwt.InvalidTokenError, TypeError, ValueError):
+        except (jwt.InvalidTokenError, TypeError, ValueError, PermissionError):
             return None
 
 

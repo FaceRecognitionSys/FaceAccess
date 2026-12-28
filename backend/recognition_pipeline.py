@@ -16,6 +16,7 @@ from uuid import UUID, uuid4
 from .activation_crypto import VerificationUnavailable
 from .activation_runtime import PrivateClient
 from .biometric_authorization import authorization_binding, run_biometric_authorization
+from .lifecycle_authority import revision
 from .capture_supervisor import CaptureOutcome, CaptureResult, run_preinitialized_capture
 from .device_tls import DevicePeer
 from .frame_capture import SyntheticChallengeSource
@@ -161,7 +162,7 @@ class _RecognitionPipeline:
 
         attempt = attempt_id.hex
         binding = sha256(json.dumps((attempt, verified, snapshot["point_id"], snapshot["snapshot"],
-                                     HEAD_TURN_POLICY, deadline, expires_at.isoformat()),
+                                     HEAD_TURN_POLICY, deadline, expires_at.isoformat(), revision(peer.organization)),
                                     separators=(",", ":")).encode()).hexdigest()
         captured = self._capture.capture(cancel, deadline=deadline, attempt=attempt, binding=binding)
         if captured.outcome is not CaptureOutcome.CHALLENGE_PASSED:
@@ -197,6 +198,8 @@ class _RecognitionPipeline:
                        subject=winner["subject"], template=winner["template_id"], revision=winner["revision"],
                        consent=winner["consent"], policy=HEAD_TURN_POLICY, liveness="CHALLENGE_PASSED",
                        deadline=deadline, expires_at=expires_at.isoformat())
+        if revision(peer["organization"]) is not None:
+            attempt["epoch"] = revision(peer["organization"])
         result = self._authorization.call("authorize", deadline, cancel, attempt=attempt,
                                           binding=authorization_binding(attempt))
         if result is None or set(result) != {"result", "decision_id"} or result["result"] not in {"GRANTED", "DENIED"}:

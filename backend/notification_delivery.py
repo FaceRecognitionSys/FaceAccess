@@ -1,5 +1,6 @@
 """Isolated transport service. Connectors can reach loopback test providers only."""
 
+from contextlib import nullcontext
 import hashlib
 import hmac
 import json
@@ -18,6 +19,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .activation_runtime import PrivateClient, serve
 from .initial_admin_activation import ActivationDatabase
+from .lifecycle_authority import revision
 from .notification_templates import DEFAULT_LOCALE, notification_locale, notification_variables, render_notification
 
 _MESSAGE_ID = re.compile(r"[A-Za-z0-9._@:=+\-]{1,255}")
@@ -133,7 +135,8 @@ class LocalWhatsApp:
 
 
 class NotificationDelivery:
-    def __init__(self, db, routes, custody, receipts, *, reminder_leads=None, locales=None):
+    def __init__(self, db, routes, custody, receipts, *, reminder_leads=None, locales=None, gateway=None):
+        self.gateway = gateway
         self.db, self.routes, self.custody, self.receipts = db, routes, custody, receipts
         self.reminder_leads = dict(reminder_leads or {})
         if any(type(org) is not int or org not in routes or type(lead) is not int or not 1 <= lead <= 168
@@ -146,9 +149,12 @@ class NotificationDelivery:
     def tick(self, org, *, limit=20):
         if type(limit) is not int or not 1 <= limit <= 20:
             raise ValueError("Invalid delivery batch limit")
+        epoch = revision(org)
+        if epoch is not None and (self.gateway is None or self.custody is not None):
+            raise PermissionError("Only a restricted gateway can deliver")
         adapters = self.routes.get(org, {})
         locale = self.locales.get(org, DEFAULT_LOCALE)
-        configured = tuple(adapters[channel].route if channel in adapters else None for channel in ("EMAIL", "WHATSAPP"))
+        configured = tuple((adapters[channel] if epoch is not None else adapters[channel].route) if channel in adapters else None for channel in ("EMAIL", "WHATSAPP"))
         lead = self.reminder_leads.get(org, 24)
         if lead != 24:
             configured += (lead,)
@@ -161,6 +167,10 @@ class NotificationDelivery:
             if lease is None:
                 break
             identifier = lease["notification_id"]
+            if epoch is not None:
+                if self.gateway.call("job", org=org, epoch=epoch, job=identifier, attempt=str(claim)):
+                    processed += 1
+                continue
             job = self.db.call("prepare_notification", org, identifier, claim, *configured)
             if job is None:
                 continue
@@ -195,14 +205,20 @@ class NotificationDelivery:
 
 
 def run_notification_delivery(db_options, routes, custody, receipt_channel, stop, *, interval=1.0, reminder_leads=None,
-                              locales=None):
+                              locales=None, gateway=None):
     """Run in a background process with scoped roles and inherited custody/receipt channels."""
     if not .25 <= interval <= 60:
         raise ValueError("Invalid notification polling interval")
-    with custody, receipt_channel, ConnectionPool(kwargs=db_options, min_size=0, max_size=1, timeout=2, num_workers=1,
-                                                   open=True, check=ConnectionPool.check_connection) as pool:
+    if gateway is not None and (custody is not None or receipt_channel is not None
+                                or not routes or any(revision(o) is None for o in routes)):
+        raise PermissionError("Legacy transport authority forbidden")
+    with (custody or nullcontext(), receipt_channel or nullcontext(), gateway or nullcontext(),
+          ConnectionPool(kwargs=db_options, min_size=0, max_size=1, timeout=2, num_workers=1,
+                                                   open=True, check=ConnectionPool.check_connection) as pool):
         delivery = NotificationDelivery(ActivationDatabase(pool.connection, "notify_delivery", scalar=True),
-                                        routes, PrivateClient(custody), PrivateClient(receipt_channel),
+                                        routes, PrivateClient(custody) if custody else None,
+                                        PrivateClient(receipt_channel) if receipt_channel else None,
+                                        gateway=PrivateClient(gateway) if gateway else None,
                                         reminder_leads=reminder_leads, locales=locales)
         while not stop.is_set():
             for tenant in routes:

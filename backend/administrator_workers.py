@@ -24,6 +24,7 @@ from .activation_runtime import (
 from .history_worker import HistoryWorker
 from .gate_history import GateHistoryWorker
 from .facility_management_worker import FacilityManagement
+from .lifecycle_authority import revision
 from .manual_gate import ManualGateManagement
 from .initial_admin_activation import ActivationDatabase
 from .permission_management_worker import PermissionManagement
@@ -49,11 +50,11 @@ class _OneLogin:
         self._lock = Lock()
         self._pending = None
 
-    def stage(self, operation, *, attempt, org, binding, deadline):
+    def stage(self, operation, *, attempt, org, binding, deadline, epoch=None):
         if operation != "stage":
             raise VerificationUnavailable("Proof operation denied")
         attempt_id = UUID(attempt)
-        if not attempt_id.int or binding["org"] != org:
+        if not attempt_id.int or binding["org"] != org or epoch != revision(org):
             raise VerificationUnavailable("Proof binding denied")
         with self._lock:
             now = monotonic()
@@ -114,7 +115,7 @@ class _LoginPassword:
                 return None
             if current is None:
                 return None
-            staged = self.peer.call("stage", attempt=str(attempt), org=org, binding=current, deadline=row["deadline"])
+            staged = self.peer.call("stage", attempt=str(attempt), org=org, binding=current, deadline=row["deadline"], epoch=revision(org))
             return str(attempt) if staged is True else None
 
 

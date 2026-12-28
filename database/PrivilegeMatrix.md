@@ -339,3 +339,5 @@ Only facility_admin executes organization_profile via its existing non-login own
 ### Step 121 disposable authorities
 
 0035 grants fa121_reader only lifecycle.pin on the private schema. New roles are NOLOGIN, NOINHERIT, NOBYPASSRLS and worker identities cannot switch to their routine owners. Legacy backfill is withheld from application services. No production lifecycle role is bootstrapped.
+
+Only [the disposable cutover](bootstrap/isolated_121_cutover.sql) grants change and status to fa121_transition, admit, challenge and outcome to fa121_gateway, and exited to fa121_supervisor. Each has a separate non-login owner. The existing delivery login loses both prepare overloads and finish, and verification loses direct destination retrieval. Existing authenticated receipts retain reconciliation only. The common application entry requires a transaction pin and live generation. Independent readers and role-specific workers cannot mutate lifecycle state directly. Do not grant the cutover roles on application databases.

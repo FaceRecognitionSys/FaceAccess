@@ -11,6 +11,7 @@ from psycopg_pool import ConnectionPool
 
 from .activation_runtime import serve
 from .head_turn import HEAD_TURN_POLICY
+from .lifecycle_authority import revision
 from .initial_admin_activation import ActivationDatabase
 
 
@@ -28,6 +29,8 @@ class BiometricAuthorization:
                 or attempt["liveness"] != "CHALLENGE_PASSED" or attempt["policy"] != HEAD_TURN_POLICY):
             return None
         peer = attempt["peer"]
+        if attempt.get("epoch") != revision(peer["organization"]):
+            return None
         now = datetime.now(timezone.utc)
         cert_until = datetime.fromisoformat(peer["expires"])
         expires_at = datetime.fromisoformat(attempt["expires_at"])

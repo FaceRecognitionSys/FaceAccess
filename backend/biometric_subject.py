@@ -18,6 +18,7 @@ from .activation_crypto import dummy_password_hash, new_token, verify_password
 from .activation_runtime import serve
 from .biometric_management_api import BIO_SUBJECT_ROUTES, ConsentRecord
 from .initial_admin_activation import ActivationDatabase
+from .lifecycle_authority import revision
 
 _POLICY_VERSION = "isolated-v1"
 _POLICY = ("Face entry is optional. Consent covers enrolled face templates for entry verification for 30 days. "
@@ -79,6 +80,7 @@ class SubjectProvider:
             if not isinstance(token, str) or token not in self.sessions:
                 return None
             session = self.sessions[token]
+            self.validate_session(session)
             intent = self.intent(action, consent_id, policy_version)
             if intent is None:
                 return None
@@ -115,8 +117,17 @@ class SubjectProvider:
         if not verify_password(verifier, password, "UTF8_NFC_V1") or row is None:
             return None
         token = new_token()
-        self.sessions[token] = {"identity": row[:2], "until": now+_SUBJECT_SESSION_SECONDS}
+        session = {"identity": row[:2], "until": now+_SUBJECT_SESSION_SECONDS, "revision": revision(row[0])}
+        self.validate_session(session)
+        self.sessions[token] = session
         return {"token": token}
+
+    def validate_session(self, session):
+        org = session["identity"][0]
+        if revision(org) is not None:
+            if self.db is None or session.get("revision") != revision(org):
+                raise PermissionError("Unbound identity")
+            self.db.check_revision(org, session["revision"])
 
     def resolve(self, operation, *, token, evidence_id, action, consent_id=None, policy_version=None, request_id=None):
         if operation != "resolve" or _TOKEN.fullmatch(token) is None:
@@ -127,6 +138,7 @@ class SubjectProvider:
             if (intent is None or session is None or time.monotonic() >= session["until"]
                     or session.get("evidence") != (evidence_id, intent)):
                 return None
+            self.validate_session(session)
             return self.resolve_identity(session, request_id)
 
     def resolve_identity(self, session, request_id):

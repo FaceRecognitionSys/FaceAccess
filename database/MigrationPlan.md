@@ -70,3 +70,5 @@ Apply after 0033. Adds the tenant profile routine, RLS and protected receipt ind
 ### Opt-in Step 121 rehearsal
 
 Only the disposable integration runner selects `0035_isolated_lifecycle.sql` after 0034 with `tests/database/bootstrap_lifecycle.sql`. No ordinary manifest or bootstrap change. The migration installs private forced-RLS state, paired approval and sender admission storage and an organization insert trigger. Backfill one tenant per transaction with issuance stopped. Missing or conflicting state prevents admission. Require separate restricted cutover verification before treating legacy records as reconciled.
+
+The isolated cutover is a second transactional script under the restricted migration owner, applied only in the disposable harness after legacy setup. It adds revision columns, replaces the shared entry check and changes permissions. Do not use it to upgrade an existing deployment. Worker credential retirement, full legacy cleanup and independent grant review remain release conditions.

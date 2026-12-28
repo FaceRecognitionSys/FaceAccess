@@ -8,6 +8,7 @@ from uuid import UUID
 
 from .activation_crypto import VerificationUnavailable, create_password_hash, new_token, token_digest
 from .initial_admin_activation import ActivationDatabase, Admission, ApprovedSubject
+from .lifecycle_authority import revision
 
 _FRESHNESS = timedelta(minutes=5)
 _ENROLLMENT_PURPOSE = b"FA_ENROLL_HANDOFF_V1"
@@ -113,6 +114,8 @@ class IndependentApproval:
         return appointment.recipient
 
     def send(self, subject: ApprovedSubject, purpose: str, correlation: UUID, value: str) -> None:
+        if revision(subject.organization_id) is not None:
+            raise VerificationUnavailable("Protected activation transport is offline")
         recipient = self.current_recipient(subject)
         self._delivery.send(recipient, purpose, subject.organization_id, correlation, value)
 

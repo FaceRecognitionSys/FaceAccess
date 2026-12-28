@@ -1268,3 +1268,7 @@ Documentation review took 5 min 1 s (16:12:49–16:17:50 Beirut, through initial
 ### 2026-12-28 — Step 121 application integration, database base
 
 Started 16:23:01 Beirut. Through 16:30:02 (7 min 1 s) fetched development, reviewed the approved design, added opt-in 0035, corrected function privilege ordering and removed an unsupported function configuration. The isolated 17.12 migration, rollback and repeat checks passed. An interrupted harness output filter was removed and its disposable server stopped and cleaned. Next integrate application authority and verify actual restricted transitions. 147/180 unchanged.
+
+### 2026-12-28 — Step 121 application and transport integration
+
+16:30:35–16:44:33 and 17:06:41–17:11:20 Beirut (18 min 37 s observed work across the two intervals, excluding the intervening pause). Extended `f5750e4` with restricted platform and transport routines, revision checks and application tests. Corrected audit helper privileges, a fixture visibility assumption, sender process accounting and Windows child environment. The 0035 run passed real HTTPS and mutual TLS controls, local gateway retry and challenge, approval binding, four audit rollbacks, sibling lock isolation, safety commands and stale denials. Killing the gateway left the transition fenced until independent exit evidence and quarantine. See [database evidence](tests/database/README.md#step-121-application-recovery). No production enablement or completion credit. Next run interrupted drain, restart and affected regressions.

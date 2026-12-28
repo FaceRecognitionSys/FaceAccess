@@ -742,3 +742,5 @@ OPERATOR_PASSWORD_TOTP sessions require MFA at creation and expire within five m
 ### Step 121 disposable extension
 
 [Migration 0035](../database/migrations/0035_isolated_lifecycle.sql) adds private lifecycle.state (one per organization), approval (request per organization) and admission (attempt per organization) under forced RLS. No change to the 23 application entities or deployed schema.
+
+In the isolated cutover, authority_revision binds sessions, refreshes, proof audit records, enrollment and activation, command and queue rows to their issuing generation. Zero denotes unbound legacy data. A tenant profile edit never changes this authority. The cutover is absent from the normal install.

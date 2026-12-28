@@ -2620,3 +2620,9 @@ Management and DBA review are required for the exact migration, platform trust a
 ### Step 121 isolated application integration approved
 
 Management approved the design at `222e5dc` for isolated implementation only. The 0035 extension requires the disposable harness bootstrap. The default manifest stays at 0034. Deployment, lifecycle activation and all seven production switches remain blocked. The application entity count remains 23. Existing deployments must never infer completed cutover from a migration number.
+
+### Step 121 application rehearsal checkpoint
+
+The isolated composition now pins each worker cohort to the tenant revision loaded at startup and checks it under the application advisory lock. The disposable cutover records authority revisions on persisted sessions, refreshes, selected proof receipts, device grants, activation flows, notifications and commands. It protects the initial enrollment and activation delivery path by blocking the direct sender. Reactivation requires a fresh worker cohort. No browser route grants platform authority.
+
+The restricted platform worker verifies separate EdDSA assertions. The private routine binds the pair digest, immutable request and actors, locks the target, rejects pending or acknowledged STOP/CLOSE and invalidates affected authority with protected audit. An independently authenticated process watches a one-process Windows job before the gateway releases any payload. It confirms zero active processes only after an outcome is durable. Unknown exit remains fenced. This is an isolated rehearsal, pending full integration acceptance and independent host and provider assurance.

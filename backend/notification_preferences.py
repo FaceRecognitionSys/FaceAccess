@@ -21,6 +21,7 @@ from .activation_runtime import HISTORY_RESPONSE_LIMIT, PrivateClient, serve
 from .administrator_web import create_loopback_web
 from .biometric_subject import SubjectProvider, _TOKEN
 from .initial_admin_activation import ActivationDatabase
+from .lifecycle_authority import revision
 from .subject_web import SignIn, SubjectToken
 from .user_management_api import Correlation, Cursor, TenantRequest
 
@@ -78,8 +79,8 @@ class HistoryPage(SubjectInput):
 class NotificationIdentity(SubjectProvider):
     """Isolated subject authentication with only a notification session projection."""
 
-    def __init__(self, accounts):
-        super().__init__(accounts, None)
+    def __init__(self, accounts, db=None):
+        super().__init__(accounts, db)
 
     def identity(self, operation, *, token=None, account=None, password=None):
         if operation == "authenticate":
@@ -92,6 +93,7 @@ class NotificationIdentity(SubjectProvider):
             if remaining <= 0:
                 return None
             org, user = session["identity"]
+            self.validate_session(session)
             return {"org": org, "user": user, "until": (datetime.now(timezone.utc) + timedelta(seconds=remaining)).isoformat()}
 
 
@@ -137,6 +139,17 @@ class DestinationVerifier:
             if operation == "issue":
                 if channel not in self.channels.get(org, ()) or key in self.issued or len(self.pending) >= 64:
                     return None
+                epoch = revision(org)
+                if epoch is not None:
+                    challenge, secret = str(uuid4()), new_token()
+                    self.issued[key] = now + timedelta(seconds=15)
+                    digest = self.inbox.call("challenge", org=org, epoch=epoch, user=user, channel=channel,
+                                             attempt=challenge, code=secret, until=deadline.isoformat())
+                    if digest is None:
+                        return None
+                    self.pending[key] = (challenge, deadline, session, hashlib.sha256(secret.encode("ascii")).digest(),
+                                         bytes.fromhex(digest), 0)
+                    return {"challenge_id": challenge, "expires_at": deadline.isoformat()}
                 reading = self.db.call("notification_destination", org, user, channel)
                 if reading is None:
                     return None
@@ -162,8 +175,13 @@ class DestinationVerifier:
                                 UUID(challenge_id), channel, previous[4])
 
 
-def run_notification_identity(connection, accounts):
-    serve(connection, NotificationIdentity(accounts).identity)
+def run_notification_identity(connection, accounts, db_options=None):
+    if db_options is None:
+        serve(connection, NotificationIdentity(accounts).identity)
+        return
+    with ConnectionPool(kwargs=db_options, min_size=0, max_size=1, timeout=2, num_workers=1) as pool:
+        database = ActivationDatabase(pool.connection, "notify_preferences", scalar=True)
+        serve(connection, NotificationIdentity(accounts, database).identity)
 
 
 def run_notification_service(connection, db_options, authority, *, channels=None, custody=None, inbox=None):

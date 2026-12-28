@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .activation_runtime import serve
 from .controller_diagnostics import Observation
+from .lifecycle_authority import pin
 
 
 class GateStart(BaseModel):
@@ -50,6 +51,7 @@ class GateFinishReceipt(BaseModel):
 
 
 def _routine(connection, name, arguments):
+    pin(connection, arguments[0])
     query = sql.SQL("SELECT faceaccess_api.{}({})").format(
         sql.Identifier(name), sql.SQL(",").join(sql.Placeholder() for _ in arguments))
     return connection.execute(query, arguments).fetchone()[0]
