@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import datetime, timedelta
 from dataclasses import replace
-from http.client import HTTPSConnection
+from http.client import HTTPException, HTTPSConnection
 from pathlib import Path
 from struct import pack
 from time import monotonic_ns, sleep
@@ -54,7 +54,7 @@ def exchange(http, operation, payload):
         require(response.status == 200 or data == {"status": "denied"}
                 or (response.status, data) == (404, {"detail": "Not Found"}), "Simulation error exposed private values")
         return {"http": response.status, "body": data}
-    except OSError:
+    except (HTTPException, OSError):
         http.close()
         return {"http": 503, "body": {"status": "denied"}}
 
@@ -77,31 +77,45 @@ def run_host(connection, executable, origin, server_cert, client_cert, client_ke
 
         def dispatch(operation, **fields):
             nonlocal staged, last_exchange
+            if operation == "disconnect":
+                staged = None
+                http.close()
+                return True
             if operation == "sample":
+                # The native core has no authority to cache or replay a network receipt.
+                receipt, staged = staged, None
                 ticks = fields["ticks"]
                 if len(ticks) != 12 or any(type(item) is not int or not 0 <= item < 2**64 for item in ticks):
                     return None
                 if ticks[9] != 0:
-                    receipt, staged = staged, None
-                    if (receipt is None or receipt[:2] != (fields.get("command_id"), ticks[9])
-                            or monotonic_ns() >= receipt[2]):
+                    now = monotonic_ns()
+                    if receipt is not None and fields.get("at_deadline"):
+                        now = max(now, receipt[3])  # private late-delivery injection
+                    if (receipt is None or receipt[:3] != (fields.get("command_id"), ticks[9], fields.get("start_id"))
+                            or now >= receipt[3] or not ticks[10] or http.sock is not receipt[4]
+                            or http.sock is None or http.sock.fileno() < 0):
                         return None
                 core.stdin.write(" ".join(map(str, ticks))+"\n")
                 core.stdin.flush()
                 reply = core.stdout.readline(28).split()
                 return [int(item) for item in reply] if len(reply) == 5 else None
             if operation in {"start", "finish"}:
-                if operation == "start":
-                    staged = None
+                staged = None
+                lose_reply = fields.pop("lose_reply", False)
                 if monotonic_ns()-last_exchange >= 3_000_000_000:
                     http.close()
                 result = exchange(http, operation, fields)
                 last_exchange = monotonic_ns()
+                if lose_reply and result["http"] == 200:
+                    http.close()
+                    return {"http": 503, "body": {"status": "denied"}}
                 if operation == "start" and result["http"] == 200:
                     expires_ns = result["body"]["deadline_ns"]
                     if monotonic_ns() >= expires_ns:
                         return {"http": 403, "body": {"status": "denied"}}
-                    staged = fields["command_id"], {"OPEN": 1, "CLOSE": 2, "STOP": 3}[result["body"]["operation"]], expires_ns
+                    # One TLS client per enrolled controller and immutable point.
+                    direction = {"OPEN": 1, "CLOSE": 2, "STOP": 3}[result["body"]["operation"]]
+                    staged = fields["command_id"], direction, result["body"]["start_id"], expires_ns, http.sock
                 return result
             return None
 
@@ -290,12 +304,14 @@ def exercise(port, admin, executable):
         digest = change(f, "access-permissions/create", 201, zone_id=zone, user_id=uid, **_UNBOUNDED)
         host = start_host(f, executable, origin, certificates, paths)
         time = 10
+        starts = {}
 
         def sample(*, opened=False, closed=False, command=0, command_id=None, reset=False, clear=2, connected=True, egress=False):
             nonlocal time
             time += 10
             result = host.call("sample", ticks=[time, time, clear, 1, int(opened), int(closed), 1, 0,
-                                                int(egress), command, int(connected), int(reset)], command_id=command_id)
+                                                int(egress), command, int(connected), int(reset)], command_id=command_id,
+                               start_id=starts.pop(command_id, None))
             require(isinstance(result, list) and len(result) == 5, "Controller did not emit a bounded result")
             return result
 
@@ -329,12 +345,14 @@ def exercise(port, admin, executable):
                 print(f"85 denied {operation}: HTTP {receipt['http']}, elapsed {(monotonic_ns()-before)//1000000} ms, gate state {states}", flush=True)
             require(receipt["http"] == 200 and receipt["body"]["operation"] == operation,
                     f"Expected a fresh scoped {operation} start, HTTP {receipt['http']}")
-            return receipt["body"]["start_id"]
+            starts[command] = receipt["body"]["start_id"]
+            return starts[command]
 
-        def finish(command, start_id, result, expected):
+        def finish(command, start_id, result, expected, *, lose_reply=False):
             fields = dict(command_id=command, start_id=start_id, event_id=str(uuid4()), result=result)
             exact = {"http": 200, "body": {"status": expected}}
-            require(host.call("finish", **fields) == exact and host.call("finish", **fields) == exact,
+            first = host.call("finish", **fields, lose_reply=lose_reply)
+            require((first["http"] == 503 if lose_reply else first == exact) and host.call("finish", **fields) == exact,
                     "Exact result or its reconciliation differed")
             require(host.call("finish", **(fields | {"event_id": str(uuid4())}))["http"] == 403,
                     "Different outcome correlation was accepted")
@@ -399,9 +417,14 @@ def exercise(port, admin, executable):
         close = manual("CLOSE")
         close_start = start_command(close, "CLOSE")
         require(sample(opened=True, command=2, command_id=close)[1] == 2, "Native close did not start")
+        saturated = ControllerDiagnostics((f.org, controller, point), lambda: None, lambda event: None)
+        for index in range(BUFFER_LIMIT + 1):
+            require(saturated.offer(Observation(uuid4(), "EMERGENCY_EGRESS", monotonic_ns())) == (index < 8),
+                    "Diagnostic admission bound changed")
         stop = manual("STOP")
         stop_start = start_command(stop, "STOP")
         require(sample(command=3, command_id=stop)[2:4] == [4, 4], "STOP did not interrupt local movement")
+        require(saturated.health()["pending"] == 8, "STOP depended on draining diagnostics")
         finish(close, close_start, "STOPPED", "FAILED")
         finish(stop, stop_start, "STOPPED", "COMPLETED")
         require(sample(opened=True, reset=True)[0] == 2, "Deliberate reset required endpoint proof")
@@ -464,7 +487,30 @@ def exercise(port, admin, executable):
         resumed_start = start_command(resumed, "OPEN")
         require(sample(closed=True, command=1, command_id=resumed)[1] == 1 and sample(opened=True)[2] == 2,
                 "A fresh manual OPEN failed after recovery")
-        finish(resumed, resumed_start, "OPENED", "COMPLETED")
+        ticks = [time, time, 2, 1, 1, 0, 1, 0, 0, 2, 1, 0]
+        require(host.call("sample", ticks=ticks[:9]+[1, 1, 0], command_id=resumed, start_id=resumed_start) is None,
+                "A consumed receipt reached the core twice")
+        finish(resumed, resumed_start, "OPENED", "COMPLETED", lose_reply=True)
+
+        faults = ("disconnect", "start_id", "operation", "command_id", "deadline")
+        for fault in faults:
+            rejected = manual("CLOSE")
+            original = start_command(rejected, "CLOSE")
+            fields = dict(ticks=ticks, command_id=rejected, start_id=starts.pop(rejected))
+            if fault == "disconnect":
+                require(host.call("disconnect"), "Link did not close")
+            elif fault == "operation":
+                fields["ticks"] = ticks[:9]+[1, 1, 0]
+            elif fault == "deadline":
+                fields["at_deadline"] = True
+            else:
+                fields[fault] = str(uuid4())
+            require(host.call("sample", **fields) is None and
+                    host.call("sample", ticks=ticks, command_id=rejected, start_id=original) is None,
+                    "Invalid or stale delivery left an executable receipt")
+            require(host.call("start", command_id=rejected)["http"] == 403, "Duplicate command restaged")
+            finish(rejected, original, "FAULT", "FAILED")
+        require(sample(opened=True)[1] == 0, "Transport recovery initiated motion")
 
         pending = manual("OPEN")
         with audit_failure(f.observer, "step63_manual_ack"):
@@ -487,12 +533,14 @@ def exercise(port, admin, executable):
         require([(row["event_type"], row["provenance"], row["source"]) for row in evidence] == [
             ("GATE_OPENED", "SIMULATED", "AUTOMATIC"), ("GATE_STOPPED", "SIMULATED", "MANUAL"),
             ("GATE_STOPPED", "SIMULATED", "MANUAL"), ("OBSTACLE_DETECTED", "SIMULATED", "MANUAL"),
-            ("GATE_OPENED", "SIMULATED", "AUTOMATIC"), ("GATE_OPENED", "SIMULATED", "MANUAL")],
+            ("GATE_OPENED", "SIMULATED", "AUTOMATIC"), ("GATE_OPENED", "SIMULATED", "MANUAL")
+        ] + [("GATE_FAULT", "SIMULATED", "MANUAL")] * len(faults),
             "Gate history did not match exact software outcomes")
         receipts = rows(f, """SELECT action,count(*) AS n FROM faceaccess.audit_log WHERE organization_id=%s
             AND action IN ('step64_simulation_start','step64_simulation_result') GROUP BY action""", f.org)
-        require({row["action"]: row["n"] for row in receipts} == {"step64_simulation_start": 7, "step64_simulation_result": 6},
+        require({row["action"]: row["n"] for row in receipts} == {"step64_simulation_start": 7+len(faults), "step64_simulation_result": 6+len(faults)},
                 "Replay or outage changed durable receipt counts")
+        print("138 passed: correlated one-use receipts, link loss, delay, substitution, STOP and lost finish", flush=True)
         print("85 passed: native host and real TLS 1.3, automatic face/password and manual commands, isolation, expiry, replay, rollback and recovery", flush=True)
         counts_sql = """SELECT (SELECT count(*) FROM faceaccess.access_log WHERE organization_id=%s) AS decisions,
             (SELECT count(*) FROM faceaccess.gate_command WHERE organization_id=%s) AS commands"""

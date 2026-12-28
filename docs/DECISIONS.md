@@ -1761,3 +1761,7 @@ Management approved the five isolated designs at `d664687`. Step 136 adds an ind
 ### Step 137 — Secure device authentication
 
 The disposable controller now requires trusted time, a matching key, verified server name and trust chain with TLS 1.3 mutual authentication. Step 137 isolated checks passed. Physical key protection and clock bootstrap remain pending. `controller_tls.py` supplies the same host-only client context to the device and controller suites. Time health is injected. The controller uses no database credentials. Step 138 exercises the command boundary. Hardware key replacement, loss response and trusted boot still require separate qualification.
+
+### Step 138 — Backend–ESP32 communication
+
+The private host consumes a start once on the issuing TLS connection, matching command, operation and start ID strictly before the projected deadline. Step 138 passed with simulated outcomes only. The TLS certificate and live enrollment bind the point on the server. A private fixture advances only the receipt check to its deadline or drops a committed response. Neither option crosses HTTPS. Only identical finish IDs and result reconcile. Keep existing decision-only and default-off behavior. No cross-clock protocol, persistent board replay store or physical disconnect claim.
