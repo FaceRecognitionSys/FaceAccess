@@ -47,6 +47,21 @@ def verify_catalog(db):
     expected["notify_delivery"] -= {"finish_notification","prepare_notification"}
     expected["notify_verify"] -= {"notification_destination"}
     expected.update(fresh_device=expected["device_identity"],fresh_access=expected["access_decision"])
+    private = {
+        "transition":{"change","status"}, "gateway":{"admit","challenge","outcome"},
+        "fresh_gateway":{"admit","challenge","outcome"}, "supervisor":{"exited"},
+        "provisioning":set(), "notify_receipts":set(), "reader":{"pin"}
+    }
+    # Compare private execution rights for every provisioned runtime login.
+    for row in db.execute("""SELECT r.rolname,
+            ARRAY(SELECT p.proname FROM pg_proc p WHERE p.pronamespace='lifecycle'::regnamespace
+                AND has_function_privilege(r.oid,p.oid,'EXECUTE') ORDER BY p.proname) allowed
+            FROM pg_roles r WHERE starts_with(r.rolname,'fa_step43_')"""):
+        login = row["rolname"].removeprefix("fa_step43_")
+        assert row["allowed"]==sorted(private.get(login,{"pin"} if login in expected else set())),login
+    assert not db.execute("""SELECT 1 FROM pg_proc p CROSS JOIN LATERAL aclexplode(
+        coalesce(p.proacl,acldefault('f',p.proowner))) g WHERE p.pronamespace='lifecycle'::regnamespace
+        AND g.grantee=0 AND g.privilege_type='EXECUTE'""").fetchone()
     for routine in db.execute("""SELECT p.proname,p.oid::regprocedure::text signature,
             ARRAY(SELECT rolname FROM pg_roles WHERE starts_with(rolname,'fa_step43_')
                 AND has_function_privilege(oid,p.oid,'EXECUTE') ORDER BY rolname) allowed
@@ -117,6 +132,19 @@ def install(stack, db, org, sibling):
     print("0035 cutover installed", flush=True)
 
 
+def interrupted_gateway(connection, *args, **kwargs):
+    """Inject process loss on the single child owned by this disposable gateway."""
+    import subprocess
+    from backend.lifecycle_transport import run_gateway
+    original = subprocess.Popen.communicate
+    def interrupt(child, *unused, **options):
+        child.kill()
+        child.wait(timeout=2)
+        return original(child, timeout=2)
+    with patch.object(subprocess.Popen,"communicate",interrupt):
+        run_gateway(connection,*args,**kwargs)
+
+
 def transport(f, port, point):
     from backend.lifecycle_transport import run_gateway, run_exit_monitor
     from backend.notification_delivery import NotificationDelivery
@@ -157,6 +185,20 @@ def transport(f, port, point):
     gateway, process = start(f,run_gateway,(worker_options(port,"gateway","transport"),
         monitor._connection,custody._connection,{f.org:n.routes}),
         {"challenges":{f.org:(inbox.server_address[1],token)}})
+    # Terminate an actual assigned sender before its first stdin payload.
+    # No capability reaches the provider. The monitor still needs a durable outcome.
+    interrupted, _ = start(f,interrupted_gateway,(worker_options(port,"gateway","interrupt"),
+        monitor._connection,custody._connection,{f.org:n.routes}),
+        {"challenges":{f.org:(inbox.server_address[1],token)}})
+    from backend.activation_crypto import new_token
+    stopped = uuid4()
+    assert interrupted.call("challenge",org=f.org,epoch=1,attempt=str(stopped),
+                            user=uid,channel="EMAIL",until=(datetime.now(timezone.utc)+timedelta(minutes=1)).isoformat(),
+                            code=new_token()) is None
+    assert not hasattr(inbox,"record")
+    assert f.observer.execute("""SELECT 1 FROM lifecycle.admission WHERE org=%s
+        AND attempt=%s AND outcome='UNKNOWN' AND exited""",(f.org,stopped)).fetchone()
+    print("121 pre-payload sender termination quarantined with zero challenges delivered",flush=True)
     routes = {f.org:{ch:route.route for ch,route in n.routes.items()}}
     worker = NotificationDelivery(n.db,routes,None,None,gateway=gateway)
     try:
@@ -164,6 +206,12 @@ def transport(f, port, point):
         raise AssertionError("Legacy sender bypass")
     except PermissionError:
         pass
+    for adapter in n.routes.values():
+        try:
+            adapter.send(None,None,None)
+            raise AssertionError("Direct transport enabled")
+        except PermissionError:
+            pass
     n.wa.status = 429
     row = n.source(uid)
     assert worker.tick(f.org)==2
@@ -197,7 +245,33 @@ def transport(f, port, point):
     assert worker.tick(f.org)==0 and len(n.wa.calls)==3
     assert not f.observer.execute("SELECT 1 FROM lifecycle.admission WHERE NOT exited").fetchone()
     print("121 local SMTP, WhatsApp retry, destination challenge and legacy refusal passed",flush=True)
-    return n, worker, process, monitor, inbox, uid
+    from backend.notification_preferences import NotificationIdentity
+    from backend.activation_crypto import create_password_hash, new_token
+    password = new_token()
+    subject = NotificationIdentity({"isolated": (f.org,uid,create_password_hash(password))},
+        ActivationDatabase(partial(connect,port,"fa_step43_notify_preferences","identity"),
+                           "notify_preferences",scalar=True))
+    token_id = subject.identity("authenticate",account="isolated",password=password)["token"]
+    assert subject.identity("resolve",token=token_id)["user"]==uid
+
+    def fresh_gateway():
+        import os
+        SERVICE_LOGINS["fresh_gateway"] = "fa_step43_fresh_gateway"
+        with patch.dict(os.environ,FACEACCESS_ISOLATED_EPOCHS=json.dumps({f.org:3})):
+            watch, watcher = start(f,run_exit_monitor,(worker_options(port,"supervisor","lost"),))
+            new, sender = start(f,run_gateway,(worker_options(port,"fresh_gateway","new"),
+                watch._connection,custody._connection,{f.org:n.routes}),
+                {"challenges":{f.org:(inbox.server_address[1],token)}})
+        return new, sender, watcher
+
+    def late_receipt():
+        delivered = dict(event,event="provider:"+uuid4().hex+uuid4().hex,status="DELIVERED")
+        assert n.receipts.call("receipt",org=f.org,**dict(delivered,message="wrong")) is None
+        assert n.receipts.call("receipt",org=f.org,**delivered)=={"recorded":True}
+        assert n.receipts.call("receipt",org=f.org,**delivered)=={"recorded":False}
+        assert n.jobs(lost)["WHATSAPP"]["status"]=="DELIVERED"
+        assert len(n.wa.calls)==3
+    return late_receipt, worker, process, monitor, inbox, uid, subject, token_id, fresh_gateway
 
 
 def verify_application(port, admin):
@@ -229,6 +303,16 @@ def verify_application(port, admin):
         platform = Platform(client("transition"), *(k.public_key() for k in keys))
         verify_catalog(db)
         rights(client)
+        reuse = client("reader")
+        try:
+            with reuse.transaction():
+                reuse.execute("SELECT lifecycle.pin(%s,1)",(org,))
+                reuse.execute("SELECT lifecycle.pin(%s,1)",(other,))
+                raise AssertionError("Transaction tenant substitution")
+        except InsufficientPrivilege:
+            pass
+        assert reuse.execute("SELECT lifecycle.pin(%s,1)",(other,)).fetchone()["pin"]==1
+        assert reuse.execute("SELECT lifecycle.pin(%s,1)",(org,)).fetchone()["pin"]==1
         f.now[0]+=300
         operator = f.operators[0]
         receptionist, cookie = f.request("login", dict(organization=org, username=operator.username,
@@ -253,13 +337,13 @@ def verify_application(port, admin):
         assert f.call("users/list")["users"]
         print("121 login, permissions, scoped privileges, subject enrollment, password and face passed",flush=True)
         manual = ManualFixture(f, port, admin)
-        notifications, worker, process, monitor, inbox, uid = transport(f,port,manual.point)
+        late_receipt, worker, process, monitor, inbox, uid, identity, token, fresh_gateway = transport(f,port,manual.point)
         first = pair(1)
         from biometric_management_smoke import change
         pending = change(f,"devices/register",201,access_point_id=manual.point,device_type="TERMINAL",
                          name="Pending enrollment")
         _,pending_fp = s.certs.client(org,pending["device_id"])
-        change(f,"devices/authorize-enrollment",201,device_id=pending["device_id"],
+        pending_grant = change(f,"devices/authorize-enrollment",201,device_id=pending["device_id"],
                expected_revision=pending["revision"],fingerprint=pending_fp)
         assert not platform.change(*pair(1,"delete"))
         assert not platform.change(*pair(1,lifetime=0))
@@ -267,20 +351,50 @@ def verify_application(port, admin):
         from gate_outcome_acceptance import harness_simulation
         from backend.lifecycle_authority import pin
         advance, model = harness_simulation(port,manual.controller)
-        for operation in ("STOP","CLOSE"):
-            safe = manual.http(manual.request(operation))
-            assert not platform.change(*first)
-            assert manual.command(safe)["status"]=="PENDING"
+        def acknowledge(safe):
             _,routine,args = manual.ack_call(safe)
             with client("manual_gate_simulator") as ack, ack.transaction():
                 from activation_concurrency import api
                 pin(ack,org)
                 assert api(ack,routine,args)[routine]=="ACKNOWLEDGED"
+        def wait_for_platform():
+            for _ in range(70):
+                if db.execute("SELECT pg_backend_pid()=ANY(pg_blocking_pids(%s)) waiting",
+                              (platform.db.info.backend_pid,)).fetchone()["waiting"]:
+                    return
+                sleep(.004)
+            raise AssertionError("Missing transition lock wait")
+
+        # The signature is current at submission and expires behind a real lock.
+        sleep((.80-time()%1)%1)
+        expiring = pair(1,lifetime=1)
+        with ThreadPoolExecutor(1) as pool:
+            with db.transaction():
+                db.execute("SELECT pg_advisory_xact_lock(%s)",(org,))
+                blocked = pool.submit(platform.change,*expiring)
+                wait_for_platform()
+                until = jwt.decode(expiring[1], keys[0].public_key(), algorithms=["EdDSA"],
+                                   audience="platform-lifecycle")["exp"]
+                sleep(max(0,until-time()+.015))
+            assert not blocked.result() and platform.status(expiring[0]) is None
+
+        for operation in ("STOP","CLOSE"):
+            safe = manual.http(manual.request(operation))
+            assert not platform.change(*first)
+            assert manual.command(safe)["status"]=="PENDING"
+            acknowledge(safe)
             assert not platform.change(*first)
             model.obstacle(False)
             started, events=model.begin(UUID(safe["command_id"]))
             assert started
             assert model.record(events[0] if events else advance())=="COMPLETED"
+        moving = manual.http(manual.request())
+        acknowledge(moving)
+        assert model.begin(UUID(moving["command_id"]))[0]
+        assert not platform.change(*first)
+        assert model.record(advance())=="COMPLETED"
+        print("121 expiry behind lock and active movement deferral passed",flush=True)
+
         def rollback(action, bundle, **kwargs):
             with audit_failure(db, "org121_"+action):
                 try:
@@ -315,7 +429,6 @@ def verify_application(port, admin):
                           (org,attempt)).fetchone()["incarnation"]
         assert not monitor.call("exited",org=org,incarnation=str(live))
         stale = proof(s)
-        opened = manual.http(manual.request())
         captured, resume = Event(), Event()
         real_capture = s.pipeline._capture.capture
         def pause_capture(*args, **kwargs):
@@ -323,24 +436,100 @@ def verify_application(port, admin):
             captured.set()
             assert resume.wait(3)
             return value
-        with ThreadPoolExecutor(3) as pool, patch.object(s.pipeline._capture,"capture",pause_capture):
+        # Queue real restricted consumers on either side of the lifecycle lock.
+        # Observe each distinct backend before admitting the next contender.
+        from backend.administrator_workers import refresh_digest
+        from backend.device_management_worker import enrollment_digest
+        from activation_concurrency import api
+        # Establish SCRAM connections outside the 500 ms transition window.
+        connections = {(role,late):client(role) for role,late in (
+            ("login_session",False),("login_session",True),("device_identity",False),
+            ("device_identity",True),("access_decision",False),("gate_outcome",True))}
+        def queue(pool, role, routine, args, *, denied=False):
+            conn = connections[role,denied]
+            pid = conn.info.backend_pid
+            def invoke():
+                try:
+                    with conn.transaction():
+                        pin(conn,org)
+                        value = api(conn,routine,args)[routine]
+                    assert not denied, routine
+                    return value
+                except InsufficientPrivilege:
+                    assert denied, routine
+                    return "denied"
+            pending_call = pool.submit(invoke)
+            for _ in range(80):
+                if db.execute("""SELECT 1 FROM pg_locks WHERE pid=%s AND locktype='advisory' AND NOT granted""",
+                              (pid,)).fetchone():
+                    return pending_call
+                if pending_call.done():
+                    pending_call.result()
+                sleep(.003)
+            raise AssertionError("No registered waiter for "+routine)
+
+        def enroll_args(device,fp,authorization):
+            return (org,device["device_id"],bytes.fromhex(fp),datetime.now(timezone.utc)+timedelta(minutes=1),
+                    enrollment_digest(authorization["enrollment_secret"]))
+
+        early = change(f,"devices/register",201,access_point_id=manual.point,device_type="TERMINAL",
+                       name="Concurrent enrollment")
+        _,early_fp = s.certs.client(org,early["device_id"])
+        early_grant = change(f,"devices/authorize-enrollment",201,device_id=early["device_id"],
+                             expected_revision=early["revision"],fingerprint=early_fp)
+        replacement = new_token()
+        before = proof(s)
+        credentials = (org,s.terminal.id,bytes.fromhex(s.terminal.fingerprint),datetime.fromisoformat(s.terminal.until))
+        before_args = (*credentials,UUID(before["attempt_id"]),UUID(before["request_id"]))
+        # For each first-committer, hold its successful operation while the
+        # platform waits. A real pending STOP defers revocation until completion.
+        guard = manual.http(manual.request("STOP"))
+        with ThreadPoolExecutor(1) as pool:
+            for role, routine, args in (
+                ("login_session","admin_session_action",("refresh",org,None,None,
+                 refresh_digest(org,refresh.partition("=")[2]),refresh_digest(org,replacement))),
+                ("device_identity","enroll_device",enroll_args(early,early_fp,early_grant)),
+                ("access_decision","authorize_terminal_access",before_args),
+            ):
+                conn = connections[role,False]
+                with conn.transaction():
+                    pin(conn,org)
+                    value = api(conn,routine,args)[routine]
+                    assert value and (role!="access_decision" or value["result"]=="GRANTED"), routine
+                    blocked = pool.submit(platform.change,*first)
+                    for _ in range(70):
+                        if db.execute("SELECT %s=ANY(pg_blocking_pids(%s)) waiting",
+                                      (conn.info.backend_pid,platform.db.info.backend_pid)).fetchone()["waiting"]:
+                            break
+                        sleep(.004)
+                    else:
+                        raise AssertionError("Missing mutation-first wait")
+                assert not blocked.result()
+        acknowledge(guard)
+        ok, events = model.begin(UUID(guard["command_id"]))
+        assert ok and model.record(events[0])=="COMPLETED"
+        accepted_open = manual.http(manual.request())
+        acknowledge(accepted_open)
+        opened = manual.http(manual.request())
+        with ThreadPoolExecutor(10) as pool, patch.object(s.pipeline._capture,"capture",pause_capture):
             delayed = pool.submit(face,s,uuid4(),503)
             assert captured.wait(4)
             with db.transaction():
                 db.execute("SELECT pg_advisory_xact_lock(%s)",(org,))
                 blocked = pool.submit(platform.change,*first)
-                for _ in range(40):
-                    if db.execute("SELECT pg_backend_pid()=ANY(pg_blocking_pids(%s)) waiting",
-                                  (platform.db.info.backend_pid,)).fetchone()["waiting"]:
-                        break
-                    sleep(.005)
-                else:
-                    raise AssertionError("Missing transition lock wait")
+                wait_for_platform()
+                stale_rotation = queue(pool,"login_session","admin_session_action",("refresh",org,None,None,
+                                       refresh_digest(org,replacement),refresh_digest(org,new_token())),denied=True)
+                stale_issue = queue(pool,"device_identity","enroll_device",
+                                    enroll_args(pending,pending_fp,pending_grant),denied=True)
+                stale_start = queue(pool,"gate_outcome","start_gate_simulation",
+                                    (*model._peer,UUID(accepted_open["command_id"]),uuid4()),denied=True)
                 assert client_reader.execute("SELECT lifecycle.pin(%s,1)",(other,)).fetchone()["pin"]==1
                 waiting = pool.submit(authorize,s,stale,503)
                 for _ in range(50):
                     if db.execute("""SELECT 1 FROM pg_locks WHERE locktype='advisory'
-                        AND NOT granted AND pid<>%s AND pg_backend_pid()=ANY(pg_blocking_pids(pid))""",
+                        AND NOT granted AND pid<>%s AND pg_backend_pid()=ANY(pg_blocking_pids(pid))
+                        GROUP BY locktype HAVING count(*)>=4""",
                         (platform.db.info.backend_pid,)).fetchone():
                         break
                     sleep(.005)
@@ -350,6 +539,8 @@ def verify_application(port, admin):
             resume.set()
             delayed.result()
             waiting.result()
+            assert all(job.result()=="denied" for job in (stale_rotation,stale_issue,stale_start))
+            print("121 observed both orders for refresh, device enrollment and password decision, stale start denied",flush=True)
         assert db.execute("""SELECT 1 FROM faceaccess_auth_internal.device_enrollment WHERE organization_id=%s
             AND device_id=%s AND state='CANCELLED' AND digest IS NULL""",(org,pending["device_id"])).fetchone()
         f.now[0]+=300
@@ -357,6 +548,13 @@ def verify_application(port, admin):
         assert desk(503)=={"status":"denied"}
         f.now[0]+=300
         f.request("refresh",dict(organization=org),cookie=refresh,status=503)
+        try:
+            identity.identity("resolve",token=token)
+            raise AssertionError("Stale preference identity")
+        except InsufficientPrivilege:
+            pass
+        assert not model.begin(UUID(accepted_open["command_id"]))[0]
+        assert manual.command(accepted_open)["status"]=="ACKNOWLEDGED"
         assert platform.status(first[0]) == "DRAINING"
         assert manual.command(opened)["status"] == "CANCELLED"
         assert not platform.change(*first,finish=True)
@@ -376,6 +574,7 @@ def verify_application(port, admin):
         assert platform.status(first[0])=="DRAINING"
         assert platform.change(*first, finish=True)
         assert platform.status(first[0]) == "SUSPENDED"
+        late_receipt()
         try:
             gw.execute("SELECT lifecycle.challenge(%s,1,%s,'EMAIL',%s,%s,now()+interval '10 seconds')",
                        (org,uid,uuid4(),uuid4()))
@@ -391,10 +590,18 @@ def verify_application(port, admin):
             pass
         reactivation = pair(2,"reactivate")
         rollback("active",reactivation)
-        assert platform.change(*reactivation)
+        with ThreadPoolExecutor(2) as pool:
+            with db.transaction():
+                db.execute("SELECT pg_advisory_xact_lock(%s)",(org,))
+                restored = pool.submit(platform.change,*reactivation)
+                wait_for_platform()
+                delayed_device = queue(pool,"device_identity","verify_device",credentials,denied=True)
+            assert restored.result() and delayed_device.result()=="denied"
+        assert platform.status(reactivation[0])=="ACTIVE"
+        assert not platform.change(*reactivation)
         authorize(s,stale,503)
         face(s,uuid4(),503)
-        assert db.execute("SELECT count(*) n FROM faceaccess.access_log WHERE organization_id=%s AND device_id IS NOT NULL",(org,)).fetchone()["n"]==2
+        assert db.execute("SELECT count(*) n FROM faceaccess.access_log WHERE organization_id=%s AND device_id IS NOT NULL",(org,)).fetchone()["n"]==3
         assert client("reader").execute("SELECT lifecycle.pin(%s,1)",(other,)).fetchone()["pin"] == 1
         assert not db.execute("SELECT 1 FROM faceaccess.auth_session WHERE organization_id=%s AND revoked_at IS NULL",(org,)).fetchone()
         assert not db.execute("SELECT 1 FROM faceaccess.auth_refresh_token WHERE organization_id=%s AND revoked_at IS NULL",(org,)).fetchone()
@@ -431,12 +638,31 @@ def verify_application(port, admin):
         assert db.execute("SELECT deleted_at IS NOT NULL gone FROM faceaccess.organization WHERE organization_id=%s",
                           (suspended,)).fetchone()["gone"]
         print("121 terminal deletion, rollback, replay and reactivation denial passed",flush=True)
-        # Lose the sender before payload release. No exit evidence may be
-        # invented from elapsed time, a PID check or the database restart.
-        gw = client("fresh_gateway")
-        lost_id, orphan = uuid4(), uuid4()
-        assert gw.execute("SELECT lifecycle.challenge(%s,3,%s,'EMAIL',%s,%s,now()+interval '1 minute')",
-                          (org,uid,lost_id,orphan)).fetchone()["challenge"]
+        # Lose both independent handles after acceptance. Even an authenticated
+        # UNKNOWN outcome cannot substitute for an observed process-tree exit.
+        channel, sender, watcher = fresh_gateway()
+        lost_id = uuid4()
+        inbox.accepted.clear()
+        inbox.release.clear()
+        with ThreadPoolExecutor(1) as pool:
+            future = pool.submit(channel.call,"challenge",org=org,epoch=3,attempt=str(lost_id),
+                                 user=uid,channel="EMAIL",until=(datetime.now(timezone.utc)+timedelta(minutes=1)).isoformat(),
+                                 code=new_token())
+            assert inbox.accepted.wait(7)
+            for process_to_stop in (watcher,sender):
+                process_to_stop.kill()
+                process_to_stop.join(3)
+                assert process_to_stop.exitcode is not None
+            inbox.release.set()
+            try:
+                future.result()
+                raise AssertionError("Uncertain challenge reported successful")
+            except VerificationUnavailable:
+                pass
+        orphan = db.execute("SELECT incarnation FROM lifecycle.admission WHERE attempt=%s AND org=%s AND NOT exited",
+                            (lost_id,org)).fetchone()["incarnation"]
+        assert client("fresh_gateway").execute("SELECT lifecycle.outcome(%s,%s,%s,NULL,'UNKNOWN',NULL)",
+                                              (org,lost_id,orphan)).fetchone()["outcome"]
         again = pair(3)
         start = monotonic()
         assert platform.change(*again)
@@ -474,6 +700,28 @@ def verify_application(port, admin):
         retry = pair(4)
         assert platform.change(*retry) and not platform.change(*retry,finish=True)
         assert not monitor.call("exited",org=org,incarnation=str(orphan))
+        # Drive the real draining worker against the unresolved database row
+        # at both limits, separately from the elapsed-time trial.
+        end = platform.deadlines[org,retry[0].request_id]
+        offsets = iter((-5.001,-5,-4.999,-.001,0))
+        instant = [end+next(offsets)]
+        observed = []
+        def progress(_):
+            instant[0] = end + next(offsets)
+        def callback(tenant,*,terminate):
+            assert tenant==org
+            observed.append(terminate)
+        with patch("backend.lifecycle_platform.monotonic",lambda:instant[0]), patch("backend.lifecycle_platform.sleep",progress):
+            assert not platform.drain(*pair(4,original=retry[0],lifetime=35),callback)
+            assert not observed
+            assert not platform.drain(*retry,callback)
+            assert observed==[False,True,False,False]
+            for t in (end,end+.001):
+                instant[0]=t
+                assert not platform.change(*retry,finish=True)
+                assert not platform.drain(*retry,callback)
+            assert observed==[False,True,False,False]
+        print("121 signed drain binding and 10/15 second boundaries passed",flush=True)
         # Roll back the unresolved synthetic interruption scenario only by
         # ending the disposable cluster. Terminal deletion is tested separately.
         print("121 restart preserved the missing-handle fence and offline safety",flush=True)

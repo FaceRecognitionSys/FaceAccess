@@ -32,6 +32,34 @@ def test_pair():
             assert not check_pair(change, first, invalid, **keys)
 
 
+def test_legacy_delivery_closed():
+    from unittest.mock import Mock, patch
+    from backend.activation_crypto import VerificationUnavailable
+    from backend.activation_handoff import Appointment, ApprovalRequest, IndependentApproval, EnrollmentReceiver
+    from backend import lifecycle_authority
+
+    appointment = Appointment(uuid4(),uuid4(),uuid4(),1,2,uuid4(),uuid4())
+    evidence, delivery = Mock(), Mock()
+    evidence.appointment.return_value = appointment
+    issuer = IndependentApproval(evidence,delivery)
+    receiver = EnrollmentReceiver(Mock(authority="enrollment"),issuer,None)
+    with patch.object(lifecycle_authority,"_COHORT",{1:1}):
+        for operation, args in (
+            (issuer.verify,("enroll",ApprovalRequest(appointment.reference,uuid4(),uuid4()))),
+            (issuer.send,(appointment,"activation",uuid4(),"unused")),
+            (receiver.install,(bytes(32),appointment)),
+        ):
+            try:
+                operation(*args)
+                raise AssertionError("Unfenced delivery path")
+            except VerificationUnavailable:
+                pass
+    evidence.consume_approvals.assert_not_called()
+    delivery.send.assert_not_called()
+    assert not receiver._grants
+
+
 if __name__ == "__main__":
     test_pair()
+    test_legacy_delivery_closed()
     print("121 platform signature preflight passed")

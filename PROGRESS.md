@@ -10,7 +10,7 @@
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall progress | **147/180 (81.67%), 33 remaining** |
-| Next task | Continue the approved Step 121 application integration on disposable infrastructure only. |
+| Next task | Step 121 management verification of isolated application evidence and remaining assurance gaps. Keep ordinary lifecycle writes disabled. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
@@ -178,7 +178,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Continue the approved Step 121 application integration on disposable infrastructure only.
+**Exact next task.** Step 121 management verification of isolated application evidence and remaining assurance gaps. Keep ordinary lifecycle writes disabled.
 
 ## Change log
 
@@ -1276,3 +1276,12 @@ Started 16:23:01 Beirut. Through 16:30:02 (7 min 1 s) fetched development, revie
 ### Step 121 • worker generation and interruption
 
 From the previous push at 17:12:05 through 17:25:39 local (13 min 34 s including reruns and review). Disposable PostgreSQL 0035 application run passed. Corrected the device receipt policy to retain consumed enrollment evidence for fresh peer validation and changed absence checks to project a value so an empty row cannot be mistaken for no row. Observed separate lock waiters for suspension and password authorization with paused facial capture. The sibling login remained usable. A missing exit witness triggered one termination request at 10.000 s and a pending result at 15.000 s. Restart did not release the fence. Approval and disabled-default checks also passed. No completion credit.
+
+### 2026-12-28 — Step 121 consolidated application verification
+
+Submitted for management verification, partial. **147/180 (81.67%), 33 outstanding.** Milestones `f5750e4`, `b125b93` and `eeb9e9d` precede this final verification. The work ran from 16:23:01 to 17:39:29 Beirut through the final regression, excluding the 22 min 08 s pause between 16:44:33 and 17:06:41. Observed active time was 54 min 20 s including corrections and review.
+
+* PostgreSQL 17.12, opt-in 0035. The [application run](tests/database/README.md#step-121-race-and-failure-verification) passed the enrollment, refresh and proof orderings, stale device after reactivation, safety deferrals, late receipt correlation, observer loss, database restart and exact drain boundaries. An overloaded test twice exceeded the 500 ms lock allowance. Separated observed orderings without extending the limit. The final missing-witness trial requested termination once at 10.015 s and stayed pending at 15.000 s.
+* Ordinary 0034. Browser tenant switch, delayed response, protected location and receipt regression passed. The existing recovery suite passed including 12 delayed ticket classes. Both disposable clusters and credentials were removed. No earlier migration changed.
+* Approval preflight including blocked legacy handoff passed. Six delivery and offline configuration unit tests passed. The document review checked 39 Markdown files and the count of 33 distinct outstanding steps. AGENTS now records the disposable-only migration boundary.
+* Next task is Step 121 management review of the evidence and remaining gaps in the decision register. No credit, deployment or other recovery batch. Full host credential retirement, independent process and provider assurance, protected recovery authority and restore continuity remain outstanding. Ordinary lifecycle writes and all seven release switches stay disabled.

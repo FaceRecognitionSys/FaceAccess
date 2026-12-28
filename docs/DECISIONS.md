@@ -2630,3 +2630,20 @@ The restricted platform worker verifies separate EdDSA assertions. The private r
 ### Step 121 • isolated principal binding
 
 Require a separate database principal generation for reactivation. Trusted cutover registration is outside runtime privileges. The transaction setting alone carries no authority. Preserve consumed enrollment evidence for live device revalidation, never for re-enrollment. Fail closed on nonquiescent inventory, unmatched admission, unknown sender exit or restart. A renewed recovery request cannot stand in for proof of closure. Production credential retirement and provider isolation still need independent evidence.
+
+### Step 121 • safety and authority disposition for review
+
+The following boundaries apply only to the disposable 0035 application. The signed request remains the unit of recovery. The database rechecks the pair expiry after the tenant wait. A new pair must reserve a fresh request after a failed drain expires. A changed pair cannot trigger termination for an existing reservation. Defer the transition when any required STOP or CLOSE remains pending or acknowledged, or when an OPEN has started without a terminal receipt. Acknowledgement alone never establishes movement. Local obstruction inhibition, passage closure and release continue without a database.
+
+| Issuer and final consumer | Binding and disposition |
+|---|---|
+| Provisioning, initial approval, enrollment and activation | Initialize state on organization insert. Refuse unreconciled old grants at cutover. Restrict proof reads and stamp activation flows. Block independent direct delivery in this cohort. Existing 0034 onboarding evidence does not authorize a 0035 activation rollout. |
+| Administrator and receptionist | Login staging and JWT carry the cohort. Session and refresh rows are stamped, checked under lock and revoked on drain. Operator history remains read-only. |
+| Subject, capture, password and notification identity | Resolve the session against the live database. Recheck the generation at database use of consent, enrollment and password evidence. The separate notification identity requires a database in this profile. |
+| Camera, terminal, device and controller | Check pin and existing eligibility on use. The private facial handoff includes the epoch. Cancel outstanding device enrollment and pending OPEN. Revalidate consumed device receipts on a fresh login. Preserve command and decision history. |
+| Notification delivery | Producer selects route identifiers only. Restricted gateway admits one occurrence or destination challenge before transport. A separately observed sender handles one loopback operation. An unknown outcome and exit are different facts. Receipt reconciliation has no initiation privilege. |
+| Platform | Only the dedicated worker can request status and call the transition routine. A lost response requires status lookup. A lost closure witness leaves DRAINING, including after restart. No tenant operator can enable these writes. |
+
+**Acceptance limits.** The grant comparison covers the disposable login catalog. It does not prove retirement of credentials on a deployed host. Positive controls and observed waits cover the principal mutation paths, not every legacy binary, API overload or persistent connection permutation. The rehearsal blocks initial protected delivery before consuming approval. Do not infer a newly verified production appointment or QR channel. The unknown-exit trial observes a termination request, not successful remote termination. No automatic recovery action can release a lost-handle fence.
+
+The test host terminates a child before payload, a gateway after acceptance and a gateway plus independent observer after acceptance. These are distinct from proving every process-loss ordering with deployed service accounts. External identity assurance, complete host network and process isolation, provider routing and receipt guarantees, restore continuity, and final release approval remain mandatory. No change to the owner action register or to the production defaults.

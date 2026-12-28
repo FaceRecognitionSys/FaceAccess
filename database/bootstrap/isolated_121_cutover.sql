@@ -190,6 +190,10 @@ BEGIN
        OR faceaccess.current_tenant_id() IS NOT NULL THEN
         RAISE EXCEPTION 'Invalid lifecycle context' USING ERRCODE='42501';
     END IF;
+    IF nullif(current_setting('lifecycle.pin',true),'') IS NOT NULL
+       AND current_setting('lifecycle.pin',true)<>o::text THEN
+        RAISE EXCEPTION 'Conflicting lifecycle tenant' USING ERRCODE='42501';
+    END IF;
     PERFORM pg_advisory_xact_lock(o);
     PERFORM set_config('lifecycle.pin',o::text,true);
     SELECT revision INTO n FROM lifecycle.state JOIN lifecycle.worker_generation USING(org,revision)
@@ -203,7 +207,7 @@ SET LOCAL ROLE faceaccess_owner;
 
 GRANT SELECT(organization_id,revoked_at),UPDATE(revoked_at,revocation_reason) ON faceaccess.auth_session TO fa121_transition_owner;
 GRANT SELECT(organization_id,revoked_at),UPDATE(revoked_at) ON faceaccess.auth_refresh_token TO fa121_transition_owner;
-GRANT SELECT(organization_id,status,command_type),UPDATE(status,completed_at) ON faceaccess.gate_command TO fa121_transition_owner;
+GRANT SELECT(organization_id,gate_command_id,status,command_type),UPDATE(status,completed_at) ON faceaccess.gate_command TO fa121_transition_owner;
 GRANT SELECT(organization_id,state),UPDATE(state,digest,closed_at) ON faceaccess_auth_internal.device_enrollment TO fa121_transition_owner;
 GRANT SELECT(organization_id,version,closed_at),UPDATE(state,version,closed_at,close_reason,challenge_digest,
     handle_digest,claim_id,claim_kind,claim_expires_at) ON faceaccess_auth_internal.initial_admin_activation_flow TO fa121_transition_owner;
@@ -224,6 +228,11 @@ END $$;
 GRANT EXECUTE ON FUNCTION faceaccess_auth_internal.valid_activation_audit(text,jsonb) TO fa121_transition_owner;
 GRANT INSERT(organization_id,actor_type,action,target_type,target_id,outcome,request_id,metadata)
     ON faceaccess.audit_log TO fa121_transition_owner;
+-- Keep the outcome channel live until an already-started movement is
+-- reconciled. An unstarted acknowledgement cannot bypass the revision fence.
+GRANT SELECT(organization_id,target_id,action) ON faceaccess.audit_log TO fa121_transition_owner;
+CREATE POLICY platform_started ON faceaccess.audit_log FOR SELECT TO fa121_transition_owner
+    USING (action='step64_simulation_start' AND organization_id=faceaccess.current_tenant_id());
 CREATE POLICY platform_audit ON faceaccess.audit_log FOR INSERT TO fa121_transition_owner
     WITH CHECK (actor_type='SYSTEM' AND action IN ('org121_draining','org121_suspended','org121_active','org121_deleted')
         AND target_type='organization' AND target_id=organization_id AND outcome='SUCCESS' AND request_id IS NOT NULL);
@@ -256,7 +265,12 @@ BEGIN
     IF (who<>peer AND until_at>moment AND until_at<=moment+interval '60 seconds' AND v>0
         AND r<>'00000000-0000-0000-0000-000000000000' AND finish IS NOT NULL) IS NOT TRUE
         OR EXISTS(SELECT FROM faceaccess.gate_command WHERE organization_id=o AND command_type IN ('STOP','CLOSE')
-             AND status IN ('PENDING','ACKNOWLEDGED')) THEN RETURN false; END IF;
+             AND status IN ('PENDING','ACKNOWLEDGED'))
+        OR EXISTS(SELECT FROM faceaccess.gate_command g JOIN faceaccess.audit_log a
+               ON a.organization_id=g.organization_id AND a.target_id=g.gate_command_id
+               AND a.action='step64_simulation_start'
+             WHERE g.organization_id=o AND g.command_type='OPEN' AND g.status='ACKNOWLEDGED')
+        THEN RETURN false; END IF;
     IF finish THEN
         IF (s.phase='DRAINING' AND s.pending=r AND op='suspend' AND s.revision=v+1 AND moment<s.deadline) IS NOT TRUE
             OR EXISTS(SELECT FROM lifecycle.admission WHERE org=o AND NOT exited) THEN RETURN false; END IF;

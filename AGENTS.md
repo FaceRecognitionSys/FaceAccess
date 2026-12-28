@@ -42,6 +42,7 @@ If a later step is blocked, finish all independent earlier steps first. Record t
 
 ## Verification and project tracking
 
+- Keep the Step 121 lifecycle cutover isolated. The ordinary migration manifest ends at 0034. Run 0035 and its cutover only through the disposable integration harness with synthetic identities and loopback providers. Never infer deployment authorization from rehearsal results or clear an admission using elapsed time alone.
 - Verify changes through their ordinary entry points. Pay particular attention to tenant isolation, race conditions, privilege escalation, time boundaries, authorization failures, retries and safe hardware behavior.
 - When changing design or implementation status, update the relevant design or progress documentation with verified outcomes and outstanding work. Mark untested behavior as pending verification.
 - Document every change to code, architecture, plans, requirements and the roadmap in its corresponding documentation and in the `PROGRESS.md` change log. Record architectural decisions and their approval or unresolved status in `docs/DECISIONS.md`. Requirements and architectural revisions follow project-manager approval.

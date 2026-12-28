@@ -19,6 +19,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .activation_runtime import PrivateClient, serve
 from .initial_admin_activation import ActivationDatabase
+from . import lifecycle_authority
 from .lifecycle_authority import revision
 from .notification_templates import DEFAULT_LOCALE, notification_locale, notification_variables, render_notification
 
@@ -43,6 +44,8 @@ class LocalSMTP:
     port: int
 
     def send(self, contact, event, occurrence, *, locale=DEFAULT_LOCALE, variables=None):
+        if lifecycle_authority._COHORT is not None:
+            raise PermissionError("Transport restricted to the single-use child")
         try:
             subject, body = render_notification(event, "EMAIL", locale, {} if variables is None else variables)
         except (ValueError, TypeError):
@@ -92,6 +95,8 @@ class LocalWhatsApp:
     token: str = field(repr=False)
 
     def send(self, contact, event, occurrence, *, locale=DEFAULT_LOCALE, variables=None):
+        if lifecycle_authority._COHORT is not None:
+            raise PermissionError("Transport restricted to the single-use child")
         if (re.fullmatch(r"[0-9]{1,32}", self.sender_id) is None or
                 re.fullmatch(r"v[0-9]{1,3}\.[0-9]{1,2}", self.api_version) is None or
                 not _OCCURRENCE.fullmatch(occurrence)):
@@ -150,7 +155,8 @@ class NotificationDelivery:
         if type(limit) is not int or not 1 <= limit <= 20:
             raise ValueError("Invalid delivery batch limit")
         epoch = revision(org)
-        if epoch is not None and (self.gateway is None or self.custody is not None):
+        if epoch is not None and (self.gateway is None or self.custody is not None or self.receipts is not None
+                                  or any(type(route) is not str for route in self.routes.get(org, {}).values())):
             raise PermissionError("Only a restricted gateway can deliver")
         adapters = self.routes.get(org, {})
         locale = self.locales.get(org, DEFAULT_LOCALE)
@@ -209,6 +215,8 @@ def run_notification_delivery(db_options, routes, custody, receipt_channel, stop
     """Run in a background process with scoped roles and inherited custody/receipt channels."""
     if not .25 <= interval <= 60:
         raise ValueError("Invalid notification polling interval")
+    if lifecycle_authority._COHORT is not None and gateway is None:
+        raise PermissionError("Isolated delivery requires the transport gateway")
     if gateway is not None and (custody is not None or receipt_channel is not None
                                 or not routes or any(revision(o) is None for o in routes)):
         raise PermissionError("Legacy transport authority forbidden")

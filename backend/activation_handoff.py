@@ -70,6 +70,8 @@ class IndependentApproval:
         if not isinstance(evidence, ApprovalRequest):
             raise VerificationUnavailable("Independent approval required")
         appointment = self._evidence.appointment(evidence.appointment)
+        if revision(appointment.organization_id) is not None:
+            raise VerificationUnavailable("Activation approval transport is offline")
         proof = self._evidence.operator_approval(evidence.proof)
         approval = self._evidence.operator_approval(evidence.approval)
         now = datetime.now(timezone.utc)
@@ -136,6 +138,8 @@ class EnrollmentReceiver:
         self._lock = Lock()
 
     def install(self, digest: bytes, subject: ApprovedSubject) -> None:
+        if revision(subject.organization_id) is not None:
+            raise VerificationUnavailable("Initial handoff disabled")
         with self._lock:
             now = datetime.now(timezone.utc)
             self._grants = {k: grant for k, grant in self._grants.items() if grant[0] > now}

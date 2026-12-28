@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall completion | **147/180 (81.67%), 33 remaining** |
-| Next task | Continue the approved Step 121 application integration on disposable infrastructure only. |
+| Next task | Step 121 management verification of isolated application evidence and remaining assurance gaps. Keep ordinary lifecycle writes disabled. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 
@@ -1192,3 +1192,9 @@ Migration base `f5750e4` and the application rehearsal extend the single open 12
 ### Step 121 • credential generation and interruption checkpoint
 
 The disposable application run checked separate worker logins, interrupted backfill, protected transitions, concurrent capture and password authorization, gateway loss and database restart. The unresolved admission stayed fenced through restart. Keep production and ordinary lifecycle writes disabled pending the remaining acceptance and independent assurance.
+
+### Step 121 • isolated application evidence submitted for review
+
+Management authorized this one recovery step at `222e5dc`. Review the database extension (`f5750e4`), application and transport (`b125b93`), generation and interruption checks (`eeb9e9d`) and the [consolidated race evidence](tests/database/README.md#step-121-race-and-failure-verification). No new roadmap credit. **147/180 (81.67%), 33 outstanding.**
+
+Disposable verification covers both orders of refresh, enrollment and password use relative to lifecycle work, paused recognition, a stale controller start, in-flight movement deferral, paired approvals, receipt reconciliation and fail-closed restart. Maintain the ordinary 0034 path. The [authority disposition](docs/DECISIONS.md#step-121--safety-and-authority-disposition-for-review) identifies the isolated changes. Keep all seven release switches off. Resolve remaining evidence gaps and require independent management, database, host, security, provider, privacy and recovery approval before any adoption. No further recovery package is authorized here.

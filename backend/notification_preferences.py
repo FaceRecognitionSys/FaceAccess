@@ -147,6 +147,9 @@ class DestinationVerifier:
                                              attempt=challenge, code=secret, until=deadline.isoformat())
                     if digest is None:
                         return None
+                    self.db.check_revision(org, epoch)
+                    if datetime.now(timezone.utc) >= deadline:
+                        return None
                     self.pending[key] = (challenge, deadline, session, hashlib.sha256(secret.encode("ascii")).digest(),
                                          bytes.fromhex(digest), 0)
                     return {"challenge_id": challenge, "expires_at": deadline.isoformat()}
@@ -191,7 +194,9 @@ def run_notification_service(connection, db_options, authority, *, channels=None
         if authority == "notify_preferences":
             worker = NotificationPreferences(db, channels)
         elif authority == "notify_verify":
-            worker = DestinationVerifier(db, PrivateClient(custody), PrivateClient(inbox), channels)
+            if channels and any(revision(o) is not None for o in channels) and custody is not None:
+                raise PermissionError("Verification custody belongs to the transport gateway")
+            worker = DestinationVerifier(db, PrivateClient(custody) if custody else None, PrivateClient(inbox), channels)
         elif authority == "notify_history":
             def worker(operation, *, org, sid, actor, expires, after, channel, status):
                 if operation != "list":

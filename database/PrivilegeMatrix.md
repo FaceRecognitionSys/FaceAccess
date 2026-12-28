@@ -345,3 +345,5 @@ Only [the disposable cutover](bootstrap/isolated_121_cutover.sql) grants change 
 ### 0035 isolated credential generations
 
 The disposable cutover administrator registers a login OID for an exact organization and revision in forced-RLS `lifecycle.worker_generation`. Runtime roles cannot write that map. The reader owner checks the original login under the tenant lock. Guessing the latest revision fails. A fresh login may revalidate an enrolled device with a consumed receipt. It cannot redeem an earlier open enrollment or an earlier terminal proof. Queue logins lose both prepare signatures, finish and destination custody. Only the gateway can admit a job or challenge and record its outcome. Independent exit observation cannot initiate delivery.
+
+The transition owner also reads the minimum gate identifier and correlated simulation-start evidence to defer revocation while a started OPEN awaits its terminal receipt. The added audit read policy selects only the current tenant's start records. It confers no gate dispatch or outcome authority. Pending and acknowledged STOP and CLOSE retain priority.
