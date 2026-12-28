@@ -10,9 +10,9 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160 remain partial. |
+| Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160–165 remain partial. |
 | Overall completion | **137/180 (76.11%), 43 remaining** |
-| Next task | Management verification of Steps 161–165 with all external acceptance and production holds retained. |
+| Next task | Joint management design review of Steps 166–170. After approval only, begin Step 166 with a disposable scheduled backup and quarantine rehearsal. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -981,3 +981,27 @@ Isolated policy and custody checks passed. External key management, hot rotation
 ### Steps 161–165 — Final affected regression
 
 Submitted for final management verification. Local evidence passed for backend `a8b0681`, database `810119a`, frontend `f49ed67`, HTTPS `0c0590b` and secrets `e56fa59`. All five remain partial for actual deployment assurance. Approved progress remains **137/180 (76.11%), 43 remaining**.
+
+## 2026-12-28 — Partial deployment evidence and proposed Steps 166–170
+
+Management accepted partial isolated verification for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`, including combined regression `5b0c0f2`. No completions were added. **137/180 (76.11%), 43 remaining**.
+
+The [original roadmap](docs/roadmap-archive-2026-12-21.md#phase-11--deployment) closes Phase 11 at 169 and starts Phase 12 at 170. The [five designs](docs/DECISIONS.md#steps-166170--local-verification-and-delivery-review) are pending joint approval. The first four build a local release evidence record. The fifth checks which materials can safely be shared for university review.
+
+| Step | Original title | Local work after approval | Independent acceptance still required |
+|---|---|---|---|
+| 166 | Automated backups | Simulate UTC scheduling, duplicate triggers and interrupted encrypted writes. Restore into quarantine and test retention decisions without purging. | Approved schedule, recovery objectives, protected storage, key recovery and deletion assurance |
+| 167 | Monitoring and error reporting | Bound health probes and redacted diagnostics. Test alert routing, loss, resource limits and recovery with local sinks. | On-call ownership, approved thresholds, protected monitoring and escalation drills |
+| 168 | CI/CD pipeline | Run affected checks and reproducible builds on demand in a clean offline workspace. Reject unsafe inputs and hand off a digest for review. | Independent release approval and any future hosted automation or spending decision |
+| 169 | Production verification | Reconcile requirements, holds, approvals and rollback evidence. Exercise a release decision that stays blocked. | Independent operational, privacy, security, safety and management sign-offs on the actual target |
+| 170 | Final GitHub organization | Audit repository organization, exposure and branch references. Validate a sanitized reviewer inventory against available instructions. | Owner-confirmed access and protection settings, university rubric and final submission permission |
+
+After approval, test, correct, document, commit and push each checkpoint separately. Carry the Step 166 result into Step 167, run both under Step 168, and give Step 169 the revision-bound evidence. Step 170 may reference only the public-safe subset. Run one affected regression, then request final verification. No step earns credit from a proposal or incomplete external assurance.
+
+### Remaining work possible without equipment, participants or production
+
+- **Earlier holds.** Maintain existing synthetic evidence. Local work includes reviewing the Step 121 integration gaps, diagram and parts consistency for 83, 134 and 136–145, and the protocol, retention, scoring, accessibility and evidence forms for 81–82 and 152–158. Reuse the tested lifecycle barrier, simulator, emulator, load and browser results. Separate approval is needed for lifecycle integration. No desk review substitutes for measurements, authorized subjects or independent acceptance.
+- **Operations.** Steps 160–165 already supply the local preflight, package, database, static build, TLS and custody fixtures. The remaining local checks are the five rows above and any corrections they demonstrate. Keep live deployment, provider and physical validation open.
+- **Later delivery planning only.** Steps 171–176 can reconcile diagrams and prepare API, installation, user, technical and test documentation. Steps 177–180 can draft the report and slides, rehearse a synthetic demonstration and check a local submission archive. These remain future checkpoints. Faculty requirements, independent evaluation and delivery cannot be inferred. The postponed Step 12 remains historical with Step 114 evidence counted once.
+
+No production admission, lifecycle writes, physical capture, real enrollment, production biometric authorization, external delivery or hardware dispatch. No hosted automation, paid service, permission change, publication or merge into main.

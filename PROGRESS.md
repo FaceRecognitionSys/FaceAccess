@@ -8,9 +8,10 @@
 
 | Item | Status |
 |---|---|
-| Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160 remain partial. |
+| Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160–165 remain partial. |
 | Overall progress | **137/180 (76.11%), 43 remaining** |
-| Next task | Management verification of Steps 161–165 with all external acceptance and production holds retained. |
+| Next task | Joint management design review of Steps 166–170. After approval only, begin Step 166 with a disposable scheduled backup and quarantine rehearsal. |
+| Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
 | Management review including regression `918cc8b` | Approved 159 `660b0d1`. Partial only for 156 `47199cc`, 157 `06e515c`, 158 `7efc3a0` and 160 `a3bc086`. |
 | Isolated approval including regression `16a6e8e` | Steps 151 `675b8b4` and 155 `3d2860c`. Partial only for 152 `75798b5`, 153 `1f63330` and 154 `6e368d5`. |
 | Isolated approval including regression `68cc98e` | Steps 146 `05c7584`, 147 `72b760f`, 148 `eee734e`, 149 `3446d8a` and 150 `0088fda`. |
@@ -175,7 +176,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Management verification of Steps 161–165 with all external acceptance and production holds retained.
+**Exact next task.** Joint management design review of Steps 166–170. After approval only, begin Step 166 with a disposable scheduled backup and quarantine rehearsal.
 
 ## Change log
 
@@ -1009,3 +1010,15 @@ Submitted for final management verification. Local evidence passed for backend `
 Final serial regression on Windows at `e56fa59` exited zero. Step 160 preflight passed four tests in 0.153 s with all seven switches off. Profile 161 passed in 54.40 s (matching 64-file inventories, 30 offline wheels, manifest SHA-256 cc5320e106b0156a8a4ee924bc4fe2bd3c08fd9e5c5b4f8c51020dc77cb62082). Profile 162 passed in 33.96 s with the same 38-login and 94-signature fingerprint. Profile 163 passed in 69.74 s with the same ten-file digest and four Chromium entries. Profile 164 passed in 34.90 s including all twelve trust swaps, actual TLS 1.3 revocation and valid sibling. Profile 165 passed in 41.49 s across 19 operation bindings with no observed canary leaks. Five disposable cluster and credential cleanups confirmed. No final tracebacks or connection resets. Reviewed changed files, whitespace, sensitive patterns and commit ancestry. No tracked runtime, migration or privilege changes. Elapsed through review 12:07:17–12:11:47 Beirut time (270 s). Total wall time from 11:50:42 through review was 1265 s. Approved count unchanged at 137/180.
 
 Next task — Management verification of Steps 161–165 with all external acceptance and production holds retained.
+
+### 2026-12-28 — Partial acceptance of Steps 161–165 and joint design submission
+
+Management accepted partial isolated verification for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`, including combined regression `5b0c0f2`. No completions were added. **137/180 (76.11%), 43 remaining**.
+
+The open assurance work covers signed backend provenance, target worker isolation and capacity, DBA approval and recovery, actual hosting and browser boundaries, operational certificate renewal and revocation, external custody, live rotation and recovery. Steps 81–83, 121, 134, 136–145, 152–154, 156–158 and 160 retain all existing holds. Step 159 remains the latest counted completion.
+
+Submitted the [five proposed designs](docs/DECISIONS.md#steps-166170--local-verification-and-delivery-review) and [remaining local work inventory](ROADMAP.md#remaining-work-possible-without-equipment-participants-or-production). Step 166 proposes scheduling around existing encrypted snapshot and restore quarantine controls. Step 167 bounds local observations and alerts. Step 168 uses offline verification and independent review with no hosted runner. Step 169 keeps real release blocked across evidence and rollback scenarios. Step 170 reviews the public repository and local university handoff inventory. GitHub public metadata confirmed public visibility and default branch `main`. Live role membership, branch protection and university requirements remain unverified.
+
+Design only. No implementation or runtime reruns. No hosted CI, organization permission changes, merge, production deployment, purchases or external delivery. All seven switches remain disabled. Next task — joint design approval before any Step 166 implementation.
+
+Fetched development at `5b0c0f2` with a matching clean checkout. Verified five original titles and external holds, 52 distinct requirement identifiers, eight source commits, 16 changed local references, progress arithmetic, file scope, whitespace and sensitive patterns. Elapsed through design review 12:24:48–12:28:39 Beirut time (231 s).
