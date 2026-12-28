@@ -2000,3 +2000,7 @@ Step 151 passed on isolated HTTPS and PostgreSQL. Final management verification 
 ### Step 152 — Biometric privacy and retention testing
 
 Step 152 isolated privacy checks passed. Retention assurance remains partial under O06. No retention job or organization lifecycle writes ran. Reused `e98ad2d` for consent and command scoping, `baa7b93` and `9d8a552` for capture cleanup and browser privacy, `11b471b` for account invalidation, `359b6b5` for stale candidates, `eee734e` for explicit fallback. Test observations do not establish memory overwrite, backup deletion or cryptographic erasure. No new policy or data collection.
+
+### Step 153 — Facial recognition accuracy testing
+
+Step 153 remains partial. Frozen scoring and reporting checks passed. Representative human validation under O04 requires separate approval. At 0.363 the 0.05 gap passes, a smaller gap suppresses identity and a below-threshold tie is unknown. The invented ten-trial example counted five of six enrolled attempts as rejections including one wrong identity, and one of four unknown attempts as a false acceptance. These are accounting fixtures only. No threshold change or measured human accuracy. Preserve Step 81 and 82 prerequisites and representative independent evaluation.

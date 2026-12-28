@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 150 — Authentication security testing** (isolated approval). Steps 81–83, 121 and 134 remain open. Steps 136–145 remain partial. |
 | Overall completion | **134/180 (74.44%), 46 remaining** |
-| Next task | Step 153 frozen matching and aggregate reporting checks. |
+| Next task | Step 154 synthetic challenge geometry and stale-attempt checks. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -877,3 +877,7 @@ Step 151 passed on isolated HTTPS and PostgreSQL. Final management verification 
 ### Step 152 — Biometric privacy and retention testing
 
 Step 152 isolated privacy checks passed. Retention assurance remains partial under O06. No retention job or organization lifecycle writes ran.
+
+### Step 153 — Facial recognition accuracy testing
+
+Step 153 remains partial. Frozen scoring and reporting checks passed. Representative human validation under O04 requires separate approval.

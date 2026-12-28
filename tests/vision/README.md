@@ -154,3 +154,9 @@ Each pair is **p50 / p95 in milliseconds**.
 | 1,000 | 3843.705 | 1024.155 | 10 | 100 | 0 |
 
 Against the optimized Step 59 baseline, observed added capture-stage p50/p95 was **355.901/391.780 ms**, **406.570/412.017 ms** and **395.335/516.114 ms** at the three sizes. End-to-end p95 rose from 401.892 to 803.404 ms, 345.291 to 761.921 ms and 489.273 to 1235.847 ms. All groups met the isolated two-second NFR01 target. These synthetic timings leave human response time, production capacity, calibration and real-world presentation-attack validation open.
+
+### Step 153 — Facial recognition accuracy testing
+
+At 0.363 the 0.05 gap passes, a smaller gap suppresses identity and a below-threshold tie is unknown. The invented ten-trial example counted five of six enrolled attempts as rejections including one wrong identity, and one of four unknown attempts as a false acceptance. These are accounting fixtures only. No threshold change or measured human accuracy. Preserve Step 81 and 82 prerequisites and representative independent evaluation.
+
+Pinned Python 3.11 unittest ran test_accuracy_accounting, adjacent float boundaries, duplicate-subject ranking and test_physical_pilot. Seven methods passed in 0.004 s, including a rerun with a distinct maximum for the 20-trial p95 check. Five joint score cases and five aggregate cohorts covered undefined denominators, false rejects, false accepts, wrong identities, non-decisions and nearest-rank timings. No real observations.
