@@ -2093,3 +2093,7 @@ Isolated restore checks passed. Keep production recovery and erasure partial und
 ### Step 157 — Hardware reliability testing
 
 Native and dual-target reliability traces passed. Step 157 stays partial pending FA-144/145 physical qualification. The injected profile requires explicit trace evidence from both targets. Half the cycles close offline. Preserve direction-specific obstacle handling, STOP and release priority, settled feedback and deliberate recovery. Emulator watchdog hardware remains disabled. No physical reliability or timing qualification.
+
+### Step 158 — User acceptance testing
+
+All eight scripted outcomes have automated evidence. Step 158 remains partial until authorized independent user acceptance. [Eight tasks and independent record template](UserAcceptance.md). The Chromium script uses actual Tab order and Enter for administrator sign-in, operator report reload and pagination, subject consent review and confirmation, and terminal synthetic challenge initiation. Other operations reuse existing controls. The subject and terminal checks inspect Web Storage and password fields. Reuse Step 151 `675b8b4` for the rejected operator profile edit, Step 129 `cafb873` for opt-out with 51 cancellations and unaffected preferences, and Step 149 `3446d8a` for tenant switching. Those controls are prior evidence only.

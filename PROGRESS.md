@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 155 — Performance and load testing** (isolated approval). Steps 81–83, 121 and 134 remain open. Steps 136–145 and 152–154 remain partial. |
 | Overall progress | **136/180 (75.56%), 44 remaining** |
-| Next task | Step 158 verify the scripted journeys and prepare independent user acceptance records. |
+| Next task | Step 159 review reproducible defects, incomplete features, performance and release risks. |
 | Isolated approval including regression `16a6e8e` | Steps 151 `675b8b4` and 155 `3d2860c`. Partial only for 152 `75798b5`, 153 `1f63330` and 154 `6e368d5`. |
 | Isolated approval including regression `68cc98e` | Steps 146 `05c7584`, 147 `72b760f`, 148 `eee734e`, 149 `3446d8a` and 150 `0088fda`. |
 | Earlier approved isolated steps | 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc`, 135 `ef5786c`. Partial only for 121 `3ce3a1e` and 134 `c4ff718`. |
@@ -174,7 +174,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 158 verify the scripted journeys and prepare independent user acceptance records.
+**Exact next task.** Step 159 review reproducible defects, incomplete features, performance and release risks.
 
 ## Change log
 
@@ -916,3 +916,11 @@ Windows native Test-FaceAccessBench.ps1, MSVC x64 C17 /W4 /WX, passed in 15.36 s
 Injected esp32 image 147,952 bytes SHA-256 `74c1c3744f779a37f15251c2128909a152c5c38c17f099eb02bedc219e1506eb`. Injected esp32c3 image 152,544 bytes SHA-256 `90abe0b2b1aa1e8c55d3bad474f7c3ddd6a3d81c75bc0afd5405f380f96bd62c`. Source snapshot test matched the working file. Elapsed through review 11:11:37–11:23:46 Beirut time (729 s). Approved count unchanged at 136/180.
 
 Next task — Step 158 verify the scripted journeys and prepare independent user acceptance records.
+
+### Step 158 — User acceptance testing
+
+All eight scripted outcomes have automated evidence. Step 158 remains partial until authorized independent user acceptance.
+
+npm.cmd --prefix frontend run build passed. Disposable PostgreSQL 17.12 through 0034 with -BrowserStep 120 passed in 65.13 s. R1/R2 covered restricted 50 + 1 paging, aborted read and explicit recovery, expiry, denial and expected audit failures. Step 147 harness with FACEACCESS_TEST_PROFILE=148 passed in 110.01 s. A1/A2, S1/S2 and T1/T2 covered MFA, finite plan and suspension, one encrypted template then withdrawal, face grant, suspended password denial and explicit direct-grant fallback. Three decisions, one simulated opening and two local emails matched history. Zero unauthorized effects observed. Opt-out and operator edit denial retain separate prior evidence. Windows logged connection resets during closure. Both disposable clusters and credentials were removed. No attended results or signatures. Elapsed through review 11:23:46–11:28:14 Beirut time (268 s). Approved count unchanged at 136/180.
+
+Next task — Step 159 review reproducible defects, incomplete features, performance and release risks.

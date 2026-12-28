@@ -25,7 +25,29 @@ async function api(page,name,data,requestHeaders=headers) {
   },{name,data,requestHeaders});
 }
 
+// Step 158. Reach the element via actual tab order, without focus injection.
+async function byKeyboard(view, target, value) {
+  await view.bringToFront();
+  await target.waitFor();
+  for (let i = 0; i < 60; i++) {
+    if (await target.evaluate(el => el === document.activeElement)) {
+      if (value === undefined) await view.keyboard.press("Enter");
+      else await view.keyboard.type(String(value));
+      return;
+    }
+    await view.keyboard.press("Tab");
+  }
+  assert.fail("Expected keyboard destination was unreachable");
+}
+
 async function signIn(page, organization, {password=config.password,code=config.code}={}) {
+  if (config.step === 148) {
+    for (const [label,value] of [["Organization ID",organization],["Username","admin"],
+      ["Password",password],["Authenticator code",code]]) {
+      await byKeyboard(page, page.getByLabel(label), value);
+    }
+    return byKeyboard(page, page.getByRole("button",{name:"Sign in",exact:true}));
+  }
   await page.getByLabel("Organization ID").fill(String(organization));
   await page.getByLabel("Username").fill("admin");
   await page.getByLabel("Password").fill(password);
@@ -52,7 +74,7 @@ async function operatorHistory() {
   assert.ok(await heading.evaluate(h=>h===document.activeElement));
   const load=async label=>{
     const reply=page.waitForResponse(r=>r.url().endsWith("/operator/access-history/list"));
-    await page.getByRole("button",{name:label,exact:true}).click();
+    await byKeyboard(page, page.getByRole("button",{name:label,exact:true}));
     const response=await reply;
     assert.equal(response.status(),200);
     const data=await response.json();
@@ -2302,12 +2324,14 @@ async function isolatedDemo() {
     await status(subject,"Subject signed in");
   }
   async function review() {
-    await button(subject,"Review action").click();
+    if (journey) await byKeyboard(subject, button(subject,"Review action"));
+    else await button(subject,"Review action").click();
     await button(subject,"Confirm and apply").waitFor();
   }
   await subjectSignIn("Consent");
   await review();
-  const consent=await request(subject,"/biometrics/consents/grant",()=>button(subject,"Confirm and apply").click(),201);
+  const consent=await request(subject,"/biometrics/consents/grant",()=>journey
+    ? byKeyboard(subject, button(subject,"Confirm and apply")) : button(subject,"Confirm and apply").click(),201);
   await subjectSignIn("Synthetic capture");
   await field(subject,"Consent ID").fill(String(consent.consent_id));
   await review();
@@ -2332,7 +2356,8 @@ async function isolatedDemo() {
     assert.ok(existsSync(scenario.barrier+".ok"));
     await terminal.reload();
   }
-  await button(terminal,"Check synthetic face access").click();
+  if (journey) await byKeyboard(terminal, button(terminal,"Check synthetic face access"));
+  else await button(terminal,"Check synthetic face access").click();
   await status(terminal,"Access decision: granted.");
 
   if (rollback) {
@@ -2412,6 +2437,12 @@ async function isolatedDemo() {
     await status(terminal,"Try your access password.");
     if(journey) await grant();
     await passwordDecision("granted");
+    if (journey) {
+      for (const view of [subject,terminal]) {
+        assert.ok(await view.evaluate(()=>!localStorage.length && !sessionStorage.length));
+        assert.ok(await view.evaluate(()=>Array.from(document.querySelectorAll("input[type=password]")).every(i=>!i.value)));
+      }
+    }
   }
   if (config.step===80) {
     await navigateReport("Manual gate console");

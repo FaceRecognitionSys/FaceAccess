@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 155 — Performance and load testing** (isolated approval). Steps 81–83, 121 and 134 remain open. Steps 136–145 and 152–154 remain partial. |
 | Overall completion | **136/180 (75.56%), 44 remaining** |
-| Next task | Step 158 verify the scripted journeys and prepare independent user acceptance records. |
+| Next task | Step 159 review reproducible defects, incomplete features, performance and release risks. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -923,3 +923,7 @@ Isolated restore checks passed. Keep production recovery and erasure partial und
 ### Step 157 — Hardware reliability testing
 
 Native and dual-target reliability traces passed. Step 157 stays partial pending FA-144/145 physical qualification.
+
+### Step 158 — User acceptance testing
+
+All eight scripted outcomes have automated evidence. Step 158 remains partial until authorized independent user acceptance.
