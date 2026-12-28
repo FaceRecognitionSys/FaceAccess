@@ -2322,3 +2322,7 @@ Readiness review reconciled 52 requirements and 15 open decisions. Production re
 ### Step 170 — Final GitHub organization
 
 Local source handoff rehearsal passed. Owner confirmation, licensing, university rules and publication approval remain outstanding. Run `delivery_review.py` with the repository and tests/database on PYTHONPATH in a clean local checkout. See `docs/DeliveryReview.md` for branch comparison, visual inspection of 18 diagram versions, exclusions, owner review, unknown remote controls, missing notices and pending handoff prerequisites. No downstream deliverable started.
+
+### Steps 166–170 — Final affected regression
+
+Submitted for joint management review. Backups `971d7eb`, monitoring `06e25e0`, local pipeline `840396f`, release review `c970845` and handoff review `f2784a9` passed isolated verification. No additional completions. All seven switches disabled. BLOCKED remains mandatory. Synthetic supervision, fault injection, review fixtures and local history checks provide no live scheduling, independent recovery, current vulnerability intelligence, production or distribution assurance. See `docs/ReleaseReview.md` and `docs/DeliveryReview.md`. Retain every prior privacy, hardware, lifecycle, operational and independent approval hold.

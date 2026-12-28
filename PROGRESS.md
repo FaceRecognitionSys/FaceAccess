@@ -8,9 +8,9 @@
 
 | Item | Status |
 |---|---|
-| Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160–165 remain partial. |
+| Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160–165 remain partial. Steps 166–170 have isolated evidence awaiting management verification and external acceptance. |
 | Overall progress | **137/180 (76.11%), 43 remaining** |
-| Next task | Final affected regression for Steps 166–170 before management verification. |
+| Next task | Management verification of Steps 166–170 and disposition of each external hold. No subsequent execution authorized. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
 | Management review including regression `918cc8b` | Approved 159 `660b0d1`. Partial only for 156 `47199cc`, 157 `06e515c`, 158 `7efc3a0` and 160 `a3bc086`. |
 | Isolated approval including regression `16a6e8e` | Steps 151 `675b8b4` and 155 `3d2860c`. Partial only for 152 `75798b5`, 153 `1f63330` and 154 `6e368d5`. |
@@ -176,7 +176,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Final affected regression for Steps 166–170 before management verification.
+**Exact next task.** Management verification of Steps 166–170 and disposition of each external hold. No subsequent execution authorized.
 
 ## Change log
 
@@ -1062,3 +1062,11 @@ Local source handoff rehearsal passed. Owner confirmation, licensing, university
 At c970845 the initial scanner flagged 223 historical versions on generic user paths. Verified API and documentation false positives. The allowlist initially refused the firmware Python verifier and C tests. Added the reviewed types. Seven synthetic controls, 2,204 reachable blobs, 362 tracked files, relative file references and eight diagram pairs checked. Two clean extractions matched all files and archive SHA-256 6c69a792ad710ee4fe22c740b416400f5eb683fbff473b3861118ee66b299baa. Zero unexpected paths or remaining high-risk matches within scope. Both ephemeral outputs removed. Elapsed through review 12:42:04–12:46:01 Beirut time (237 s). Total wall time from 12:29:55 through review was 966 s. Approved count unchanged at 137/180.
 
 Next task — Final affected regression for Steps 166–170 before management verification.
+
+### Steps 166–170 — Final affected regression
+
+Submitted for joint management review. Backups `971d7eb`, monitoring `06e25e0`, local pipeline `840396f`, release review `c970845` and handoff review `f2784a9` passed isolated verification. No additional completions. All seven switches disabled.
+
+Ran `Test-LocalVerification.ps1 -ReviewedCommit f2784a924e1ca2b023a9efb3bd980737996fa012 -BaseCommit 27e780f8a5151345c20dc284b07d2d3ecbc04f20 -PairBuilds`. Broad selection for shared harness changes. All ten serial jobs passed. Elapsed seconds by job were 161 72.282, 162 38.421, 163 85.907, 164 34.828, 165 39.625, 166 83.312, 167 1.563, 169 0.562, 170 37.282 and native bench 13.468. Windows x64, Python 3.11.9, PostgreSQL 17.12, PowerShell 7.6.11, Git 2.56.1.windows.2, Node 22.20.0, npm 10.9.3. Backend manifest SHA-256 1f8754208b17f43e75c496055bb3d11ef1e55ad2a15c6e3444e4ceca0499da88. Frontend inventory SHA-256 333144ceac17fe7a63e89018fcc39d61e6aeb17a129adc78fda40b26aed851ab. Reviewed input digest 95cf0b795451776c07c0eaea799c9e0aa09c845fbdd090853baf8dc445d61275. Two matching ephemeral exports on the expanded 364-file revision. Cleanup confirmed, zero publications. Reviewed source changes, whitespace and sensitive patterns. Timings include review and prior checkpoint pushes through the stated cutoff. Elapsed through review 12:46:01–12:53:45 Beirut time (464 s). Total wall time from 12:29:55 through review was 1430 s. Approved count unchanged at 137/180.
+
+Next task — Management verification of Steps 166–170 and disposition of each external hold. No subsequent execution authorized.
