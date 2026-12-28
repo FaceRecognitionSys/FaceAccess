@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160–170 remain partial. External acceptance remains outstanding. |
 | Overall completion | **137/180 (76.11%), 43 remaining** |
-| Next task | Step 173 fresh Windows checkout and isolated launcher verification. |
+| Next task | Step 174 role-specific user manual and workflow review. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -1053,3 +1053,7 @@ Eight editable diagram pairs reconciled at the approved baseline. Local verifica
 ### Step 172 — API documentation
 
 [API reference](docs/API.md) and searchable generated catalog verified against all eight local service compositions.
+
+### Step 173 — Installation guide
+
+Windows setup and offline replay guide linked from README. Disposable smoke and normal launch passed.

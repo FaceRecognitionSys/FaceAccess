@@ -2384,4 +2384,8 @@ Eight editable diagram pairs reconciled at the approved baseline. Local verifica
 
 ### Step 172 — API documentation
 
-[API reference](docs/API.md) and searchable generated catalog verified against all eight local service compositions. The catalog includes optional routes, generated help on the separate baseline app and static mounts. Metadata and input examples describe contract shape only. Recheck raw responses and worker authorization separately when changing implementations.
+[API reference](API.md) and searchable generated catalog verified against all eight local service compositions. The catalog includes optional routes, generated help on the separate baseline app and static mounts. Metadata and input examples describe contract shape only. Recheck raw responses and worker authorization separately when changing implementations.
+
+### Step 173 — Installation guide
+
+Windows setup and offline replay guide linked from README. Disposable smoke and normal launch passed. See the Windows guide for prerequisite acquisition and troubleshooting. Tested pre-provisioned host and offline install, no clean OS or production assurance.

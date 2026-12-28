@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160–170 remain partial. External acceptance remains outstanding. |
 | Overall progress | **137/180 (76.11%), 43 remaining** |
-| Next task | Step 173 fresh Windows checkout and isolated launcher verification. |
+| Next task | Step 174 role-specific user manual and workflow review. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
 | Management review including regression `918cc8b` | Approved 159 `660b0d1`. Partial only for 156 `47199cc`, 157 `06e515c`, 158 `7efc3a0` and 160 `a3bc086`. |
 | Isolated approval including regression `16a6e8e` | Steps 151 `675b8b4` and 155 `3d2860c`. Partial only for 152 `75798b5`, 153 `1f63330` and 154 `6e368d5`. |
@@ -176,7 +176,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 173 fresh Windows checkout and isolated launcher verification.
+**Exact next task.** Step 174 role-specific user manual and workflow review.
 
 ## Change log
 
@@ -1096,3 +1096,11 @@ Next task — Step 172 API inventory, contracts and validated examples.
 Python 3.11.9 offline factory enumeration matched 125 service/method/path entries and 147 model definitions on regeneration and read-only comparison. Compared declared route sources, dynamic loops and service mounts. Request examples passed input schema and byte limits or the local receipt shape rules. No-body reads were inventoried including static patterns. No new requests sent. Business policy, positive and negative service evidence reused as indexed in API.md. Elapsed through review 13:12:37–13:17:28 Beirut time (291 s). Total wall time from 13:08:49 through review was 519 s. Approved count unchanged at 137/180.
 
 Next task — Step 173 fresh Windows checkout and isolated launcher verification.
+
+### Step 173 — Installation guide
+
+Windows setup and offline replay guide linked from README. Disposable smoke and normal launch passed.
+
+Windows x64 clean detached e8c4d0b, fresh PowerShell 7 shells. Fixed an API link found in the decision register. Raw source pin checks depend on checkout line endings. Used clean LF inputs for digest verification. Compared 34 unchanged migrations to 5b0c0f2 and reused its 162 ledger checks. Both ONNX hashes matched. Installed 30 locked wheels offline into a temporary target and rebuilt frontend from cached packages. Missing Models path failed in 0.625 s with zero listeners. Corrected smoke passed in 63.218 s including login. Normal relaunch passed in 54.781 s with Enter shutdown. Four HTTPS 200 no-store entries each time, old ports closed, two credential and cluster cleanups confirmed and checkout removed. Elapsed through review 13:17:28–13:21:46 Beirut time (258 s). Total wall time from 13:08:49 through review was 777 s. Approved count unchanged at 137/180.
+
+Next task — Step 174 role-specific user manual and workflow review.

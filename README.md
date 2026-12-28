@@ -26,6 +26,8 @@ See [PROGRESS.md](PROGRESS.md) for the approved isolated development checkpoint 
 
 ## Run the isolated FYP application
 
+See the [Windows installation guide](docs/Installation.md) for prerequisites, offline replay, safe cleanup and troubleshooting. Developers can inspect the [HTTP reference](docs/API.md).
+
 On Windows, install PowerShell 7, Node.js 22, PostgreSQL 17.12 with pgvector and `btree_gist` available, and Python 3.11.9. Create the dedicated vision environment and provision the two pinned artifacts using the [vision setup](tests/vision/README.md), then install `backend/requirements.txt` in that same environment. The launcher checks the pins and artifact integrity. It builds the frontend from `package-lock.json` and initializes a fresh loopback PostgreSQL cluster for each run.
 
 ```powershell
