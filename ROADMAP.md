@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 175 — Technical documentation** (`210c6d9`), local scope only. See the recovery roadmap for all remaining steps. |
 | Overall completion | **142/180 (78.89%), 38 remaining** |
-| Next task | Step 177 academic manuscript and rendered review copy. |
+| Next task | Step 178 editable defense and presenter notes. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -1115,3 +1115,7 @@ This register accounts for **38 distinct outstanding numbers**. Each appears onc
 ### Step 176 — Test results documentation
 
 Management approved isolated execution at `f0c8962`. The results companion links existing evidence and preserves external limitations.
+
+### Step 177 — Final FYP report
+
+[Academic manuscript](docs/Report.html) and [eight-page review PDF](docs/Report.pdf) trace objectives to requirements, method, evidence and limitations. Figures reuse the Step 171 boundary and activity exports.

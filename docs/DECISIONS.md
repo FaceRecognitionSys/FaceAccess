@@ -2443,3 +2443,7 @@ Extend the [existing handoff checklist](DeliveryReview.md). Freeze an exact revi
 ### Step 176 — Test results documentation
 
 Management approved isolated execution at `f0c8962`. The results companion links existing evidence and preserves external limitations. Use TestResults.md alongside the existing release matrix. Synthetic, physical camera, emulator and production evidence remain separate.
+
+### Step 177 — Final FYP report
+
+[Academic manuscript](docs/Report.html) and [eight-page review PDF](docs/Report.pdf) trace objectives to requirements, method, evidence and limitations. Figures reuse the Step 171 boundary and activity exports. English, A4, length and numbered references are editorial choices. Academic format, language, declarations and reviewer acceptance remain unconfirmed.
