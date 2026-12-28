@@ -37,7 +37,7 @@ The [role/bootstrap procedure](README.md#bootstrap-procedure-for-a-future-author
 | `0028_isolated_gate_outcomes.sql` | Records isolated simulation starts and outcomes using existing command, event and audit tables. Adds explicit event provenance. Requires bootstrap `24_gate_outcome_roles.sql`. [Privileges](PrivilegeMatrix.md#0028-isolated-gate-outcome-privileges) |
 | `0029_isolated_gate_history.sql` | Adds tenant-scoped command and event history, time and point indexes, and protected read receipts with cursor binding. Requires bootstrap `25_gate_history_roles.sql`. [Privileges](PrivilegeMatrix.md#0029-isolated-gate-history-privileges) |
 
-See the [approved development specification](../docs/Step43ActivationSpecification.md), [privilege matrix](PrivilegeMatrix.md#0009-activation-privilege-specification-pending-implementation-approval) and [acceptance record](../tests/database/README.md#planned-migration-0009-activation-acceptance). The activation path has no general directory, login, session issuance or recovery. Production activation and the remaining business routines need separate approval and validation.
+See the [approved development specification](../docs/Step43ActivationSpecification.md), [privilege matrix](PrivilegeMatrix.md#0009-activation-privileges) and [acceptance record](../tests/database/README.md#migration-0009-activation-acceptance). The activation path has no general directory, login, session issuance or recovery. Production activation and the remaining business routines need separate approval and validation.
 
 ## Implementation and review
 

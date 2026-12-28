@@ -138,7 +138,7 @@ See the [effective privileges](PrivilegeMatrix.md#effective-initial-administrato
 
 ## Initial administrator activation (0009)
 
-Management approved 0009 for development and isolated testing. Run it through the [disposable test harness](../tests/database/README.md#planned-migration-0009-activation-acceptance). The [specification](../docs/Step43ActivationSpecification.md) and [privilege matrix](PrivilegeMatrix.md#0009-activation-privilege-specification-pending-implementation-approval) define the approval, original password and pending TOTP flow. The application entry points are isolated worker modules. FastAPI exposes no activation route or session endpoint.
+Management approved 0009 for development and isolated testing. Run it through the [disposable test harness](../tests/database/README.md#migration-0009-activation-acceptance). The [specification](../docs/Step43ActivationSpecification.md) and [privilege matrix](PrivilegeMatrix.md#0009-activation-privileges) define the approval, original password and pending TOTP flow. The application entry points are isolated worker modules. FastAPI exposes no activation route or session endpoint.
 
 Use three separately authenticated primary database connections and the worker's named routine grants. Bind all arguments, avoid bind or row data in logs, and reconcile any uncertain transaction by exact known flow via the platform authority. Production deployments require independent identity proof, approved real KMS, shared admission, clock health, protected delivery and workload-isolation validation. Never add production login memberships for these activation roles under the Step 43 approval.
 

@@ -98,7 +98,7 @@ Management approved the Step 43 activation-first architecture following the [ind
 
 ### New callers, ownership and connection boundaries
 
-Bootstrap 06 adds the roles below and an empty private schema. Service group roles and definer roles are NOLOGIN, NOINHERIT, NOSUPERUSER, NOCREATEDB, NOCREATEROLE, NOREPLICATION, NOBYPASSRLS. Environment-specific service logins receive exactly one assigned service group membership with INHERIT TRUE, SET FALSE, ADMIN FALSE; no peer membership. The three distinct workloads use independently protected connections and service credentials. Withhold shared-environment login membership until actual verifier/proof implementation, acceptance tests and deployment approval. Group roles receive CONNECT and USAGE on faceaccess_api, only the explicit named signatures listed in [section 5 of the specification](../docs/Step43ActivationSpecification.md#5-routine-interface-contract-proposed-migration-0009). No table, column, sequence, internal schema/helper or ownership grant to service callers.
+Bootstrap 06 adds the roles below and an empty private schema. Service group roles and definer roles are NOLOGIN, NOINHERIT, NOSUPERUSER, NOCREATEDB, NOCREATEROLE, NOREPLICATION, NOBYPASSRLS. Environment-specific service logins receive exactly one assigned service group membership with INHERIT TRUE, SET FALSE, ADMIN FALSE; no peer membership. The three distinct workloads use independently protected connections and service credentials. Withhold shared-environment login membership until actual verifier/proof implementation, acceptance tests and deployment approval. Group roles receive CONNECT and USAGE on faceaccess_api, only the explicit named signatures listed in [section 5 of the specification](../docs/Step43ActivationSpecification.md#5-migration-0009-routine-interface-contract). No table, column, sequence, internal schema/helper or ownership grant to service callers.
 
 | Service caller | Permitted named routines in faceaccess_api | Non-login owner |
 |---|---|---|
@@ -184,7 +184,7 @@ All five outer owners may INSERT only organization_id, actor_type, action, targe
 | initial_admin_activation_closed | Approval, password result or TOTP owner, each for its authorized terminal operation |
 | initial_admin_activated | Finalizer only |
 
-Existing 0008 reserved evidence policies remain as-is. New policies protect the new actions from generic audit INSERT and from UPDATE/DELETE by all non-superuser roles (including later retention until reviewed evidence lifecycle). Migration 0009 retains all prior policies and adds only the documented column-level grants and scoped policies. Static scope does not prove actual end-user crypto results: deploy role memberships only after the [acceptance tests](../tests/database/README.md#planned-migration-0009-activation-acceptance) and separate trusted service isolation checks pass.
+Existing 0008 reserved evidence policies remain as-is. New policies protect the new actions from generic audit INSERT and from UPDATE/DELETE by all non-superuser roles (including later retention until reviewed evidence lifecycle). Migration 0009 retains all prior policies and adds only the documented column-level grants and scoped policies. Static scope does not prove actual end-user crypto results: deploy role memberships only after the [acceptance tests](../tests/database/README.md#migration-0009-activation-acceptance) and separate trusted service isolation checks pass.
 
 ## 0010 administrator login privileges
 

@@ -5,7 +5,7 @@
 | Revision | 2026-12-22, implemented from verified GitHub development commit `cc710fe` |
 | Architectural direction | **Management approved** — [D15](DECISIONS.md#approved-decisions) |
 | Detailed implementation specification | **Conditionally approved for development and isolated testing** |
-| Implemented baseline | Migrations 0001–0009; see the [acceptance record](../tests/database/README.md#planned-migration-0009-activation-acceptance) |
+| Implemented baseline | Migrations 0001–0009; see the [acceptance record](../tests/database/README.md#migration-0009-activation-acceptance) |
 | Roadmap | Step 42 complete, 41/180 (22.78%); Step 43 pending |
 
 This is the canonical contract for the approved activation-first direction. It addresses the findings in the [independent security review](Step43SecurityReview.md). Production approval, provider selection and acceptance are separate from the development and isolated-testing authorization.
@@ -20,7 +20,7 @@ The three activation authorities are independent workload identities:
 - Password verifier reads only the original eligible PASSWORD verifier through its purpose-bound lookup and records the actual Argon2id result. It cannot approve identity, create/verify MFA or activate an account.
 - MFA verifier binds and encrypts the pending factor, verifies the real TOTP code and invokes the dedicated atomic activation routine. It cannot approve identity, read a password hash or create a password proof.
 
-Separate process/workload credentials, authenticated service channels, pools and KMS permissions enforce these boundaries. A general ingress/router may route protected activation requests to the appropriate workload; it receives no proof-authority database credential or unrestricted SQL access. Each worker holds only its own assigned service login. A compromised trusted verifier can falsify its own result, so the database relies on separately authenticated authorities plus exact committed database state, never a browser-supplied success flag. Production isolation must be tested before issuing environment login memberships. See the [proposed exact privilege matrix](../database/PrivilegeMatrix.md#0009-activation-privilege-specification-pending-implementation-approval).
+Separate process/workload credentials, authenticated service channels, pools and KMS permissions enforce these boundaries. A general ingress/router may route protected activation requests to the appropriate workload; it receives no proof-authority database credential or unrestricted SQL access. Each worker holds only its own assigned service login. A compromised trusted verifier can falsify its own result, so the database relies on separately authenticated authorities plus exact committed database state, never a browser-supplied success flag. Production isolation must be tested before issuing environment login memberships. See the [proposed exact privilege matrix](../database/PrivilegeMatrix.md#0009-activation-privileges).
 
 ## 2. Private activation flow relation
 
@@ -221,7 +221,7 @@ New action-specific permissive INSERT policies and additive restrictive INSERT o
 
 **Approved architecture under D15:** activation-first, existing RLS predicates preserved, PostgreSQL-owned single private flow relation, 23 application entities, Argon2id/encrypted TOTP with counter replay protection, independent platform/password/MFA authorities, no general login/directory/session/recovery in this increment.
 
-**Detailed contract conditionally approved on 2026-12-22:** development and isolated testing only. Migration 0009, the privileged bootstrap, and the isolated Python workers implement the activation-first contract. Production settings and adapters require separate approval and testing. See the [privilege matrix](../database/PrivilegeMatrix.md#0009-activation-privilege-specification-pending-implementation-approval).
+**Detailed contract conditionally approved on 2026-12-22:** development and isolated testing only. Migration 0009, the privileged bootstrap, and the isolated Python workers implement the activation-first contract. Production settings and adapters require separate approval and testing. See the [privilege matrix](../database/PrivilegeMatrix.md#0009-activation-privileges).
 
 | Remaining decision | Must be resolved before enabling production activation/privileged access |
 |---|---|
@@ -246,4 +246,4 @@ For disposable tests the proposed settings in section 4 supply a deterministic i
 
 ## 9. Acceptance and delivery
 
-The [0009 acceptance record](../tests/database/README.md#planned-migration-0009-activation-acceptance) records the executed PostgreSQL 17.12 and application checks and outstanding coverage. The suite uses separately authenticated database identities, a synthetic identity provider and key custody fixture, and real Argon2id, AES-GCM and TOTP libraries. The existing FaceAccess database is outside the test path. The [activation sequence](Step43ActivationSequence.drawio) supplements the 23-entity conceptual and access-control diagrams. Step 43 remains pending until the remaining approved acceptance criteria pass.
+The [0009 acceptance record](../tests/database/README.md#migration-0009-activation-acceptance) records the executed PostgreSQL 17.12 and application checks and outstanding coverage. The suite uses separately authenticated database identities, a synthetic identity provider and key custody fixture, and real Argon2id, AES-GCM and TOTP libraries. The existing FaceAccess database is outside the test path. The [activation sequence](Step43ActivationSequence.drawio) supplements the 23-entity conceptual and access-control diagrams. Step 43 remains pending until the remaining approved acceptance criteria pass.

@@ -1,11 +1,53 @@
 # FaceAccess — Technology Stack
 
+## Maintainer guide
+
+The isolated demo runs one modular backend with separate browser origins and restricted worker processes. Start with the [installation guide](Installation.md), [role walkthroughs](UserManual.md) and [API contracts](API.md). [Production remains blocked](ReleaseReview.md). The [release matrix](ReleaseReview.md) is the canonical evidence and residual-risk record for every identifier below. Ranges include both ends. Check the [requirements](Requirements.md) and [decision register](DECISIONS.md) before proposing changes.
+
+### Diagram index
+
+Open a PNG for review and its same-name source for edits. The [Windows renderer](../tests/Verify-Diagrams.ps1) covers the explicit point and shape conventions used in these eight diagrams.
+
+| Question | Review | Edit |
+|---|---|---|
+| Who may act? | [UseCaseDiagram](UseCaseDiagram.png) | [Source](UseCaseDiagram.drawio) |
+| Which domain objects collaborate? | [ClassDiagram](ClassDiagram.png) | [Source](ClassDiagram.drawio) |
+| Where are relations and keys enforced? | [ERDiagram](ERDiagram.png) | [Source](ERDiagram.drawio) |
+| Where do trust boundaries lie? | [SystemArchitectureDiagram](SystemArchitectureDiagram.png) | [Source](SystemArchitectureDiagram.drawio) |
+| When does a request fail closed? | [AccessActivityDiagram](AccessActivityDiagram.png) | [Source](AccessActivityDiagram.drawio) |
+| How do decision, movement and delivery differ? | [AccessSequenceDiagram](AccessSequenceDiagram.png) | [Source](AccessSequenceDiagram.drawio) |
+| How is an activation flow bound? | [Step43ActivationDatabase](Step43ActivationDatabase.png) | [Source](Step43ActivationDatabase.drawio) |
+| Who verifies each proof? | [Step43ActivationSequence](Step43ActivationSequence.png) | [Source](Step43ActivationSequence.drawio) |
+
+### Traceability by subsystem
+
+| Identifiers | Responsibility and implementation | Verification and remaining boundary |
+|---|---|---|
+| FR01–02, FR05–07, FR29–31, O02, O10–12 | [Administrator gateway](../backend/administrator_auth.py), [operator](../backend/operator_access.py), [activation](Step43ActivationSpecification.md) and [UI](../frontend/src/main.tsx). Separate bearer audiences, live capabilities and independent MFA workers. | [Browser evidence](FrontendEvidence.md) and migrations 0007–0014, 0033–0034. Tenant profile only. Platform lifecycle writes and independent recovery held. |
+| FR08–14, FR18, FR21, FR33, O07, O13–14 | [Entitlements](../frontend/src/entitlements.tsx), migrations 0015–0016 and [decision worker](../backend/access_decision.py). Under the tenant lock use current direct or subscribed grants. Deny on missing dependencies. | [Access matrix](Step102AccessControlEvidence.md) and Step 148. Half-open terms, local schedules, expiry and revocation. Production concurrency review remains open. |
+| FR03–04, FR15–17, FR19, FR34, NFR01–02, NFR04, O01, O04, O06 | [Enrollment](../backend/facial_enrollment.py), [recognition](../backend/recognition_pipeline.py), separate [matching custody](../backend/recognition_custody.py). No image persistence. | [Vision evidence](../tests/vision/README.md), Steps 152–155. Synthetic results only. [Human pilot](PhysicalBiometricPilot.md) and retention approval outstanding. |
+| FR20, FR22–24, NFR09, NFR11, O08 | [Simulator](../backend/gate_simulation.py), [TLS controller](../backend/device_tls.py) and [portable firmware](../firmware/README.md). No physical output. | [Safety matrix](GateSafetyMatrix.md). Native and dual-target emulation cannot certify hardware or independent egress. |
+| FR25–28, NFR07, NFR10, O15 | [History](../backend/history_worker.py), [statistics](../backend/access_statistics_api.py), migrations 0021–0022 and 0029. Forced RLS, bounded reads and protected receipts. | [Database evidence](../tests/database/README.md) for 127–128, 149, 155 and 162. Two-tenant load and local grants only. |
+| FR32, FR32.1–FR32.6, NFR12, O09 | [Preferences](../backend/notification_preferences.py), [delivery](../backend/notification_delivery.py), migrations 0030–0032. Recheck verified recipients and current opt-in per event and channel. | [Notification matrix](NotificationEvidence.md). Bounded retries, uncertain sends held for reconciliation. Local sinks only. |
+| NFR03, NFR05, NFR08, O03, O05 | [Schema](DatabaseSchema.md), [roles](../database/PrivilegeMatrix.md), [migration order](../database/migrations/manifest.json), [release controls](../backend/offline_configuration.py). Restricted roles, encrypted secrets, isolated deployments. | [Review](Step159Review.md) and Steps 160–170. Quarantine until independent reconciliation, operational trust and restore evidence. |
+| NFR06 | [Interface design](InterfaceDesign.md) and [role scenarios](UserAcceptance.md). Keyboard focus, bounded projections and explicit recovery. | Automated journeys only. Independent user review pending. |
+
+### Trace two synthetic requests
+
+1. **Face grant.** The subject authenticates separately and confirms consent and enrollment. Migration 0023 checks evidence under lock before saving an authenticated encrypted template and audit receipt. The [terminal proxy](../backend/terminal_web.py) submits a fresh request ID through camera mTLS. The supervised worker checks a fresh turn challenge, obtains an aligned SFace vector and compares at most 1,000 eligible encrypted templates inside recognition custody. In the authorized isolated composition, migrations 0024–0025 recheck the camera, snapshot, winning template, consent and permissions before atomically consuming the attempt and writing access and audit records. Rejected recognition cannot create an entry grant. A configured simulator may add one linked OPEN in the same transaction (0026). Acknowledgement, start and outcome have separate evidence (0028). Read the decision and gate histories independently.
+2. **Password after withdrawal.** Withdrawal invalidates affected templates and pending biometric work. The user selects password explicitly. A different terminal certificate binds the [password worker](../backend/terminal_password.py) to the point. Argon2id verification yields a short-lived one-use proof (0019). Migration 0020 consumes it with live account and grant checks. A suspended plan alone denies entry. An independent eligible direct grant can allow it. The browser demo persists the decision and audit without a password OPEN. A rejected proof is distinct from a logged authorization denial.
+3. **Downstream work.** The [integrated fixture](../tests/database/local_demo_acceptance.py) reconciles access records with eligible notification jobs and delivery events. Opt-out or lost eligibility can cancel queued work. Provider failure cannot undo the decision. No component infers physical passage from a grant.
+
+### Verification and release path
+
+Use the [launcher](Installation.md) for smoke and the [browser and service profiles](../tests/database/README.md) for scoped regression. Run `pwsh -File Test-FaceAccessBench.ps1` only on a prepared Windows MSVC host for native simulation. For reviewed offline inputs use [the verification pipeline](../Test-LocalVerification.ps1) with full reviewed commit and ancestor hashes. Rehearsal profiles 161–165 check paired packages, TLS database grants, static switching, device certificates and scoped custody. Profiles 166–170 cover encrypted backup, bounded observation, local verification, release blockers and the [delivery checklist](DeliveryReview.md). Roll back only to a compatible trusted candidate. Quarantine uncertain state without replay. Keep all seven switches disabled.
+
 ## Selected Technologies
 
 | Component | Technology |
 |---|---|
-| Frontend | React, HTML, CSS, JavaScript |
-| Backend | Python, FastAPI |
+| Frontend | React 19.3.1, TypeScript 5.9.3, Vite 8.4.6 |
+| Backend | Python 3.11.9, FastAPI 0.168.3, Uvicorn 0.58.0 |
 | Database | PostgreSQL |
 | Face Detection | OpenCV, YuNet |
 | Face Recognition | SFace |
@@ -13,13 +55,13 @@
 | Facial Similarity Search | Tenant-scoped Python matching with SFace embeddings |
 | Vector Extension | pgvector successfully tested with PostgreSQL 17.12; persistent vector search deferred |
 | Authentication | JWT, Argon2id, revocable server sessions, hashed rotating refresh tokens; password-based terminal fallback |
-| Administrative MFA | Encrypted authenticator-app TOTP with strict replay protection approved for activation-first (D15); detailed implementation and production settings pending; recovery deferred |
+| Administrative MFA | Encrypted authenticator-app TOTP with strict replay protection approved for activation-first (D15); isolated implementation tested, production policy and recovery pending |
 | Initial activation state | One private PostgreSQL infrastructure relation in migration 0009, retaining all 23 application entities. Development and isolated testing only. |
 | Initial activation verifiers | Separate Python workers using pinned argon2-cffi, cryptography AES-256-GCM, PyOTP and Psycopg 3. Production identity, KMS, admission and clock providers remain pending. |
-| Camera | Webcam |
-| Gate Controller | Portable C17 core verified with Windows MSVC. Isolated software integration uses the existing Python TLS 1.3 listener and PostgreSQL simulator routines. ESP32 board and toolchain validation remain subject to physical bench approval. [Controller profiles](../firmware/README.md) |
-| Notifications | Email (SMTP or transactional API), Meta WhatsApp Business Cloud API |
-| API Testing | Postman |
+| Camera | Procedural frames by default. Attended webcam verification partial. |
+| Gate Controller | Portable C17 core verified with Windows MSVC. Isolated software integration uses the existing Python TLS 1.3 listener and PostgreSQL simulator routines. Dual target builds and emulator checks passed. Physical qualification remains pending. [Controller profiles](../firmware/README.md) |
+| Notifications | Local SMTP and WhatsApp-shaped fixtures. External delivery disabled. |
+| API Testing | Disposable Python HTTPS and Chromium fixtures |
 | Version Control | Git, GitHub |
 | Development Environment | Visual Studio Code |
 
@@ -37,10 +79,10 @@ FaceAccess uses a modular monolithic architecture with a centralized backend, RE
 - **OpenCV and YuNet:** Image processing and face detection.
 - **SFace:** Pretrained facial recognition and embedding generation.
 - **JWT and Argon2id:** Short-lived signed access tokens and adaptive password hashing, backed by revocable sessions and refresh-token rotation. Secure, rate-limited terminal password authentication provides a non-biometric alternative. Administrative MFA is required for production; passkeys are postponed.
-- **Activation-first security:** The approved direction uses Argon2id, encrypted TOTP, distinct platform/password/MFA verification authorities and transactional PostgreSQL activation state. The [implementation specification](Step43ActivationSpecification.md) proposes separate isolated workloads within the modular architecture and reviewed crypto/KMS/ingress controls. General login, directory lookup, session issuance and recovery are deferred. No external authoritative flow store is introduced.
-- **ESP32:** Physical gate control and sensor integration.
+- **Activation-first security:** The approved direction uses Argon2id, encrypted TOTP, distinct platform/password/MFA verification authorities and transactional PostgreSQL activation state. The [implementation specification](Step43ActivationSpecification.md) proposes separate isolated workloads within the modular architecture and reviewed crypto/KMS/ingress controls. Separate administrator and receptionist login and session flows are implemented. Directory lookup and recovery remain separate holds. No external authoritative flow store is introduced.
+- **ESP32:** Controller and sensor simulation with physical dispatch disabled.
 - **Git and GitHub:** Source control, collaboration and project documentation.
-- **Postman:** REST API testing.
+- **API verification** uses the [offline catalog](API.md) and isolated service tests.
 - **Visual Studio Code:** Development environment.
 
 ## Development Approach
@@ -97,7 +139,7 @@ The isolated active RGB challenge uses the pinned YuNet five-point landmarks, Op
 
 The isolated administration browser workspace pins React, TypeScript and Vite in `frontend/package-lock.json`. It serves a static build and existing administrator APIs on the same loopback HTTPS origin. Browser acceptance uses Playwright Core and local Chromium with a disposable certificate pin. [Workspace and build](../frontend/README.md)
 
-Production anti-spoofing validation and solution approval, TOTP compatibility/production policies and recovery process, MFA key provider, identity proofing provider/channel, ingress limiting, email provider, WhatsApp business account/number and approved templates, exact hardware configuration and dependency versions remain to be selected or approved. The activation-first architecture is approved; the exact implementation specification, tested production settings and verification are pending. WhatsApp provider charges may apply. The proposed ESP32 programming framework may be revised during hardware prototyping. See [DECISIONS.md](DECISIONS.md) and [DatabaseSchema.md](DatabaseSchema.md) for the approved database baseline, outstanding decisions and security enforcement responsibilities.
+The activation contract is implemented for isolated testing. Real identity proofing, recovery, key custody, live biometric processing, representative performance and presentation testing, hardware commissioning, provider approval and operating policies remain open. See the [release review](ReleaseReview.md) for independent owners and required evidence.
 
 The isolated notification catalog v1 uses en_US by default and provides fr_FR for both loopback transports. Trusted locale settings are per tenant and use the English fallback for an unsupported locale. French advance reminders use the validated UTC expiry date. Security alert templates have fixed content. Message bodies and variables stay transient; live templates and provider assurance remain O09 production work.
 

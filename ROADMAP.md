@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160–170 remain partial. External acceptance remains outstanding. |
 | Overall completion | **137/180 (76.11%), 43 remaining** |
-| Next task | Step 175 technical index, traceability and combined documentation review. |
+| Next task | Final combined documentation verification for Steps 171–175. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -36,7 +36,7 @@ The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved
 | Sequence | Deliverable | Status / acceptance |
 |---|---|---|
 | Design review and specification | Review the actual RLS, enrollment and role boundaries, rerun 0001–0008, adopt approved reduced direction and finalize the exact original credential binding, private PostgreSQL flow relation, approval/proof isolation, schema and tests. | Review documented, direction approved and detailed implementation conditionally approved for development and isolated testing. |
-| Restricted database foundation | Migration 0009 and its separate owner bootstrap preserve existing RLS and add one private flow relation, credential provenance, pending TOTP and atomic activation. | Implemented and exercised on disposable PostgreSQL 17.12. See the [acceptance record](tests/database/README.md#planned-migration-0009-activation-acceptance) for remaining cases. |
+| Restricted database foundation | Migration 0009 and its separate owner bootstrap preserve existing RLS and add one private flow relation, credential provenance, pending TOTP and atomic activation. | Implemented and exercised on disposable PostgreSQL 17.12. See the [acceptance record](tests/database/README.md#migration-0009-activation-acceptance) for remaining cases. |
 | Application verification and activation | Connect the isolated platform, password and MFA workers to the reviewed database routines. Exercise the approved provider contracts and application boundaries. | Worker modules implemented with injected identity, key custody, admission and clock-health dependencies. Protected deployment integrations and outstanding acceptance remain pending. |
 | Administrative sessions and recovery | Later general directory/login, password+MFA session/refresh, reauthentication, factor/password replacement, dual-control recovery and revocation flows. | Deferred from activation-first increment. Demonstrate production MFA across all privileged operations, protected delegation, token/counter replay and last-admin recovery. |
 
@@ -44,7 +44,7 @@ Management approved Step 43 as complete for development and isolated testing onl
 
 ### Step 43 numbered substeps
 
-The Step 43.4 instruction approves subdivision for focused delivery. Substeps are tracked within Step 43 and the roadmap total remains 180. Acceptance IDs refer to the [test checklist](tests/database/README.md#planned-migration-0009-activation-acceptance).
+The Step 43.4 instruction approves subdivision for focused delivery. Substeps are tracked within Step 43 and the roadmap total remains 180. Acceptance IDs refer to the [test checklist](tests/database/README.md#migration-0009-activation-acceptance).
 
 | Substep | Scope | Status |
 |---|---|---|
@@ -70,7 +70,7 @@ The Step 43.4 instruction approves subdivision for focused delivery. Substeps ar
 | 43.6h | A12 Cancellation/hold and cleanup | Completed on disposable PostgreSQL 17.12, reusing prior expiry/concurrency and FK evidence. |
 | 43.6i | A13 Audit and role isolation | Completed on disposable PostgreSQL 17.12, reusing earlier generic audit and protected-evidence checks. |
 
-The 43.6a–43.6i subdivision preserves all acceptance criteria and the 180-step total. Earlier evidence remains in the [acceptance record](tests/database/README.md#planned-migration-0009-activation-acceptance). Database acceptance A01–A13 is complete. The isolated application and provider-fixture packages are complete. External assurance remains open.
+The 43.6a–43.6i subdivision preserves all acceptance criteria and the 180-step total. Earlier evidence remains in the [acceptance record](tests/database/README.md#migration-0009-activation-acceptance). Database acceptance A01–A13 is complete. The isolated application and provider-fixture packages are complete. External assurance remains open.
 
 #### Step 43.7 completion plan
 
@@ -1061,3 +1061,7 @@ Windows setup and offline replay guide linked from README. Disposable smoke and 
 ### Step 174 — User manual
 
 Role-specific walkthroughs linked from the README. Independent user acceptance remains open.
+
+### Step 175 — Technical documentation
+
+Technical index and README navigation link architecture, implementation, evidence and holds. Existing release matrix retained as the evidence register.

@@ -150,7 +150,7 @@ The [catalog fixture](enrollment_fixture.sql), [approval tests](enrollment_autho
 
 ## Migration 0009 activation acceptance
 
-**Development and isolated testing approval only.** See the [activation contract](../../docs/Step43ActivationSpecification.md), [privilege matrix](../../database/PrivilegeMatrix.md#0009-activation-privilege-specification-pending-implementation-approval) and [independent review](../../docs/Step43SecurityReview.md). The tables below define the acceptance criteria. An individual case is pending unless recorded as exercised.
+**Development and isolated testing approval only.** See the [activation contract](../../docs/Step43ActivationSpecification.md), [privilege matrix](../../database/PrivilegeMatrix.md#0009-activation-privileges) and [independent review](../../docs/Step43SecurityReview.md). The tables below define the acceptance criteria. An individual case is pending unless recorded as exercised.
 
 ```powershell
 python -m pip install -r backend/requirements-activation.txt
@@ -961,7 +961,7 @@ pwsh -NoProfile -File tests/database/Invoke-TenantIdentityIntegration.ps1 -Postg
 | Concurrency | With separate authenticated transactions, observe the tenant-lock wait in both orderings against withdrawal, renewal, removal and account deletion. Check consent expiry immediately before and at the deadline and after a lock wait. Exercise competitor insertion and removal, including an unchanged best subject. |
 | Failures and boundaries | Test cancellation, bounded admission, timeouts and database or custody restart; verify no result is released from stale work. Inspect bounded internal responses and diagnostics for data disclosure. Verify password fallback and existing history and confirm that recognition issues no sessions, authorization proofs, decisions or gate commands. |
 
-Reuse verified Step 52, Step 57 and Step 58 evidence where the contracts are unchanged. [Implementation design](../../docs/DECISIONS.md#step-59-implementation-design), [performance plan](../vision/README.md#step-593-planned-recognition-performance-check)
+Reuse verified Step 52, Step 57 and Step 58 evidence where the contracts are unchanged. [Implementation design](../../docs/DECISIONS.md#step-59-implementation-design), [performance plan](../vision/README.md#step-593-recognition-performance-check)
 
 The new run observed eight lifecycle interleavings with independently authenticated writers and an observed tenant advisory-lock wait. When revalidation came first, the private match was valid at that transaction and a fresh attempt excluded the invalidated template. When the mutation came first, the original result was suppressed. Adding an opposite-scoring competitor also invalidated the original result, even though a fresh attempt selected the same subject. The consent predicate accepted one microsecond before expiry and denied at equality. A separate attempt waited on the final tenant lock through expiry and returned unavailable.
 

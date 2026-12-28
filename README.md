@@ -1,5 +1,9 @@
 # Universal Face Recognition and Access Control System
 
+## Review paths
+
+Evaluators can follow the [installation guide](docs/Installation.md), [role walkthroughs](docs/UserManual.md) and [release limitations](docs/ReleaseReview.md). Developers can start with the [technical index and editable diagrams](docs/TechStack.md#maintainer-guide) and [API catalog](docs/API.md).
+
 ## Project Overview
 A configurable face recognition system designed to manage physical access to gyms, hotels, businesses and private facilities.
 
