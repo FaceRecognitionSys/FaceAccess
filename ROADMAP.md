@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 179 — Live demonstration preparation** (`2c8f107`), local scope only. Step 180 remains partial pending authorized delivery. |
 | Overall completion | **146/180 (81.11%), 34 remaining** |
-| Next task | Recovery 166 durable scheduler interruption and fallback rehearsal. |
+| Next task | Final affected recovery regression and management review. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
@@ -1165,3 +1165,7 @@ Added bounded dry-run disposition, independent generation and hold checks, obser
 ### Recovery 156 — Reconcile the stale disposable restore
 
 Added an independent in-memory signed witness over the quiescent synthetic source. The witness binds the stale archive digest, tenant, synthetic revision, policy and ordered generation changes. Replay updates the disposable restore only, with each event and its checkpoint committed together. Partial. Both targets remained quarantined. The synthetic head is separate from the archive but still process-local. No disaster-durable witness, live lifecycle integration, external erasure, real key recovery or recovery objective approval claimed.
+
+### Recovery 166 — Recover scheduled publication after supervisor loss
+
+Added a disposable SQLite publication ledger outside the source cluster, independent ephemeral authentication and recovery keys, atomic no-overwrite publication and a verified older restore path. The test custodian supplies sealed archives from the existing synthetic schedule to fresh one-shot processes. Partial. No persistent timer or pruning. Only the publication supervisor was destroyed, with the independent synthetic custodian retained. Durable off-host custody, storage guarantees, service identities, operating targets and witnessed disaster rehearsal remain pending.

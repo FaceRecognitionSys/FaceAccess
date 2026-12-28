@@ -309,12 +309,14 @@ def run(port, admin, folder, *, schedule=None):
         epoch = uuid4()
         record = dict(epoch=epoch, exposure=exposure(f.observer,s))
         require(not any(record["exposure"].values()), "Source invalidation")
+        cases = [("a",a,key)]
         if schedule:
-            b, second_key = schedule(folder, f, port, admin)
+            primary, fallback = schedule(folder, f, port, admin)
+            cases.extend([("b",*primary),("fallback",*fallback)])
         else:
-            b, second_key = snapshot(folder, f, port, admin, b"B", key), key
+            cases.append(("b",snapshot(folder, f, port, admin, b"B", key),key))
         with recovery(folder, f, admin, port) as (ctl, connect, target, env, path):
-            for slot, (label, sealed, manifest, state), archive_key in (("a",a,key),("b",b,second_key)):
+            for slot, (label, sealed, manifest, state), archive_key in cases:
                 start = time.monotonic()
                 name = "restore_"+slot
                 ctl.execute(sql.SQL("CREATE DATABASE {} TEMPLATE template0").format(sql.Identifier(name)))
@@ -348,4 +350,4 @@ def run(port, admin, folder, *, schedule=None):
                         restricted(ctl,db,connect,name,s,sibling,attempt)
                     print("156 restore",name,len(state),observed,round(time.monotonic()-start,3),flush=True)
                 ctl.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(name)))
-    print("156 passed: two quarantined snapshots, integrity, custody, grants, isolation and recovery", flush=True)
+    print("156 passed:", len(cases), "quarantined snapshots, integrity, custody, grants, isolation and recovery", flush=True)

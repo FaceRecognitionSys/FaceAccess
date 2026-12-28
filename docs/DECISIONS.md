@@ -2543,3 +2543,7 @@ Added bounded dry-run disposition, independent generation and hold checks, obser
 ### Recovery 156 — Reconcile the stale disposable restore
 
 Added an independent in-memory signed witness over the quiescent synthetic source. The witness binds the stale archive digest, tenant, synthetic revision, policy and ordered generation changes. Replay updates the disposable restore only, with each event and its checkpoint committed together. Partial. Both targets remained quarantined. The synthetic head is separate from the archive but still process-local. No disaster-durable witness, live lifecycle integration, external erasure, real key recovery or recovery objective approval claimed.
+
+### Recovery 166 — Recover scheduled publication after supervisor loss
+
+Added a disposable SQLite publication ledger outside the source cluster, independent ephemeral authentication and recovery keys, atomic no-overwrite publication and a verified older restore path. The test custodian supplies sealed archives from the existing synthetic schedule to fresh one-shot processes. Partial. No persistent timer or pruning. Only the publication supervisor was destroyed, with the independent synthetic custodian retained. Durable off-host custody, storage guarantees, service identities, operating targets and witnessed disaster rehearsal remain pending.

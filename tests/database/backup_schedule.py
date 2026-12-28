@@ -152,4 +152,84 @@ def scheduled(folder,f,port,admin):
         raise AssertionError("Unbound manifest")
     print("166 passed: 3 slots + 1 catch-up, 2 missed, 5 terminal alerts, 4 intact, dry-run [1],",
           len(body),"bytes, simulated age 1 microsecond",flush=True)
-    return (label,body,manifest,state),ledger.keys[5]
+    return loss_drill(f,ledger,state)
+
+def loss_drill(f, ledger, state):
+    """Restart with only a private directory and an independent ephemeral custodian."""
+    import hmac
+    import sqlite3
+    import sys
+    from contextlib import closing
+    from backup_supervisor import verify
+
+    root=f.root/"recovery166"
+    root.mkdir()
+    (root/"sealed").mkdir()
+    (root/"published").mkdir()
+    auth=os.urandom(32)
+    records={}
+    for slot in (0,1,2,5):
+        label,body,(size,digest)=ledger.read(slot)
+        (root/"sealed"/str(slot)).write_bytes(body)
+        msg=json.dumps([slot,label.decode(),size,digest.hex()])
+        records[slot]=(msg,hmac.digest(auth,msg.encode(),"sha256").hex())
+
+    def run(slot,stop=None,key=None,evidence=None):
+        raw=json.dumps([slot,evidence or records[slot],(key or ledger.keys[slot]).hex(),auth.hex(),stop])
+        env={k:v for k,v in os.environ.items() if k.upper() in {"SYSTEMROOT","WINDIR","TEMP","TMP"}}
+        task=subprocess.run([sys.executable,"-I","-B",str(Path(__file__).with_name("backup_supervisor.py").resolve())],
+                            input=raw.encode(),cwd=root,env=env,stdout=subprocess.PIPE,timeout=15)
+        if task.returncode==71:
+            return "lost"
+        task.check_returncode()
+        return task.stdout.decode().strip()
+
+    for slot,stop in zip((0,1,2,5),("reserved","writing","linked","confirming")):
+        require(run(slot,stop)=="lost","Fault did not interrupt")
+        with ThreadPoolExecutor(2) as pool:
+            futures=[pool.submit(run,slot) for _ in range(2)]
+            outcomes=sorted(t.result() for t in futures)
+        require(outcomes==(["published","verified"] if slot<2 else ["verified","verified"]),"Conflict")
+        require(run(slot)=="verified","Duplicate after confirmation")
+
+    def read(slot):
+        label,manifest=ledger.trusted[slot]
+        path=root/"published"/str(slot)
+        body=verify(path,slot,records[slot],ledger.keys[slot],auth)
+        return (label,body,manifest,state),ledger.keys[slot]
+
+    require(run(2)=="early" and run(5,key=os.urandom(32))=="failed","Regression or wrong key")
+    require(run(5,evidence=records[1])=="failed","Substitution")
+    primary=read(5)
+    path=root/"published"/"5"
+    # Damage only the disposable replica. Keep the independently held original intact.
+    with path.open("r+b") as stream:
+        stream.seek(-1,2)
+        stream.write(bytes([primary[0][1][-1]^1]))
+    require(run(5)=="failed","Corrupted publication accepted")
+    fallback=read(2)
+    require(ledger.read(5)[1]==primary[0][1],"Original altered")
+    # A separate synthetic quota incident cannot replace an existing archive.
+    label,body,(size,digest)=ledger.read(2)
+    # Fresh authenticated slot and nonce for the failed attempt.
+    key=os.urandom(32)
+    nonce=os.urandom(12)
+    new_label=json.dumps([DATABASE,(FIRST+6*DAY).isoformat(),uuid4().hex,34,1]).encode()
+    sealed=nonce+AESGCM(key).encrypt(nonce,unseal(ledger.keys[2],label,body,(size,digest)),new_label)
+    (root/"sealed"/"6").write_bytes(sealed)
+    msg=json.dumps([6,new_label.decode(),len(sealed),sha256(sealed).hexdigest()])
+    records[6]=(msg,hmac.digest(auth,msg.encode(),"sha256").hex())
+    require([run(6,"quota",key) for _ in range(3)]==["failed","failed","held"],"Quota")
+    with closing(sqlite3.connect(root/"schedule.db")) as db:
+        require(db.execute("SELECT * FROM alerts ORDER BY slot").fetchall()==[(5,),(6,)],"Alert deduplication")
+        require(db.execute("SELECT slot,attempts FROM runs ORDER BY slot").fetchall()==
+                [(0,2),(1,2),(2,1),(5,1),(6,2)],"Unexpected retries")
+    require(all(not path.read_bytes().startswith(b"PGDMP") for path in root.rglob("*") if path.is_file()),"Plaintext")
+    verified=dict.fromkeys(ledger.complete,True)
+    for _ in range(2):
+        for age,expected in ((9,[]),(10,[1]),(11,[1])):
+            eligible={s for s in verified if age>=s+9}
+            require(retention(verified,{0},eligible,"keep-two")==expected,"Dry-run boundary")
+        require(not retention(dict(verified)|{5:False},{0},set(verified),"keep-two"),"Pruning during failure")
+    print("166 recovery four process losses, eight contenders, two alerts, fallback age 3 simulated days",flush=True)
+    return primary,fallback
