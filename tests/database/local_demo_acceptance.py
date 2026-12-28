@@ -190,7 +190,8 @@ def verify_subscription(f, listeners, state):
                        f.org) or not state["smtp"].received:
             if time.monotonic() > until:
                 states = rows(f, "SELECT status FROM faceaccess.gate_command WHERE organization_id=%s", f.org)
-                raise AssertionError(f"Expected OPEN and grant mail, states={states}, mail={len(state['smtp'].received)}")
+                print(f"Demo missing outcome: states={states}, mail={len(state['smtp'].received)}", flush=True)
+                raise AssertionError("Expected OPEN and grant mail")
             time.sleep(.05)
         barrier.with_suffix(".opened").touch()
         history = browser.result()

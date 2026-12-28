@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 175 — Technical documentation** (`210c6d9`), local scope only. See the recovery roadmap for all remaining steps. |
 | Overall progress | **142/180 (78.89%), 38 remaining** |
-| Next task | Step 179 two fresh rehearsals and interruption recovery. |
+| Next task | Step 180 freeze and verify two private delivery candidates. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
 | Management review including regression `918cc8b` | Approved 159 `660b0d1`. Partial only for 156 `47199cc`, 157 `06e515c`, 158 `7efc3a0` and 160 `a3bc086`. |
 | Isolated approval including regression `16a6e8e` | Steps 151 `675b8b4` and 155 `3d2860c`. Partial only for 152 `75798b5`, 153 `1f63330` and 154 `6e368d5`. |
@@ -176,7 +176,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 179 two fresh rehearsals and interruption recovery.
+**Exact next task.** Step 180 freeze and verify two private delivery candidates.
 
 ## Change log
 
@@ -1162,3 +1162,11 @@ Edit docs/Defense.html directly. Keep the two diagram PNGs adjacent. Use arrows,
 Offline Chrome rehearsal at 1280 × 720 checked ten slides and ten notes, demo cue at 5.705 s and fallback at 9.236 s, ending at 11.990 s with scripted dwell. Checked PDF metadata, all ten rendered layouts, figure summaries and serial values against report table 1. Corrected the report links in the decision register. Elapsed through review 14:41:18–14:43:36 Beirut time (138 s). Total wall time from 14:35:47 through review was 469 s. Approved count unchanged at 142/180.
 
 Next task — Step 179 two fresh rehearsals and interruption recovery.
+
+### Step 179 — Live demonstration preparation
+
+The docs/Demonstration.md runbook extends the isolated presenter walkthrough. Profile 148 now explicitly tests denial after withdrawal before granting independent access. Checkpoint diagnostics use expected labels and command states only.
+
+Two initial interruptions, two preliminary successes, then both final-order fresh runs passed (116.410 and 110.892 seconds including listener probes). Each reconciled three decisions, one simulated opening and two local grant emails. Profile 147 rollback and interruption recovery, negative model preflight, corrected launcher smoke and offline fallback passed. Elapsed through review 14:43:36–14:57:41 Beirut time (845 s). Total wall time from 14:35:47 through review was 1314 s. Approved count unchanged at 142/180.
+
+Next task — Step 180 freeze and verify two private delivery candidates.

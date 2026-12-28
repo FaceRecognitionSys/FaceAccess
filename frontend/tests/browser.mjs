@@ -2263,7 +2263,14 @@ async function isolatedDemo() {
   const outage=config.step===113;
   const button=(view,name)=>view.getByRole("button",{name,exact:true});
   const field=(view,name)=>view.getByLabel(name,{exact:true});
-  const status=(view,text)=>view.getByRole("status").filter({hasText:text}).waitFor();
+  const status=async(view,text)=>{
+    try { await view.getByRole("status").filter({hasText:text}).waitFor(); }
+    catch (error) {
+      // Static checkpoint labels only. Never echo a page or credential.
+      console.error("Demo missed checkpoint",String(text));
+      throw error;
+    }
+  };
   const request=async (view,path,action,expected=200)=>{
     const [reply]=await Promise.all([view.waitForResponse(response=>response.url().endsWith(path)),action()]);
     if(reply.status()!==expected) console.error(`80 route ${path} returned ${reply.status()}, expected ${expected}`);
@@ -2434,7 +2441,6 @@ async function isolatedDemo() {
     await button(page,"Suspend subscription").click();
     const suspended=await request(page,"/admin/subscriptions/suspend",()=>button(page,"Confirm suspend subscription").click());
     assert.equal(suspended.derived_state,"SUSPENDED");
-    await passwordDecision("denied");
   }
   if (!rollback) {
     await subjectSignIn("Consent");
@@ -2444,7 +2450,11 @@ async function isolatedDemo() {
     await request(subject,"/biometrics/consents/withdraw",()=>button(subject,"Confirm and apply").click());
     await button(terminal,"Check synthetic face access").click();
     await status(terminal,"Try your access password.");
-    if(journey) await grant();
+    if (journey) {
+      // Prove explicit password fallback after withdrawal, before any direct grant.
+      await passwordDecision("denied");
+      await grant();
+    }
     await passwordDecision("granted");
     if (journey) {
       for (const view of [subject,terminal]) {

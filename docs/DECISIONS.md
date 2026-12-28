@@ -2451,3 +2451,7 @@ Management approved isolated execution at `f0c8962`. The results companion links
 ### Step 178 — Presentation slides
 
 Edit docs/Defense.html directly. Keep the two diagram PNGs adjacent. Use arrows, Home and End to navigate, N privately for presenter notes. The ten-slide docs/Defense.pdf excludes notes. Slides 7–8 transition to the demonstration or dated repository evidence. This measures navigation only. Spoken duration and official allocation remain unknown. Diagrams are contextual overviews with adjacent text and full-size originals.
+
+### Step 179 — Live demonstration preparation
+
+The docs/Demonstration.md runbook extends the isolated presenter walkthrough. Profile 148 now explicitly tests denial after withdrawal before granting independent access. Checkpoint diagnostics use expected labels and command states only. Keep the two initial timeouts disclosed. No human presentation timing, physical opening or external delivery established.
