@@ -160,3 +160,9 @@ Against the optimized Step 59 baseline, observed added capture-stage p50/p95 was
 At 0.363 the 0.05 gap passes, a smaller gap suppresses identity and a below-threshold tie is unknown. The invented ten-trial example counted five of six enrolled attempts as rejections including one wrong identity, and one of four unknown attempts as a false acceptance. These are accounting fixtures only. No threshold change or measured human accuracy. Preserve Step 81 and 82 prerequisites and representative independent evaluation.
 
 Pinned Python 3.11 unittest ran test_accuracy_accounting, adjacent float boundaries, duplicate-subject ranking and test_physical_pilot. Seven methods passed in 0.004 s, including a rerun with a distinct maximum for the 20-trial p95 check. Five joint score cases and five aggregate cohorts covered undefined denominators, false rejects, false accepts, wrong identities, non-decisions and nearest-rank timings. No real observations.
+
+### Step 154 — Anti-spoofing testing
+
+The pipeline test uses a controlled clock, synthetic IPC replies and recording services without a database or hardware. Reuse `359b6b5` for suppressed custody, real worker cleanup and zero decisions or commands, `fae5f3a` for transaction binding and `169d026` for feedback. Synthetic geometry cannot establish presentation-attack accuracy, human usability or trusted capture.
+
+Pinned CPU vision environment, unittest test_head_turn. All six methods passed in 0.504 s on the final rerun. Tested both directions at and beyond displacement 0.11, overlap 0.50, eye-span ratio 0.75 and return delta 0.12, including discontinuity against each preceding observation. Cancellation and five-second equality each discarded the worker channel. Replaying the prior reply during a fresh attempt produced no identity, matching or authorization calls. Each new correctly bound control reached both workers once.

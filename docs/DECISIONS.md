@@ -2004,3 +2004,7 @@ Step 152 isolated privacy checks passed. Retention assurance remains partial und
 ### Step 153 — Facial recognition accuracy testing
 
 Step 153 remains partial. Frozen scoring and reporting checks passed. Representative human validation under O04 requires separate approval. At 0.363 the 0.05 gap passes, a smaller gap suppresses identity and a below-threshold tie is unknown. The invented ten-trial example counted five of six enrolled attempts as rejections including one wrong identity, and one of four unknown attempts as a false acceptance. These are accounting fixtures only. No threshold change or measured human accuracy. Preserve Step 81 and 82 prerequisites and representative independent evaluation.
+
+### Step 154 — Anti-spoofing testing
+
+Step 154 remains partial. Synthetic continuity and attempt isolation passed. O01 presentation resistance requires separately authorized representative validation. The pipeline test uses a controlled clock, synthetic IPC replies and recording services without a database or hardware. Reuse `359b6b5` for suppressed custody, real worker cleanup and zero decisions or commands, `fae5f3a` for transaction binding and `169d026` for feedback. Synthetic geometry cannot establish presentation-attack accuracy, human usability or trusted capture.
