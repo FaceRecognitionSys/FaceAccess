@@ -1932,3 +1932,7 @@ Step 148 synthetic subscription journey passed. Final management review pending.
 ### Step 149 — Multi-organization isolation testing
 
 Step 149 paired isolation controls passed in isolation. Management review pending. The single-connection history pool observes PID, transaction-local settings and committed receipts. The same local dispatcher and callback service serve both tenants. Chromium holds real People and paginated access responses through sign-out, then checks the second tenant and denied location creation. Reuse unchanged Step 90 `14ab7e3` peer and point substitutions, Step 137 `2a5cc83` TLS enrollment and Step 143 `23d78e5` wrong-point, foreign-controller and retirement controls.
+
+### Step 150 — Authentication security testing
+
+Step 150 passed the isolated session races and cutoff checks. Management verification pending. Use existing clocks only at proof and signed-token boundaries. The race uses real PostgreSQL time and a fresh TOTP period. Reuse `b3e9ebb` for durable proof and factor expiry during waits, throttling and log canaries, `3e0b6cd` for live operator expiry and restricted grants, `95336fd` and `8923edc` for wrong service, URL and storage checks. Reuse `f0cedab` revoked terminal proof and explicit fallback, `2a5cc83` and `23d78e5` for verified peer, revoked reconnect and movement denial. No recovery, identity or authority changes.

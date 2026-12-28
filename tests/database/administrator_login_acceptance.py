@@ -217,6 +217,133 @@ def audit_failure(observer, action):
         observer.execute("DROP FUNCTION faceaccess.test_44_fail_audit()")
 
 
+def verify_time_edges(key, org):
+    from datetime import datetime, timezone
+    from backend.operator_access import OperatorTokens
+
+    admin, operator = AdminTokens(key), OperatorTokens(key)
+    for offset in (-1, 0, 1):
+        slot, attempt = _OneLogin(), uuid4()
+        with patch("backend.administrator_workers.monotonic", return_value=100):
+            require(slot.stage("stage", attempt=str(attempt), org=org, binding={"org": org}, deadline=999),
+                    "Proof not staged")
+        with patch("backend.administrator_workers.monotonic", return_value=130 + offset / 1000):
+            require((slot.take(attempt, org) is not None) == (offset < 0)
+                    and slot.take(attempt, org) is None, "Private proof boundary or replay failed")
+        for issuer, other in ((admin, operator), (operator, admin)):
+            session = dict(user=1, sid=2, org=org, iat=1000, exp=1300)
+            bearer = "Bearer " + issuer.issue(session)
+            with patch("jwt.api_jwt.datetime") as clock:
+                clock.now.return_value = datetime.fromtimestamp(1300 + offset / 1000, timezone.utc)
+                expected = (2, 1) if offset < 0 else None
+                require(issuer.validate(bearer, org) == expected and other.validate(bearer, org) is None,
+                        "JWT deadline or audience mismatch")
+    for issuer in (admin, operator):
+        try:
+            issuer.issue(dict(session, exp=1301))
+        except VerificationUnavailable:
+            continue
+        raise AssertionError("Overlong token issued")
+
+
+def committed_order(f, port, org, token, cookie, control, first):
+    fixture = Fixture(port, f.observer, f.phrase)
+    signer = AdminTokens(f.clients["signing_key"])
+    sid, uid = signer.validate("Bearer " + token, org)
+    successor = new_token()
+    old = refresh_digest(org, cookie.split("=", 1)[1])
+    new = refresh_digest(org, successor)
+    second = "logout" if first == "refresh" else "refresh"
+    f.call("probe", 204, organization=org, bearer=token)
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        with connect(port, SERVICE_LOGINS["login_session"], "race150_first") as holder:
+            result = api(holder, "admin_session_action",
+                         (first, org, None, None, old, new if first == "refresh" else None))["admin_session_action"]
+            waiting = executor.submit(fixture.session, second, org, old=old, new=new if second == "refresh" else None)
+            deadline = time.monotonic() + 3
+            while not f.observer.execute("""SELECT 1 FROM pg_stat_activity
+                     WHERE application_name='accept44_login_session' AND wait_event='advisory'
+                     AND %s=ANY(pg_blocking_pids(pid))""", (holder.info.backend_pid,)).fetchone():
+                require(time.monotonic() < deadline, "Race did not wait behind first authenticated transaction")
+                time.sleep(.01)
+        require(waiting.result(timeout=7) is None, "Waiting operation issued unexpected authority")
+    rotated = first == "refresh"
+    require((result is not None) == rotated, "First commit did not respect rotation order")
+    if rotated:
+        require(result["sid"] == sid and result["user"] == uid, "Rotation escaped family")
+        f.call("probe", 403, organization=org, bearer=signer.issue(result))
+    f.call("probe", 403, organization=org, bearer=token)
+    for value in (cookie, "__Host-fa-admin-refresh=" + successor):
+        f.now[0] += 300
+        denied, _ = f.request("refresh", {"organization": org}, cookie=value, status=403)
+        require(denied == {"status": "denied"}, "Replay feedback was not generic")
+    f.call("probe", 204, organization=org, bearer=control)
+    tokens = f.observer.execute("""SELECT count(*) AS total, count(consumed_at) AS used,
+        count(revoked_at) AS revoked FROM faceaccess.auth_refresh_token WHERE organization_id=%s AND session_id=%s""",
+        (org, sid)).fetchone()
+    require(tokens == dict(total=1+rotated, used=int(rotated), revoked=1+rotated), "Family history mismatch")
+    audit = f.observer.execute("""SELECT action, count(*) AS n FROM faceaccess.audit_log WHERE organization_id=%s
+        AND action IN ('admin_login_succeeded','admin_session_refreshed','admin_session_revoked')
+        AND outcome='SUCCESS' GROUP BY action""", (org,)).fetchall()
+    expected = {"admin_login_succeeded": 2, "admin_session_revoked": 1}
+    if rotated:
+        expected["admin_session_refreshed"] = 1
+    require({row["action"]: row["n"] for row in audit} == expected, "Incorrect session receipts")
+    require(not f.observer.execute("""SELECT 1 FROM faceaccess.audit_log WHERE organization_id=%s
+        AND action IN ('admin_login_succeeded','admin_session_refreshed','admin_session_revoked')
+        AND metadata <> '{}'::jsonb""", (org,)).fetchone(), "Sensitive session metadata")
+    print(f"150 passed: committed {first} before {second}, observed blocking, replay denied, control active", flush=True)
+
+
+def verify_authentication(port, admin):
+    from history_smoke import window
+    from user_management_api_smoke import api_fixture
+
+    with api_fixture(port, admin, operator=True, history=True, login=False, second_login=True) as f:
+        verify_time_edges(f.clients["signing_key"], f.org)
+        tenants = ((f.org, f.otp), (f.foreign.organization_id, f.second_otp))
+
+        def login(org, otp, counter):
+            f.now[0] += 300
+            body = dict(organization=org, username="admin", password=f.phrase, code=otp.generate_otp(counter))
+            data, cookie = f.request("login", body, status=200)
+            return data["access_token"], cookie
+
+        counter = int(time.time()) // 30
+        families = [login(org, otp, counter) for org, otp in tenants]
+        op = f.operators[0]
+        credentials = dict(organization=f.org, username=op.username, password=op.password, code=op.otp.now())
+        data, cookie = post(f.origin, f.context, "login", credentials, status=200, operator=True)
+        require(not cookie, "Operator received refresh authority")
+        token = data["access_token"]
+        report = dict(organization=f.org, **window())
+        for bearer, status in ((token, 200), (families[0][0], 403)):
+            f.now[0] += 300
+            body, _ = post(f.origin, f.context, "access-history/list", report, token=bearer, status=status, operator=True)
+            require(body == ({"items": [], "next_cursor": None} if status == 200 else {"status": "denied"}),
+                    "Operator projection mismatch")
+        f.call("probe", 403, bearer=token)
+        f.call("users/list", 403, bearer=token)
+        def issued():
+            return f.observer.execute("""SELECT
+                (SELECT count(*) FROM faceaccess.auth_session WHERE organization_id=%s) AS sessions,
+                (SELECT count(*) FROM faceaccess.audit_log WHERE organization_id=%s AND action='op120_issued')
+                AS receipts""", (f.org, f.org)).fetchone()
+
+        before = issued()
+        require(before["receipts"] == 1, "Missing operator issuance receipt")
+        f.now[0] += 300
+        replay, _ = post(f.origin, f.context, "login", credentials, status=403, operator=True)
+        require(replay == {"status": "denied"} and issued() == before,
+                "Operator replay issued authority")
+        # Wait for a fresh real TOTP period. Never reset the database replay watermark.
+        time.sleep(max(0, (counter + 1) * 30 + .15 - time.time()))
+        for (org, otp), (token, cookie), first in zip(tenants, families, ("logout", "refresh")):
+            control, _ = login(org, otp, int(time.time()) // 30)
+            committed_order(f, port, org, token, cookie, control, first)
+        print("150 passed: nine deadline edges, lifetime caps, audience separation and operator replay", flush=True)
+
+
 def run(port, admin, pg_bin):
     verify_target_environment(port)
     require(admin.startswith("fa_test_"), "Unexpected disposable owner")

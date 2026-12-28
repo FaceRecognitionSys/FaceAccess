@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 135 — ESP32 development environment** (isolated approval). Steps 81–83, 121 and 134 remain open. |
 | Overall completion | **129/180 (71.67%), 51 remaining** |
-| Next task | Step 150 authentication expiry and committed logout/rotation races. |
+| Next task | Steps 146–150 final affected regression and management submission. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -845,3 +845,7 @@ Step 148 synthetic subscription journey passed. Final management review pending.
 ### Step 149 — Multi-organization isolation testing
 
 Step 149 paired isolation controls passed in isolation. Management review pending.
+
+### Step 150 — Authentication security testing
+
+Step 150 passed the isolated session races and cutoff checks. Management verification pending.

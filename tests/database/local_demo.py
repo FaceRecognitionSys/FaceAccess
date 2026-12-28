@@ -209,6 +209,10 @@ def main():
         verify_prerequisites()
         return
     profile = os.environ.get("FACEACCESS_TEST_PROFILE") if sys.argv[4] == "verify" else None
+    if profile == "150":
+        from administrator_login_acceptance import verify_authentication
+        verify_authentication(int(sys.argv[1]), sys.argv[2])
+        return
     if profile in ("149", "149-browser"):
         from tenant_boundary_acceptance import verify_isolation, verify_browser
         check = verify_browser if profile == "149-browser" else verify_isolation
