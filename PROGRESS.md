@@ -2,15 +2,15 @@
 
 **Last updated:** 2026-12-28
 
-**Current phase:** Phase 12 FYP delivery planning | **Latest approved checkpoint:** Step 159 | **Production readiness:** Blocked.
+**Current phase:** Phase 12 FYP delivery planning | **Latest approved checkpoint:** Step 175 (local documentation) | **Production readiness:** Blocked.
 
 ## Verified roadmap checkpoint
 
 | Item | Status |
 |---|---|
-| Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160–170 remain partial. External acceptance remains outstanding. |
-| Overall progress | **137/180 (76.11%), 43 remaining** |
-| Next task | Joint management verification of Steps 171–175. No subsequent work authorized. |
+| Latest completed step | **Step 175 — Technical documentation** (`210c6d9`), local scope only. See the recovery roadmap for all remaining steps. |
+| Overall progress | **142/180 (78.89%), 38 remaining** |
+| Next task | Joint management design approval for Steps 176–180. Begin Step 176 evidence reconciliation only after approval. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
 | Management review including regression `918cc8b` | Approved 159 `660b0d1`. Partial only for 156 `47199cc`, 157 `06e515c`, 158 `7efc3a0` and 160 `a3bc086`. |
 | Isolated approval including regression `16a6e8e` | Steps 151 `675b8b4` and 155 `3d2860c`. Partial only for 152 `75798b5`, 153 `1f63330` and 154 `6e368d5`. |
@@ -176,7 +176,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Joint management verification of Steps 171–175. No subsequent work authorized.
+**Exact next task.** Joint management design approval for Steps 176–180. Begin Step 176 evidence reconciliation only after approval.
 
 ## Change log
 
@@ -1128,3 +1128,13 @@ Submitted 171 `64c9b49`, 172 `e8c4d0b`, 173 `87bc411`, 174 `6c9fd07` and 175 `21
 First combined run found a cross-session PNG mismatch. Automatic review credits interrupted the comparison after 13:27 until resumption at 13:41:57. Wall time includes that pause. Pixel comparisons confirmed a rendering difference. Exporting labels via glyph paths preserved editable sources and produced identical PNG hashes in both Windows contexts for all eight pages. Corrected a preflight invocation to pass --check explicitly. Final combined run passed diagram reproduction, 125 routes, 147 schemas, all 23 base table column lists plus four additions, 37 Markdown files with 1,174 local references, 52 requirements, 15 decisions, version and label checks, installation command syntax, demo prerequisite checks, sensitive pattern and whitespace review. Reused 173 launcher and 158 role evidence. All seven release holds remained enforced. Elapsed through review 13:26:27–13:43:57 Beirut time (1050 s). Total wall time from 13:08:49 through review was 2108 s. Approved count unchanged at 137/180.
 
 Next task — Joint management verification of Steps 171–175. No subsequent work authorized.
+
+### 2026-12-28 — Local approval of 171–175 and final package proposal
+
+Management approved local documentation completion for 171 `64c9b49`, 172 `e8c4d0b`, 173 `87bc411`, 174 `6c9fd07` and 175 `210c6d9`, including combined verification `28094c6`. **142/180 (78.89%), 38 remaining.** Native Draw.io fidelity, installation on a fresh machine, independent user acceptance and external assurance remain unverified.
+
+Updated ROADMAP.md with a recovery register and dependency order. The 38 distinct open numbers include postponed Step 12, 32 other earlier checkpoints and five pending delivery steps. Step 114 supplies UI evidence without double credit. Updated docs/DECISIONS.md with proposed criteria for 176 test evidence, 177 report, 178 defense slides, 179 synthetic rehearsal and 180 controlled delivery. No execution, external handoff, production approval or change to the seven disabled switches.
+
+Fetched development at `28094c6` with zero divergence. Matched all five archived titles, expanded and checked 38 unique recovery entries, verified progress arithmetic, reviewed the three-file diff and checked 1,194 existing and proposed local references across 37 Markdown files with zero unresolved links. Reused prior results without runtime reruns. Elapsed from fetch through design review 13:50:20–13:52:45 Beirut time (145 s).
+
+Next task — Joint management design approval for Steps 176–180. Begin Step 176 evidence reconciliation only after approval.
