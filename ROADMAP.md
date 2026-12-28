@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 135 — ESP32 development environment** (isolated approval). Steps 81–83, 121 and 134 remain open. |
 | Overall completion | **129/180 (71.67%), 51 remaining** |
-| Next task | Steps 146–150 final affected regression and management submission. |
+| Next task | Management verification of Steps 146–150 against the five separate checkpoints and final regression. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -820,7 +820,7 @@ Management accepted software and offline evidence for Step 141 `9e440fc`, 142 `7
 
 [Joint design and measurable criteria](docs/DECISIONS.md#steps-146150--risk-based-testing-proposal) follow the original titles. The five designs received joint approval for isolated testing at `f6b4e62`.
 
-| Step | Original title | Distinct proposed evidence |
+| Step | Original title | Evidence submitted for review |
 |---|---|---|
 | 146 | Unit testing | Matching permutations, malformed sets, delivery admission and handoff deadline |
 | 147 | Integration testing | Source rollback, uncertain gate start, delivery deduplication and protected read recovery |
@@ -849,3 +849,7 @@ Step 149 paired isolation controls passed in isolation. Management review pendin
 ### Step 150 — Authentication security testing
 
 Step 150 passed the isolated session races and cutoff checks. Management verification pending.
+
+### Steps 146–150 — Final affected regression
+
+Submitted 146 `05c7584`, 147 `72b760f`, 148 `eee734e`, 149 `3446d8a` and 150 `0088fda` together for final management verification. The affected regression passed on that tree. Progress stays **129/180 (71.67%), 51 remaining**. Preserve open Steps 81–83, 121 and 134 and the physical holds for 136–145. Organization lifecycle writes, physical operation, real biometric enrollment, external delivery and production access remain disabled.

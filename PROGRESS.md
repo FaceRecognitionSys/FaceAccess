@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 135 — ESP32 development environment** (management-approved isolated completion). Steps 81–83, 121 and 134 remain open. |
 | Overall progress | **129/180 (71.67%), 51 remaining** |
-| Next task | Steps 146–150 final affected regression and management submission. |
+| Next task | Management verification of Steps 146–150 against the five separate checkpoints and final regression. |
 | Newly approved isolated steps | 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc`, 135 `ef5786c`. Partial only for 121 `3ce3a1e` and 134 `c4ff718`. |
 | Isolated approval including regression `94754a1` | 126 `1431d3a`, 127 `c47b1f8`, 128 `9147b71`, 129 `cafb873`, 130 `169d026`. Step 121 profile and preflight `ea935e4` accepted as partial only. |
 | Isolated approval including regression `ae45fac` | Approved Step 120 correction `3e0b6cd`. Partial 121 `9ee73e7` remains uncounted. Approved 122 `2058d39`, 123 `9d8a552`, 124 `f7757c5` and 125 `b199847`. [Combined browser regression](tests/database/README.md#steps-120125--combined-browser-regression) |
@@ -172,7 +172,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Steps 146–150 final affected regression and management submission.
+**Exact next task.** Management verification of Steps 146–150 against the five separate checkpoints and final regression.
 
 ## Change log
 
@@ -779,3 +779,20 @@ Step 150 passed the isolated session races and cutoff checks. Management verific
 Local demo verification profile `150` passed on disposable PostgreSQL 17.12 through 0034 in 48.98 s. Separate authenticated connections observed advisory blocking by the first PID in both orders. Logout first yielded zero rotations, refresh first yielded one. All original and successor bearers and refresh generations denied after logout. Each control family remained valid. Per tenant two protected login receipts, one revocation, zero or one refresh, empty session metadata. Nine cutoff cases at −1 ms, equality and +1 ms for the 30 s private proof and both 300 s JWT audiences. Both 301 s issuance attempts rejected. Live operator history succeeded without refresh authority. Cross-audience probes, management access and code replay denied, no new session or success receipt. Elapsed through review 09:26:24–09:28:47 Beirut time (143 s). Approved count unchanged at 129/180.
 
 Next task — Steps 146–150 final affected regression and management submission.
+
+### Steps 146–150 — Final affected regression
+
+Submitted 146 `05c7584`, 147 `72b760f`, 148 `eee734e`, 149 `3446d8a` and 150 `0088fda` together for final management verification. The affected regression passed on that tree. Progress stays **129/180 (71.67%), 51 remaining**. Preserve open Steps 81–83, 121 and 134 and the physical holds for 136–145. Organization lifecycle writes, physical operation, real biometric enrollment, external delivery and production access remain disabled.
+
+Serial Windows regression on `0088fda` passed. Three unit methods (37 cases, 0.017 s). Four disposable PostgreSQL 17.12 runs through migration 0034 passed and removed their clusters and temporary credentials.
+
+| Profile | Seconds | Observed |
+|---|---:|---|
+| 147 | 94.00 | Empty rollback, one uncertain start, no invented outcome, one email and explicit browser recovery |
+| 148 | 85.33 | Three decisions, one simulated opening and two local grant emails matched protected history |
+| 149 | 66.38 | Paired database, API, custody, delivery and delayed Chromium responses passed together |
+| 150 | 49.83 | Both committed race orders, unaffected control families, nine deadline cases and replay checks passed |
+
+Windows logged loopback connection resets on browser shutdown. All four harness exits were zero. The package diff passed whitespace and credential-pattern checks. No changes to production code. Earlier controls cited at each step remain prior evidence. Total elapsed from 09:00:55 to 09:34:17 Beirut time through regression review was 33 min 22 s, including fixture corrections and reruns. Regression phase through review 09:28:55–09:34:17 Beirut time (322 s). Approved count unchanged at 129/180.
+
+Next task — Management verification of Steps 146–150 against the five separate checkpoints and final regression.

@@ -1471,3 +1471,18 @@ Local demo verification profile `149` on disposable PostgreSQL 17.12 through 003
 Use existing clocks only at proof and signed-token boundaries. The race uses real PostgreSQL time and a fresh TOTP period. Reuse `b3e9ebb` for durable proof and factor expiry during waits, throttling and log canaries, `3e0b6cd` for live operator expiry and restricted grants, `95336fd` and `8923edc` for wrong service, URL and storage checks. Reuse `f0cedab` revoked terminal proof and explicit fallback, `2a5cc83` and `23d78e5` for verified peer, revoked reconnect and movement denial. No recovery, identity or authority changes.
 
 Local demo verification profile `150` passed on disposable PostgreSQL 17.12 through 0034 in 48.98 s. Separate authenticated connections observed advisory blocking by the first PID in both orders. Logout first yielded zero rotations, refresh first yielded one. All original and successor bearers and refresh generations denied after logout. Each control family remained valid. Per tenant two protected login receipts, one revocation, zero or one refresh, empty session metadata. Nine cutoff cases at −1 ms, equality and +1 ms for the 30 s private proof and both 300 s JWT audiences. Both 301 s issuance attempts rejected. Live operator history succeeded without refresh authority. Cross-audience probes, management access and code replay denied, no new session or success receipt.
+
+### Steps 146–150 — Final affected regression
+
+Run the Step 146 selection, then run the Step 147 PowerShell command once per `FACEACCESS_TEST_PROFILE` value in order (147, 148, 149, 150), with a built frontend and one CPU thread for OpenBLAS and OpenMP. Each invocation creates a separate temporary database. The 149-browser profile is a diagnostic subset. The combined regression uses the full 149 profile. No new application endpoints, database migrations, permissions or production dependencies.
+
+Serial Windows regression on `0088fda` passed. Three unit methods (37 cases, 0.017 s). Four disposable PostgreSQL 17.12 runs through migration 0034 passed and removed their clusters and temporary credentials.
+
+| Profile | Seconds | Observed |
+|---|---:|---|
+| 147 | 94.00 | Empty rollback, one uncertain start, no invented outcome, one email and explicit browser recovery |
+| 148 | 85.33 | Three decisions, one simulated opening and two local grant emails matched protected history |
+| 149 | 66.38 | Paired database, API, custody, delivery and delayed Chromium responses passed together |
+| 150 | 49.83 | Both committed race orders, unaffected control families, nine deadline cases and replay checks passed |
+
+Windows logged loopback connection resets on browser shutdown. All four harness exits were zero. The package diff passed whitespace and credential-pattern checks. No changes to production code. Earlier controls cited at each step remain prior evidence. Total elapsed from 09:00:55 to 09:34:17 Beirut time through regression review was 33 min 22 s, including fixture corrections and reruns.
