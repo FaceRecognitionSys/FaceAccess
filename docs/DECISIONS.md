@@ -1710,7 +1710,7 @@ Keep receiving inspection, voltage/current transients, brownout, cutoff, travel,
 
 ## Steps 136–140 — Proposed software verification and hardware boundaries
 
-**Awaiting joint design approval.** Retain the [archived titles](roadmap-archive-2026-12-21.md). Each numbered checkpoint requires distinct evidence and a separate commit and push after approval. Record software and physical results separately. Only isolated scope may be submitted for software acceptance. Keep O08 and O14 open. No new wire protocol, schema, privilege, physical output or production release is authorized.
+**Isolated software designs approved at `d664687`.** Retain the [archived titles](roadmap-archive-2026-12-21.md). Each numbered checkpoint requires distinct evidence and a separate commit and push after approval. Record software and physical results separately. Only isolated scope may be submitted for software acceptance. Keep O08 and O14 open. No new wire protocol, schema, privilege, physical output or production release is authorized.
 
 ### Step 136 — ESP32 firmware
 
@@ -1753,3 +1753,7 @@ Keep receiving inspection, voltage/current transients, brownout, cutoff, travel,
 **Physical pending.** Test real coverage and blind spots, ambient light, misalignment, disconnection, stuck outputs and proof circuitry with non-person fixtures only after approval. Measure detection latency, stop distance and force against separately approved limits. An injected proof flag cannot establish physical coverage.
 
 **Package exit.** After approval, retain separate focused results and record one final affected regression across the controller, authenticated software transport and fake load. Use synthetic identities and disposable infrastructure. Record exact tooling, failures, corrections and physical gaps. No purchase, connection, flashing, dispatch, participant testing or production activation.
+
+### Step 136 — ESP32 firmware
+
+Management approved the five isolated designs at `d664687`. Step 136 adds an independently invoked simulated progress observer around the existing safety cycle. No network activity can refresh its heartbeat. Physical watchdog independence, reset, brownout and pin behavior remain pending. Use the Step 135 command with -SensorRegression and fresh output. Only that profile overlays the current monitor test and simulation headers on verified 7cfa71f controller inputs. Default image pins remain unchanged. The 20 ms schedule checks 99/100/101 ms heartbeat age, stalls and late returns, regressing time, startup and reset in both directions, offline release, disconnect, exact 999/1000 ms travel and STOP. QEMU hardware watchdog remains disabled.

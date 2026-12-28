@@ -107,7 +107,7 @@ python -m pip check
 # checkout even when an unrelated documentation commit changes HEAD.
 $reference = '7cfa71fd4ad3d6b2b4054960774f3c7c3e74aa67'
 $inputs = @('firmware/esp32/main','firmware/esp32/CMakeLists.txt','firmware/esp32/sdkconfig.defaults',
-            'firmware/*.c','firmware/*.h','tests/firmware')
+            ':(glob)firmware/*.c',':(glob)firmware/*.h')
 git -C $repo diff --exit-code $reference -- @inputs
 if ($LASTEXITCODE -or (git -C $repo ls-files --others --exclude-standard -- @inputs)) {
     throw 'Firmware inputs changed. Review source and update reproducibility baseline before use.'
@@ -118,6 +118,12 @@ git clone --local --no-hardlinks --no-checkout --quiet $repo $snapshot
 git -C $snapshot sparse-checkout set firmware tests/firmware
 git -C $snapshot checkout --quiet --detach $reference
 if ((git -C $snapshot rev-parse HEAD) -ne $reference) { throw 'Wrong source snapshot.' }
+# Only the regression executable consumes the current injected tests.
+# Never replace the released firmware sources or reference image hashes.
+if ($SensorRegression) {
+    Copy-Item -LiteralPath "$repo/tests/firmware/gate_monitor_test.c" -Destination "$snapshot/tests/firmware/gate_monitor_test.c"
+    Copy-Item -LiteralPath "$repo/firmware/simulation" -Destination "$snapshot/firmware/simulation" -Recurse
+}
 & "$PSScriptRoot/Build-SoftwareProfiles.ps1" -SourceDirectory "$snapshot/firmware/esp32" -OutputDirectory $output -SensorRegression:$SensorRegression
 if (!$SensorRegression) {
     Confirm-PinnedFile "$output/esp32/faceaccess_controller.bin" '6e7fedc939d0b31bfaf1299428650cf2a90513ca93bdf4b6e51ccbfc1d14f0d1'

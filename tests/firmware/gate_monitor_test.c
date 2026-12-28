@@ -1,4 +1,4 @@
-#include "gate_monitor.h"
+#include "simulation/gate_supervisor.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -120,8 +120,94 @@ static void reset_and_outage(void)
     assert(tick(&monitor, &feedback, GATE_NO_COMMAND, false).state == GATE_FAULT);
 }
 
+static gate_output cycle(gate_supervisor *s, bool open, gate_command cmd, bool reset)
+{
+    gate_feedback f = proof(open);
+    return supervisor_cycle(s, &f, cmd, true, reset, false);
+}
+
+static void drive(gate_supervisor *s, bool closing)
+{
+    now = 0;
+    supervisor_init(s, clock_ms);
+    assert(s->monitor.platform.snapshot.intent == GATE_HOLD);
+    assert(cycle(s, closing, GATE_COMMAND_OPEN, false).state == GATE_INHIBITED);
+    now += SAFETY_TICK_MS;
+    assert(cycle(s, closing, GATE_NO_COMMAND, true).state == (closing ? GATE_OPEN : GATE_CLOSED));
+    now += SAFETY_TICK_MS;
+    assert(cycle(s, closing, closing ? GATE_COMMAND_CLOSE : GATE_COMMAND_OPEN, false).intent ==
+           (closing ? GATE_DRIVE_CLOSE : GATE_DRIVE_OPEN));
+}
+
+static void supervision(void)
+{
+    gate_supervisor s;
+    for (unsigned direction = 0; direction < 2; ++direction) {
+        bool closing = direction != 0;
+        drive(&s, closing);
+        gate_output previous = s.monitor.platform.snapshot;
+        now += 99;
+        assert(supervisor_observe(&s, false, false).intent == previous.intent);
+        ++now;
+        assert(supervisor_observe(&s, false, false).intent == previous.intent);
+        ++now;
+        gate_output stopped = supervisor_observe(&s, false, false);
+        assert(stopped.state == GATE_FAULT && stopped.intent == GATE_HOLD && stopped.motion_result == GATE_FAILED);
+        assert(cycle(&s, closing, GATE_COMMAND_OPEN, true).state == GATE_FAULT);
+        for (int i = 0; i < 3; ++i) {
+            now += SAFETY_TICK_MS;
+            assert(cycle(&s, closing, GATE_COMMAND_OPEN, true).state == GATE_FAULT);
+        }
+        assert(cycle(&s, closing, GATE_NO_COMMAND, false).state == GATE_FAULT);
+        now += SAFETY_TICK_MS;
+        assert(cycle(&s, closing, GATE_NO_COMMAND, true).state == (closing ? GATE_OPEN : GATE_CLOSED));
+
+        drive(&s, closing);
+        now += SAFETY_TICK_MS;
+        assert(cycle(&s, closing, GATE_NO_COMMAND, true).state == GATE_FAULT);
+        now += SAFETY_TICK_MS;
+        assert(cycle(&s, closing, GATE_NO_COMMAND, true).intent == GATE_HOLD);
+        drive(&s, closing);
+        now += PROGRESS_LIMIT_MS + 1;
+        assert(cycle(&s, !closing, GATE_COMMAND_OPEN, false).state == GATE_FAULT);
+        drive(&s, closing);
+        supervisor_init(&s, clock_ms);
+        assert(s.monitor.platform.snapshot.intent == GATE_HOLD);
+        assert(supervisor_cycle(&s, NULL, GATE_COMMAND_OPEN, true, false, false).state == GATE_FAULT);
+        drive(&s, closing);
+        now -= 1;
+        assert(supervisor_observe(&s, false, false).state == GATE_FAULT);
+        drive(&s, closing);
+        gate_feedback f = proof(closing);
+        assert(supervisor_cycle(&s, &f, GATE_NO_COMMAND, false, false, false).intent == GATE_HOLD);
+        assert(cycle(&s, closing, GATE_NO_COMMAND, false).intent == GATE_HOLD);
+        drive(&s, closing);
+        now += 101;
+        stopped = supervisor_observe(&s, true, true);
+        assert(stopped.release_requested && stopped.command_result == GATE_STOPPED_RESULT && stopped.intent == GATE_HOLD);
+
+        for (unsigned test = 0; test < 3; ++test) {
+            drive(&s, closing);
+            for (unsigned n = 1; n < 50; ++n) {
+                now += SAFETY_TICK_MS;
+                assert(cycle(&s, closing, GATE_NO_COMMAND, false).intent == previous.intent);
+            }
+            now += test == 0 ? 19 : 20;
+            gate_output end = cycle(&s, !closing, test == 2 ? GATE_COMMAND_STOP : GATE_NO_COMMAND, false);
+            assert(end.intent == GATE_HOLD);
+            if (test == 0) {
+                assert(end.motion_result == (closing ? GATE_CLOSED_RESULT : GATE_OPENED));
+            } else {
+                assert(end.motion_result == (test == 1 ? GATE_FAILED : GATE_STOPPED_RESULT));
+            }
+        }
+    }
+    puts("136 passed: safety cycles, stall, reset, STOP, disconnect and timing");
+}
+
 void gate_monitor_verify(void)
 {
+    supervision();
     closure_and_bounce();
     input_faults();
     reset_and_outage();

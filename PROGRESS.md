@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 135 — ESP32 development environment** (management-approved isolated completion). Steps 81–83, 121 and 134 remain open. |
 | Overall progress | **129/180 (71.67%), 51 remaining** |
-| Next task | Await joint approval of Steps 136–140. Then start Step 136 ESP32 firmware supervision and inhibited recovery checks using simulated inputs only. |
+| Next task | Step 137 secure controller boot, enrollment and reconnect verification. |
 | Newly approved isolated steps | 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc`, 135 `ef5786c`. Partial only for 121 `3ce3a1e` and 134 `c4ff718`. |
 | Isolated approval including regression `94754a1` | 126 `1431d3a`, 127 `c47b1f8`, 128 `9147b71`, 129 `cafb873`, 130 `169d026`. Step 121 profile and preflight `ea935e4` accepted as partial only. |
 | Isolated approval including regression `ae45fac` | Approved Step 120 correction `3e0b6cd`. Partial 121 `9ee73e7` remains uncounted. Approved 122 `2058d39`, 123 `9d8a552`, 124 `f7757c5` and 125 `b199847`. [Combined browser regression](tests/database/README.md#steps-120125--combined-browser-regression) |
@@ -172,7 +172,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Await joint approval of Steps 136–140. Then start Step 136 ESP32 firmware supervision and inhibited recovery checks using simulated inputs only.
+**Exact next task.** Step 137 secure controller boot, enrollment and reconnect verification.
 
 ## Change log
 
@@ -623,3 +623,11 @@ Management approved 131 `cc0c09c` (manual console), 132 `7ed513a` (responsive ch
 **Documentation only.** Updated the [roadmap](ROADMAP.md) and [decision register](docs/DECISIONS.md#steps-136140--proposed-software-verification-and-hardware-boundaries) with separate software and physical criteria for 136 firmware, 137 identity, 138 communication, 139 simulated actuation and 140 obstacles. Verified the fetched development base `ef5786c`, approval commits, archived titles, count, links and diff. Reviewed controller, TLS, simulation, lifecycle and commissioning evidence. No new runtime tests, builds, provider traffic, hardware access or procurement. Next task is joint design review before Step 136.
 
 Elapsed through documentation review on 2026-12-28, 07:46:02–07:49:35 Beirut time (213 seconds). All five titles, 13 referenced commit ancestries and 23 added links checked. No sensitive patterns found in the intended diff.
+
+### Step 136 — ESP32 firmware
+
+Management approved the five isolated designs at `d664687`. Step 136 adds an independently invoked simulated progress observer around the existing safety cycle. No network activity can refresh its heartbeat. Physical watchdog independence, reset, brownout and pin behavior remain pending.
+
+Test-FaceAccessBench.ps1 passed native MSVC x64 C17 /W4 /WX (12.7 s). Test-PinnedBuild.ps1 -SensorRegression with the verified short RISC-V root passed in 517.2 s on Windows, IDF 5.5.7, Python 3.11.9, Espressif GCC 14.4.0 esp-14.4.0_20261030 and network-disabled QEMU 9.2.2. Both targets reported BOOT PASS and SENSOR PASS with the prior maps. esp32 144464 bytes SHA-256 `283ed8c39132a6c72c51c7adc93f3c20c15317d1bd9e8bf751648c7c98304211`, esp32c3 148656 bytes `a7cb97c7b3fa591e45a3924c6a58336c3b6ca1d2bad2aba1b5428f3eb76a9906`. Snapshot test and supervisor files matched the checkout. Elapsed through review 07:50:49–08:01:44 Beirut time (655 s). Approved count unchanged at 129/180.
+
+Next task — Step 137 secure controller boot, enrollment and reconnect verification.

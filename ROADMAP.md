@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 135 — ESP32 development environment** (isolated approval). Steps 81–83, 121 and 134 remain open. |
 | Overall completion | **129/180 (71.67%), 51 remaining** |
-| Next task | Await joint approval of Steps 136–140. Then start Step 136 ESP32 firmware supervision and inhibited recovery checks using simulated inputs only. |
+| Next task | Step 137 secure controller boot, enrollment and reconnect verification. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -736,11 +736,11 @@ Management approved Steps 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc` and 135 `e
 - **Step 121** `3ce3a1e` remains partial. Keep lifecycle writes disabled. Complete [exclusive delivery, restricted identities and end-to-end revision enforcement](docs/DECISIONS.md#step-121--lifecycle-release-conditions) separately. Retain the disposable barrier evidence.
 - **Step 134** `c4ff718` remains partial. Resolve [component qualifications](docs/DECISIONS.md#step-134--qualification-hold) and delivered pricing before requesting purchase clearance. Steps 81–83 remain open.
 
-### Proposed package awaiting joint management design approval
+### Steps 136–140 approved for isolated software work at d664687
 
-The [original roadmap](docs/roadmap-archive-2026-12-21.md) and [acceptance contracts](docs/DECISIONS.md#steps-136140--proposed-software-verification-and-hardware-boundaries) govern the next five checkpoints. No implementation has started under this package.
+The [original roadmap](docs/roadmap-archive-2026-12-21.md) and [acceptance contracts](docs/DECISIONS.md#steps-136140--proposed-software-verification-and-hardware-boundaries) govern the next five checkpoints. Scope approval permits software-only implementation and verification. Final approval is separate.
 
-| Step | Original title | Available without equipment after approval | Pending physical verification |
+| Step | Original title | Isolated software scope | Pending physical verification |
 |---|---|---|---|
 | 136 | ESP32 firmware | Inject stalled safety cycles and test inhibited recovery using Steps 84, 87–88 and 135 | Independent watchdog, boot pins, reset and brownout |
 | 137 | Secure device authentication | Verify controller boot and reconnect against Steps 51, 73 and 85 | Board credential custody, provisioning and clock |
@@ -748,4 +748,8 @@ The [original roadmap](docs/roadmap-archive-2026-12-21.md) and [acceptance contr
 | 139 | Gate actuator integration | Trace controller intents through a simulated load and feedback using Steps 84 and 101 | Qualified interface, cutoff, travel, force and current |
 | 140 | Obstacle detection | Combine Step 88 feedback faults with Step 139 output inhibition | Physical coverage, proof circuitry and stopping measurements |
 
-After joint approval, start with Step 136. Preserve distinct tests, corrections, documentation, commits and pushes for each step and one final affected regression record. Hardware holds do not block independent software checks. Submit verified scope for management review before counting anything. Preserve independent emergency egress and all existing safety, privacy and production release gates.
+Proceed in order from Step 136. Preserve distinct tests, corrections, documentation, commits and pushes for each step and one final affected regression record. Hardware holds do not block independent software checks. Submit verified scope for management review before counting anything. Preserve independent emergency egress and all existing safety, privacy and production release gates.
+
+### Step 136 — ESP32 firmware
+
+Management approved the five isolated designs at `d664687`. Step 136 adds an independently invoked simulated progress observer around the existing safety cycle. No network activity can refresh its heartbeat. Physical watchdog independence, reset, brownout and pin behavior remain pending.
