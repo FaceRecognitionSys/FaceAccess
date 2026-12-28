@@ -160,7 +160,11 @@ def _record(pipe):
     with pipe:
         if pipe.recv() == "submit":
             pipe.send("ACCEPTED")
-            pipe.recv()  # permit deterministic crash injection before acknowledgement
+            try:
+                pipe.recv()  # permit deterministic crash injection before acknowledgement
+            except (EOFError, OSError):
+                # A supervisor disappearing after submission cannot attest success.
+                raise SystemExit(1) from None
 
 
 class Sender:

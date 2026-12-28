@@ -2531,3 +2531,7 @@ Run retention twice with four or more synthetic snapshots, a held older copy, mi
 ### Recovery 12 — Reconcile UI design and restore menu focus
 
 Management approved the five recovery designs at ead5577. The Step 12 review in docs/InterfaceDesign.md reconciles the archived title with 114 and later roles, corrects outdated navigation descriptions and adds Escape dismissal with trigger focus in the mobile menu. Recommend local reconciliation for 12 only, subject to management review. No duplicate credit for 114. Screen-reader, device, actual toolbar zoom and attended acceptance remain open.
+
+### Recovery 121 — Extend the disposable lifecycle fence
+
+Extended isolated121 with interrupted and repeatable two-tenant backfill, forced-RLS revision tickets, four execute-only test identities, atomic admission through live notification preparation and challenge destination binding. The recording endpoint is a single inherited pipe. Actual supervisor loss and child termination exercise quarantine. No deployment grant or lifecycle switch changed. Partial. Ticket tests do not retrofit all live issuers, pending approvals or enrolled device consumers. The application platform transition still has no approved executable grant. Only the disposable observer performs fixture transitions. The private recording pipe does not fence legacy adapters or prove OS-wide transport exclusion. Full cutover, mixed-worker and process-tree attestation, all STOP/closure and provider races remain gates. Lifecycle writes stay disabled.

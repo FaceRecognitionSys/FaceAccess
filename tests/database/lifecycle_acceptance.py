@@ -11,6 +11,7 @@ from activation_runtime_integration import change_db
 from activation_concurrency import connect
 from administrator_login_acceptance import audit_failure
 from backend.lifecycle_barrier import Barrier, Sender
+from recovery121 import initialize, exercise
 from backend.platform_approval import Change
 from gate_outcome_acceptance import harness_simulation
 from manual_gate_acceptance import ManualFixture
@@ -38,7 +39,7 @@ def verify_barrier(port, admin):
         for name in ("lifecycle","approval","queue","admission"):
             db.execute(f"ALTER TABLE isolated121.{name} ENABLE ROW LEVEL SECURITY")
             db.execute(f"ALTER TABLE isolated121.{name} FORCE ROW LEVEL SECURITY")
-        db.execute("INSERT INTO isolated121.lifecycle VALUES (%s,1,'ACTIVE'),(%s,1,'ACTIVE')",(org,other))
+        initialize(db,org,other)
 
         def pair(rev, action="suspend", peer=reviewer):
             reason = dict(suspend="security_hold", reactivate="hold_cleared", delete="tenant_closed")[action]
@@ -66,6 +67,7 @@ def verify_barrier(port, admin):
             return instance
 
         fixture = ManualFixture(f,port,admin)
+        race, verify = exercise(f,port,fixture.point)
         first, late, foreign = job(org), job(org), job(other)
         assert not sender().start(gateway,*job(org,False))
         paused, sibling = sender(), sender()
@@ -77,7 +79,8 @@ def verify_barrier(port, admin):
         assert fixture.invoke(fixture.ack_call(stop))=="ACKNOWLEDGED"
         _, model = harness_simulation(port,fixture.controller)
         opened = fixture.http(fixture.request())
-        assert gateway.change(*request) and not gateway.change(*request)
+        race(lambda: gateway.change(*request))
+        assert not gateway.change(*request)
         assert not gateway.change(*request,finish=True) and not gateway.release(org,paused)
         assert not sender().start(gateway,*late)
         assert fixture.command(opened)["status"]=="CANCELLED" and fixture.command(stop)["status"]=="ACKNOWLEDGED"
@@ -119,6 +122,7 @@ def verify_barrier(port, admin):
         assert gateway.reconcile(org,attempt,correlation,signature)
         assert not gateway.reconcile(org,attempt,correlation,signature)
         assert gateway.change(*pair(3,"reactivate")) and gateway.eligible(org,4)
+        verify()
         assert not gateway.eligible(org,1) and not sender().start(gateway,*late)
         assert not gateway.change(*request) and gateway.eligible(other,1)
         blocked = sender()

@@ -821,6 +821,17 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                                 }
                                 & $ActivationPython -B tests/database/access_control_acceptance.py $port $admin $AccessControlAcceptance
                             } elseif ($BrowserStep -or $LocalDemo) {
+                                if ($BrowserStep -eq 121) {
+                                    $roles121 = @{}
+                                    foreach ($purpose in @('issuer','gateway','supervisor','receipt')) {
+                                        $role121 = "isolated121_$purpose"
+                                        "CREATE ROLE $role121 NOLOGIN NOBYPASSRLS; GRANT CONNECT ON DATABASE faceaccess_role_test TO $role121;" |
+                                            & $psql @adminConnection -q -f -
+                                        if ($LASTEXITCODE) { throw 'Disposable barrier role failed.' }
+                                        $roles121[$role121] = $role121
+                                    }
+                                    New-ActivationTestLogins $roles121
+                                }
                                 if ($ThroughMigration -ge 30) {
                                     New-ActivationTestLogins @{ notify_preferences = 'faceaccess_notify_preferences';
                                         notify_verify = 'faceaccess_notify_verify'; notify_history = 'faceaccess_notify_history' }
