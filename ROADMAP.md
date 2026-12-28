@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall completion | **147/180 (81.67%), 33 remaining** |
-| Next task | Management design review of the focused Step 121 application integration. No implementation before approval. |
+| Next task | Continue the approved Step 121 application integration on disposable infrastructure only. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 
@@ -1094,7 +1094,7 @@ This register accounts for **33 distinct outstanding numbers** after management 
 
 | Primary dependency and responsible owner | Steps | Next action and evidence needed for closure |
 |---|---|---|
-| Software • management, platform, security and DBA | 121 | Decide the [focused integration proposal](docs/DECISIONS.md#step-121-application-integration--recovery-proposal). Review migration and grants, real worker cutover, approval trust, gateway exclusivity, fencing and recovery evidence separately before any enablement. |
+| Software • management, platform, security and DBA | 121 | Verify the approved [focused integration proposal](docs/DECISIONS.md#step-121-application-integration--recovery-proposal). Review migration and grants, real worker cutover, approval trust, gateway exclusivity, fencing and recovery evidence separately before any enablement. |
 | Hardware • Windows operator and host administrator | 81 | Retain accepted blank-target capture. Witness [preview, contention, release, permission denial and restoration](docs/WindowsCameraVerification.md) with no people. Record any unavailable device-disable privilege. |
 | Hardware • engineering and purchasing owners | 83, 134 | Qualify exact parts, quotations within $50, pin and voltage compatibility, current margins, protection and mechanical fit against the [purchase review](docs/GatePurchaseReview.md). Procurement needs separate authorization. |
 | Hardware • firmware and security owners | 136–138 | After qualification, authorize a load-inhibited bench and witness startup, watchdog, hardware identity and key storage, enrollment, revocation, replay and communications loss. Keep emulator results separate. |

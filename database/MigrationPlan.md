@@ -66,3 +66,7 @@ Apply after 0032 with the existing bootstrap. Extends the session method constra
 ### 0034 organization profile
 
 Apply after 0033. Adds the tenant profile routine, RLS and protected receipt index without any lifecycle write route or table change.
+
+### Opt-in Step 121 rehearsal
+
+Only the disposable integration runner selects `0035_isolated_lifecycle.sql` after 0034 with `tests/database/bootstrap_lifecycle.sql`. No ordinary manifest or bootstrap change. The migration installs private forced-RLS state, paired approval and sender admission storage and an organization insert trigger. Backfill one tenant per transaction with issuance stopped. Missing or conflicting state prevents admission. Require separate restricted cutover verification before treating legacy records as reconciled.

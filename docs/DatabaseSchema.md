@@ -738,3 +738,7 @@ Migration 0020 keeps all 23 application tables and shares the Step 53 one-use pr
 ## Step 120 isolated operator extension (0033)
 
 OPERATOR_PASSWORD_TOTP sessions require MFA at creation and expire within five minutes. They have no refresh row. The protected op120_setup receipt binds synthetic tenant, user, role, input profile and both credentials. Issuance records the session and binding fingerprint. Reads recheck that fingerprint under the tenant lock and write an op120_read receipt in the same transaction. Changing the bound credential revision invalidates access, including after a failed verification. Scope and revocation are separate from PASSWORD_TOTP. See the [privilege matrix](../database/PrivilegeMatrix.md#0033-operator-boundary).
+
+### Step 121 disposable extension
+
+[Migration 0035](../database/migrations/0035_isolated_lifecycle.sql) adds private lifecycle.state (one per organization), approval (request per organization) and admission (attempt per organization) under forced RLS. No change to the 23 application entities or deployed schema.

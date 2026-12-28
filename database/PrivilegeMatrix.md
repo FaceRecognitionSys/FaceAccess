@@ -335,3 +335,7 @@ The existing login_password service executes operator_password and operator_pass
 ### 0034 profile
 
 Only facility_admin executes organization_profile via its existing non-login owner. Active tenant RLS and the admin guard apply. New column updates are limited to name, address and revision. No platform authority.
+
+### Step 121 disposable authorities
+
+0035 grants fa121_reader only lifecycle.pin on the private schema. New roles are NOLOGIN, NOINHERIT, NOBYPASSRLS and worker identities cannot switch to their routine owners. Legacy backfill is withheld from application services. No production lifecycle role is bootstrapped.

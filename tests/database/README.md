@@ -1706,3 +1706,7 @@ FACEACCESS_TEST_PROFILE=166 through 0034 passed in 117.36 s. Four abrupt exits, 
 ### Recovery 121 follow-up — Pin reserved approvals and verify offline closure
 
 -BrowserStep 121 on disposable 17.12 through 0034 passed in 73.30 s. Rejected substituted and expired signatures and exercised local simulated passage, safe closure and emergency release while PostgreSQL was down. The remaining application integration and external gates still apply.
+
+### Step 121 application recovery
+
+Use the established PowerShell PostgreSQL 17.12 harness with -ThroughMigration 35 -AdministratorLoginOnly -RoleAdministrationOnly -BiometricAuthorizationOnly -GateHistoryOnly -BrowserStep 121, the isolated vision interpreter and local models. This selects application_lifecycle.py instead of the historical 0034 standalone barrier. The migration and rerun passed with 23 forced-RLS application tables, three private forced-RLS tables and interrupted, repeated backfill for active, suspended and deleted synthetic organizations.

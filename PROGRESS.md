@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-28
 
-**Current phase:** Focused recovery design | **Latest approved checkpoint:** Step 12 (local reconciliation) | **Production readiness:** Blocked.
+**Current phase:** Focused Step 121 recovery | **Latest approved checkpoint:** Step 12 (local reconciliation) | **Production readiness:** Blocked.
 
 ## Verified roadmap checkpoint
 
@@ -10,7 +10,7 @@
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall progress | **147/180 (81.67%), 33 remaining** |
-| Next task | Management design review of the focused Step 121 application integration. No implementation before approval. |
+| Next task | Continue the approved Step 121 application integration on disposable infrastructure only. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
@@ -178,7 +178,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Management design review of the focused Step 121 application integration. No implementation before approval.
+**Exact next task.** Continue the approved Step 121 application integration on disposable infrastructure only.
 
 ## Change log
 
@@ -1264,3 +1264,7 @@ The [owner register](ROADMAP.md#owner-action-register) assigns one primary depen
 Documentation review took 5 min 1 s (16:12:49–16:17:50 Beirut, through initial checks). Fetched development and reviewed actual issuers, consumers, adapters, migrations and permissions. Checked 1,279 local references across 39 Markdown files, compared the unique open set against `f6acca1` and ran `git diff --check`. All passed. Prior runtime evidence was reused without rerunning unchanged tests. No application or database changes. Lifecycle writes and all seven production switches remain disabled.
 
 **Next task** — Management review of the Step 121 integration design. Implementation awaits approval.
+
+### 2026-12-28 — Step 121 application integration, database base
+
+Started 16:23:01 Beirut. Through 16:30:02 (7 min 1 s) fetched development, reviewed the approved design, added opt-in 0035, corrected function privilege ordering and removed an unsupported function configuration. The isolated 17.12 migration, rollback and repeat checks passed. An interrupted harness output filter was removed and its disposable server stopped and cleaned. Next integrate application authority and verify actual restricted transitions. 147/180 unchanged.
