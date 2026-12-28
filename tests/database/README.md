@@ -1441,3 +1441,9 @@ The TLS certificate and live enrollment bind the point on the server. A private 
 The fixture closes the TLS client and explicitly supplies link state to the native host. Process restart closes private IPC, waits for exit and spawns a new controller. Only the known discarded staged command is reported as a fault. Never infer movement from an uncertain start. Reuse Step 97 eligibility clipping alongside the exact projected deadline test and two-second expiry across reconnect. No cross-clock claim.
 
 `pwsh -NoProfile -File ./Test-FaceAccessBench.ps1 -Integration` passed in 86.42 s, Windows MSVC x64 C17, disposable PostgreSQL 17.12 through 0028 and TLS 1.3. Verified 16 protected starts and 15 simulated results. One deliberately lost start remains unresolved. Per-command acknowledgement/start/result counts were 0/0/0 before acknowledgement, 1/0/0 after acknowledgement, 1/1/0 after lost start and 1/1/1 after reconciled finish. Restart discarded a staged receipt. Wrong point, foreign tenant, altered result, retired reconnect and expired command denied. Diagnostic limits remained eight observations, three attempts and five seconds. Outputs, database and temporary credentials removed.
+
+### Step 146 — Unit testing
+
+No inference or external calls. Malformed variables prevent custody, unavailable custody prevents sends, and skipped preparations still consume bounded claims.
+
+Windows Python 3.11 unittest with tests/vision and tests/database on the import path, `test_face_matching.MatchingTests.test_candidate_order_and_invalid_positions test_delivery_limits`. Three methods passed, 37 deterministic cases. Six permutations each for unique best, subject tie and template tie plus three invalid placements. Six batch and ten handoff cases include adjacent times at ten seconds. The initial invalid-date fixture used variable-free English. Corrected to French and reran both channels successfully.

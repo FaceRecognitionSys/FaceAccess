@@ -1862,7 +1862,7 @@ Submitted 141 `9e440fc`, 142 `7246eca`, 143 `23d78e5`, 144 `6536b51` and 145 `b1
 
 Management accepted software and offline evidence for Step 141 `9e440fc`, 142 `7246eca`, 143 `23d78e5`, 144 `6536b51`, 145 `b16764d` and combined regression `98428ea`. **All five remain partial pending physical acceptance.** Step 135 remains the latest counted checkpoint. Progress stays **129/180 (71.67%), 51 remaining**.
 
-**Joint design approval pending.** Preserve the [original Phase 10 titles](roadmap-archive-2026-12-21.md). Reuse the [access](Step102AccessControlEvidence.md), [notification](NotificationEvidence.md) and [frontend](FrontendEvidence.md) matrices with the [integration record](../tests/database/README.md). These provide baseline evidence. The checks below are proposals. No new application, protocol, schema, role, deployment or testing dependency is proposed.
+**Approved for isolated testing at `f6b4e62`.** Preserve the [original Phase 10 titles](roadmap-archive-2026-12-21.md). Reuse the [access](Step102AccessControlEvidence.md), [notification](NotificationEvidence.md) and [frontend](FrontendEvidence.md) matrices with the [integration record](../tests/database/README.md). These provide baseline evidence. The checks below define the approved scope. No new application, protocol, schema, role, deployment or testing dependency is proposed.
 
 ### Step 146 — Unit testing
 
@@ -1916,3 +1916,7 @@ Reuse Steps 43–44, 51, 53, 98, 118, 120, 133 and 137. Existing evidence covers
 After joint approval, record one checkpoint, focused command, fixture revision, expected and observed assertions, failure/correction history, elapsed time, commit and push per step. If an exact assertion already has unchanged evidence, cite its commit and input scope instead of rerunning it. Run one combined regression only for shared changed paths. Submit together for final management verification. Missing fixtures or approvals remain explicit blockers. Never relax timeouts or isolation to pass.
 
 Steps 81–83, 121 and 134 remain open. Steps 136–145 retain physical holds. Organization lifecycle writes stay disabled. Preserve the 23 application tables, real biometric and participant restrictions, independent emergency egress, external delivery and production gates. No hardware, procurement, production endpoints or real secrets.
+
+### Step 146 — Unit testing
+
+Step 146 focused synthetic tests passed. Management verification pending. No inference or external calls. Malformed variables prevent custody, unavailable custody prevents sends, and skipped preparations still consume bounded claims.

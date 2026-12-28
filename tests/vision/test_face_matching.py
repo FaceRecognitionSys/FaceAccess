@@ -5,6 +5,8 @@ import math
 import os
 import struct
 import unittest
+from dataclasses import replace
+from itertools import permutations
 from concurrent.futures import ThreadPoolExecutor
 from multiprocessing import Pipe
 from pathlib import Path
@@ -31,6 +33,28 @@ def scored_template(subject_id, cosine, *, tenant_id=1):
 
 
 class MatchingTests(unittest.TestCase):
+    def test_candidate_order_and_invalid_positions(self):
+        query = scored_template(1, 1).payload
+        best = replace(scored_template(1, .9), template_id=11)
+        sibling = replace(scored_template(1, .88), template_id=12)
+        other = replace(scored_template(2, .65), template_id=13)
+
+        def check(group, outcome, subject=None, template=None):
+            result = match_templates(1, query, group)
+            self.assertEqual((result.outcome, result.subject_id, result.template_id),
+                             (outcome, subject, template))
+
+        for group in permutations((best, sibling, other)):
+            check(group, MatchOutcome.MATCH, 1, 11)
+            tied = [replace(t, payload=best.payload) if t.subject_id == 2 else t for t in group]
+            check(tied, MatchOutcome.AMBIGUOUS)
+            same = [replace(t, payload=best.payload) if t.subject_id == 1 else t for t in group]
+            check(same, MatchOutcome.MATCH, 1, next(t.template_id for t in same if t.subject_id == 1))
+        for position in range(3):
+            group = [best, other]
+            group.insert(position, replace(sibling, payload=b""))
+            check(group, MatchOutcome.INVALID_INPUT)
+
     def test_float32_shape_finiteness_and_normalization(self):
         for value in (np.finfo(np.float32).max, np.finfo(np.float32).tiny):
             payload = encode_embedding(np.full((1, 128), value, np.float32))

@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 135 — ESP32 development environment** (isolated approval). Steps 81–83, 121 and 134 remain open. |
 | Overall completion | **129/180 (71.67%), 51 remaining** |
-| Next task | Joint management design approval of Steps 146–150 before implementation. |
+| Next task | Step 147 transaction, notification and protected read reconciliation. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -818,7 +818,7 @@ Submitted 141 `9e440fc`, 142 `7246eca`, 143 `23d78e5`, 144 `6536b51` and 145 `b1
 
 Management accepted software and offline evidence for Step 141 `9e440fc`, 142 `7246eca`, 143 `23d78e5`, 144 `6536b51`, 145 `b16764d` and combined regression `98428ea`. **All five remain partial pending physical acceptance.** Step 135 remains the latest counted checkpoint. Progress stays **129/180 (71.67%), 51 remaining**.
 
-[Joint design and measurable criteria](docs/DECISIONS.md#steps-146150--risk-based-testing-proposal) follow the original titles. All five await joint design approval.
+[Joint design and measurable criteria](docs/DECISIONS.md#steps-146150--risk-based-testing-proposal) follow the original titles. The five designs received joint approval for isolated testing at `f6b4e62`.
 
 | Step | Original title | Distinct proposed evidence |
 |---|---|---|
@@ -829,3 +829,7 @@ Management accepted software and offline evidence for Step 141 `9e440fc`, 142 `7
 | 150 | Authentication security testing | Logout versus rotation, exact expiry and authority separation across actors |
 
 Preserve separate tests, commits and verification records after approval. Reuse unaffected evidence and run one focused combined regression. No lifecycle writes, hardware activity, real enrollment, external delivery or production activation.
+
+### Step 146 — Unit testing
+
+Step 146 focused synthetic tests passed. Management verification pending.
