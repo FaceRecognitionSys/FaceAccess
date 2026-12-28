@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 150 — Authentication security testing** (isolated approval). Steps 81–83, 121 and 134 remain open. Steps 136–145 remain partial. |
 | Overall progress | **134/180 (74.44%), 46 remaining** |
-| Next task | Steps 151–155 final affected regression and management submission. |
+| Next task | Management verification of Steps 151–155 with external validation holds preserved. |
 | Isolated approval including regression `68cc98e` | Steps 146 `05c7584`, 147 `72b760f`, 148 `eee734e`, 149 `3446d8a` and 150 `0088fda`. |
 | Earlier approved isolated steps | 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc`, 135 `ef5786c`. Partial only for 121 `3ce3a1e` and 134 `c4ff718`. |
 | Isolated approval including regression `94754a1` | 126 `1431d3a`, 127 `c47b1f8`, 128 `9147b71`, 129 `cafb873`, 130 `169d026`. Step 121 profile and preflight `ea935e4` accepted as partial only. |
@@ -173,7 +173,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Steps 151–155 final affected regression and management submission.
+**Exact next task.** Management verification of Steps 151–155 with external validation holds preserved.
 
 ## Change log
 
@@ -808,7 +808,7 @@ Prepared [Steps 151–155](docs/DECISIONS.md#steps-151155--proposed-testing-pack
 
 Fetched GitHub development at `68cc98e` with zero divergence. Reviewed project guidance, the original titles, requirements, retention and privilege boundaries, pilot protocol, test fixtures, benchmark evidence and affected implementations. Checked the six accepted revisions, progress arithmetic, cross-document consistency, local references and the intended documentation diff. Elapsed through documentation review was 3 min 52 s (09:38:29–09:42:21 Beirut time).
 
-**Next task.** Obtain joint management design approval for Steps 151–155 before starting Step 151 API security testing.
+**Subsequent decision.** Management approved the isolated Steps 151–155 test design at `08f637c`. Final completion approval is separate.
 
 ### Step 151 — API security testing
 
@@ -871,3 +871,11 @@ Each tenant queued 25 events across both channels. Each recorded 25 local SMTP a
 Final samples precede teardown. No outstanding admission leases. After teardown zero child processes and zero other client sessions. Progress wall time includes the unattended interval after the successful run finished at 10:41:54. Elapsed through review 10:26:42–10:48:00 Beirut time (1278 s). Approved count unchanged at 134/180.
 
 Next task — Steps 151–155 final affected regression and management submission.
+
+### Steps 151–155 — Final affected regression
+
+Submitted for final management verification. Isolated API checks `675b8b4` and load measurements `3d2860c` passed. Privacy `75798b5` retains the O06 retention and erasure hold. Accuracy `1f63330` and presentation checks `6e368d5` remain partial pending representative external validation. No change to approved progress.
+
+Final serial run at `3d2860c` exited zero. All 13 vision methods passed in 0.336 s, as did the Step 155 Windows working-set, nearest-rank and interval overlap controls. Disposable PostgreSQL 17.12 profiles 151 and 152 passed in 36.21 and 61.32 s respectively. Both removed test clusters and credentials. No outstanding test failures. Package diff whitespace and sensitive-pattern review passed. Elapsed through review 10:48:00–10:50:20 Beirut time (140 s). Total package wall time from 09:43:56 through review was 3984 s including interruptions and unattended waiting. Approved count unchanged at 134/180.
+
+Next task — Management verification of Steps 151–155 with external validation holds preserved.

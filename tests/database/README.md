@@ -1528,3 +1528,9 @@ Each tenant queued 25 events across both channels. Each recorded 25 local SMTP a
 | Mixed | 256 | 73.41 / 1.097 | 3,629.7 / 3,895.0 / 3,725.2 | 21 / 25 / 24 | 2 | 100 / 100 / 0 | 63 |
 
 Final samples precede teardown. No outstanding admission leases. After teardown zero child processes and zero other client sessions. Progress wall time includes the unattended interval after the successful run finished at 10:41:54.
+
+### Steps 151–155 — Final affected regression
+
+Rerun the Step 153 and 154 unittest selections together. Check a positive working set for the current process, rank 95 for 100 ordered values and strict overlap excluding a touching endpoint. Run the Step 147 harness successively with profiles 151 and 152 through 0034 against the final shared fixture. Retain the unchanged full Step 155 timed run once. No production capacity, guaranteed deletion, real-world accuracy or presentation resistance claim. Steps 81–83, 121, 134 and 136–145 retain their existing holds. Organization lifecycle writes remain disabled.
+
+Final serial run at `3d2860c` exited zero. All 13 vision methods passed in 0.336 s, as did the Step 155 Windows working-set, nearest-rank and interval overlap controls. Disposable PostgreSQL 17.12 profiles 151 and 152 passed in 36.21 and 61.32 s respectively. Both removed test clusters and credentials. No outstanding test failures. Package diff whitespace and sensitive-pattern review passed.

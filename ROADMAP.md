@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 150 — Authentication security testing** (isolated approval). Steps 81–83, 121 and 134 remain open. Steps 136–145 remain partial. |
 | Overall completion | **134/180 (74.44%), 46 remaining** |
-| Next task | Steps 151–155 final affected regression and management submission. |
+| Next task | Management verification of Steps 151–155 with external validation holds preserved. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -860,7 +860,7 @@ Management approved isolated completion of Step 146 `05c7584`, 147 `72b760f`, 14
 
 [Steps 151–155](docs/DECISIONS.md#steps-151155--proposed-testing-package) received joint approval for isolated testing at `08f637c`. Each retains its original number and a separate test record, commit, push and management checkpoint.
 
-| Step | Original title | Proposed isolated evidence | Remaining boundary |
+| Step | Original title | Approved isolated test scope | Remaining boundary |
 |---|---|---|---|
 | 151 | API security testing | Request byte limits, literal search, validation and authorization denials, replay, redaction and restricted grants | No additional API or worker authority |
 | 152 | Biometric privacy and retention testing | Reconcile eligibility, encrypted records, removal and preserved history | O06 retention approval and independent erasure assurance pending |
@@ -868,7 +868,7 @@ Management approved isolated completion of Step 146 `05c7584`, 147 `72b760f`, 14
 | 154 | Anti-spoofing testing | Challenge continuity boundaries, late replies and failure isolation | Partial until approved presentation testing with representative equipment |
 | 155 | Performance and load testing | Mixed workloads, p95 recognition time, delivery throughput, resource use and contention | Human latency and production capacity remain unverified |
 
-Record separate isolated results. Reuse prior evidence and run only affected checks after approval. Preserve all privacy, safety and production gates.
+See the [API, privacy and load evidence](tests/database/README.md#step-151--api-security-testing) and [synthetic vision evidence](tests/vision/README.md#step-153--facial-recognition-accuracy-testing). The separate checkpoints below await management verification. All privacy, safety and production gates remain in force.
 
 ### Step 151 — API security testing
 
@@ -889,3 +889,7 @@ Step 154 remains partial. Synthetic continuity and attempt isolation passed. O01
 ### Step 155 — Performance and load testing
 
 Step 155 passed the isolated mixed workload. Recognition p95 was 1,071.045 ms with 100/100 correct matches. All 32 profiled HTTPS reads and 100 local jobs reconciled. Deployment capacity and production NFR01 remain open.
+
+### Steps 151–155 — Final affected regression
+
+Submitted for final management verification. Isolated API checks `675b8b4` and load measurements `3d2860c` passed. Privacy `75798b5` retains the O06 retention and erasure hold. Accuracy `1f63330` and presentation checks `6e368d5` remain partial pending representative external validation. No change to approved progress.
