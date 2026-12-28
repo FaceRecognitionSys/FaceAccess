@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 155 — Performance and load testing** (isolated approval). Steps 81–83, 121 and 134 remain open. Steps 136–145 and 152–154 remain partial. |
 | Overall progress | **136/180 (75.56%), 44 remaining** |
-| Next task | Steps 156–160 final affected regression and submission for management verification. |
+| Next task | Management verification of Steps 156–160. Retain all external acceptance and production holds. |
 | Isolated approval including regression `16a6e8e` | Steps 151 `675b8b4` and 155 `3d2860c`. Partial only for 152 `75798b5`, 153 `1f63330` and 154 `6e368d5`. |
 | Isolated approval including regression `68cc98e` | Steps 146 `05c7584`, 147 `72b760f`, 148 `eee734e`, 149 `3446d8a` and 150 `0088fda`. |
 | Earlier approved isolated steps | 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc`, 135 `ef5786c`. Partial only for 121 `3ce3a1e` and 134 `c4ff718`. |
@@ -174,7 +174,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Steps 156–160 final affected regression and submission for management verification.
+**Exact next task.** Management verification of Steps 156–160. Retain all external acceptance and production holds.
 
 ## Change log
 
@@ -940,3 +940,11 @@ Offline configuration tests passed. Production release remains blocked. All seve
 Pinned Windows Python 3.11.9 passed four offline unittest methods in 0.174 s. Checked 39 isolated worker scopes and 92 distinct API routines against migration declarations, including separate automatic and manual acknowledgement identities. Rejected 161 individual field substitutions, missing and extra fields, unsafe transport, identity, pool and grant combinations, inline and reused references and malformed switch values. Valid and invalid fixtures returned BLOCKED with no enabled feature or sensitive output. Elapsed through review 11:29:37–11:33:24 Beirut time (227 s). Approved count unchanged at 136/180.
 
 Next task — Steps 156–160 final affected regression and submission for management verification.
+
+### Steps 156–160 — Final affected regression
+
+Submitted for final management verification on 2026-12-28. Step 156 `47199cc` retains external recovery and erasure holds. Step 157 `06e515c` requires physical qualification. Step 158 `7efc3a0` requires independent user sign-off. Step 159 `660b0d1` records issue dispositions and the tracking correction. Step 160 `a3bc086` verifies the offline contract only. No new completions counted. Progress remains **136/180 (75.56%), 44 remaining**.
+
+Final serial regression at `a3bc086` exited zero. Four offline tests passed in 0.159 s. Pending checklist, eight referenced revisions and review links passed. The native bench passed in 11.09 s with two 1,000-cycle runs, matching 793197d5 digests and 36 fault traces. Firmware and its tests were unchanged since the dual-target QEMU run at `06e515c`. No emulator rerun. PostgreSQL 17.12 profile 156 passed in 80.75 s. Quarantined A again exposed ten categories including three templates. B had zero affected records. Browser profile 120 passed in 52.53 s and 148 in 108.87 s. Three decisions, one simulated OPEN and two local grant emails reconciled. Profile 148 logged 17 Windows 10054 connection closure callbacks. All assertions passed and disposable cluster and credential cleanup succeeded. Package whitespace and added document link checks passed. Elapsed through review 11:33:24–11:38:26 Beirut time (302 s). Total wall time from 11:00:52 through review was 2254 s. Approved count unchanged at 136/180.
+
+Next task — Management verification of Steps 156–160. Retain all external acceptance and production holds.
