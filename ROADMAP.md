@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160–165 remain partial. |
 | Overall completion | **137/180 (76.11%), 43 remaining** |
-| Next task | Step 170 repository exposure review and local export rehearsal. |
+| Next task | Final affected regression for Steps 166–170 before management verification. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -1021,3 +1021,7 @@ Local PowerShell verification passed. Production and hosted automation remain bl
 ### Step 169 — Production verification
 
 Readiness review reconciled 52 requirements and 15 open decisions. Production remains BLOCKED, including all seven switches. Only independent real-target evidence and management review can revisit this hold.
+
+### Step 170 — Final GitHub organization
+
+Local source handoff rehearsal passed. Owner confirmation, licensing, university rules and publication approval remain outstanding.

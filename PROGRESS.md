@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160–165 remain partial. |
 | Overall progress | **137/180 (76.11%), 43 remaining** |
-| Next task | Step 170 repository exposure review and local export rehearsal. |
+| Next task | Final affected regression for Steps 166–170 before management verification. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
 | Management review including regression `918cc8b` | Approved 159 `660b0d1`. Partial only for 156 `47199cc`, 157 `06e515c`, 158 `7efc3a0` and 160 `a3bc086`. |
 | Isolated approval including regression `16a6e8e` | Steps 151 `675b8b4` and 155 `3d2860c`. Partial only for 152 `75798b5`, 153 `1f63330` and 154 `6e368d5`. |
@@ -176,7 +176,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 170 repository exposure review and local export rehearsal.
+**Exact next task.** Final affected regression for Steps 166–170 before management verification.
 
 ## Change log
 
@@ -1054,3 +1054,11 @@ Readiness review reconciled 52 requirements and 15 open decisions. Production re
 The initial source count detected three repeated decision references. Counted distinct register IDs while retaining exact summary uniqueness. Python 3.11.9 production_review.py passed 40 negative gate cases, seven switch attempts and one complete synthetic example, all BLOCKED. Four in-memory drills showed 300–600 ns containment and 4,000–16,000 ns fallback or quarantine selection. These measure fixture logic only. Candidate corruption selected a compatible fallback. Schema, trust and recovery failures quarantined. No invalidated grant, send or start. Local STOP, egress and permitted history survived. Elapsed through review 12:39:54–12:42:04 Beirut time (130 s). Total wall time from 12:29:55 through review was 729 s. Approved count unchanged at 137/180.
 
 Next task — Step 170 repository exposure review and local export rehearsal.
+
+### Step 170 — Final GitHub organization
+
+Local source handoff rehearsal passed. Owner confirmation, licensing, university rules and publication approval remain outstanding.
+
+At c970845 the initial scanner flagged 223 historical versions on generic user paths. Verified API and documentation false positives. The allowlist initially refused the firmware Python verifier and C tests. Added the reviewed types. Seven synthetic controls, 2,204 reachable blobs, 362 tracked files, relative file references and eight diagram pairs checked. Two clean extractions matched all files and archive SHA-256 6c69a792ad710ee4fe22c740b416400f5eb683fbff473b3861118ee66b299baa. Zero unexpected paths or remaining high-risk matches within scope. Both ephemeral outputs removed. Elapsed through review 12:42:04–12:46:01 Beirut time (237 s). Total wall time from 12:29:55 through review was 966 s. Approved count unchanged at 137/180.
+
+Next task — Final affected regression for Steps 166–170 before management verification.

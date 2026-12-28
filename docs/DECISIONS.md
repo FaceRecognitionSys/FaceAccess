@@ -2318,3 +2318,7 @@ Local PowerShell verification passed. Production and hosted automation remain bl
 ### Step 169 — Production verification
 
 Readiness review reconciled 52 requirements and 15 open decisions. Production remains BLOCKED, including all seven switches. Only independent real-target evidence and management review can revisit this hold. See the readiness review in `docs/ReleaseReview.md` for per-requirement gate owners, carried evidence, unknowns, expiry and rollback conditions. Run `production_review.py` with the repository and tests/database on PYTHONPATH. No live changes or actual signatures. Keep lifecycle writes off.
+
+### Step 170 — Final GitHub organization
+
+Local source handoff rehearsal passed. Owner confirmation, licensing, university rules and publication approval remain outstanding. Run `delivery_review.py` with the repository and tests/database on PYTHONPATH in a clean local checkout. See `docs/DeliveryReview.md` for branch comparison, visual inspection of 18 diagram versions, exclusions, owner review, unknown remote controls, missing notices and pending handoff prerequisites. No downstream deliverable started.

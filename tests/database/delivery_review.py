@@ -1,0 +1,144 @@
+"""Local delivery rehearsal only. Never print matching content or retain an export."""
+from collections import Counter
+from hashlib import sha256
+import io
+from pathlib import Path
+import re
+import subprocess as sp
+import tempfile
+import zipfile
+
+from local_verification import SECRET
+from release_holds import held
+
+ROOT = Path(__file__).resolve().parents[2]
+ROOT_FILES = {".gitignore","README.md","AGENTS.md","PROGRESS.md","ROADMAP.md",
+              "Test-LocalVerification.ps1","Test-FaceAccessBench.ps1","Start-FaceAccessDemo.ps1"}
+TYPES = {
+    "backend":{".py",".txt"},
+    "database":{".sql",".json",".ps1",".md"},
+    "docs":{".md",".csv",".drawio",".png"},
+    "firmware":{".py",".md",".ps1",".c",".h",".txt",".defaults"},
+    "frontend":{".tsx",".ts",".css",".md",".json",".mjs",".html"},
+    "tests":{".c",".py",".sql",".md",".ps1",".lock"},
+}
+FORBIDDEN = re.compile(r"(^|/)(\.git|\.env[^/]*|node_modules|dist|\.venv|__pycache__|biometric_data)(/|$)"
+                       r"|\.(onnx|dump|backup|pfx|key|pem|log|trace|har|jpe?g|mp4|webm|zip|pyc)$|screenshot",re.I)
+PERSONAL = re.compile(rb"(?:(?:[A-Z]:[\\/]Users|(?:^|\s)/Users|/home)[\\/](?!Public\b|Default\b)[^/\\\s]+[\\/]|"
+                      rb"[\w.+-]+@(?:gmail|hotmail|outlook|yahoo)\.com\b)",re.I)
+TOKENS = re.compile(rb"(?:AKIA[A-Z0-9]{16}|github_pat_\w{50,}|eyJ[\w-]{20,}\.[\w-]{20,}\.[\w-]{20,})")
+PNG = b"\x89PNG\r\n\x1a\n"
+
+
+def check(ok):
+    if not ok:
+        raise ValueError("Handoff blocked")
+
+
+def git(*args):
+    return sp.check_output(["git",*args],cwd=ROOT,timeout=60)
+
+
+def risk(name,data):
+    if FORBIDDEN.search(name):
+        return "path"
+    if SECRET.search(data) or TOKENS.search(data):
+        return "credential"
+    if data.startswith(PNG) and name.lower().endswith(".png"):
+        return "diagram"
+    if b"\x00" in data:
+        return "binary"
+    if PERSONAL.search(data):
+        return "personal"
+    return "text"
+
+
+def history():
+    objects = git("rev-list","--objects","--all")
+    names = {line.partition(b" ")[0]:line.partition(b" ")[2].decode() for line in objects.splitlines()}
+    result = Counter()
+    with sp.Popen(["git","cat-file","--batch"],cwd=ROOT,stdin=sp.PIPE,stdout=sp.PIPE) as process:
+        for oid,name in names.items():
+            process.stdin.write(oid+b"\n")
+            process.stdin.flush()
+            _,kind,size = process.stdout.readline().split()
+            data = process.stdout.read(int(size))
+            check(process.stdout.read(1)==b"\n")
+            if kind==b"blob":
+                result[risk(name,data)] += 1
+        process.stdin.close()
+        check(process.wait(timeout=10)==0)
+    print("reachable blobs",sorted(result.items()),flush=True)
+    check(set(result)<={"diagram","text"})
+
+
+def inventory(rev):
+    output = {}
+    counts = Counter()
+    paths = git("ls-tree","-r","--name-only",rev).decode().splitlines()
+    with zipfile.ZipFile(io.BytesIO(git("archive","--format=zip",rev))) as source:
+        for name in paths:
+            path = Path(name)
+            check(not path.is_absolute() and ".." not in path.parts and "\\" not in name and ":" not in name)
+            data = source.read(name)
+            level = risk(name,data)
+            counts[level] += 1
+            if level not in ("text","diagram"):
+                continue
+            check(name in ROOT_FILES or path.suffix in TYPES.get(path.parts[0],set()))
+            if level=="diagram" or name.endswith(".drawio"):
+                check(str(path.with_suffix(".drawio")).replace("\\","/") in paths and
+                      name.rsplit(".",1)[0]+".png" in paths)
+            if name.endswith(".md"):
+                for link in re.findall(r"\]\(([^)#\s]+)",data.decode("utf-8-sig")):
+                    if ":" not in link:
+                        target = ((ROOT/name).parent/link).resolve().relative_to(ROOT).as_posix()
+                        check(target in paths or any(p.startswith(target.rstrip("/")+"/") for p in paths))
+            output[name] = data
+    print("tracked",sorted(counts.items()),flush=True)
+    check(len(output)==len(paths) and len(set(map(str.lower,paths)))==len(paths))
+    return output
+
+
+def export(files, folder):
+    with io.BytesIO() as buffer:
+        with zipfile.ZipFile(buffer,"w") as archive:
+            for name in sorted(files):
+                entry = zipfile.ZipInfo(name)
+                entry.create_system = 3
+                entry.external_attr = 0o100644 << 16
+                archive.writestr(entry,files[name])
+        digest = sha256(buffer.getvalue()).hexdigest()
+        with zipfile.ZipFile(buffer) as archive:
+            check(archive.namelist()==sorted(files))
+            for name in archive.namelist():
+                check(risk(name,archive.read(name)) in ("text","diagram"))
+            archive.extractall(folder)
+    hashes = {p.relative_to(folder).as_posix():sha256(p.read_bytes()).digest()
+              for p in folder.rglob("*") if p.is_file()}
+    check(hashes=={name:sha256(data).digest() for name,data in files.items()})
+    check((ROOT_FILES|{"frontend/package.json","database/Invoke-Migrations.ps1",
+                       "tests/database/local_demo.py","backend/main.py","firmware/README.md"})<=set(hashes))
+    return digest
+
+
+def run():
+    for name,body,expected in [("x",b"C:"+b"/Users/example/file","personal"),(".env",b"","path"),("a.onnx",b"","path"),
+                               ("x",b"ghp_"+b"t"*35,"credential"),("a",b"\x00","binary"),
+                               ("a",b"example"+b"@gmail.com","personal"),
+                               ("b",b"-----BEGIN "+b"PRIVATE KEY-----","credential")]:
+        check(risk(name,body)==expected)
+    rev = git("rev-parse","HEAD").decode().strip()
+    check(not git("status","--porcelain","--untracked-files=no"))
+    history()
+    files = inventory(rev)
+    with tempfile.TemporaryDirectory() as tmp:
+        a,b = (export(files,Path(tmp)/n) for n in ("A","B"))
+        check(a==b)
+    check(not Path(tmp).exists())
+    print("170 passed:",rev,len(files),a,"two ephemeral exports, submission blocked")
+
+
+if __name__=="__main__":
+    with held():
+        run()

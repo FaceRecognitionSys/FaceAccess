@@ -1662,3 +1662,9 @@ Reviewed 06e25e0 against 971d7eb with -PairBuilds. Offline profiles 161 and 163 
 See the readiness review in `docs/ReleaseReview.md` for per-requirement gate owners, carried evidence, unknowns, expiry and rollback conditions. Run `production_review.py` with the repository and tests/database on PYTHONPATH. No live changes or actual signatures. Keep lifecycle writes off.
 
 The initial source count detected three repeated decision references. Counted distinct register IDs while retaining exact summary uniqueness. Python 3.11.9 production_review.py passed 40 negative gate cases, seven switch attempts and one complete synthetic example, all BLOCKED. Four in-memory drills showed 300–600 ns containment and 4,000–16,000 ns fallback or quarantine selection. These measure fixture logic only. Candidate corruption selected a compatible fallback. Schema, trust and recovery failures quarantined. No invalidated grant, send or start. Local STOP, egress and permitted history survived.
+
+### Step 170 — Final GitHub organization
+
+Run `delivery_review.py` with the repository and tests/database on PYTHONPATH in a clean local checkout. See `docs/DeliveryReview.md` for branch comparison, visual inspection of 18 diagram versions, exclusions, owner review, unknown remote controls, missing notices and pending handoff prerequisites. No downstream deliverable started.
+
+At c970845 the initial scanner flagged 223 historical versions on generic user paths. Verified API and documentation false positives. The allowlist initially refused the firmware Python verifier and C tests. Added the reviewed types. Seven synthetic controls, 2,204 reachable blobs, 362 tracked files, relative file references and eight diagram pairs checked. Two clean extractions matched all files and archive SHA-256 6c69a792ad710ee4fe22c740b416400f5eb683fbff473b3861118ee66b299baa. Zero unexpected paths or remaining high-risk matches within scope. Both ephemeral outputs removed.
