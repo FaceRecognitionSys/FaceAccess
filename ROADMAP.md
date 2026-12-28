@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160 remain partial. |
 | Overall completion | **137/180 (76.11%), 43 remaining** |
-| Next task | Joint management design approval for Steps 161–165. Only after approval, begin Step 161 with the isolated backend packaging and recovery rehearsal. |
+| Next task | Step 162 disposable PostgreSQL deployment and TLS verification. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -944,7 +944,7 @@ Submitted for final management verification on 2026-12-28. Step 156 `47199cc` re
 
 Management approved Step 159 `660b0d1` only. The review corrected obsolete tracking entries and retained the measured performance baseline. Management accepted partial isolated verification for Step 156 `47199cc`, Step 157 `06e515c`, Step 158 `7efc3a0` and Step 160 `a3bc086`, including regression `918cc8b`. Only one completion was added. **137/180 (76.11%), 43 remaining**.
 
-Retain the original [Phase 11 sequence](docs/roadmap-archive-2026-12-21.md#phase-11--deployment). The [five proposed designs and acceptance criteria](docs/DECISIONS.md#steps-161165--isolated-deployment-rehearsals) await joint approval. Each row separates the work possible on existing equipment from the evidence needed for real deployment.
+Retain the original [Phase 11 sequence](docs/roadmap-archive-2026-12-21.md#phase-11--deployment). The [five proposed designs and acceptance criteria](docs/DECISIONS.md#steps-161165--isolated-deployment-rehearsals) received isolated approval at `56cd090`. Each row separates the work possible on existing equipment from the evidence needed for real deployment.
 
 | Step | Original title | Proposed local checkpoint | External evidence still required |
 |---|---|---|---|
@@ -957,3 +957,7 @@ Retain the original [Phase 11 sequence](docs/roadmap-archive-2026-12-21.md#phase
 Reuse the existing Windows workstation and temporary local fixtures with no new paid services. Step 161 can use the existing disposable schema and TLS fixtures. Recheck shared boundaries once after the later steps. After approval retain a focused test record, correction history, elapsed time, commit and push for each step, followed by a combined regression and management review. No production rollout follows from a local pass.
 
 External recovery and erasure (156), physical reliability (157), independent user acceptance (158) and production assurance (160) remain outstanding. Preserve Steps 81–83, 121, 134, 136–145 and 152–154. Organization lifecycle writes and all release switches stay disabled.
+
+### Step 161 — Backend deployment
+
+Management approved the isolated package at `56cd090`. Step 161 passed locally. Signed provenance, live host isolation and capacity remain pending.
