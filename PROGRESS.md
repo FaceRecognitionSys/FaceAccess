@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 135 — ESP32 development environment** (management-approved isolated completion). Steps 81–83, 121 and 134 remain open. |
 | Overall progress | **129/180 (71.67%), 51 remaining** |
-| Next task | Step 139 in-memory actuator and deterministic load verification. |
+| Next task | Step 140 combined obstacle, feedback and recovery checks. |
 | Newly approved isolated steps | 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc`, 135 `ef5786c`. Partial only for 121 `3ce3a1e` and 134 `c4ff718`. |
 | Isolated approval including regression `94754a1` | 126 `1431d3a`, 127 `c47b1f8`, 128 `9147b71`, 129 `cafb873`, 130 `169d026`. Step 121 profile and preflight `ea935e4` accepted as partial only. |
 | Isolated approval including regression `ae45fac` | Approved Step 120 correction `3e0b6cd`. Partial 121 `9ee73e7` remains uncounted. Approved 122 `2058d39`, 123 `9d8a552`, 124 `f7757c5` and 125 `b199847`. [Combined browser regression](tests/database/README.md#steps-120125--combined-browser-regression) |
@@ -172,7 +172,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 139 in-memory actuator and deterministic load verification.
+**Exact next task.** Step 140 combined obstacle, feedback and recovery checks.
 
 ## Change log
 
@@ -647,3 +647,11 @@ The private host consumes a start once on the issuing TLS connection, matching c
 `pwsh -NoProfile -File ./Test-FaceAccessBench.ps1 -Integration` passed in 67.48 s on Windows with disposable PostgreSQL 17.12, TLS 1.3 and native C17. Password and synthetic face OPEN, manual OPEN/CLOSE/STOP, pre-ack outage, lost acknowledgement, restart after uncertain start, lost finish, recovery and retirement passed. Disconnect, three identity/operation substitutions and exact-deadline delivery each inhibited motion. Reconciled 12 protected starts, 11 results including five simulated faults, one unresolved start and no replayed motion. STOP worked with eight queued diagnostics. Three-attempt and five-second bounds held. Temporary outputs and cluster removed. Elapsed through review 08:05:29–08:07:37 Beirut time (128 s). Approved count unchanged at 129/180.
 
 Next task — Step 139 in-memory actuator and deterministic load verification.
+
+### Step 139 — Gate actuator integration
+
+The in-memory adapter and deterministic load passed native checks. The portable controller remains the sole source of motion decisions. No pin, driver or production dispatch changes.
+
+`pwsh -NoProfile -File ./Test-FaceAccessBench.ps1` passed in 10.27 s on Windows MSVC x64 C17 /W4 /WX. Both host profiles, controller, monitor and supervisor passed. The load reconciled starts and results for both directions, 999 ms success, 1,000 ms arrival and jam failures, and nine interruptions including bounce, contradictory endpoints, unproved cutoff, obstruction, STOP, power loss, link loss, independent release and reset. Invalid intent, conflicting direction and missing start were inhibited. Temporary build removed. Elapsed through review 08:07:47–08:09:28 Beirut time (101 s). Approved count unchanged at 129/180.
+
+Next task — Step 140 combined obstacle, feedback and recovery checks.

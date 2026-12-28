@@ -1765,3 +1765,7 @@ The disposable controller now requires trusted time, a matching key, verified se
 ### Step 138 — Backend–ESP32 communication
 
 The private host consumes a start once on the issuing TLS connection, matching command, operation and start ID strictly before the projected deadline. Step 138 passed with simulated outcomes only. The TLS certificate and live enrollment bind the point on the server. A private fixture advances only the receipt check to its deadline or drops a committed response. Neither option crosses HTTPS. Only identical finish IDs and result reconcile. Keep existing decision-only and default-off behavior. No cross-clock protocol, persistent board replay store or physical disconnect claim.
+
+### Step 139 — Gate actuator integration
+
+The in-memory adapter and deterministic load passed native checks. The portable controller remains the sole source of motion decisions. No pin, driver or production dispatch changes. `simulation/gate_actuator.h` records one requested and applied direction, endpoint and cutoff readings, inhibition and independent release per tick. The native fixture advances a four-position-interval fake load only on a valid drive intent. A malformed request latches inhibition until simulation reinitialization. Ordinary controller stops require position proof and deliberate reset before another remote command. Step 134 component qualification and all electrical, mechanical and guarded bench checks remain pending.

@@ -59,6 +59,9 @@ try {
         Build-Host 'gate_monitor_test.c' 'gate-monitor-test.exe'
         & (Join-Path $build 'gate-monitor-test.exe')
         if ($LASTEXITCODE -ne 0) { throw 'The sensor monitoring fault matrix failed.' }
+        Build-Host 'gate_actuator_test.c' 'gate-actuator-test.exe'
+        & (Join-Path $build 'gate-actuator-test.exe')
+        if ($LASTEXITCODE -ne 0) { throw 'The simulated actuator matrix failed.' }
         if ($Integration) { Build-Host 'gate_host.c' 'gate-host.exe' }
     }
     finally { Pop-Location }
