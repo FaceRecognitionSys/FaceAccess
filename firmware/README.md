@@ -169,3 +169,26 @@ Windows Python 3.11 `python -B tests/firmware/check_safety_review.py` passed thr
 No physical qualification, installation, procurement, flashing, powered tests, real biometric operations or deployment. The offline dossier is a review aid only.
 
 Clean `b16764d` on Windows. `python -B -m unittest discover -s tests/firmware -p "check_*.py" -v` passed all five offline tests. `pwsh -NoProfile -File ./Test-FaceAccessBench.ps1 -Integration` passed in 82.45 s with MSVC x64 C17, loopback TLS 1.3, disposable PostgreSQL 17.12 through 0028, native safety traces, simulated movements, receipt reconciliation, synthetic password and face workflows and diagnostic isolation. Temporary credentials, database and builds removed. Verified unchanged target inputs against `3ccfdcd`, retaining Step 136 emulator evidence. Corrected three relative paths in the decision register and verified 19 added local links.
+
+### Step 157 reliability protocol and physical holds
+
+Run the native `Test-FaceAccessBench.ps1` and the Step 135 pinned wrapper with `-SensorRegression` and fresh output. The injected monitor test initializes once per run, then executes 6,000 ordered samples with no reset between cycles. Each cycle checks remote opening, departure, arrival, the passage edge, closing travel and the closed endpoint. Odd-numbered loop indices take the link offline for local closure. The rolling 32-bit FNV-style checksum mixes explicit state, intent, command and motion fields at each sample. It is a trace comparison aid only. Assertions check each field independently. The supervisor and one sample are fixed-size, with no allocated queue, heap trace or accumulating history. Simulated time is 120,020 ms per run including startup.
+
+Each of link loss, volatile reset, stale feedback, blocked beam, cutoff loss and stalled task is injected into both remote directions after zero, four and eight travel samples. One additional travel sample would normally lead to endpoint confirmation in the last case. A blocked closing path must stop. Opening follows the existing direction rule and then receives STOP. Verify offline release with STOP, no false completion, no restart on fresh samples or reset, then one new command and endpoint. Retain Steps 136 and 140–143 for contradictory inputs, exact limits, priority and offline passage. The dedicated emulator profile requires matching native trace digests and the 36-fault marker as well as boot and sensor success.
+
+| Remaining [FA-145](../docs/GateSafetyMatrix.md) evidence | Physical disposition |
+|---|---|
+| A1–A3, B1–B2 | Hold for qualified parts and [FA-144](../docs/GateAssemblyPlan.md) stage review, calibrated boot, reset, rail and independent watchdog observations. |
+| C1–C2, D1–D2 | Hold for real controller identity, outage, drift, interruption and receipt correlation under separately authorized transport. |
+| E1–E3, F1–F4 | Hold for preapproved load, repetition count, duty cycle, temperature, current, travel, endpoint, stopping and independent cutoff measurements on a guarded fixture. |
+| G1–G2, H1 | Hold for local STOP, independent exit, worst-case uncertainty, signed independent witnesses and retest closure. Missing or failed evidence prevents release. |
+
+No simulator schedule, digest or iteration count qualifies a physical limit.
+
+### Step 157 — Hardware reliability testing
+
+The injected profile requires explicit trace evidence from both targets. Half the cycles close offline. Preserve direction-specific obstacle handling, STOP and release priority, settled feedback and deliberate recovery. Emulator watchdog hardware remains disabled. No physical reliability or timing qualification.
+
+Windows native Test-FaceAccessBench.ps1, MSVC x64 C17 /W4 /WX, passed in 15.36 s after the initial test requested reset before renewed clear proof following stall. Corrected the trace to sample through recovery. No controller change. Test-PinnedBuild.ps1 -SensorRegression passed in 558.38 s on Windows with ESP-IDF 5.5.7, Python 3.11.9, CMake 3.30.2, Ninja 1.12.1, Xtensa and RISC-V esp-14.4.0_20261030, network-disabled QEMU 9.2.2 esp_develop_9.2.2_20260417. Each of native, esp32 and esp32c3 completed two 1,000-cycle runs (both digests 793197d5), 36 fault traces and 36 fresh controls with zero failed cycles, zero queued entries and supervisor size 104/96/96 bytes respectively. Both BOOT and SENSOR markers passed.
+
+Injected esp32 image 147,952 bytes SHA-256 `74c1c3744f779a37f15251c2128909a152c5c38c17f099eb02bedc219e1506eb`. Injected esp32c3 image 152,544 bytes SHA-256 `90abe0b2b1aa1e8c55d3bad474f7c3ddd6a3d81c75bc0afd5405f380f96bd62c`. Source snapshot test matched the working file.

@@ -205,8 +205,126 @@ static void supervision(void)
     puts("136 passed: safety cycles, stall, reset, STOP, disconnect and timing");
 }
 
+/* Digest individual result fields, never padding or native byte order. */
+static uint32_t endurance(void)
+{
+    gate_supervisor s;
+    uint32_t digest = 2166136261u;
+    now = 0;
+    supervisor_init(&s, clock_ms);
+    assert(cycle(&s, false, GATE_NO_COMMAND, false).state == GATE_INHIBITED);
+    now += SAFETY_TICK_MS;
+    assert(cycle(&s, false, GATE_NO_COMMAND, true).state == GATE_CLOSED);
+    for (unsigned n = 0; n < 1000; ++n) {
+        static const gate_state states[] = {GATE_OPENING, GATE_OPENING, GATE_OPEN,
+                                            GATE_CLOSING, GATE_CLOSING, GATE_CLOSED};
+        for (unsigned phase = 0; phase < 6; ++phase) {
+            now += SAFETY_TICK_MS;
+            gate_feedback f = proof(phase == 2 || phase == 3);
+            if (phase == 1 || phase == 4) {
+                f.at_open = f.at_closed = GATE_SIGNAL_OFF;
+            }
+            f.passage = phase == 3;
+            gate_output out = supervisor_cycle(&s, &f, phase == 0 ? GATE_COMMAND_OPEN : GATE_NO_COMMAND,
+                                               phase < 3 || n % 2 == 0, false, false);
+            if (out.state != states[phase]) {
+                printf("157 cycle %u phase %u failed\n", n + 1, phase);
+            }
+            assert(out.state == states[phase] && !out.release_requested);
+            assert(out.intent == (phase < 2 ? GATE_DRIVE_OPEN : phase == 2 || phase == 5 ? GATE_HOLD : GATE_DRIVE_CLOSE));
+            assert(out.command_result == (phase == 0 ? GATE_STARTED : GATE_NO_RESULT));
+            assert(out.motion_result == (phase == 2 ? GATE_OPENED : phase == 5 ? GATE_CLOSED_RESULT : GATE_NO_RESULT));
+            unsigned fields = (unsigned)out.state | ((unsigned)out.intent << 4)
+                | ((unsigned)out.command_result << 8) | ((unsigned)out.motion_result << 12);
+            digest = (digest ^ fields) * 16777619u;
+        }
+    }
+    assert(now == 120020 && s.completed == now);
+    return digest;
+}
+
+static void interrupted(bool closing, unsigned fault, unsigned phase)
+{
+    gate_supervisor s;
+    drive(&s, closing);
+    gate_command cmd = closing ? GATE_COMMAND_CLOSE : GATE_COMMAND_OPEN;
+    for (unsigned i = 0; i < phase * 4; ++i) {
+        now += SAFETY_TICK_MS;
+        gate_feedback moving = proof(closing);
+        moving.at_open = moving.at_closed = GATE_SIGNAL_OFF;
+        assert(supervisor_cycle(&s, &moving, GATE_NO_COMMAND, true, false, false).intent != GATE_HOLD);
+    }
+    now += SAFETY_TICK_MS;
+    gate_feedback sample = proof(closing);
+    sample.at_open = sample.at_closed = GATE_SIGNAL_OFF;
+    gate_output out;
+    switch (fault) {
+    case 0: out = supervisor_cycle(&s, &sample, GATE_NO_COMMAND, false, false, false); break;
+    case 1: supervisor_init(&s, clock_ms); out = s.monitor.platform.snapshot; break;
+    case 2:
+        sample.sampled_ms = 0;
+        if (now < 101) {
+            now = 101;
+        }
+        out = supervisor_cycle(&s, &sample, GATE_NO_COMMAND, true, false, false);
+        break;
+    case 3:
+        sample.beam_clear = GATE_SIGNAL_OFF;
+        out = supervisor_cycle(&s, &sample, GATE_NO_COMMAND, true, false, false);
+        if (!closing) {
+            assert(out.intent == GATE_DRIVE_OPEN && out.motion_result == GATE_NO_RESULT);
+            out = supervisor_cycle(&s, &sample, GATE_COMMAND_STOP, true, false, false);
+        } else {
+            assert(out.motion_result == GATE_OBSTACLE);
+        }
+        break;
+    case 4:
+        sample.cutoff_ok = GATE_SIGNAL_OFF;
+        out = supervisor_cycle(&s, &sample, GATE_NO_COMMAND, true, false, false);
+        break;
+    default:
+        now += PROGRESS_LIMIT_MS;
+        out = supervisor_observe(&s, false, false);
+    }
+    assert(out.intent == GATE_HOLD && out.motion_result != GATE_OPENED && out.motion_result != GATE_CLOSED_RESULT);
+    if (fault == 2 || fault >= 4) assert(out.state == GATE_FAULT);
+    if (fault == 0) assert(out.state == GATE_STOPPED);
+    if (fault == 1) assert(out.state == GATE_INHIBITED);
+    now += SAFETY_TICK_MS;
+    sample = proof(closing);
+    out = supervisor_cycle(&s, &sample, GATE_COMMAND_STOP, false, false, true);
+    assert(out.release_requested && out.intent == GATE_HOLD && out.command_result == GATE_STOPPED_RESULT);
+    now += SAFETY_TICK_MS;
+    /* A stall discards the late sample. Re-establish continuity and clear proof. */
+    for (unsigned i = 0; i < 4; ++i) {
+        assert(cycle(&s, closing, cmd, false).intent == GATE_HOLD);
+        now += SAFETY_TICK_MS;
+    }
+    assert(cycle(&s, closing, cmd, true).state == (closing ? GATE_OPEN : GATE_CLOSED));
+    now += SAFETY_TICK_MS;
+    assert(cycle(&s, closing, GATE_NO_COMMAND, false).intent == GATE_HOLD);
+    now += SAFETY_TICK_MS;
+    assert(cycle(&s, closing, cmd, false).command_result == GATE_STARTED);
+    now += SAFETY_TICK_MS;
+    assert(cycle(&s, !closing, GATE_NO_COMMAND, false).motion_result == (closing ? GATE_CLOSED_RESULT : GATE_OPENED));
+}
+
+static void reliability(void)
+{
+    uint32_t first = endurance();
+    uint32_t second = endurance();
+    assert(first == second);
+    for (unsigned fault = 0; fault < 6; ++fault)
+        for (unsigned stage = 0; stage < 3; ++stage)
+            for (unsigned direction = 0; direction < 2; ++direction)
+                interrupted(direction != 0, fault, stage);
+    printf("157 passed: 2x1000 cycles digest %08lx %08lx, 36 faults, supervisor %u bytes, queue 0\n",
+           (unsigned long)first, (unsigned long)second, (unsigned)sizeof(gate_supervisor));
+}
+
 void gate_monitor_verify(void)
 {
+    reliability();
     supervision();
     closure_and_bounce();
     input_faults();

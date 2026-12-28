@@ -45,6 +45,14 @@ def verify(build, target, pins, emulator, sensor_regression):
                     with log.open("rb") as recording:
                         lines = recording.read(131072).decode(errors="replace").splitlines()
                     if all(marker in lines for marker in markers):
+                        if sensor_regression:
+                            # Verify the injected run itself, not just successful boot.
+                            expected = "157 passed: 2x1000 cycles digest 793197d5 793197d5, 36 faults, supervisor "
+                            evidence = [line for line in lines if line.startswith(expected)
+                                        and line.endswith(" bytes, queue 0")]
+                            if len(evidence) != 1:
+                                raise SystemExit(f"Missing or inconsistent {target} reliability evidence.")
+                            print(f"{target}: {evidence[0]}")
                         passed = True
                         break
                     if process.poll() is not None:

@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 155 — Performance and load testing** (isolated approval). Steps 81–83, 121 and 134 remain open. Steps 136–145 and 152–154 remain partial. |
 | Overall progress | **136/180 (75.56%), 44 remaining** |
-| Next task | Step 157 deterministic endurance, fault traces and applicable emulator checks. |
+| Next task | Step 158 verify the scripted journeys and prepare independent user acceptance records. |
 | Isolated approval including regression `16a6e8e` | Steps 151 `675b8b4` and 155 `3d2860c`. Partial only for 152 `75798b5`, 153 `1f63330` and 154 `6e368d5`. |
 | Isolated approval including regression `68cc98e` | Steps 146 `05c7584`, 147 `72b760f`, 148 `eee734e`, 149 `3446d8a` and 150 `0088fda`. |
 | Earlier approved isolated steps | 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc`, 135 `ef5786c`. Partial only for 121 `3ce3a1e` and 134 `c4ff718`. |
@@ -174,7 +174,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 157 deterministic endurance, fault traces and applicable emulator checks.
+**Exact next task.** Step 158 verify the scripted journeys and prepare independent user acceptance records.
 
 ## Change log
 
@@ -906,3 +906,13 @@ Profile 156 passed in 98.36 s on 2026-12-28. A at 09:10:50 UTC was 1,334,763 enc
 Earlier runs failed on inherited Windows pg_ctl pipes and a textual CHECK comparison. Redirected non-dump tool output without inherited capture pipes. A diagnostic rerun exposed PostgreSQL's equivalent array versus element casts. Compare checks after reparsing both definitions on empty temporary tables inside rolled-back transactions. Keep constraint names and validation flags, other definitions and migration ledger comparisons intact. Elapsed through review 11:00:52–11:11:37 Beirut time (645 s). Approved count unchanged at 136/180.
 
 Next task — Step 157 deterministic endurance, fault traces and applicable emulator checks.
+
+### Step 157 — Hardware reliability testing
+
+Native and dual-target reliability traces passed. Step 157 stays partial pending FA-144/145 physical qualification.
+
+Windows native Test-FaceAccessBench.ps1, MSVC x64 C17 /W4 /WX, passed in 15.36 s after the initial test requested reset before renewed clear proof following stall. Corrected the trace to sample through recovery. No controller change. Test-PinnedBuild.ps1 -SensorRegression passed in 558.38 s on Windows with ESP-IDF 5.5.7, Python 3.11.9, CMake 3.30.2, Ninja 1.12.1, Xtensa and RISC-V esp-14.4.0_20261030, network-disabled QEMU 9.2.2 esp_develop_9.2.2_20260417. Each of native, esp32 and esp32c3 completed two 1,000-cycle runs (both digests 793197d5), 36 fault traces and 36 fresh controls with zero failed cycles, zero queued entries and supervisor size 104/96/96 bytes respectively. Both BOOT and SENSOR markers passed.
+
+Injected esp32 image 147,952 bytes SHA-256 `74c1c3744f779a37f15251c2128909a152c5c38c17f099eb02bedc219e1506eb`. Injected esp32c3 image 152,544 bytes SHA-256 `90abe0b2b1aa1e8c55d3bad474f7c3ddd6a3d81c75bc0afd5405f380f96bd62c`. Source snapshot test matched the working file. Elapsed through review 11:11:37–11:23:46 Beirut time (729 s). Approved count unchanged at 136/180.
+
+Next task — Step 158 verify the scripted journeys and prepare independent user acceptance records.
