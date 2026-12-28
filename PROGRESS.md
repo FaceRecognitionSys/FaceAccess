@@ -2,16 +2,17 @@
 
 **Last updated:** 2026-12-28
 
-**Current phase:** Functional application development | **Latest approved checkpoint:** Step 135 for isolated development and testing | **Production readiness:** Pending.
+**Current phase:** Phase 10 testing | **Latest approved checkpoint:** Step 150 for isolated testing | **Production readiness:** Pending.
 
 ## Verified roadmap checkpoint
 
 | Item | Status |
 |---|---|
-| Latest completed step | **Step 135 — ESP32 development environment** (management-approved isolated completion). Steps 81–83, 121 and 134 remain open. |
-| Overall progress | **129/180 (71.67%), 51 remaining** |
-| Next task | Management verification of Steps 146–150 against the five separate checkpoints and final regression. |
-| Newly approved isolated steps | 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc`, 135 `ef5786c`. Partial only for 121 `3ce3a1e` and 134 `c4ff718`. |
+| Latest completed step | **Step 150 — Authentication security testing** (isolated approval). Steps 81–83, 121 and 134 remain open. Steps 136–145 remain partial. |
+| Overall progress | **134/180 (74.44%), 46 remaining** |
+| Next task | Obtain joint management design approval for Steps 151–155 before starting Step 151 API security testing. |
+| Isolated approval including regression `68cc98e` | Steps 146 `05c7584`, 147 `72b760f`, 148 `eee734e`, 149 `3446d8a` and 150 `0088fda`. |
+| Earlier approved isolated steps | 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc`, 135 `ef5786c`. Partial only for 121 `3ce3a1e` and 134 `c4ff718`. |
 | Isolated approval including regression `94754a1` | 126 `1431d3a`, 127 `c47b1f8`, 128 `9147b71`, 129 `cafb873`, 130 `169d026`. Step 121 profile and preflight `ea935e4` accepted as partial only. |
 | Isolated approval including regression `ae45fac` | Approved Step 120 correction `3e0b6cd`. Partial 121 `9ee73e7` remains uncounted. Approved 122 `2058d39`, 123 `9d8a552`, 124 `f7757c5` and 125 `b199847`. [Combined browser regression](tests/database/README.md#steps-120125--combined-browser-regression) |
 | Steps 116–120 evidence | Management approved isolated completion of 116 `dbd7490`, 117 `8e2df90`, 118 `8f39c49` and 119 `f5495b1` and regression `6934d96`. Only the Step 120 denial boundary was accepted at `f0ff47f`. [Combined verification](tests/database/README.md#steps-116120-combined-verification) |
@@ -172,7 +173,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Management verification of Steps 146–150 against the five separate checkpoints and final regression.
+**Exact next task.** Obtain joint management design approval for Steps 151–155 before starting Step 151 API security testing.
 
 ## Change log
 
@@ -796,3 +797,15 @@ Serial Windows regression on `0088fda` passed. Three unit methods (37 cases, 0.0
 Windows logged loopback connection resets on browser shutdown. All four harness exits were zero. The package diff passed whitespace and credential-pattern checks. No changes to production code. Earlier controls cited at each step remain prior evidence. Total elapsed from 09:00:55 to 09:34:17 Beirut time through regression review was 33 min 22 s, including fixture corrections and reruns. Regression phase through review 09:28:55–09:34:17 Beirut time (322 s). Approved count unchanged at 129/180.
 
 Next task — Management verification of Steps 146–150 against the five separate checkpoints and final regression.
+
+### 2026-12-28 — Steps 146–150 approved and Steps 151–155 proposed
+
+Management approved isolated completion of Step 146 `05c7584`, 147 `72b760f`, 148 `eee734e`, 149 `3446d8a` and 150 `0088fda`, including final regression `68cc98e`. **134/180 (74.44%) completed, 46 remaining.** Steps 81–83, 121 and 134 remain open. Steps 136–145 retain physical holds. Organization lifecycle writes remain disabled.
+
+The approval supersedes the pending submission above. The 37 deterministic cases and four isolated integration profiles are prior evidence from `68cc98e`. No application tests were run for this documentation change.
+
+Prepared [Steps 151–155](docs/DECISIONS.md#steps-151155--proposed-testing-package) for joint review. The separate checkpoints cover API contracts, biometric lifecycle evidence, recognition error accounting, challenge continuity and mixed-load performance. Natural expiry requires immediate exclusion from matching. Stored deletion and backup erasure need separate evidence. Steps 153–154 retain participant and equipment holds under Steps 81–82. The pilot alone cannot qualify production accuracy or presentation resistance.
+
+Fetched GitHub development at `68cc98e` with zero divergence. Reviewed project guidance, the original titles, requirements, retention and privilege boundaries, pilot protocol, test fixtures, benchmark evidence and affected implementations. Checked the six accepted revisions, progress arithmetic, cross-document consistency, local references and the intended documentation diff. Elapsed through documentation review was 3 min 52 s (09:38:29–09:42:21 Beirut time).
+
+**Next task.** Obtain joint management design approval for Steps 151–155 before starting Step 151 API security testing.

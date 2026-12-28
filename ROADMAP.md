@@ -10,9 +10,9 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 135 — ESP32 development environment** (isolated approval). Steps 81–83, 121 and 134 remain open. |
-| Overall completion | **129/180 (71.67%), 51 remaining** |
-| Next task | Management verification of Steps 146–150 against the five separate checkpoints and final regression. |
+| Latest completed step | **Step 150 — Authentication security testing** (isolated approval). Steps 81–83, 121 and 134 remain open. Steps 136–145 remain partial. |
+| Overall completion | **134/180 (74.44%), 46 remaining** |
+| Next task | Obtain joint management design approval for Steps 151–155 before starting Step 151 API security testing. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -853,3 +853,19 @@ Step 150 passed the isolated session races and cutoff checks. Management verific
 ### Steps 146–150 — Final affected regression
 
 Submitted 146 `05c7584`, 147 `72b760f`, 148 `eee734e`, 149 `3446d8a` and 150 `0088fda` together for final management verification. The affected regression passed on that tree. Progress stays **129/180 (71.67%), 51 remaining**. Preserve open Steps 81–83, 121 and 134 and the physical holds for 136–145. Organization lifecycle writes, physical operation, real biometric enrollment, external delivery and production access remain disabled.
+
+## 2026-12-28 — Isolated approval through Step 150 and proposed testing package
+
+Management approved isolated completion of Step 146 `05c7584`, 147 `72b760f`, 148 `eee734e`, 149 `3446d8a` and 150 `0088fda`, including final regression `68cc98e`. **134/180 (74.44%) completed, 46 remaining.** Steps 81–83, 121 and 134 remain open. Steps 136–145 retain physical holds. Organization lifecycle writes remain disabled.
+
+[Steps 151–155](docs/DECISIONS.md#steps-151155--proposed-testing-package) await joint design approval. Each retains its original number and a separate test record, commit, push and management checkpoint.
+
+| Step | Original title | Proposed isolated evidence | Remaining boundary |
+|---|---|---|---|
+| 151 | API security testing | Request byte limits, literal search, validation and authorization denials, replay, redaction and restricted grants | No additional API or worker authority |
+| 152 | Biometric privacy and retention testing | Reconcile eligibility, encrypted records, removal and preserved history | O06 retention approval and independent erasure assurance pending |
+| 153 | Facial recognition accuracy testing | Frozen matching rules and aggregate error accounting | Partial until authorized representative human validation |
+| 154 | Anti-spoofing testing | Challenge continuity boundaries, late replies and failure isolation | Partial until approved presentation testing with representative equipment |
+| 155 | Performance and load testing | Mixed workloads, p95 recognition time, delivery throughput, resource use and contention | Human latency and production capacity remain unverified |
+
+Obtain joint management design approval for Steps 151–155 before starting Step 151 API security testing. Reuse prior evidence and run only affected checks after approval. Preserve all privacy, safety and production gates.
