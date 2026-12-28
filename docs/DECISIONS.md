@@ -1678,3 +1678,78 @@ Step 134 review sheet in docs/GatePurchaseReview.md reconciles the Step 83 optio
 ### Step 135 — ESP32 development environment
 
 The fresh-shell wrapper verifies the pinned installation, compares firmware inputs with 7cfa71f and builds a clean sparse snapshot outside Git. This keeps unrelated Git version strings out of the image comparison. See firmware/README.md for the command and reference hashes. Both targets passed isolated verification. Submit 131 cc0c09c, 132 7ed513a, 133 8923edc, 134 c4ff718 and 135 together. The separate 121 checkpoint 3ce3a1e remains partial. No step counted or physical release authorized.
+
+## 2026-12-28 — Management disposition through Step 135
+
+Management accepted isolated completion of **131** manual console `cc0c09c`, **132** responsive checks `7ed513a`, **133** frontend testing and shared regression `8923edc`, and **135** ESP32 software environment `ef5786c`. This supersedes their pending reviews above. Manual accessibility, physical commissioning and production gates remain open. **121** `3ce3a1e` and **134** `c4ff718` are accepted as partial only. Four additions bring the count from 125 to **129/180 (71.67%), 51 remaining**. Steps 81–83 retain their prior holds.
+
+### Step 121 — Lifecycle release conditions
+
+Keep application lifecycle writes disabled. The [disposable barrier](../backend/lifecycle_barrier.py) already demonstrated drain ordering, restart, termination and uncertain receipt handling with the recording sink. Preserve that evidence. The following integration requirements are separate from Steps 136–140.
+
+1. **Exclusive transport.** [Job handoff](../backend/notification_delivery.py) still invokes channel adapters and [verification](../backend/notification_preferences.py) has its own challenge inbox. Route initial sends, retries and challenges through the same supervised gateway. Remove worker credentials and alternate routes, retire old processes under quiescence and prove that only the gateway can initiate transport. Require committed admission per send and trusted process-tree exit and closed transport evidence. A lost handle keeps the tenant draining. Quarantine uncertain outcomes and reconcile signed correlated receipts without replay.
+2. **Live eligibility.** Replace fixture flags with locked checks of tenant state and revision, recipient authority, event source, channel consent and revision, verified destination, expiry, live claim and deduplication. Challenge sends require their own current purpose, subject and destination binding. Serialize admission and drain on the same tenant lock. No lock spans provider I/O. Preserve the 15 s bound, one termination attempt after 10 s, fresh independent approvals and atomic audit. Prove zero capable senders at suspension commit, including paused or orphaned children.
+3. **Database authority.** Replace the disposable observer with distinct least-privilege non-owner, non-bypass identities for platform approvals, admission and supervisor reconciliation. Require reviewed routines, forced RLS, trusted transaction-local tenant context, no direct service writes and no lifecycle authority through tenant routes. Verify positive and negative grants, sibling isolation, rollback and supervisor loss.
+4. **Revision integration.** Backfill under quiescence. Bind issue and final use of administrator, operator and subject sessions, refresh families, activation, destination and enrollment challenges, device grants, password proofs, face attempts, queued jobs and command starts to the current revision. Reject missing and old versions, including lock waiters after reactivation. Revalidate enrolled devices live. Revoke stale authority, cancel pending OPEN and unsent jobs, preserve STOP, local protection and egress. Require both race orders and no revival after suspension, restoration or deletion before requesting release.
+
+### Step 134 — Qualification hold
+
+Use the [purchase review](GatePurchaseReview.md) and [commissioning gates](MiniatureGateCommissioning.md). The historical $36.79–46.79 estimate excludes delivery. Require dated, itemized quotes, stock, shipping, taxes, substitutions and management review against the $50 pre-delivery ceiling. No procurement clearance.
+
+| Line | Outstanding evidence for purchase readiness |
+|---|---|
+| A | Identify exact WROOM module, DevKitC revision, header photo, 3.3 V interfaces, USB bridge and Windows compatibility. Verify 32/33/25/26/27 and proposed 23/22. C3 requires exposed 0/1/3/10/4, GPIO4 debug conflict resolution and a reviewed output map. |
+| B | Confirm C058 positional servo revision, voltage, travel, demand levels, start/stall current and suitability for the guarded load. No continuous-rotation or motor substitution. |
+| C | Quote opposed IR pair and emitter test driver. Require span and coverage data, open-collector interface, 3.3 V pull-up, supply supervision and failed-proof detection. |
+| D | Confirm two BEC 10022429 SPDT revisions, low-level ratings, mounting, supervised wiring and independent endpoints. |
+| E | Verify BEC 10170021 regulated 5 V / 2 A supply, connector, polarity and markings. Review 1.5 A branch peak limit and 0.5 A reserve separately from the USB logic budget. |
+| F | Identify USB data cable, lightweight arm, mount, guarding, clearance and independent manual bypass. Require mechanical review. |
+| G | Obtain rated DC cutoff and feedback, current protection, keyed harness and reviewed default-off interface schematic. Verify separate returns, backfeed protection and no 5 V exposure at GPIO. |
+
+Keep receiving inspection, voltage/current transients, brownout, cutoff, travel, stopping time, force, beam coverage and egress measurements pending separately authorized bench stages. Software evidence cannot qualify those limits.
+
+## Steps 136–140 — Proposed software verification and hardware boundaries
+
+**Awaiting joint design approval.** Retain the [archived titles](roadmap-archive-2026-12-21.md). Each numbered checkpoint requires distinct evidence and a separate commit and push after approval. Record software and physical results separately. Only isolated scope may be submitted for software acceptance. Keep O08 and O14 open. No new wire protocol, schema, privilege, physical output or production release is authorized.
+
+### Step 136 — ESP32 firmware
+
+**Reuse.** [Controller](../firmware/gate_controller.c), [monitor](../firmware/gate_monitor.c), [startup](../firmware/esp32/main/main.c), native Steps 84/86 and [dual-target results](../firmware/README.md) at `fe0bf8c`, `dda08c1` and `ef5786c`. Current startup checks inhibition and missing-input fault, then returns. The emulator disables the timer watchdog. A stale-sample check cannot detect a task that never runs again.
+
+**Without hardware.** Exercise the existing update path with an injected periodic supervisor and a separate simulated progress observer. Track completed safety cycles, never network traffic, as the heartbeat. Propose 20 ms test ticks and a 100 ms maximum progress age. Model a stalled task, clock regression, reset during each motion, bad startup feedback and network loss. At 99/100 ms verify the inclusive age bound, at 101 ms require latched fault and HOLD at the first observer check. Startup, reboot and held reset must produce zero drive intents. Require one proved endpoint, settled clearance and a new local reset edge before recovery. Recheck 999/1,000 ms motion cutoff and STOP priority on the changed path. Repeat affected native and network-disabled WROOM/C3 emulator checks only for changed inputs. Review baseline drift before replacing any hash.
+
+**Physical pending.** Demonstrate actual watchdog independence, reset cause, brownout, boot pins, disabled output levels and measured worst-case scheduling on the qualified board. No hardware watchdog claim from QEMU.
+
+### Step 137 — Secure device authentication
+
+**Reuse.** Step 51 `ac60b41`, Step 73 `78daeab`, [TLS listener](../backend/device_tls.py) and [device routines](../database/migrations/0017_tenant_device_management.sql). Use a synthetic controller client with disposable keys, server trust and hostname verification. No database credentials on the client. Preserve TLS 1.3 mutual authentication, client-auth usage, one device URI SAN and SHA-256 leaf fingerprint. Derive tenant/device from the connection and point/type from current enrollment.
+
+**Without hardware.** Extend the controller fixture only for missing boot/reconnect cases. Under fresh administrator MFA and manage_devices, redeem a fingerprint-bound grant once before the earliest of five minutes, MFA expiry and issuer token expiry. Require exactly one success from competing submissions and zero at expiry or on replay. Verify untrusted server, hostname mismatch, bad client identity, expired certificate, different key, foreign tenant, wrong point/type, inactive hierarchy and retired controller on both retained and fresh connections. Fail closed without trusted time or key access. Expect zero unauthorized starts, no secret in logs, storage snapshots or repository, and one protected receipt per successful enrollment. Reuse existing negative cases with unchanged inputs.
+
+**Physical pending.** Qualify per-board non-exportable key storage, trusted time bootstrap, secure provisioning, firmware integrity, certificate replacement, revocation and loss response. No shared firmware key or automatic re-enrollment.
+
+### Step 138 — Backend–ESP32 communication
+
+**Reuse.** [Software gate](../backend/software_gate.py), [host fixture](../tests/database/software_controller_acceptance.py), Steps 62–65, 85 `a27c2b7`, 89 `d692541`, 95 and 131. Retain opt-in loopback simulation only. The harness supplies a command ID. The verified controller calls /device/simulation/start and /device/simulation/finish. Acknowledgement and start are distinct transactions under the tenant lock. The existing deadline_ns is meaningful only on the shared host clock.
+
+**Without hardware.** Exercise automatic password and synthetic face OPEN plus manual OPEN/CLOSE/STOP with the existing typed requests. Inject loss before acknowledgement, between acknowledgement and start, after committed start and after finish. Consume each staged receipt once, bound to peer, point, command, operation and start ID. Reject a delayed response at or beyond the earlier eligibility cutoff or two-second maximum. Require zero new starts after substitution, revocation, expiry, duplicate delivery or reconnect. A lost start never authorizes retry. Drop staged intent on disconnect or restart. Reconcile only an identical terminal event by its original IDs, with one protected outcome and SIMULATED history. A valid new command after recovery must still work. Verify diagnostic exhaustion cannot delay STOP or authorize motion. Preserve eight queued observations, three attempts and five-second expiry.
+
+**Pending separate approval and hardware.** No device polling or push route exists in this contract. Define authenticated discovery, cross-clock freshness and delay bounds, persistent reboot replay protection and uncertain outcome recovery before real transport. Never compare a remote monotonic epoch to the board clock. Measure disconnect and reconnection behavior on an authorized isolated network later.
+
+### Step 139 — Gate actuator integration
+
+**Reuse.** Step 84 motion intents, [software platform](../firmware/gate_platform.c), Step 101 `bc1a192` and [Step 134 reservations](GatePurchaseReview.md). Add only an in-memory actuator adapter between the controller output and a deterministic fake load. Keep the controller as the single decision source. No GPIO, PWM, physical driver or remote enable.
+
+**Without hardware.** Record requested direction, inhibited output and independent simulated endpoint/cutoff feedback per tick. Boot and reset default to HOLD. Reject unknown intents, contradictory feedback and unproved cutoff. Test both directions from proved origin through travel to the opposite endpoint, no departure, bounce, unexpected reversal, obstruction during closing, STOP and loss of power or communication. Require mutually exclusive simulated drive, zero drive after stop/inhibit in the same update, zero success without the correct endpoint strictly before 1,000 ms and no automatic restart. Require a fresh authorized command for remote motion. Reconcile each simulated result with its start and preserve local emergency release without powered motion.
+
+**Physical pending.** Qualify interface, pulse range, cutoff and feedback, power separation and mechanical limits under Step 134. Require separate electrical and guarded unloaded approval before any energization.
+
+### Step 140 — Obstacle detection
+
+**Reuse.** [Sensor matrix](../tests/firmware/gate_monitor_test.c), Step 88 dual-target evidence and Steps 101/139. Extend only missing combined sensor-to-intent cases. No new automatic closing policy.
+
+**Without hardware.** Inject clear, blocked, unknown, missing, stuck-clear with failed proof, sensor power loss, contradictory endpoints, future/regressing timestamps and stale samples before closure and during simulated travel. Include repeated timestamps, 19/20 ms distinct clear qualification and 100/101 ms sample age and gap boundaries. Require zero closure on unproved clearance. A valid blockage during closure stops immediately with OBSTACLE. Invalid feedback latches fault. Both yield HOLD on that update even with concurrent passage or disconnection. STOP and independent release remain available. Verify no recovery from a held reset or beam restoration alone. Require renewed proof, settled clearance, one valid endpoint and deliberate reset after fault. Deduplicate repeated observations by event ID and keep diagnostics independent of stopping.
+
+**Physical pending.** Test real coverage and blind spots, ambient light, misalignment, disconnection, stuck outputs and proof circuitry with non-person fixtures only after approval. Measure detection latency, stop distance and force against separately approved limits. An injected proof flag cannot establish physical coverage.
+
+**Package exit.** After approval, retain separate focused results and record one final affected regression across the controller, authenticated software transport and fake load. Use synthetic identities and disposable infrastructure. Record exact tooling, failures, corrections and physical gaps. No purchase, connection, flashing, dispatch, participant testing or production activation.

@@ -10,9 +10,9 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 130 — Live access terminal** (isolated approval). Steps 81–83 and 121 remain open. |
-| Overall completion | **125/180 (69.44%), 55 remaining** |
-| Next task | Management verification of Steps 131–135 and partial Step 121. Keep lifecycle writes disabled pending exclusive delivery and full proof fencing. |
+| Latest completed step | **Step 135 — ESP32 development environment** (isolated approval). Steps 81–83, 121 and 134 remain open. |
+| Overall completion | **129/180 (71.67%), 51 remaining** |
+| Next task | Await joint approval of Steps 136–140. Then start Step 136 ESP32 firmware supervision and inhibited recovery checks using simulated inputs only. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -728,3 +728,24 @@ Step 134 review sheet in docs/GatePurchaseReview.md reconciles the Step 83 optio
 ### Step 135 — ESP32 development environment
 
 The fresh-shell wrapper verifies the pinned installation, compares firmware inputs with 7cfa71f and builds a clean sparse snapshot outside Git. This keeps unrelated Git version strings out of the image comparison. See firmware/README.md for the command and reference hashes. Both targets passed isolated verification. Submit 131 cc0c09c, 132 7ed513a, 133 8923edc, 134 c4ff718 and 135 together. The separate 121 checkpoint 3ce3a1e remains partial. No step counted or physical release authorized.
+
+## 2026-12-28 — Isolated approvals and proposed Steps 136–140
+
+Management approved Steps 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc` and 135 `ef5786c` for isolated development and testing. These approvals supersede the pending reviews above. Four additions give **129/180 (71.67%), 51 remaining**. No renumbering or change to the denominator.
+
+- **Step 121** `3ce3a1e` remains partial. Keep lifecycle writes disabled. Complete [exclusive delivery, restricted identities and end-to-end revision enforcement](docs/DECISIONS.md#step-121--lifecycle-release-conditions) separately. Retain the disposable barrier evidence.
+- **Step 134** `c4ff718` remains partial. Resolve [component qualifications](docs/DECISIONS.md#step-134--qualification-hold) and delivered pricing before requesting purchase clearance. Steps 81–83 remain open.
+
+### Proposed package awaiting joint management design approval
+
+The [original roadmap](docs/roadmap-archive-2026-12-21.md) and [acceptance contracts](docs/DECISIONS.md#steps-136140--proposed-software-verification-and-hardware-boundaries) govern the next five checkpoints. No implementation has started under this package.
+
+| Step | Original title | Available without equipment after approval | Pending physical verification |
+|---|---|---|---|
+| 136 | ESP32 firmware | Inject stalled safety cycles and test inhibited recovery using Steps 84, 87–88 and 135 | Independent watchdog, boot pins, reset and brownout |
+| 137 | Secure device authentication | Verify controller boot and reconnect against Steps 51, 73 and 85 | Board credential custody, provisioning and clock |
+| 138 | Backend–ESP32 communication | Exercise authenticated loopback, deadline, loss and replay using Steps 62–65, 85, 89 and 95 | Separately approved device transport, clocks and network faults |
+| 139 | Gate actuator integration | Trace controller intents through a simulated load and feedback using Steps 84 and 101 | Qualified interface, cutoff, travel, force and current |
+| 140 | Obstacle detection | Combine Step 88 feedback faults with Step 139 output inhibition | Physical coverage, proof circuitry and stopping measurements |
+
+After joint approval, start with Step 136. Preserve distinct tests, corrections, documentation, commits and pushes for each step and one final affected regression record. Hardware holds do not block independent software checks. Submit verified scope for management review before counting anything. Preserve independent emergency egress and all existing safety, privacy and production release gates.
