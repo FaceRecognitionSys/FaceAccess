@@ -826,7 +826,7 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                                         & $ActivationPython -B tests/database/physical_pilot.py $port $admin $PilotApprovalFile
                                     } else {
                                         $demoMode = if ($DemoVerify) { 'verify' } elseif ($DemoSmoke) { 'smoke' } else { 'interactive' }
-                                        & $ActivationPython -B tests/database/local_demo.py $port $admin $DemoAdministratorPort $demoMode
+                                        & $ActivationPython -B tests/database/local_demo.py $port $admin $DemoAdministratorPort $demoMode $PostgresBin
                                     }
                                     if ($LASTEXITCODE -ne 0) { throw 'Isolated application composition failed.' }
                                 }

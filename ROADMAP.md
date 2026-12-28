@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 155 — Performance and load testing** (isolated approval). Steps 81–83, 121 and 134 remain open. Steps 136–145 and 152–154 remain partial. |
 | Overall completion | **136/180 (75.56%), 44 remaining** |
-| Next task | Obtain joint management design approval for Steps 156–160. Only then start Step 156 disposable backup and restoration testing. |
+| Next task | Step 157 deterministic endurance, fault traces and applicable emulator checks. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -904,7 +904,7 @@ Management approved isolated completion of Step 151 `675b8b4` and Step 155 `3d28
 | 153 `1f63330` | O04 representative, independent human accuracy evaluation with authorized participants, equipment, held-out trials and predefined error limits. Synthetic accounting cannot qualify accuracy. |
 | 154 `6e368d5` | O01 approved representative presentation testing by attack type, genuine-user and accessibility results, camera and trusted capture review. Synthetic continuity cannot establish physical presence. |
 
-[Joint design review](docs/DECISIONS.md#steps-156160--proposed-verification-and-configuration-package) is pending. Original numbering and phase boundary retained. No implementation authorized.
+[Joint design review](docs/DECISIONS.md#steps-156160--proposed-verification-and-configuration-package) was approved for isolated work at `8563dd2`. Original numbering and phase boundary retained. Final verification is separate.
 
 | Step | Original title | Proposed checkpoint | Remaining external gate |
 |---|---|---|---|
@@ -915,3 +915,7 @@ Management approved isolated completion of Step 151 `675b8b4` and Step 155 `3d28
 | 160 | Production environment configuration | Phase 11 offline contract and negative configuration tests with release disabled | Actual deployment assurance and production approval |
 
 After joint approval, test, correct, document, commit and push each numbered checkpoint separately. Reuse unaffected evidence, run one final affected regression and submit all five for management verification. Keep Steps 81–83, 121, 134, 136–145 and 152–154 open. Organization lifecycle writes and production operations remain disabled.
+
+### Step 156 — Backup and restoration testing
+
+Isolated restore checks passed. Keep production recovery and erasure partial under O05/O06.

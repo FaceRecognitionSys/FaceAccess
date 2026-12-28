@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 155 — Performance and load testing** (isolated approval). Steps 81–83, 121 and 134 remain open. Steps 136–145 and 152–154 remain partial. |
 | Overall progress | **136/180 (75.56%), 44 remaining** |
-| Next task | Obtain joint management design approval for Steps 156–160. Only then start Step 156 disposable backup and restoration testing. |
+| Next task | Step 157 deterministic endurance, fault traces and applicable emulator checks. |
 | Isolated approval including regression `16a6e8e` | Steps 151 `675b8b4` and 155 `3d2860c`. Partial only for 152 `75798b5`, 153 `1f63330` and 154 `6e368d5`. |
 | Isolated approval including regression `68cc98e` | Steps 146 `05c7584`, 147 `72b760f`, 148 `eee734e`, 149 `3446d8a` and 150 `0088fda`. |
 | Earlier approved isolated steps | 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc`, 135 `ef5786c`. Partial only for 121 `3ce3a1e` and 134 `c4ff718`. |
@@ -174,7 +174,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Obtain joint management design approval for Steps 156–160. Only then start Step 156 disposable backup and restoration testing.
+**Exact next task.** Step 157 deterministic endurance, fault traces and applicable emulator checks.
 
 ## Change log
 
@@ -895,4 +895,14 @@ Prepared [five designs and measurable acceptance criteria](docs/DECISIONS.md#ste
 
 Documentation only. Fetched development at `16a6e8e` with no divergence. Checked all six prior checkpoint IDs, the five original titles and phase boundary, completion arithmetic, local references, whitespace and sensitive patterns. Reused recorded results without rerunning unchanged tests. No implementation, restore, participant activity, hardware operation or deployment. Steps 81–83, 121, 134 and 136–145 retain their holds. Organization lifecycle writes stay disabled.
 
-Elapsed through design review 10:56:02–10:59:20 Beirut time (198 s). **Exact next task.** Obtain joint management design approval for Steps 156–160. Only then start Step 156 disposable backup and restoration testing.
+Elapsed through design review 10:56:02–10:59:20 Beirut time (198 s). Management subsequently approved the five isolated designs at `8563dd2`.
+
+### Step 156 — Backup and restoration testing
+
+Isolated restore checks passed. Keep production recovery and erasure partial under O05/O06.
+
+Profile 156 passed in 98.36 s on 2026-12-28. A at 09:10:50 UTC was 1,334,763 encrypted bytes (1.015 s), B at 09:10:55 UTC was 1,333,513 bytes (0.812 s). Restore plus checks took 4.922 and 4.078 s respectively, excluding cluster setup. Both clusters removed. Two tenants used the same synthetic username, independent secrets, access and command history, jobs and credentials. A rolled-back event produced no second job. Each archive rejected truncation, byte modification, wrong and missing keys. Missing, stale and incomplete reconciliation controls held both databases. A recovered the withdrawn consent, three templates including the removed and deleted-account records, session, password credential, device, permission, account, preference, job and pending face OPEN. A stayed quarantined and was discarded. B had zero in all ten affected categories. Three restricted logins tested history isolation, logout, stale proof and retired-device rejection. The sibling returned three permitted history rows and recovered its synthetic contact and template through scoped custody. Wrong key and binding failed. All 23 tables retained forced RLS. No sender or command consumer ran on a restore.
+
+Earlier runs failed on inherited Windows pg_ctl pipes and a textual CHECK comparison. Redirected non-dump tool output without inherited capture pipes. A diagnostic rerun exposed PostgreSQL's equivalent array versus element casts. Compare checks after reparsing both definitions on empty temporary tables inside rolled-back transactions. Keep constraint names and validation flags, other definitions and migration ledger comparisons intact. Elapsed through review 11:00:52–11:11:37 Beirut time (645 s). Approved count unchanged at 136/180.
+
+Next task — Step 157 deterministic endurance, fault traces and applicable emulator checks.
