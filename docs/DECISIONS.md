@@ -2527,3 +2527,7 @@ Extend [the scheduler](../tests/database/backup_schedule.py) at `971d7eb`. Its i
 Run retention twice with four or more synthetic snapshots, a held older copy, missing review, unknown policy, exact expiry, interrupted verification and an unrecoverable newest copy. Require identical proposed dispositions on unchanged input. Preserve held, unreviewed, newest protected and last recoverable copies. Freeze pruning on verification failure. No file deletion. Restore a scheduled archive and a previous verified fallback through 156, report age, duration, bytes and alert disposition, and require the same quarantine tests. No implicit fallback admission or persistent scheduling.
 
 **External gate.** DBA, privacy and storage owners must approve schedule, retention, hold release, immutable independent copies, service identities, monitoring and recovery objectives. Require provider-backed integrity, independent key recovery and witnessed disaster drills before claiming operational coverage. No real backup deletion or unattended task installation.
+
+### Recovery 12 — Reconcile UI design and restore menu focus
+
+Management approved the five recovery designs at ead5577. The Step 12 review in docs/InterfaceDesign.md reconciles the archived title with 114 and later roles, corrects outdated navigation descriptions and adds Escape dismissal with trigger focus in the mobile menu. Recommend local reconciliation for 12 only, subject to management review. No duplicate credit for 114. Screen-reader, device, actual toolbar zoom and attended acceptance remain open.

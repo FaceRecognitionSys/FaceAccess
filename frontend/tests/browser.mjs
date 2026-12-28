@@ -1861,7 +1861,16 @@ async function frontendLayout() {
     await page.getByText("Simulation only. Commands cannot move physical hardware.",{exact:true}).waitFor();
     const overview=nav.getByRole("button",{name:"Overview",exact:true});
     await openMenu();
+    const menu=page.getByRole("button",{name:"Menu",exact:true});
     await overview.focus();
+    await page.keyboard.press("Escape");
+    if(await menu.isVisible()){
+      assert.equal(await menu.getAttribute("aria-expanded"),"false");
+      assert.ok(await menu.evaluate(el=>el===document.activeElement));
+      assert.ok(await nav.isHidden());
+      await page.keyboard.press("Enter");
+      await overview.focus();
+    } else assert.ok(await nav.isVisible());
     await page.keyboard.press("Tab");
     assert.equal(await page.evaluate(()=>document.activeElement.textContent),"Organization profile");
     await page.keyboard.press("Tab");

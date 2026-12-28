@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 179 — Live demonstration preparation** (`2c8f107`), local scope only. Step 180 remains partial pending authorized delivery. |
 | Overall completion | **146/180 (81.11%), 34 remaining** |
-| Next task | Joint design approval for recovery Steps 12, 121, 152, 156 and 166. After approval, start Step 12 evidence reconciliation. |
+| Next task | Recovery 121 isolated lifecycle integration and crash fencing. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
@@ -1149,3 +1149,7 @@ Private candidates A and B freeze 2c8f107. See docs/DeliveryReview.md for manife
 ### Steps 176–180 — Combined documentation and private delivery verification
 
 Submitted for management review only. Results d3c1e73, report 48debc6, defense 8af24b7, rehearsals 2c8f107 and private staging f043765. No new completion counted.
+
+### Recovery 12 — Reconcile UI design and restore menu focus
+
+Management approved the five recovery designs at ead5577. The Step 12 review in docs/InterfaceDesign.md reconciles the archived title with 114 and later roles, corrects outdated navigation descriptions and adds Escape dismissal with trigger focus in the mobile menu. Recommend local reconciliation for 12 only, subject to management review. No duplicate credit for 114. Screen-reader, device, actual toolbar zoom and attended acceptance remain open.

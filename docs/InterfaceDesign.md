@@ -1,6 +1,6 @@
 # FaceAccess interface design
 
-Step 114 specifies the shared layout for the existing protected React entries. Implementation of the proposed refinements remains subject to the relevant later roadmap steps. [Approved scope](DECISIONS.md#step-114--uiux-design)
+Step 114 specifies the shared layout for the protected React entries. The navigation map incorporates later changes. The illustrations below remain design examples. [Approved scope](DECISIONS.md#step-114--uiux-design)
 
 ## Navigation and screen map
 
@@ -9,15 +9,15 @@ The administrator opens on **Overview**. Keep the active organization and sign-o
 | Group | Workspace | Content and boundaries |
 |---|---|---|
 | Overview | Authorization statistics | Total, granted and denied counts, dated series, access-point and method breakdown. Label these as decisions. Exclude individual identities from aggregates. |
-| Administration | People and Roles | Search and paginate users, edit profiles, review contact verification, assign authorized roles and confirm lifecycle changes. Protect system roles. Show contact presence and verification without revealing destinations. |
+| Administration | Organization profile, People and Roles | Profile editing requires the protected administrator binding. No platform lifecycle authority. Search and paginate users, edit profiles, review contact verification, assign authorized roles and confirm lifecycle changes. Protect system roles. Show contact presence and verification without revealing destinations. |
 | Resources | Facilities and Devices | Navigate locations, zones and access points. Show IANA time zones and inherited inactivity. Devices show assigned points, status and isolated enrollment handoff. Keep device secrets transient. |
-| Entitlements | Plans, Subscriptions and Zone permissions | Use authorized selectors. Preserve exact price, validity, timezone and overnight schedule semantics. Summarize independent direct and plan grants. Explicitly confirm suspension, retirement and revocation. |
-| Biometrics | Consent and templates | Show authorized status and safe metadata. Confirm removal. Keep images, embeddings and subject authentication outside the administrator workspace. |
+| Access | Entitlements → Plans, Subscriptions and Zone permissions | Use authorized selectors. Preserve exact price, validity, timezone and overnight schedule semantics. Summarize independent direct and plan grants. Explicitly confirm suspension, retirement and revocation. |
+| Access | Biometrics → Consent and templates | Show authorized status and safe metadata. Confirm removal. Keep images, embeddings and subject authentication outside the administrator workspace. |
 | Reports | Access decisions, Gate commands, Gate events and Notifications | Keep each source separate. Filters stay next to results. Show simulated provenance, acknowledgement and completion independently. For notifications, distinguish sent/accepted, delivered, failed and cancelled. |
-| Reports | Administrative audit | The protected audit API exists. The existing shell has no audit tab. A future UI must use its independent capability, fresh MFA and existing allowlist. |
+| Reports | Administrative audit | The audit view uses view_audit_logs, fresh MFA and an independent response allowlist. |
 | Simulation | Manual gate console | Expose only when the isolated server configuration enables it. Show the selected point, operation, mandatory reason and explicit confirmation. Explain that commands operate the simulator. |
 
-Keep the three independent audiences on their current separate HTTPS origins. **Subject** offers biometric consent, synthetic enrollment and access-password management. **Notification preferences** offers per-channel verification and opt-in or withdrawal. **Terminal** offers an explicit choice between synthetic face and password. Leave password fallback accessible during biometric failures. The terminal reports an access decision. It does not expose actuation controls.
+Receptionists use /operator at the administration origin with separate sign-in and a restricted read-only access report. They cannot use administrative navigation. Keep the three independent audiences on their current separate HTTPS origins. **Subject** offers biometric consent, synthetic enrollment and access-password management. **Notification preferences** offers per-channel verification and opt-in or withdrawal. **Terminal** offers an explicit choice between synthetic face and password. Leave password fallback accessible during biometric failures. The terminal reports an access decision. It does not expose actuation controls.
 
 ## Annotated layouts
 
@@ -27,8 +27,8 @@ Keep the three independent audiences on their current separate HTTPS origins. **
 │ Overview        │ Entitlements / Zone permissions       │
 │ Administration  │ Title and concise help    Add grant   │
 │ Resources       │ Search and bounded filters            │
-│ Entitlements    │ Results and page control │ Details    │
-│ Biometrics      │                           │ Confirm    │
+│ Access          │ Results and page control │ Details    │
+│   Biometrics    │                           │ Confirm    │
 │ Reports         │ Persistent status and recovery action │
 └─────────────────┴──────────────────────────────────────┘
 
@@ -77,3 +77,21 @@ The desktop rail groups management, reporting and simulation. Below 52 rem the M
 ### Step 132 responsive review
 
 At narrow widths the header wraps and fields shrink within their panels. Keep wide data inside named keyboard regions. Order Overview, Organization profile and People before Roles. The menu collapses after selection and focus moves to the heading. Use -BrowserStep 132 for automated bounds, status, contrast samples and keyboard checks. Manual assistive-technology review remains open.
+
+## Step 12 recovery — original design disposition
+
+The [archive](roadmap-archive-2026-12-21.md) records only a postponed UI/UX title at 12. No separate deliverable or visual rubric is specified. Use the [Step 133 evidence register](FrontendEvidence.md) for the exact fixtures and commits per interaction and the [user manual](UserManual.md) for current labels. The screen map above corrects historical drift. Earlier audit and navigation observations describe the Step 114 baseline only.
+
+| Original need | Current experience and boundary | Disposition |
+|---|---|---|
+| FR01–07, FR29–31 | Signed-in organization, administrator People, Roles, profile and resource forms. Capability-limited actions and private contact changes. Visitor records do not imply dashboard rights. | 116–124 and 149 cover selection, delayed responses, denied edits, revisions, focus and authentication. Platform lifecycle remains outside the tenant UI. |
+| FR08–14, FR18 | Authorized Entitlements selectors and confirmations. Expiry is derived by the server. | 125–126 cover schedules, restrictions and independent grants. No background expiry screen needed. |
+| FR03–04, FR15–19, FR33–34 | Subject consent, synthetic capture and password setup on the subject origin. Terminal reports safe results and explicit fallback. Administrators see metadata only. | 123, 130 and 179. No matching scores, liveness internals or private capture data in public responses. Participant validation remains separate. |
+| FR20–24 | Explicit confirmation in the simulation-only console. Authorization, acknowledgement and movement are distinct. | 131 covers duplicate and uncertain commands. Local closing, obstruction and emergency release remain controller tasks. |
+| FR25–28, FR30–31 | Overview chart and table, separate access, gate and audit filters. Operator history is read-only and narrower. | 119–120, 127–128. No audit access from access history alone. |
+| FR32 and FR32.1–6 | Separate subject preferences and protected administration history. Distinguish channel consent, queued, accepted and failed states. | 112, 129. Provider authorization, queue execution and retention have no direct user control. |
+| NFR01–12 | NFR03–07 and 09–10 govern privacy, errors, reflow, safety and tenant context across all roots. Performance, accuracy, capacity, maintainability, hardware compatibility and provider security require separate subsystem evidence. | 132–133, 147–150 and scripted 158 support the UI review only. No production, device or attended usability claim. |
+
+Across these rows keep pending reads separate from empty results. On denied or expired access clear protected views, sign in again when appropriate and never widen privileges. Show unavailable reads with explicit recovery. Reconcile uncertain writes against current state or history before any new submission. Reuse 69/122, 120, 131 and 147 for these representative cases. Exhaustive screen/state combinations, actual toolbar zoom, screen readers and independent user observation remain unverified.
+
+**Recommendation.** Accept 12 separately for recovering traceability, correcting the map and closing the Escape/focus defect in the collapsed navigation. Retain Step 114 as the original layout and component evidence. No new screen requirement was found. Management must decide historical closure independently of the outstanding manual checks.

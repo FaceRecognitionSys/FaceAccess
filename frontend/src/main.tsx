@@ -55,6 +55,14 @@ function Workspace({organization}: {organization:number|null}) {
   const [view,setView] = useState<"profile"|"overview"|HistoryKind|"console"|"people"|"roles"|"facilities"|"devices"|"entitlements"|"biometrics"|"notifications">("overview");
   const [capabilities,setCapabilities]=useState<Set<string>>();
   const [expanded,setExpanded]=useState(false);
+  const menuButton=useRef<HTMLButtonElement>(null);
+  function closeMenu(event: React.KeyboardEvent) {
+    if(event.key==="Escape" && expanded && menuButton.current?.getClientRects().length) {
+      event.preventDefault();
+      setExpanded(false);
+      menuButton.current.focus();
+    }
+  }
   const [limited,setLimited]=useState(false);
   const [consoleEnabled,setConsoleEnabled] = useState(false);
   useEffect(() => {
@@ -106,11 +114,11 @@ function Workspace({organization}: {organization:number|null}) {
   return <section className="workspace" ref={workspace}>
     <div className="workspace-header">
       <div><h1>Administration</h1><p className="muted">Organization {organization}</p></div>
-      <button className="menu-toggle" aria-controls="workspace-menu" aria-expanded={expanded}
+      <button ref={menuButton} onKeyDown={closeMenu} className="menu-toggle" aria-controls="workspace-menu" aria-expanded={expanded}
         onClick={()=>setExpanded(!expanded)}>Menu</button>
     </div>
     {limited && <p role="status">Limited navigation. Role information is unavailable. Reload to check again.</p>}
-    <nav id="workspace-menu" className="workspace-nav" data-open={expanded} aria-label="Administration sections">
+    <nav onKeyDown={closeMenu} id="workspace-menu" className="workspace-nav" data-open={expanded} aria-label="Administration sections">
       {sections.map(([group,items])=>{
         const visible=items.filter(([id,,codes])=>id==="console"?showConsole:id==="profile"||codes.split(" ").some(can));
         return visible.length>0 && <div key={group} role="group" aria-label={group}>
