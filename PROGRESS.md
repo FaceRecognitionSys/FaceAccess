@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 135 — ESP32 development environment** (management-approved isolated completion). Steps 81–83, 121 and 134 remain open. |
 | Overall progress | **129/180 (71.67%), 51 remaining** |
-| Next task | Step 145 offline safety matrix, measurement templates and synthetic readiness checks. |
+| Next task | Final affected combined regression for Steps 141–145. |
 | Newly approved isolated steps | 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc`, 135 `ef5786c`. Partial only for 121 `3ce3a1e` and 134 `c4ff718`. |
 | Isolated approval including regression `94754a1` | 126 `1431d3a`, 127 `c47b1f8`, 128 `9147b71`, 129 `cafb873`, 130 `169d026`. Step 121 profile and preflight `ea935e4` accepted as partial only. |
 | Isolated approval including regression `ae45fac` | Approved Step 120 correction `3e0b6cd`. Partial 121 `9ee73e7` remains uncounted. Approved 122 `2058d39`, 123 `9d8a552`, 124 `f7757c5` and 125 `b199847`. [Combined browser regression](tests/database/README.md#steps-120125--combined-browser-regression) |
@@ -172,7 +172,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 145 offline safety matrix, measurement templates and synthetic readiness checks.
+**Exact next task.** Final affected combined regression for Steps 141–145.
 
 ## Change log
 
@@ -713,3 +713,11 @@ Partial. [FA-144 R1](docs/GateAssemblyPlan.md) records front and plan drawings, 
 Windows Python 3.11 `python -B tests/firmware/check_assembly.py` passed two offline checks. Matched both board reservations, unique assignments, held outputs, returns, observation points and all seven line items. Historical $36.79–46.79 range remains provisional against $50 delivered ceiling. No procurement decision. Elapsed through review 08:42:23–08:43:49 Beirut time (86 s). Approved count unchanged at 129/180.
 
 Next task — Step 145 offline safety matrix, measurement templates and synthetic readiness checks.
+
+### Step 145 — Hardware safety testing
+
+Partial. [FA-145 R1](docs/GateSafetyMatrix.md) and its [blank measurement index](docs/GateMeasurementRecord.csv) cover 19 safety rows. All physical records remain on HOLD. Qualified limits, measurements and independent signatures are outstanding.
+
+Windows Python 3.11 `python -B tests/firmware/check_safety_review.py` passed three offline tests. Verified the empty held index, one complete synthetic dossier of 38 examples and 646 adverse variants covering missing, duplicate, failed, unsigned, uncalibrated, mismatched, unresolved and out-of-bound evidence. All adverse variants returned HOLD. Elapsed through review 08:44:00–08:45:33 Beirut time (93 s). Approved count unchanged at 129/180.
+
+Next task — Final affected combined regression for Steps 141–145.

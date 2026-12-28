@@ -157,3 +157,9 @@ Remote direction requests cannot override local release or a latched fault. The 
 [Assembly register](../docs/GateAssemblyPlan.md) is a logical schedule only. Both profiles leave J7/J8 on hold. Require qualified revisions, rated protection, segregated returns, reviewed drawings and independent staged approvals.
 
 Windows Python 3.11 `python -B tests/firmware/check_assembly.py` passed two offline checks. Matched both board reservations, unique assignments, held outputs, returns, observation points and all seven line items. Historical $36.79–46.79 range remains provisional against $50 delivered ceiling. No procurement decision.
+
+### Step 145 — Hardware safety testing
+
+Only the synthetic review path was exercised. Passing mock data has no release authority. Actual configuration, instrumentation, calibration, uncertainty, signature verification, independent disposition and staged approvals remain mandatory. Simulation deadlines cannot qualify hardware.
+
+Windows Python 3.11 `python -B tests/firmware/check_safety_review.py` passed three offline tests. Verified the empty held index, one complete synthetic dossier of 38 examples and 646 adverse variants covering missing, duplicate, failed, unsigned, uncalibrated, mismatched, unresolved and out-of-bound evidence. All adverse variants returned HOLD.

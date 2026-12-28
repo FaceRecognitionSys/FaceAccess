@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 135 — ESP32 development environment** (isolated approval). Steps 81–83, 121 and 134 remain open. |
 | Overall completion | **129/180 (71.67%), 51 remaining** |
-| Next task | Step 145 offline safety matrix, measurement templates and synthetic readiness checks. |
+| Next task | Final affected combined regression for Steps 141–145. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -805,3 +805,7 @@ Partial. Both remote directions stopped at the first simulated offline tick. No 
 ### Step 144 — Physical prototype
 
 Partial. [FA-144 R1](docs/GateAssemblyPlan.md) records front and plan drawings, swept volume and bypass, dimensions to qualify, parts A–G, J1–J9 and five gated stages. Mechanical dimensions, quotes and physical assembly remain pending.
+
+### Step 145 — Hardware safety testing
+
+Partial. [FA-145 R1](docs/GateSafetyMatrix.md) and its [blank measurement index](docs/GateMeasurementRecord.csv) cover 19 safety rows. All physical records remain on HOLD. Qualified limits, measurements and independent signatures are outstanding.

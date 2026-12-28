@@ -1849,3 +1849,7 @@ Partial. Both remote directions stopped at the first simulated offline tick. No 
 ### Step 144 — Physical prototype
 
 Partial. [FA-144 R1](docs/GateAssemblyPlan.md) records front and plan drawings, swept volume and bypass, dimensions to qualify, parts A–G, J1–J9 and five gated stages. Mechanical dimensions, quotes and physical assembly remain pending. [Assembly register](GateAssemblyPlan.md) is a logical schedule only. Both profiles leave J7/J8 on hold. Require qualified revisions, rated protection, segregated returns, reviewed drawings and independent staged approvals.
+
+### Step 145 — Hardware safety testing
+
+Partial. [FA-145 R1](docs/GateSafetyMatrix.md) and its [blank measurement index](docs/GateMeasurementRecord.csv) cover 19 safety rows. All physical records remain on HOLD. Qualified limits, measurements and independent signatures are outstanding. Only the synthetic review path was exercised. Passing mock data has no release authority. Actual configuration, instrumentation, calibration, uncertainty, signature verification, independent disposition and staged approvals remain mandatory. Simulation deadlines cannot qualify hardware.
