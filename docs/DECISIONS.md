@@ -1757,3 +1757,7 @@ Keep receiving inspection, voltage/current transients, brownout, cutoff, travel,
 ### Step 136 — ESP32 firmware
 
 Management approved the five isolated designs at `d664687`. Step 136 adds an independently invoked simulated progress observer around the existing safety cycle. No network activity can refresh its heartbeat. Physical watchdog independence, reset, brownout and pin behavior remain pending. Use the Step 135 command with -SensorRegression and fresh output. Only that profile overlays the current monitor test and simulation headers on verified 7cfa71f controller inputs. Default image pins remain unchanged. The 20 ms schedule checks 99/100/101 ms heartbeat age, stalls and late returns, regressing time, startup and reset in both directions, offline release, disconnect, exact 999/1000 ms travel and STOP. QEMU hardware watchdog remains disabled.
+
+### Step 137 — Secure device authentication
+
+The disposable controller now requires trusted time, a matching key, verified server name and trust chain with TLS 1.3 mutual authentication. Step 137 isolated checks passed. Physical key protection and clock bootstrap remain pending. `controller_tls.py` supplies the same host-only client context to the device and controller suites. Time health is injected. The controller uses no database credentials. Step 138 exercises the command boundary. Hardware key replacement, loss response and trusted boot still require separate qualification.

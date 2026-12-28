@@ -3,7 +3,6 @@
 import json
 import multiprocessing as mp
 import os
-import ssl
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -23,6 +22,7 @@ from cryptography import x509
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+from controller_tls import controller_context
 from access_decision_smoke import enrollment
 from activation_concurrency import SERVICE_LOGINS, api, connect, require
 from activation_runtime_integration import process, worker_options
@@ -67,9 +67,7 @@ def request(origin, tls, operation, payload):
 def run_host(connection, executable, origin, server_cert, client_cert, client_key):
     """The controller uses its client certificate and an independent native process."""
     require(not any(variable.startswith("PG") for variable in os.environ), "Controller inherited database configuration")
-    context = ssl.create_default_context(cafile=server_cert)
-    context.minimum_version = context.maximum_version = ssl.TLSVersion.TLSv1_3
-    context.load_cert_chain(client_cert, client_key)
+    context = controller_context(server_cert, client_cert, client_key, trusted_time=True)
     with (
         closing(HTTPSConnection("127.0.0.1", urlsplit(origin).port, context=context, timeout=3)) as http,
         subprocess.Popen([executable], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, stderr=subprocess.DEVNULL) as core,

@@ -1423,3 +1423,9 @@ Frontend build and focused -BrowserStep 132 through 34 on disposable PG 17.12. C
 ### Step 133 — Frontend testing
 
 Checked all 38 matrix commit references. Ran npm.cmd --prefix frontend run build then Invoke-TenantIdentityIntegration.ps1 with -ThroughMigration 34 -AdministratorLoginOnly -RoleAdministrationOnly -BiometricAuthorizationOnly -GateHistoryOnly -BrowserStep 133 -BrowserRegressions and the isolated vision interpreter. Serial combined pass in 282.6 s including build. Profiles 133/66, 120, 123, 128, 131 and 132 covered authentication, operator denial and recovery, private synthetic enrollment, chart, simulator and 116 layout observations. No unexpected mutation, secret retention or tenant leak observed. Expected audit injections and Windows connection resets during aborts. Disposable PG 17.12 stopped and credentials removed.
+
+### Step 137 — Secure device authentication
+
+`controller_tls.py` supplies the same host-only client context to the device and controller suites. Time health is injected. The controller uses no database credentials. Step 138 exercises the command boundary. Hardware key replacement, loss response and trusted boot still require separate qualification.
+
+Windows `Invoke-TenantIdentityIntegration.ps1 -ThroughMigration 17 -AdministratorLoginOnly -RoleAdministrationOnly -DeviceManagementOnly -DeviceManagementAcceptance` passed on disposable PostgreSQL 17.12 (08:02:49–08:03:31 log). Steps 51.1/51.2 and 137 cover expiry across a lock wait, competing redemptions, client certificate failures, retained connection revocation, wrong server trust/name/key, missing clock or key, fingerprint substitution, inactive point, recovery and retired reconnect. One consumption receipt and zero commands for the boot fixture. Cluster and temporary credentials removed.

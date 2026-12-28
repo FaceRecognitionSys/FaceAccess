@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 135 — ESP32 development environment** (isolated approval). Steps 81–83, 121 and 134 remain open. |
 | Overall completion | **129/180 (71.67%), 51 remaining** |
-| Next task | Step 137 secure controller boot, enrollment and reconnect verification. |
+| Next task | Step 138 authenticated software-controller delivery and failure checks. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -753,3 +753,7 @@ Proceed in order from Step 136. Preserve distinct tests, corrections, documentat
 ### Step 136 — ESP32 firmware
 
 Management approved the five isolated designs at `d664687`. Step 136 adds an independently invoked simulated progress observer around the existing safety cycle. No network activity can refresh its heartbeat. Physical watchdog independence, reset, brownout and pin behavior remain pending.
+
+### Step 137 — Secure device authentication
+
+The disposable controller now requires trusted time, a matching key, verified server name and trust chain with TLS 1.3 mutual authentication. Step 137 isolated checks passed. Physical key protection and clock bootstrap remain pending.

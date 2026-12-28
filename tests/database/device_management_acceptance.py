@@ -2,6 +2,8 @@
 
 import json
 import sys
+import socket
+import ssl
 import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor
@@ -21,6 +23,7 @@ from activation_end_to_end import absent
 from activation_runtime_integration import change_db
 from administrator_login_acceptance import Fixture, audit_failure
 from backend.device_management_worker import enrollment_digest
+from controller_tls import controller_context
 from device_management_smoke import device_call, run
 from role_administration_smoke import permission_denied
 from subscription_management_api_acceptance import wait_for_clock
@@ -167,6 +170,58 @@ def command(c, point, controller, kind, *, state="PENDING"):
         c.org, point, controller, uuid4(), kind, state, c.binding[2], state)["gate_command_id"]
 
 
+def controller_boot(c, point):
+    row = c.register(point, "GATE_CONTROLLER")
+    device = row["device_id"]
+    certs = c.certificates
+    _, fingerprint, paths = certs.client(c.org, device, include_paths=True)
+    cert, key = paths
+    other, _, different = certs.client(c.org, device, include_paths=True)
+    for available, key_path in ((False, key), (None, key), (True, key+".absent"), (True, different[1])):
+        try:
+            controller_context(certs.server, cert, key_path, trusted_time=available)
+        except (ValueError, OSError):
+            continue
+        raise AssertionError("Controller started without clock health or a matching key")
+
+    target = urlsplit(c.origin)
+    for trust, hostname in ((certs.ca_path, target.hostname), (certs.server, "invalid.example")):
+        client = controller_context(trust, cert, key, trusted_time=True)
+        with socket.create_connection((target.hostname, target.port), timeout=5) as raw:
+            try:
+                with client.wrap_socket(raw, server_hostname=hostname):
+                    raise AssertionError("Controller trusted the wrong server")
+            except ssl.SSLCertVerificationError:
+                pass
+
+    client = controller_context(certs.server, cert, key, trusted_time=True)
+    grant = c.authorize(row, fingerprint)
+    payload = {"enrollment_secret":grant["enrollment_secret"]}
+    c.device(other, "enroll", 403, payload)
+    c.device(client, "enroll", 204, payload)
+    c.device(client, "enroll", 403, payload)
+    c.device(other, "identity", 403)
+    expected = dict(organization_id=c.org, device_id=device, access_point_id=point, device_type="GATE_CONTROLLER")
+    require(c.device(client, "identity", 200) == expected, "Unexpected controller identity")
+    # Toggle just the synthetic parent to test live eligibility after reconnect.
+    for enabled in (False, True):
+        c.f.observer.execute("UPDATE faceaccess.access_point SET is_active=%s WHERE organization_id=%s AND access_point_id=%s",
+                             (enabled, c.org, point))
+        fresh = controller_context(certs.server, cert, key, trusted_time=True)
+        require(c.device(fresh, "identity", 200 if enabled else 403) == (expected if enabled else None),
+                "Reconnect ignored current facility state")
+    c.mutate("devices/retire", device_id=device, expected_revision=grant["revision"]+1)
+    fresh = controller_context(certs.server, cert, key, trusted_time=True)
+    c.device(fresh, "identity", 403)
+    c.device(fresh, "enroll", 403, payload)
+    require(c.row("""SELECT count(*) AS n FROM faceaccess.audit_log WHERE organization_id=%s
+        AND target_id=%s AND action='device_enrollment_consumed'""",c.org,device)["n"] == 1,
+        "Enrollment replay changed receipt count")
+    require(not c.row("SELECT 1 FROM faceaccess.gate_command WHERE organization_id=%s AND device_id=%s",c.org,device),
+            "Authentication issued a command")
+    print("137 passed: server trust, hostname, time, key, enrollment, point and revoked reconnect",flush=True)
+
+
 def concurrent_lifecycle(c, point):
     f = c.f
     did, context, revision, payload, args = c.setup(point, "GATE_CONTROLLER")
@@ -283,6 +338,7 @@ def acceptance(f, port, origin, certs, admin, pg_bin):
                             type="GATE")["access_point_id"] for name in ("First", "Second")]
     validation(c, point, other)
     transport_and_expiry(c, point)
+    controller_boot(c, point)
     concurrent_lifecycle(c, point)
     failures(c, point, admin, pg_bin)
 
