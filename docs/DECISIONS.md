@@ -1841,3 +1841,7 @@ Partial. Online and offline passage closure passed with exactly one movement per
 ### Step 142 — Emergency exit and override
 
 Partial. Local STOP and release inhibited simulated drive in all seven states. Mechanical bypass with power absent and physical cutoff independence still require witnessed tests. Remote direction requests cannot override local release or a latched fault. The local fixture has no API, database or diagnostic dependency. Power loss is modeled by discarding volatile state without recording completion. Remote STOP delivery is never assumed during an outage.
+
+### Step 143 — Connection failure handling
+
+Partial. Both remote directions stopped at the first simulated offline tick. No automatic restart or replay occurred. A new command after deliberate recovery succeeded. Physical transport, reboot persistence and clock bounds remain pending. The fixture closes the TLS client and explicitly supplies link state to the native host. Process restart closes private IPC, waits for exit and spawns a new controller. Only the known discarded staged command is reported as a fault. Never infer movement from an uncertain start. Reuse Step 97 eligibility clipping alongside the exact projected deadline test and two-second expiry across reconnect. No cross-clock claim.

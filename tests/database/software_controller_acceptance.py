@@ -138,14 +138,14 @@ def start_host(f, executable, origin, certificates, paths):
     try:
         local, remote = mp.get_context("spawn").Pipe()
         try:
-            f.stack.enter_context(process(run_host, (remote, str(executable), origin, certificates.server, *paths)))
+            child = f.stack.enter_context(process(run_host, (remote, str(executable), origin, certificates.server, *paths)))
         except BaseException:
             local.close()
             raise
         finally:
             remote.close()
         f.stack.callback(local.close)
-        return PrivateClient(local)
+        return PrivateClient(local), local, child
     finally:
         os.environ.update(environment)
 
@@ -302,7 +302,7 @@ def exercise(port, admin, executable):
         _, wrong_point, _ = enroll_controller(f, certificates, origin, other)
         terminal = enroll_terminal(f, certificates, origin, point)
         digest = change(f, "access-permissions/create", 201, zone_id=zone, user_id=uid, **_UNBOUNDED)
-        host = start_host(f, executable, origin, certificates, paths)
+        host, transport, child = start_host(f, executable, origin, certificates, paths)
         time = 10
         starts = {}
 
@@ -457,6 +457,7 @@ def exercise(port, admin, executable):
         change(f, "access-permissions/suspend", permission_id=digest["permission_id"], expected_updated_at=digest["updated_at"])
         require(host.call("start", command_id=stale)["http"] == 403, "Stale authorization reached the controller")
         expired = manual("OPEN")
+        require(host.call("disconnect"), "Expiry disconnect failed")
         sleep(2.05)
         require(host.call("start", command_id=expired)["http"] == 403, "Expired command started")
 
@@ -512,6 +513,48 @@ def exercise(port, admin, executable):
             finish(rejected, original, "FAULT", "FAILED")
         require(sample(opened=True)[1] == 0, "Transport recovery initiated motion")
 
+        # Interrupt actual native motion on the first observed offline sample.
+        interruptions = []
+        for operation, direction in (("CLOSE", 2), ("OPEN", 1)):
+            opening = operation == "OPEN"
+            require(sample(opened=not opening, closed=opening, reset=True)[0] == (1 if opening else 2),
+                    "Recovery lacked a proved origin")
+            moving = manual(operation)
+            sid = start_command(moving, operation)
+            require(sample(opened=not opening, closed=opening, command=direction, command_id=moving)[1] == direction
+                    and sample()[1] == direction, "Remote motion did not reach travel")
+            require(host.call("disconnect"), "Transport loss injection failed")
+            require(sample(connected=False)[:3] == [5, 0, 4] and sample()[:3] == [5, 0, 0],
+                    "Remote motion survived disconnection or resumed automatically")
+            require(host.call("start", command_id=moving)["http"] == 403, "Reconnect repeated a start")
+            fields = dict(command_id=moving, start_id=sid, event_id=str(uuid4()), result="STOPPED")
+            for peer in (wrong_point, fake_tenant):
+                require(request(origin, peer, "finish", fields)["http"] == 403, "Wrong peer reconciled travel")
+            outcome = finish(moving, sid, "STOPPED", "FAILED", lose_reply=True)
+            require(host.call("finish", **(outcome | {"result": "FAULT"}))["http"] == 403,
+                    "Altered interruption reconciled")
+            interruptions.append(moving)
+
+        # Discard a real unconsumed start with the entire host process.
+        require(sample(opened=True, reset=True)[0] == 2, "Missing endpoint after interruption")
+        staged = manual("CLOSE")
+        sid = start_command(staged, "CLOSE")
+        transport.close()
+        child.join(5)
+        require(child.exitcode == 0, "Host did not exit cleanly")
+        host, transport, child = start_host(f, executable, origin, certificates, paths)
+        require(host.call("sample", ticks=ticks, command_id=staged, start_id=starts.pop(staged)) is None
+                and host.call("start", command_id=staged)["http"] == 403,
+                "Reboot accepted a staged receipt")
+        require(sample(opened=True)[:2] == [0, 0], "Restart was not inhibited")
+        finish(staged, sid, "FAULT", "FAILED")
+        require(sample(opened=True, reset=True)[0] == 2, "Deliberate recovery failed")
+        fresh = manual("CLOSE")
+        fresh_id = start_command(fresh, "CLOSE")
+        require(sample(opened=True, command=2, command_id=fresh)[1] == 2 and sample(closed=True)[2] == 3,
+                "Newly authorized motion failed after recovery")
+        finish(fresh, fresh_id, "CLOSED", "COMPLETED")
+
         pending = manual("OPEN")
         with audit_failure(f.observer, "step63_manual_ack"):
             require(host.call("start", command_id=pending)["http"] == 503, "Failed acknowledgement audit released a start")
@@ -520,7 +563,7 @@ def exercise(port, admin, executable):
         successful = [item["body"] for item in results if item["http"] == 200]
         require(len(successful) == 1, "Competing simulated starts did not produce exactly one receipt")
         lost = successful[0]["start_id"]
-        replacement = start_host(f, executable, origin, certificates, paths)
+        replacement, _, _ = start_host(f, executable, origin, certificates, paths)
         require(replacement.call("start", command_id=pending)["http"] == 403, "Restart replayed an uncertain start")
 
         revision = rows(f, "SELECT revision FROM faceaccess.device WHERE organization_id=%s AND device_id=%s", f.org, controller)
@@ -528,18 +571,36 @@ def exercise(port, admin, executable):
         device_call(f, origin, tls, "identity", 403, {})
         require(host.call("finish", command_id=pending, start_id=lost, event_id=str(uuid4()), result="OPENED")["http"] == 403,
                 "Revoked credentials could still report an outcome")
+        require(host.call("disconnect") and host.call("start", command_id=pending)["http"] == 403,
+                "Retired peer regained authority on reconnect")
+        def transitions(command):
+            counts = rows(f, """SELECT count(*) FILTER (WHERE a.action='step63_manual_ack') AS ack,
+                count(*) FILTER (WHERE a.action='step64_simulation_start') AS started,
+                count(*) FILTER (WHERE a.action='step64_simulation_result') AS finished
+                FROM faceaccess.gate_command g JOIN faceaccess.audit_log a ON a.organization_id=g.organization_id
+                AND a.target_type='gate_command' AND a.target_id=g.gate_command_id
+                WHERE g.organization_id=%s AND g.command_id=%s""", f.org, UUID(command))[0]
+            return counts["ack"], counts["started"], counts["finished"]
+
+        require(transitions(unavailable) == (0, 0, 0) and transitions(earlier) == (1, 0, 0)
+                and transitions(pending) == (1, 1, 0), "Loss boundary changed protected counts")
+        for completed in (*interruptions, staged, fresh, resumed):
+            require(transitions(completed) == (1, 1, 1), "Interrupted or recovered command did not reconcile")
         evidence = rows(f, """SELECT e.event_type,e.provenance,g.source FROM faceaccess.gate_event e
             JOIN faceaccess.gate_command g USING (organization_id,gate_command_id) WHERE e.organization_id=%s ORDER BY e.gate_event_id""", f.org)
         require([(row["event_type"], row["provenance"], row["source"]) for row in evidence] == [
             ("GATE_OPENED", "SIMULATED", "AUTOMATIC"), ("GATE_STOPPED", "SIMULATED", "MANUAL"),
             ("GATE_STOPPED", "SIMULATED", "MANUAL"), ("OBSTACLE_DETECTED", "SIMULATED", "MANUAL"),
             ("GATE_OPENED", "SIMULATED", "AUTOMATIC"), ("GATE_OPENED", "SIMULATED", "MANUAL")
-        ] + [("GATE_FAULT", "SIMULATED", "MANUAL")] * len(faults),
+        ] + [("GATE_FAULT", "SIMULATED", "MANUAL")] * len(faults) + [
+            ("GATE_STOPPED", "SIMULATED", "MANUAL"), ("GATE_STOPPED", "SIMULATED", "MANUAL"),
+            ("GATE_FAULT", "SIMULATED", "MANUAL"), ("GATE_CLOSED", "SIMULATED", "MANUAL")],
             "Gate history did not match exact software outcomes")
         receipts = rows(f, """SELECT action,count(*) AS n FROM faceaccess.audit_log WHERE organization_id=%s
             AND action IN ('step64_simulation_start','step64_simulation_result') GROUP BY action""", f.org)
-        require({row["action"]: row["n"] for row in receipts} == {"step64_simulation_start": 7+len(faults), "step64_simulation_result": 6+len(faults)},
+        require({row["action"]: row["n"] for row in receipts} == {"step64_simulation_start": 11+len(faults), "step64_simulation_result": 10+len(faults)},
                 "Replay or outage changed durable receipt counts")
+        print("143 passed: both interrupted directions, staged restart, reconnect and audit reconciliation", flush=True)
         print("138 passed: correlated one-use receipts, link loss, delay, substitution, STOP and lost finish", flush=True)
         print("85 passed: native host and real TLS 1.3, automatic face/password and manual commands, isolation, expiry, replay, rollback and recovery", flush=True)
         counts_sql = """SELECT (SELECT count(*) FROM faceaccess.access_log WHERE organization_id=%s) AS decisions,
