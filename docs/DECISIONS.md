@@ -2326,3 +2326,54 @@ Local source handoff rehearsal passed. Owner confirmation, licensing, university
 ### Steps 166–170 — Final affected regression
 
 Submitted for joint management review. Backups `971d7eb`, monitoring `06e25e0`, local pipeline `840396f`, release review `c970845` and handoff review `f2784a9` passed isolated verification. No additional completions. All seven switches disabled. BLOCKED remains mandatory. Synthetic supervision, fault injection, review fixtures and local history checks provide no live scheduling, independent recovery, current vulnerability intelligence, production or distribution assurance. See `docs/ReleaseReview.md` and `docs/DeliveryReview.md`. Retain every prior privacy, hardware, lifecycle, operational and independent approval hold.
+
+## Steps 171–175 — FYP delivery documentation
+
+Management accepted partial isolated verification only for Step 166 `971d7eb`, 167 `06e25e0`, 168 `840396f`, 169 `c970845` and 170 `f2784a9`, including combined regression `dd7d533`. No additional completions. **137/180 (76.11%), 43 remaining**.
+
+**Proposed together, awaiting management design approval.** Preserve the [original numbering](roadmap-archive-2026-12-21.md) and [delivery prerequisites](DeliveryReview.md). Use development `dd7d533` as the review baseline and record the exact source revision at execution. Give evaluators a short path from the [README](../README.md) to expected behavior and limitations. Give maintainers links from that same index to source, reproducible checks and evidence. Update an existing authoritative page whenever possible. Use separate reference pages only where no suitable guide exists.
+
+Keep all seven switches disabled throughout. Preserve the [release review](ReleaseReview.md), including organization lifecycle writes, independent recovery, platform approvals, human validation, provider, hardware and university holds. Use synthetic examples and disposable local infrastructure only. No new endpoints, roles, production configuration, real enrollment, live delivery or hardware actions. Record discrepancies explicitly and refer changes to approved behavior for separate review.
+
+### Step 171 — Update all design diagrams
+
+Review the eight existing single-page draw.io sources and their same-name PNGs. Record each pair's source paths, verified scope, discrepancy, disposition and review revision. Maintain a shared legend with textual labels for implemented functionality, simulation, proposals and external holds. Retain conceptual UML and physical schema as distinct views.
+
+- Trace UseCaseDiagram and ClassDiagram to actual actors, role boundaries and domain objects. Trace ERDiagram to [schema](DatabaseSchema.md), the migration manifest through 0034 and forced tenant policies. Account for all 23 application tables, composite keys, nullability, cardinality and historical deletion behavior. Identify private infrastructure separately.
+- Trace AccessActivityDiagram and AccessSequenceDiagram through consent, liveness, password alternative, denial, authorization, optional simulated command, acknowledgement, movement and asynchronous notification. Trace SystemArchitectureDiagram across the four browser origins, restricted workers, custody, database, local providers and simulator. Distinguish authorization from movement and independent egress.
+- Keep Step43ActivationDatabase and Step43ActivationSequence scoped to [activation](Step43ActivationSpecification.md). Check original credential binding, independent approval, MFA, revocation and session-free activation against the current implementation.
+
+**Acceptance.** Reopen all eight editable sources, verify all pages and references, record export tool version and reproduce each PNG. Compare source and export visually at normal reading scale and enlarged detail. Require eight matched pairs, zero missing, clipped or unreadable labels, zero dangling connectors and no unresolved contradictory relationships or unlabeled simulated paths. Preserve unchanged sources and record equivalent exports without needless binary churn.
+
+### Step 172 — API documentation
+
+Build one reference indexed by service, origin, profile, method and path. Inventory actual FastAPI factories, dynamically registered operations, middleware, callbacks and browser proxies, including optional surfaces absent in the demo. Separate HTTP operations, static entries and private worker contracts. Use offline inspection only. Several apps disable generated docs and route loops make decorator-only counts incomplete.
+
+**Acceptance.** Compare a machine-readable route inventory from supported isolated compositions with the reference in both directions. Require complete coverage, no unexplained duplicates or undocumented routes. For each operation specify caller, tenant source, capability, transport, MFA/session, CSRF or proof conditions, request fields and bounds, response allowlist, statuses, errors, limits, side effects, expiry, retry and uncertainty rules where applicable. Include a synthetic example per operation, including empty bodies, and one rejection per distinct security or validation policy. Validate examples against models or existing contract fixtures and compare success and denial results per service. Include operator read-only scope, device mTLS and webhook authentication. No usable tokens, biometric payloads or newly exposed documentation routes. Reuse Steps 117, 120, 149–151 and 164.
+
+### Step 173 — Installation guide
+
+Keep the README quick start. Link one ordered Windows guide to [vision setup](../tests/vision/README.md), [database setup](../database/README.md), [frontend](../frontend/README.md) and [verification profiles](../tests/database/README.md). Distinguish first acquisition from offline replay. List pinned versions, trusted sources, integrity checks, cache requirements, path overrides and startup order. Explain the separate restricted bootstrap, extensions, migration manifest, backend workers, locked frontend build, private reviewer file and temporary browser trust. Keep optional firmware tooling separate.
+
+**Acceptance.** From a clean checkout and fresh shell on a documented Windows host verify Python 3.11.9, PowerShell 7, Node/npm compatibility, PostgreSQL 17.12, both extensions and both model digests. Follow the guide without undocumented edits. Exercise `Start-FaceAccessDemo.ps1 -IsolatedSimulation -Smoke`, then a normal isolated launch, readiness on all four origins, safe shutdown and relaunch. Verify 34 migration checksums, no existing database target, no residual listeners, credentials or clusters. Document symptoms, safe recovery and retest for missing dependencies, bad pins, port conflict and stale browser trust. Demonstrate a failed preflight and recovery. Reuse 79, 115 and 161–165 for unchanged checks. Record any untested fresh-machine assumptions.
+
+### Step 174 — User manual
+
+Extend the [reviewer walkthrough](../README.md) using [interface specifications](InterfaceDesign.md) and [browser evidence](FrontendEvidence.md). Organize by role and task with prerequisites, visible control labels, expected feedback, restrictions and safe recovery. Explain that the four entries do not imply four interchangeable identities.
+
+| Role | Required journeys |
+|---|---|
+| Administrator | MFA, tenant context, people and roles, facilities and devices, plans, subscriptions and grants, history, statistics, notification status and reason-confirmed simulated OPEN, CLOSE and STOP |
+| Receptionist | Separate operator sign-in, limited access history, expiry and logout. No administrative or manual command authority |
+| Subject | Independent consent, synthetic enrollment, withdrawal, password management, destination verification, email only, WhatsApp only, both or neither and opt-out |
+| Terminal user | Synthetic challenge, cancellation, denial, timeout and explicit password fallback. Explain decision-only behavior and simulator outcomes separately |
+
+**Acceptance.** Cross-check each journey with the current browser labels and role-specific evidence. Record at least one success and one restricted or recovery case per role, including unavailable entry points and any fixture-only prerequisites. Verify keyboard instructions and narrow-screen navigation against 132–133. Require zero unsupported actions, sensitive screenshots or automatic resubmissions after uncertain mutations. Explain how to reconcile history before retrying. Keep [independent user acceptance](UserAcceptance.md) pending.
+
+### Step 175 — Technical documentation
+
+Use [TechStack](TechStack.md) as the maintainer index. Link diagrams, API, installation, manual, [privileges](../database/PrivilegeMatrix.md), [firmware](../firmware/README.md), [notification evidence](NotificationEvidence.md), operational rehearsals and [known limitations](Step159Review.md). Explain component responsibility, trust boundary, source entry, failure behavior, test command and evidence revision for each subsystem. Trace one synthetic face decision and one password fallback from authenticated input to persisted history, including eligible candidate revalidation, encrypted storage, optional simulation, delivery and failure isolation.
+
+**Acceptance.** Build a coverage index linking the existing 52 requirement identifiers and 15 decision records to canonical technical sections, implementation or explicit gaps, evidence and remaining owner decisions. Reuse the release matrix without copying its results. Require zero unmapped identifiers, missing local targets, conflicting version claims or unsupported readiness claims. Verify that an evaluator can locate the demo, behavior and holds from the README and a developer can trace both examples to tests and source. Separate emulator, synthetic benchmark, participant, physical and production evidence.
+
+After joint approval, finish, verify, correct, document, commit and push each numbered step before the next. Keep separate elapsed times and review evidence. Run one combined check of changed references, exports, route and example coverage, setup commands, role boundaries, traceability and redaction. Rerun runtime suites only where contracts changed or evidence is insufficient. Submit all five for final management verification. No downstream delivery or submission assumed.

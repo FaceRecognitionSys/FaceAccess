@@ -10,9 +10,9 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160–165 remain partial. Steps 166–170 have isolated evidence awaiting management verification and external acceptance. |
+| Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160–170 remain partial. External acceptance remains outstanding. |
 | Overall completion | **137/180 (76.11%), 43 remaining** |
-| Next task | Management verification of Steps 166–170 and disposition of each external hold. No subsequent execution authorized. |
+| Next task | Joint management design approval for Steps 171–175. Only after approval, begin Step 171 with the diagram inventory and implementation trace. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -1029,3 +1029,19 @@ Local source handoff rehearsal passed. Owner confirmation, licensing, university
 ### Steps 166–170 — Final affected regression
 
 Submitted for joint management review. Backups `971d7eb`, monitoring `06e25e0`, local pipeline `840396f`, release review `c970845` and handoff review `f2784a9` passed isolated verification. No additional completions. All seven switches disabled.
+
+## Phase 12 — Proposed Steps 171–175
+
+Management accepted partial isolated verification only for Step 166 `971d7eb`, 167 `06e25e0`, 168 `840396f`, 169 `c970845` and 170 `f2784a9`, including combined regression `dd7d533`. No additional completions. **137/180 (76.11%), 43 remaining**.
+
+[Joint design and acceptance criteria](docs/DECISIONS.md#steps-171175--fyp-delivery-documentation) await management approval. Preserve original titles, the 180-step denominator and all external holds.
+
+| Step | Proposed checkpoint | Evidence required |
+|---|---|---|
+| 171 | Update all design diagrams | Eight editable source and PNG pairs reconciled with current contracts and labeled simulation boundaries |
+| 172 | API documentation | All route variants mapped in both directions, typed synthetic examples checked and denial cases traced |
+| 173 | Installation guide | Clean Windows rehearsal, isolated database, four ready entries, failure recovery and cleanup |
+| 174 | User manual | Four role walkthroughs with positive and restricted or recovery evidence |
+| 175 | Technical documentation | Linked maintainer index, two traced workflows and coverage of 52 requirements and 15 decisions |
+
+After approval use separate verification, commits and pushes in order, then one affected regression and joint management review. Retain the [production holds](docs/ReleaseReview.md) and [handoff prerequisites](docs/DeliveryReview.md).
