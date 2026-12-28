@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160–170 remain partial. External acceptance remains outstanding. |
 | Overall completion | **137/180 (76.11%), 43 remaining** |
-| Next task | Final combined documentation verification for Steps 171–175. |
+| Next task | Joint management verification of Steps 171–175. No subsequent work authorized. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -1065,3 +1065,7 @@ Role-specific walkthroughs linked from the README. Independent user acceptance r
 ### Step 175 — Technical documentation
 
 Technical index and README navigation link architecture, implementation, evidence and holds. Existing release matrix retained as the evidence register.
+
+### Steps 171–175 — Combined documentation verification
+
+Submitted 171 `64c9b49`, 172 `e8c4d0b`, 173 `87bc411`, 174 `6c9fd07` and 175 `210c6d9` with the combined export correction for management verification. Production remains BLOCKED.

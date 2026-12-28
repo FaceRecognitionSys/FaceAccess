@@ -2397,3 +2397,7 @@ Role-specific walkthroughs linked from the README. Independent user acceptance r
 ### Step 175 — Technical documentation
 
 Technical index and README navigation link architecture, implementation, evidence and holds. Existing release matrix retained as the evidence register. The maintainer guide in TechStack.md separates browser origins, worker roles, 23 application relations, custody and simulated effects. Historical records retain their original scope. Seven switches stay disabled.
+
+### Steps 171–175 — Combined documentation verification
+
+Submitted 171 `64c9b49`, 172 `e8c4d0b`, 173 `87bc411`, 174 `6c9fd07` and 175 `210c6d9` with the combined export correction for management verification. Production remains BLOCKED. Windows System.Drawing rendered the exports from editable XML. Draw.io Desktop fidelity, fresh-machine installation, external link availability, human acceptance, real biometric and hardware validation and production assurance remain open. No live application or migration changes.

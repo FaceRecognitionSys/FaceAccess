@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 159 — Bug fixes and optimization** (`660b0d1`). Steps 81–83, 121 and 134 remain open. Steps 136–145, 152–154, 156–158 and 160–170 remain partial. External acceptance remains outstanding. |
 | Overall progress | **137/180 (76.11%), 43 remaining** |
-| Next task | Final combined documentation verification for Steps 171–175. |
+| Next task | Joint management verification of Steps 171–175. No subsequent work authorized. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
 | Management review including regression `918cc8b` | Approved 159 `660b0d1`. Partial only for 156 `47199cc`, 157 `06e515c`, 158 `7efc3a0` and 160 `a3bc086`. |
 | Isolated approval including regression `16a6e8e` | Steps 151 `675b8b4` and 155 `3d2860c`. Partial only for 152 `75798b5`, 153 `1f63330` and 154 `6e368d5`. |
@@ -176,7 +176,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Final combined documentation verification for Steps 171–175.
+**Exact next task.** Joint management verification of Steps 171–175. No subsequent work authorized.
 
 ## Change log
 
@@ -1120,3 +1120,11 @@ Technical index and README navigation link architecture, implementation, evidenc
 Checked 37 Markdown files and 1,174 local links including heading fragments. Corrected stale activation and recognition anchors and accounted for repeated heading suffixes. Zero unresolved local references after correction. Expanded traceability ranges matched all 52 requirement IDs and O01–O15 exactly once. React, TypeScript, Vite, FastAPI and Uvicorn claims matched package files. Traced both synthetic requests against service composition and Step 148 evidence. External URLs and real deployment remain unverified. Elapsed through review 13:23:31–13:26:27 Beirut time (176 s). Total wall time from 13:08:49 through review was 1058 s. Approved count unchanged at 137/180.
 
 Next task — Final combined documentation verification for Steps 171–175.
+
+### Steps 171–175 — Combined documentation verification
+
+Submitted 171 `64c9b49`, 172 `e8c4d0b`, 173 `87bc411`, 174 `6c9fd07` and 175 `210c6d9` with the combined export correction for management verification. Production remains BLOCKED.
+
+First combined run found a cross-session PNG mismatch. Automatic review credits interrupted the comparison after 13:27 until resumption at 13:41:57. Wall time includes that pause. Pixel comparisons confirmed a rendering difference. Exporting labels via glyph paths preserved editable sources and produced identical PNG hashes in both Windows contexts for all eight pages. Corrected a preflight invocation to pass --check explicitly. Final combined run passed diagram reproduction, 125 routes, 147 schemas, all 23 base table column lists plus four additions, 37 Markdown files with 1,174 local references, 52 requirements, 15 decisions, version and label checks, installation command syntax, demo prerequisite checks, sensitive pattern and whitespace review. Reused 173 launcher and 158 role evidence. All seven release holds remained enforced. Elapsed through review 13:26:27–13:43:57 Beirut time (1050 s). Total wall time from 13:08:49 through review was 2108 s. Approved count unchanged at 137/180.
+
+Next task — Joint management verification of Steps 171–175. No subsequent work authorized.

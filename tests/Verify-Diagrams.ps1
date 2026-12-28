@@ -80,7 +80,11 @@ foreach($path in (git ls-files 'docs/*.drawio')){
             if(!$WriteExports){throw "Resize required"}
             $c.style=$c.style -replace 'fontSize=\d+;',("fontSize=$size;")
         }
-        $g.DrawString([string]$c.value,$font,$ink,$rect,$fmt)
+        # Use glyph outlines to avoid session-dependent font smoothing in PNGs.
+        $label=[Drawing.Drawing2D.GraphicsPath]::new()
+        $label.AddString([string]$c.value,$font.FontFamily,[int]$font.Style,$size,$rect,$fmt)
+        $g.FillPath($ink,$label)
+        $label.Dispose()
         $font.Dispose();$fmt.Dispose();$ink.Dispose()
     }
     $g.Dispose()
