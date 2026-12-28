@@ -1920,3 +1920,7 @@ Steps 81–83, 121 and 134 remain open. Steps 136–145 retain physical holds. O
 ### Step 146 — Unit testing
 
 Step 146 focused synthetic tests passed. Management verification pending. No inference or external calls. Malformed variables prevent custody, unavailable custody prevents sends, and skipped preparations still consume bounded claims.
+
+### Step 147 — Integration testing
+
+Step 147 passed the isolated rollback, lost-start and explicit read recovery workflow. Management verification pending. Use `Invoke-TenantIdentityIntegration.ps1 -ThroughMigration 34 -AdministratorLoginOnly -RoleAdministrationOnly -BiometricAuthorizationOnly -GateHistoryOnly -LocalDemo -DemoVerify` with the existing -PostgresBin, -ActivationPython and FACEACCESS_VISION_MODELS setup. Test profile 147 uses a disposable trigger and non-secret synchronization marker. No production behavior changed.

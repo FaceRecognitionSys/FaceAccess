@@ -14,12 +14,12 @@ from biometric_management_smoke import rows
 from notification_preferences_acceptance import post
 
 
-def verified_preferences(listeners, state):
+def verified_preferences(listeners, state, channels=("EMAIL", "WHATSAPP")):
     account = {"account": "reviewer", "password": state["phrase"]}
     origin, cert = listeners["Notifications"]
     call = partial(post, origin, ssl.create_default_context(cadata=cert))
     bearer = call("authenticate", account, 200)["token"]
-    for channel in ("EMAIL", "WHATSAPP"):
+    for channel in channels:
         issued = call("issue", {"channel": channel}, 200, bearer)
         delivery = state["verification"].get(timeout=8)
         require(delivery["challenge_id"] == issued["challenge_id"], "Notification challenge was substituted")
@@ -38,7 +38,7 @@ def demo_browser(f, listeners, state, step):
     notification, notification_cert = listeners["Notifications"]
     config = dict(step=step, origin=origin, certificate_pin=certificate_pin(cert), organization=f.org,
         foreign=f.foreign.organization_id,
-        password=f.phrase, code=f.otp.now(), scenario=dict(terminal=terminal, terminal_pin=certificate_pin(terminal_cert),
+        password=f.phrase, code=f.otp.now(), scenario=dict(barrier=str(f.root / "checkpoint") if step == 147 else None, terminal=terminal, terminal_pin=certificate_pin(terminal_cert),
             subject_origin=subject, subject_pin=certificate_pin(subject_cert), phrase=state["phrase"],
             subject=subject, notifications=notification,
             access_phrase="Synthetic access " + uuid4().hex, point=state["point"], zone=state["zone"], user=state["user"],
@@ -111,3 +111,78 @@ def verify(f, listeners, state):
     require(enrollment_receipts == [{"n": 1}], "Synthetic enrollment did not commit exactly once")
     print("80 passed: integrated Chrome walkthrough and exact persisted reconciliation for two decisions, two commands,"
           " two simulated outcomes and four notification records, including two uncertain WhatsApp outcomes.", flush=True)
+
+
+def verify_rollback(f, listeners, state, port):
+    from concurrent.futures import ThreadPoolExecutor
+    from activation_concurrency import SERVICE_LOGINS, connect
+    from administrator_login_acceptance import audit_failure
+    from backend.initial_admin_activation import ActivationDatabase
+
+    verified_preferences(listeners, state, ("EMAIL",))
+    db = ActivationDatabase(partial(connect, port, SERVICE_LOGINS["notify_delivery"], "scan147"),
+                            "notify_delivery", scalar=True)
+
+    def scan():
+        return db.call("generate_notifications", f.org, "demo-email", "demo-whatsapp")
+
+    barrier = f.root / "checkpoint"
+    with ThreadPoolExecutor(1) as pool:
+        with audit_failure(f.observer, "step62_command_queued"):
+            # A non-transactional counter distinguishes the injected exception from earlier denial.
+            f.observer.execute("CREATE SEQUENCE faceaccess.test147_hits")
+            f.observer.execute("""CREATE OR REPLACE FUNCTION faceaccess.test_44_fail_audit()
+                RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
+                BEGIN PERFORM nextval('faceaccess.test147_hits'); RAISE EXCEPTION 'Injected audit outage'; END; $$""")
+            browser = pool.submit(demo_browser, f, listeners, state, 147)
+            until = time.monotonic() + 100
+            while not barrier.exists() and not browser.done() and time.monotonic() < until:
+                time.sleep(.05)
+            if browser.done():
+                browser.result()
+            require(barrier.exists(), "Missing browser rollback checkpoint")
+            require(rows(f, "SELECT is_called,last_value FROM faceaccess.test147_hits") ==
+                    [dict(is_called=True, last_value=1)], "Audit injection was not reached once")
+            require(scan() == {"inserted": 0}, "Rollback produced a notification")
+            for table in ("access_log", "gate_command", "gate_event", "notification"):
+                require(not rows(f, f"SELECT 1 FROM faceaccess.{table} WHERE organization_id=%s", f.org),
+                        "Uncommitted source escaped")
+        f.observer.execute("DROP SEQUENCE faceaccess.test147_hits")
+        barrier.with_suffix(".ok").touch()
+        history = browser.result()
+    require(scan() == scan() == {"inserted": 0}, "Rescan duplicated a job")
+    check_journey(f, history, state, uncertain=True)
+
+
+def check_journey(f, history, state, *, uncertain):
+    access = rows(f, """SELECT access_log_id,result,authentication_method,user_id,access_point_id
+        FROM faceaccess.access_log WHERE organization_id=%s ORDER BY access_log_id""", f.org)
+    commands = rows(f, """SELECT gate_command_id,source,status,access_log_id,command_type
+        FROM faceaccess.gate_command WHERE organization_id=%s""", f.org)
+    events = rows(f, """SELECT gate_event_id,event_type,provenance,gate_command_id FROM faceaccess.gate_event
+        WHERE organization_id=%s""", f.org)
+    jobs = rows(f, """SELECT notification_id,channel,status,access_log_id FROM faceaccess.notification
+        WHERE organization_id=%s""", f.org)
+    require([(a["authentication_method"], a["result"]) for a in access] == [("FACE", "GRANTED")]
+            and all(a["user_id"] == state["user"] and a["access_point_id"] == state["point"] for a in access),
+            "Unexpected decisions")
+    require(len(commands) == 1 and commands[0]["source"] == "AUTOMATIC" and commands[0]["command_type"] == "OPEN"
+            and commands[0]["access_log_id"] == access[0]["access_log_id"], "Command source mismatch")
+    actions = rows(f, """SELECT action FROM faceaccess.audit_log WHERE organization_id=%s
+        AND target_id=%s AND target_type='gate_command' AND action IN
+        ('step62_simulator_ack','step64_simulation_start','step64_simulation_result') ORDER BY audit_log_id""",
+        f.org, commands[0]["gate_command_id"])
+    require([a["action"] for a in actions] == ["step62_simulator_ack", "step64_simulation_start"]
+            and commands[0]["status"] == "ACKNOWLEDGED" and not events, "Lost start gained an outcome")
+    require(sorted(j["access_log_id"] for j in jobs) == [a["access_log_id"] for a in access if a["result"] == "GRANTED"]
+            and all(j["channel"] == "EMAIL" and j["status"] == "SENT" for j in jobs)
+            and len(state["smtp"].received) == len(jobs) and not state["whatsapp"].calls
+            and not state["errors"].is_set(), "Delivery or simulator mismatch")
+    for name, records, keys in (
+        ("access", access, ("access_log_id","result","authentication_method")),
+        ("commands", commands, ("gate_command_id","source","status")),
+        ("events", events, ("gate_event_id","event_type","provenance")),
+        ("notifications", jobs, ("notification_id","channel","status")),
+    ):
+        require(sorted(history[name]) == sorted([r[k] for k in keys] for r in records), "History mismatch: " + name)
+    print("147 passed: rollback, lost start, repeated scans and protected browser recovery", flush=True)

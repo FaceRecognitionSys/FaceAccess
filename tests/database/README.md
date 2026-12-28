@@ -1447,3 +1447,9 @@ The fixture closes the TLS client and explicitly supplies link state to the nati
 No inference or external calls. Malformed variables prevent custody, unavailable custody prevents sends, and skipped preparations still consume bounded claims.
 
 Windows Python 3.11 unittest with tests/vision and tests/database on the import path, `test_face_matching.MatchingTests.test_candidate_order_and_invalid_positions test_delivery_limits`. Three methods passed, 37 deterministic cases. Six permutations each for unique best, subject tie and template tie plus three invalid placements. Six batch and ten handoff cases include adjacent times at ten seconds. The initial invalid-date fixture used variable-free English. Corrected to French and reran both channels successfully.
+
+### Step 147 — Integration testing
+
+Use `Invoke-TenantIdentityIntegration.ps1 -ThroughMigration 34 -AdministratorLoginOnly -RoleAdministrationOnly -BiometricAuthorizationOnly -GateHistoryOnly -LocalDemo -DemoVerify` with the existing -PostgresBin, -ActivationPython and FACEACCESS_VISION_MODELS setup. Test profile 147 uses a disposable trigger and non-secret synchronization marker. No production behavior changed.
+
+Built frontend and ran the local demo verification profile with `FACEACCESS_TEST_PROFILE=147` through migration 0034 on disposable PostgreSQL 17.12 and Chromium (105.90 s). One injected queue audit failure, zero committed access, command, event or notification after scan. A fresh face attempt gave one grant, one acknowledged OPEN and start, zero outcomes and one local email after two rescans. Browser 503 cleared data and explicit reload matched persisted history. Windows reported loopback connection resets during browser closure. Assertions and database cleanup passed.

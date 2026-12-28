@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {existsSync, readFileSync} from "node:fs";
+import {existsSync, readFileSync, writeFileSync} from "node:fs";
 import {chromium} from "playwright-core";
 
 const config = JSON.parse(readFileSync(0,"utf8"));
@@ -2171,6 +2171,7 @@ async function facialTerminal() {
 async function isolatedDemo() {
   context.setDefaultTimeout(15_000);
   const scenario=config.scenario;
+  const rollback=config.step===147;
   const outage=config.step===113;
   const button=(view,name)=>view.getByRole("button",{name,exact:true});
   const field=(view,name)=>view.getByLabel(name,{exact:true});
@@ -2184,7 +2185,7 @@ async function isolatedDemo() {
   await page.goto(config.origin);
   await signIn(page,config.organization);
   await shell(page);
-  if (!outage) {
+  if (!outage && !rollback) {
     await navigateReport("People");
     await button(page,"Add user").click();
     await field(page,"First name").fill("Synthetic");
@@ -2241,10 +2242,29 @@ async function isolatedDemo() {
 
   const terminal=await context.newPage();
   await terminal.goto(scenario.terminal);
+  if (rollback) {
+    await button(terminal,"Check synthetic face access").click();
+    await status(terminal,/unavailable|could not be verified/i);
+    writeFileSync(scenario.barrier,"rollback");
+    for(let i=0;i<200 && !existsSync(scenario.barrier+".ok");i++) await new Promise(resolve=>setTimeout(resolve,50));
+    assert.ok(existsSync(scenario.barrier+".ok"));
+    await terminal.reload();
+  }
   await button(terminal,"Check synthetic face access").click();
   await status(terminal,"Access decision: granted.");
 
-  if (outage) {
+  if (rollback) {
+    await navigateReport("Access decisions");
+    const load=()=>button(page,"Load report").click();
+    const path="/admin/access-history/list";
+    const first=await request(page,path,load);
+    assert.equal(first.items.length,1);
+    await page.route("**"+path,route=>route.fulfill({status:503,json:{status:"denied"}}),{times:1});
+    await request(page,path,load,503);
+    await status(page,/unavailable|try again|failed/i);
+    assert.equal(await page.getByRole("cell",{name:"Granted",exact:true}).count(),0);
+    assert.deepEqual((await request(page,path,load)).items,first.items);
+  } else if (outage) {
     await navigateReport("Notifications");
     let retry=false;
     for (let index=0;index<15;index++) {
@@ -2279,6 +2299,7 @@ async function isolatedDemo() {
     assert.equal(await choice.getAttribute("aria-pressed"),"false");
     assert.equal(await button(preferences,"Email for access granted").getAttribute("aria-pressed"),"true");
   }
+  if (!rollback) {
   await subjectSignIn("Consent");
   await field(subject,"Consent action").selectOption("withdraw");
   await field(subject,"Consent ID").fill(String(consent.consent_id));
@@ -2302,10 +2323,11 @@ async function isolatedDemo() {
     await status(page,"Command recorded");
     await new Promise(resolve=>setTimeout(resolve,700));
   }
+  }
   await navigateReport("Gate events");
   const events=await request(page,"/admin/gate-history/events/list",()=>button(page,"Load report").click());
-  await page.getByRole("cell",{name:"Gate opened",exact:true}).waitFor();
-  if (!outage) await page.getByRole("cell",{name:"Obstacle detected",exact:true}).waitFor();
+  if (!rollback) await page.getByRole("cell",{name:"Gate opened",exact:true}).waitFor();
+  if (!outage && !rollback) await page.getByRole("cell",{name:"Obstacle detected",exact:true}).waitFor();
   await navigateReport("Access decisions");
   const access=await request(page,"/admin/access-history/list",()=>button(page,"Load report").click());
   await page.getByRole("cell",{name:"Granted",exact:true}).first().waitFor();
@@ -2316,6 +2338,7 @@ async function isolatedDemo() {
   let notifications;
   for(let index=0;index<10;index++) {
     notifications=await request(page,"/admin/notifications/list",()=>button(page,"Search notifications").click());
+    if (rollback && notifications.items.some(item=>item.status==="SENT")) break;
     if (outage ? notifications.items.filter(item=>["SENT","CANCELLED"].includes(item.status)).length===3
                : notifications.items.filter(item=>["SENT","FAILED"].includes(item.status)).length===4) break;
     await new Promise(resolve=>setTimeout(resolve,400));
@@ -2326,7 +2349,7 @@ async function isolatedDemo() {
     commands:commands.items.map(item=>[item.gate_command_id,item.source,item.status]),
     events:events.items.map(item=>[item.gate_event_id,item.event_type,item.provenance]),
     notifications:notifications.items.map(item=>[item.notification_id,item.channel,item.status])}));
-  if (!outage) console.log("80 passed: Chrome MFA, People, grant, subject consent and capture, terminal and simulated outcomes, password fallback and history");
+  if (config.step===80) console.log("80 passed: Chrome MFA, People, grant, subject consent and capture, terminal and simulated outcomes, password fallback and history");
 }
 
 try {
@@ -2351,7 +2374,7 @@ try {
   else if ([75,129].includes(config.step)) await notifications();
   else if (config.step === 77) await terminalPassword();
   else if ([78,130].includes(config.step)) await facialTerminal();
-  else if (config.step === 80) await isolatedDemo();
+  else if ([80,147].includes(config.step)) await isolatedDemo();
   else if (config.step === 96) await deniedWorkflow();
   else if (config.step === 98) await alternativeAuthentication();
   else if (config.step === 99) await gateConsole();

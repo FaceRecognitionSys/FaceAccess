@@ -95,7 +95,7 @@ def delivery_fixtures(f, port, user, phrase):
     return history, dict(identity=identity, preferences=preferences, verifier=verifier), messages, smtp, whatsapp
 
 
-def run_simulator(port, admin, controller, stop, obstruction, errors):
+def run_simulator(port, admin, controller, stop, obstruction, errors, lose_start=False):
     """The disposable harness supplies pending IDs. Scoped routines authorize every transition."""
     peer = (controller.organization, controller.device, bytes.fromhex(controller.fingerprint), controller.expires)
     database = ActivationDatabase(partial(connect, port, SERVICE_LOGINS["gate_outcome"], "demo_outcome"), "gate_outcome", scalar=True)
@@ -117,6 +117,11 @@ def run_simulator(port, admin, controller, stop, obstruction, errors):
                             status = api(connection, routine, (*peer, command["command_id"]))[routine]
                         if status is None:
                             continue
+                        if lose_start:
+                            # Commit the normal start, discard its response before any movement.
+                            receipt = database.call("start_gate_simulation", *peer, command["command_id"], uuid4())
+                            require(receipt is not None, "Start did not commit")
+                            continue
                         _, outcomes = simulator.begin(command["command_id"])
                         for outcome in outcomes:
                             simulator.record(outcome)
@@ -129,7 +134,7 @@ def run_simulator(port, admin, controller, stop, obstruction, errors):
 
 
 @contextmanager
-def application(port, admin, *, administrator_port=0):
+def application(port, admin, *, administrator_port=0, lose_start=False):
     roles = ("recognition_reader", "biometric_authorization", "terminal_setup", "terminal_evidence", "terminal_verify",
              "terminal_proof", "access_decision", "gate_simulator", "manual_gate_simulator", "gate_outcome",
              "notify_preferences", "notify_verify", "notify_history", "notify_delivery", "notify_receipts")
@@ -167,7 +172,7 @@ def application(port, admin, *, administrator_port=0):
                                   for kind in ("CAMERA", "TERMINAL", "GATE_CONTROLLER"))
         controller = DevicePeer(f.org, gate.id, gate.fingerprint, datetime.now(timezone.utc)-timedelta(minutes=1), gate.until)
         stop, obstruction, errors = Event(), Event(), Event()
-        simulator = Thread(target=run_simulator, args=(port, admin, controller, stop, obstruction, errors), daemon=True)
+        simulator = Thread(target=run_simulator, args=(port, admin, controller, stop, obstruction, errors, lose_start), daemon=True)
         simulator.start()
 
         def stop_simulation():
@@ -203,14 +208,19 @@ def main():
     if sys.argv[1:] == ["--check"]:
         verify_prerequisites()
         return
-    with application(int(sys.argv[1]), sys.argv[2], administrator_port=int(sys.argv[3])) as (f, listeners, state):
+    profile = os.environ.get("FACEACCESS_TEST_PROFILE") if sys.argv[4] == "verify" else None
+    with application(int(sys.argv[1]), sys.argv[2], administrator_port=int(sys.argv[3]), lose_start=profile == "147") as (f, listeners, state):
         print("FaceAccess isolated simulation ready on loopback.", flush=True)
         for name, (origin, _) in listeners.items():
             print(f"{name}: {origin}", flush=True)
         if sys.argv[4] == "verify":
             from local_demo_acceptance import verify
 
-            verify(f, listeners, state)
+            if profile == "147":
+                from local_demo_acceptance import verify_rollback
+                verify_rollback(f, listeners, state, int(sys.argv[1]))
+            else:
+                verify(f, listeners, state)
             return
         if sys.argv[4] == "smoke":
             from administrator_login_smoke import post
