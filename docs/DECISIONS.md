@@ -2535,3 +2535,7 @@ Management approved the five recovery designs at ead5577. The Step 12 review in 
 ### Recovery 121 — Extend the disposable lifecycle fence
 
 Extended isolated121 with interrupted and repeatable two-tenant backfill, forced-RLS revision tickets, four execute-only test identities, atomic admission through live notification preparation and challenge destination binding. The recording endpoint is a single inherited pipe. Actual supervisor loss and child termination exercise quarantine. No deployment grant or lifecycle switch changed. Partial. Ticket tests do not retrofit all live issuers, pending approvals or enrolled device consumers. The application platform transition still has no approved executable grant. Only the disposable observer performs fixture transitions. The private recording pipe does not fence legacy adapters or prove OS-wide transport exclusion. Full cutover, mixed-worker and process-tree attestation, all STOP/closure and provider races remain gates. Lifecycle writes stay disabled.
+
+### Recovery 152 — Check retention selection and transactional deletion records
+
+Added bounded dry-run disposition, independent generation and hold checks, observed renewal lock contention, restart, key separation controls and transactional deletion evidence inside disposable profile 152. No purge scheduler or production changes. Partial pending O05/O06, institutional policy and external selective erasure evidence. Synthetic key separation and reconnection do not demonstrate physical deletion or real custody recovery.

@@ -70,6 +70,8 @@ def run(port, admin):
           api_fixture(port, admin, biometrics=True) as sibling):
         foreign, _, _ = cohort(sibling, port, ["control"])
         subjects, request, control = cohort(f, port, ["control","expiry","removal","renew","withdraw","deletion"])
+        from retention_recovery import verify
+        verify(f,sibling,port,admin)
         expiry(f, port, admin, subjects["expiry"])
         for name, action in (("removal","bio52_template_remove"), ("renew","bio52_consent_renew"),
                              ("withdraw","bio52_consent_withdraw"), ("deletion","admin_user_soft_delete")):
@@ -84,6 +86,7 @@ def run(port, admin):
                 params = dict(request_id=rid, user_id=uid, template_id=tid, expected_revision=1)
                 with audit_failure(f.observer, action):
                     f.call("biometrics/templates/remove", 503, **params)
+                assert not rows(f,"SELECT 1 FROM dry152.removed")
                 require(encrypted(f, uid) == [{"embedding_encrypted": blob}] and
                         all(row["status"] == "PENDING" for row in rows(f, """SELECT status FROM faceaccess.gate_command
                             WHERE organization_id=%s AND gate_command_id=ANY(%s)""", f.org, list(commands))) and
@@ -105,6 +108,8 @@ def run(port, admin):
             require(not encrypted(f, uid) and history() == before and len(before) == 2, "History or deletion mismatch")
             require(len(rows(f, """SELECT 1 FROM faceaccess.audit_log WHERE organization_id=%s AND request_id=%s
                 AND action=%s AND outcome='SUCCESS'""", f.org, rid, action)) == 1, "Scoped receipt missing")
+            assert rows(f,"SELECT generation FROM dry152.removed WHERE org=%s AND template=%s AND consent=%s",
+                        f.org,tid,cid)==[{"generation":1}]
             states = rows(f, """SELECT g.gate_command_id,g.status,g.command_type,a.authentication_method
                 FROM faceaccess.gate_command g JOIN faceaccess.access_log a USING(organization_id,access_log_id)
                 WHERE g.organization_id=%s AND a.user_id=%s""", f.org, uid)

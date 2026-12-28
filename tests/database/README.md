@@ -1678,3 +1678,19 @@ Ran `Test-LocalVerification.ps1 -ReviewedCommit f2784a924e1ca2b023a9efb3bd980737
 ### Recovery 121 — Extend the disposable lifecycle fence
 
 Disposable PG 17.12 through 0034 -BrowserStep 121. Corrected a missing prepare_notification overload permission. Final 79.41 s pass includes 12 ticket purposes, wrong tenant and replay, observed OPEN lock waiter, disabled verification, supervisor kill after acceptance, lost handle across restart, unknown outcome and signed replay, existing 10/15 s drain, dual approval, rollback, sibling, STOP and egress cases. Partial. Ticket tests do not retrofit all live issuers, pending approvals or enrolled device consumers. The application platform transition still has no approved executable grant. Only the disposable observer performs fixture transitions. The private recording pipe does not fence legacy adapters or prove OS-wide transport exclusion. Full cutover, mixed-worker and process-tree attestation, all STOP/closure and provider races remain gates. Lifecycle writes stay disabled.
+
+#### Step 152 disposition inventory
+
+Only the disposable 152 fixture owns dry152. Its synthetic ticks, two failure limit and maximum 16 selections are test parameters. Section 8.3 of the schema remains provisional. No installed retention job.
+
+| Boundary and owner | Trigger, restriction and evidence |
+|---|---|
+| Capture, probe, IPC and cache • vision | End or cancel the attempt, close handles and discard transient data. Reuse 58–60 and 123 cleanup and stale candidate checks. Invalidate cached authority immediately even under hold. No media or RAM erasure assertion. |
+| Live template and key reference • privacy and custody | Consent expiry denies use immediately. Select overdue shadow copies by tenant and generation only under a recognized policy. Recheck hold, revision and consent at disposition. Quarantine unknown policy, escalate after two simulated custody failures and never grant use during a hold. Existing removal/withdrawal paths retain their atomic effects. |
+| Consent evidence, commands and history • DBA | Keep minimal permitted evidence. Observe committed scoped removal only. Preserve decisions, STOP and unaffected history. Reuse 52 cancellation and 179 password fallback. |
+| Logs, public projection and messages • service owners | Keep aggregate counts only. Reuse browser and capture checks. Inspect audit, database diagnostics and notification canaries. Escalate any exposure. |
+| Archive and replicas • recovery owner | Supply opaque object generations and restrictions independently to recovery. Keep archived ciphertext quarantined. Loss of an active row cannot prove selective destruction. Resolve O05/O06 policy, conflicting holds and recovery before release. |
+
+### Recovery 152 — Check retention selection and transactional deletion records
+
+FACEACCESS_TEST_PROFILE=152 via LocalDemo DemoVerify through 0034 passed in 57.28 s after fixing integer range binding. Eight synthetic ticks, two tenants, two committed shadow receipts, two pending (one escalated), four real fixture deletion paths, audit rollback, encrypted controls and metadata checks passed. Reused 179 isolated password fallback. Partial pending O05/O06, institutional policy and external selective erasure evidence. Synthetic key separation and reconnection do not demonstrate physical deletion or real custody recovery.
