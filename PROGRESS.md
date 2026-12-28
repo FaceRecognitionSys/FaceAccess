@@ -2,15 +2,16 @@
 
 **Last updated:** 2026-12-28
 
-**Current phase:** Phase 10 testing | **Latest approved checkpoint:** Step 150 for isolated testing | **Production readiness:** Pending.
+**Current phase:** Phase 10 testing | **Latest approved checkpoint:** Step 155 for isolated testing | **Production readiness:** Pending.
 
 ## Verified roadmap checkpoint
 
 | Item | Status |
 |---|---|
-| Latest completed step | **Step 150 — Authentication security testing** (isolated approval). Steps 81–83, 121 and 134 remain open. Steps 136–145 remain partial. |
-| Overall progress | **134/180 (74.44%), 46 remaining** |
-| Next task | Management verification of Steps 151–155 with external validation holds preserved. |
+| Latest completed step | **Step 155 — Performance and load testing** (isolated approval). Steps 81–83, 121 and 134 remain open. Steps 136–145 and 152–154 remain partial. |
+| Overall progress | **136/180 (75.56%), 44 remaining** |
+| Next task | Obtain joint management design approval for Steps 156–160. Only then start Step 156 disposable backup and restoration testing. |
+| Isolated approval including regression `16a6e8e` | Steps 151 `675b8b4` and 155 `3d2860c`. Partial only for 152 `75798b5`, 153 `1f63330` and 154 `6e368d5`. |
 | Isolated approval including regression `68cc98e` | Steps 146 `05c7584`, 147 `72b760f`, 148 `eee734e`, 149 `3446d8a` and 150 `0088fda`. |
 | Earlier approved isolated steps | 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc`, 135 `ef5786c`. Partial only for 121 `3ce3a1e` and 134 `c4ff718`. |
 | Isolated approval including regression `94754a1` | 126 `1431d3a`, 127 `c47b1f8`, 128 `9147b71`, 129 `cafb873`, 130 `169d026`. Step 121 profile and preflight `ea935e4` accepted as partial only. |
@@ -173,7 +174,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Management verification of Steps 151–155 with external validation holds preserved.
+**Exact next task.** Obtain joint management design approval for Steps 156–160. Only then start Step 156 disposable backup and restoration testing.
 
 ## Change log
 
@@ -879,3 +880,19 @@ Submitted for final management verification. Isolated API checks `675b8b4` and l
 Final serial run at `3d2860c` exited zero. All 13 vision methods passed in 0.336 s, as did the Step 155 Windows working-set, nearest-rank and interval overlap controls. Disposable PostgreSQL 17.12 profiles 151 and 152 passed in 36.21 and 61.32 s respectively. Both removed test clusters and credentials. No outstanding test failures. Package diff whitespace and sensitive-pattern review passed. Elapsed through review 10:48:00–10:50:20 Beirut time (140 s). Total package wall time from 09:43:56 through review was 3984 s including interruptions and unattended waiting. Approved count unchanged at 134/180.
 
 Next task — Management verification of Steps 151–155 with external validation holds preserved.
+
+### 2026-12-28 — Isolated approvals and Steps 156–160 design submission
+
+Management approved isolated completion of Step 151 `675b8b4` and Step 155 `3d2860c`, including combined regression `16a6e8e`. Only these two main steps increase the count to **136/180 (75.56%), 44 remaining**.
+
+| Accepted partial evidence | Still required before completion |
+|---|---|
+| 152 `75798b5` | O05/O06 approved retention, legal holds, deletion reconciliation on restore, selective erasure and independent backup assurance. Expired ciphertext was unavailable but remained stored. |
+| 153 `1f63330` | O04 representative, independent human accuracy evaluation with authorized participants, equipment, held-out trials and predefined error limits. Synthetic accounting cannot qualify accuracy. |
+| 154 `6e368d5` | O01 approved representative presentation testing by attack type, genuine-user and accessibility results, camera and trusted capture review. Synthetic continuity cannot establish physical presence. |
+
+Prepared [five designs and measurable acceptance criteria](docs/DECISIONS.md#steps-156160--proposed-verification-and-configuration-package) for joint review. Step 156 compares two disposable restoration points and holds stale authority in quarantine. Step 157 proposes repeatable endurance and fault traces with physical qualification still pending. Step 158 separates scripted checks for four actors from real user sign-off. Step 159 requires reproducible findings and measured improvements. Step 160 limits Phase 11 preparation to offline configuration validation with production admission disabled.
+
+Documentation only. Fetched development at `16a6e8e` with no divergence. Checked all six prior checkpoint IDs, the five original titles and phase boundary, completion arithmetic, local references, whitespace and sensitive patterns. Reused recorded results without rerunning unchanged tests. No implementation, restore, participant activity, hardware operation or deployment. Steps 81–83, 121, 134 and 136–145 retain their holds. Organization lifecycle writes stay disabled.
+
+Elapsed through design review 10:56:02–10:59:20 Beirut time (198 s). **Exact next task.** Obtain joint management design approval for Steps 156–160. Only then start Step 156 disposable backup and restoration testing.

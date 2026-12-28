@@ -10,9 +10,9 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 
 | Item | Verified status |
 |---|---|
-| Latest completed step | **Step 150 — Authentication security testing** (isolated approval). Steps 81–83, 121 and 134 remain open. Steps 136–145 remain partial. |
-| Overall completion | **134/180 (74.44%), 46 remaining** |
-| Next task | Management verification of Steps 151–155 with external validation holds preserved. |
+| Latest completed step | **Step 155 — Performance and load testing** (isolated approval). Steps 81–83, 121 and 134 remain open. Steps 136–145 and 152–154 remain partial. |
+| Overall completion | **136/180 (75.56%), 44 remaining** |
+| Next task | Obtain joint management design approval for Steps 156–160. Only then start Step 156 disposable backup and restoration testing. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -893,3 +893,25 @@ Step 155 passed the isolated mixed workload. Recognition p95 was 1,071.045 ms wi
 ### Steps 151–155 — Final affected regression
 
 Submitted for final management verification. Isolated API checks `675b8b4` and load measurements `3d2860c` passed. Privacy `75798b5` retains the O06 retention and erasure hold. Accuracy `1f63330` and presentation checks `6e368d5` remain partial pending representative external validation. No change to approved progress.
+
+## 2026-12-28 — Management disposition and proposed Steps 156–160
+
+Management approved isolated completion of Step 151 `675b8b4` and Step 155 `3d2860c`, including combined regression `16a6e8e`. Only these two main steps increase the count to **136/180 (75.56%), 44 remaining**.
+
+| Accepted partial evidence | Still required before completion |
+|---|---|
+| 152 `75798b5` | O05/O06 approved retention, legal holds, deletion reconciliation on restore, selective erasure and independent backup assurance. Expired ciphertext was unavailable but remained stored. |
+| 153 `1f63330` | O04 representative, independent human accuracy evaluation with authorized participants, equipment, held-out trials and predefined error limits. Synthetic accounting cannot qualify accuracy. |
+| 154 `6e368d5` | O01 approved representative presentation testing by attack type, genuine-user and accessibility results, camera and trusted capture review. Synthetic continuity cannot establish physical presence. |
+
+[Joint design review](docs/DECISIONS.md#steps-156160--proposed-verification-and-configuration-package) is pending. Original numbering and phase boundary retained. No implementation authorized.
+
+| Step | Original title | Proposed checkpoint | Remaining external gate |
+|---|---|---|---|
+| 156 | Backup and restoration testing | Two isolated tenants, pre/post-revocation snapshots, corruption rejection, restore quarantine and scoped recovery | Trusted deletion and revocation replay, backup policy and actual recovery objectives |
+| 157 | Hardware reliability testing | Repeatable native endurance and interruption traces, mapped to dual-target emulator coverage | Qualified components, signed physical limits, measurements and independent witnesses |
+| 158 | User acceptance testing | Eight scripted outcomes across four actors with accessible recovery and privacy checks | Authorized users and role-specific sign-off |
+| 159 | Bug fixes and optimization | Prioritized issue dispositions, reproducible fixes only, measured comparisons where warranted | Any unresolved critical finding remains a release blocker |
+| 160 | Production environment configuration | Phase 11 offline contract and negative configuration tests with release disabled | Actual deployment assurance and production approval |
+
+After joint approval, test, correct, document, commit and push each numbered checkpoint separately. Reuse unaffected evidence, run one final affected regression and submit all five for management verification. Keep Steps 81–83, 121, 134, 136–145 and 152–154 open. Organization lifecycle writes and production operations remain disabled.
