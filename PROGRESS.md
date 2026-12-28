@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 135 — ESP32 development environment** (management-approved isolated completion). Steps 81–83, 121 and 134 remain open. |
 | Overall progress | **129/180 (71.67%), 51 remaining** |
-| Next task | Step 142 local STOP, release and inhibited reboot traces. |
+| Next task | Step 143 authenticated movement interruption and reconnect checks. |
 | Newly approved isolated steps | 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc`, 135 `ef5786c`. Partial only for 121 `3ce3a1e` and 134 `c4ff718`. |
 | Isolated approval including regression `94754a1` | 126 `1431d3a`, 127 `c47b1f8`, 128 `9147b71`, 129 `cafb873`, 130 `169d026`. Step 121 profile and preflight `ea935e4` accepted as partial only. |
 | Isolated approval including regression `ae45fac` | Approved Step 120 correction `3e0b6cd`. Partial 121 `9ee73e7` remains uncounted. Approved 122 `2058d39`, 123 `9d8a552`, 124 `f7757c5` and 125 `b199847`. [Combined browser regression](tests/database/README.md#steps-120125--combined-browser-regression) |
@@ -172,7 +172,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 142 local STOP, release and inhibited reboot traces.
+**Exact next task.** Step 143 authenticated movement interruption and reconnect checks.
 
 ## Change log
 
@@ -689,3 +689,11 @@ Partial. Online and offline passage closure passed with exactly one movement per
 Windows MSVC x64 C17 /W4 /WX, `pwsh -NoProfile -File ./Test-FaceAccessBench.ps1` passed in 10.75 s. Held passage across reset, blocked edge then clear and repeated high produced no start. STOP, release, reset, obstruction and cutoff at three stages gave 15 inhibited updates without false completion. Endpoint at 1,000 ms failed and recovery required renewed clearance and deliberate reset. Prior native checks passed. Elapsed through review 08:37:26–08:38:32 Beirut time (66 s). Approved count unchanged at 129/180.
 
 Next task — Step 142 local STOP, release and inhibited reboot traces.
+
+### Step 142 — Emergency exit and override
+
+Partial. Local STOP and release inhibited simulated drive in all seven states. Mechanical bypass with power absent and physical cutoff independence still require witnessed tests.
+
+`pwsh -NoProfile -File ./Test-FaceAccessBench.ps1` passed in 10.51 s on Windows MSVC x64 C17 /W4 /WX. 336 combinations of state, link, feedback, reset, progress and STOP/release inputs plus seven inhibited reboots. Stalled cases use the independent observer without sampling. Each interruption matched its start, preserved release while asserted and prevented automatic restart. Reused Steps 63, 99, 131 and 138 for authenticated manual authority, protected STOP history and diagnostic isolation. Elapsed through review 08:38:43–08:39:35 Beirut time (52 s). Approved count unchanged at 129/180.
+
+Next task — Step 143 authenticated movement interruption and reconnect checks.

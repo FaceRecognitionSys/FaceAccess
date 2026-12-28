@@ -145,3 +145,9 @@ Clean `3cacff2` on Windows, `pwsh -NoProfile -File ./Test-FaceAccessBench.ps1 -I
 The host load fixture correlates each start with one terminal result. Offline local closure remains independent of remote authorization. No controller or emulator input changed.
 
 Windows MSVC x64 C17 /W4 /WX, `pwsh -NoProfile -File ./Test-FaceAccessBench.ps1` passed in 10.75 s. Held passage across reset, blocked edge then clear and repeated high produced no start. STOP, release, reset, obstruction and cutoff at three stages gave 15 inhibited updates without false completion. Endpoint at 1,000 ms failed and recovery required renewed clearance and deliberate reset. Prior native checks passed.
+
+### Step 142 — Emergency exit and override
+
+Remote direction requests cannot override local release or a latched fault. The local fixture has no API, database or diagnostic dependency. Power loss is modeled by discarding volatile state without recording completion. Remote STOP delivery is never assumed during an outage.
+
+`pwsh -NoProfile -File ./Test-FaceAccessBench.ps1` passed in 10.51 s on Windows MSVC x64 C17 /W4 /WX. 336 combinations of state, link, feedback, reset, progress and STOP/release inputs plus seven inhibited reboots. Stalled cases use the independent observer without sampling. Each interruption matched its start, preserved release while asserted and prevented automatic restart. Reused Steps 63, 99, 131 and 138 for authenticated manual authority, protected STOP history and diagnostic isolation.

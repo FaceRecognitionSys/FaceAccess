@@ -31,10 +31,9 @@ static gate_feedback sense(const rig *r)
         .cutoff_ok = GATE_SIGNAL_ON, .powered = true, .beam_proved = true};
 }
 
-static gate_output cycle(rig *r, const gate_feedback *f, gate_command command,
-                         bool link, bool reset, bool release)
+static gate_output trace_output(rig *r, const gate_feedback *f, gate_command command,
+                                bool reset, bool release, gate_output out)
 {
-    gate_output out = supervisor_cycle(&r->safety, f, command, link, reset, release);
     actuator_tick tick = actuator_apply(&r->adapter, out, f, reset);
     assert(r->ticks < TRACE_LIMIT);
     r->trace[r->ticks++] = tick;
@@ -71,6 +70,13 @@ static gate_output cycle(rig *r, const gate_feedback *f, gate_command command,
         }
     }
     return out;
+}
+
+static gate_output cycle(rig *r, const gate_feedback *f, gate_command command,
+                         bool link, bool reset, bool release)
+{
+    return trace_output(r, f, command, reset, release,
+                        supervisor_cycle(&r->safety, f, command, link, reset, release));
 }
 
 static gate_output advance(rig *r, gate_command command, bool reset)
@@ -370,6 +376,88 @@ static void safe_closing(void)
     puts("141 passed: passage edges online/offline, 15 precedence cases, endpoint timeout and recovery");
 }
 
+static void arrange_state(rig *r, gate_state state)
+{
+    ready(r, state == GATE_OPEN || state == GATE_CLOSING);
+    switch (state) {
+        case GATE_INHIBITED: supervisor_init(&r->safety, clock_ms); break;
+        case GATE_OPENING: advance(r, GATE_COMMAND_OPEN, false); break;
+        case GATE_CLOSING: advance(r, GATE_COMMAND_CLOSE, false); break;
+        case GATE_STOPPED: advance(r, GATE_COMMAND_STOP, false); break;
+        case GATE_FAULT: cycle(r, NULL, GATE_NO_COMMAND, false, false, false); break;
+        default: break;
+    }
+    assert(r->safety.monitor.platform.controller.state == state);
+}
+
+static void override_case(gate_state state, bool link, bool missing, bool held, bool stalled,
+                          bool stop, bool release)
+{
+    rig r;
+    arrange_state(&r, state);
+    int position = r.position;
+    unsigned starts = r.starts;
+    now += stalled ? PROGRESS_LIMIT_MS + 1 : SAFETY_TICK_MS;
+    gate_feedback f = sense(&r);
+    f.passage = true;
+    gate_command remote = position == TRAVEL ? GATE_COMMAND_CLOSE : GATE_COMMAND_OPEN;
+    gate_command command = stop ? GATE_COMMAND_STOP : remote;
+    gate_output out;
+    if (stalled) {
+        out = trace_output(&r, NULL, command, held, release,
+                           supervisor_observe(&r.safety, stop, release));
+    } else {
+        out = cycle(&r, missing ? NULL : &f, command, link, held, release);
+    }
+    assert(out.intent == GATE_HOLD && out.release_requested == release);
+    if (stop) assert(out.command_result == GATE_STOPPED_RESULT);
+    if (missing || stalled || state == GATE_FAULT) assert(out.state == GATE_FAULT);
+    assert(r.position == position && r.results == starts);
+    for (int i = 0; i < 3; ++i) {
+        now += SAFETY_TICK_MS;
+        f = sense(&r);
+        out = cycle(&r, &f, remote, true, held, release);
+        assert(out.intent == GATE_HOLD && out.release_requested == release);
+        if (missing || stalled || state == GATE_FAULT) assert(out.state == GATE_FAULT);
+    }
+    assert(advance(&r, GATE_NO_COMMAND, false).intent == GATE_HOLD);
+    assert(r.position == position && r.starts == starts && r.results == starts);
+}
+
+static void reboot_case(gate_state state)
+{
+    rig r;
+    arrange_state(&r, state);
+    int position = r.position;
+    /* Power loss destroys all volatile state. No synthetic completion is inferred. */
+    r = (rig){.position = position};
+    now = 0;
+    supervisor_init(&r.safety, clock_ms);
+    assert(r.adapter.previous == GATE_HOLD);
+    for (int i = 0; i < 4; ++i) {
+        now += SAFETY_TICK_MS;
+        gate_feedback f = sense(&r);
+        gate_command command = i % 2 ? GATE_COMMAND_OPEN : GATE_COMMAND_CLOSE;
+        gate_output out = cycle(&r, &f, command, i > 0, false, i == 0);
+        assert(out.state == GATE_INHIBITED && out.intent == GATE_HOLD);
+    }
+    assert(!r.starts && !r.results && r.position == position);
+}
+
+static void emergency(void)
+{
+    for (int state = GATE_INHIBITED; state <= GATE_FAULT; ++state) {
+        reboot_case((gate_state)state);
+        for (unsigned mask = 0; mask < 16; ++mask) {
+            for (unsigned action = 1; action <= 3; ++action) {
+                override_case((gate_state)state, (mask & 1) != 0, (mask & 2) != 0,
+                              (mask & 4) != 0, (mask & 8) != 0, (action & 1) != 0, (action & 2) != 0);
+            }
+        }
+    }
+    puts("142 passed: seven states, 336 STOP/release combinations and seven inhibited reboots");
+}
+
 int main(void)
 {
     travel(false);
@@ -382,5 +470,6 @@ int main(void)
     puts("139 passed: simulated load, travel, timing, suppression, feedback and interruptions");
     obstacles();
     safe_closing();
+    emergency();
     return 0;
 }

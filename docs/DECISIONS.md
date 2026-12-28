@@ -1837,3 +1837,7 @@ Preapprove limits, sampling rates, repeat counts and measurement uncertainty for
 ### Step 141 — Safe gate closing
 
 Partial. Online and offline passage closure passed with exactly one movement per qualified edge. Physical travel, clearance and stop measurements remain pending. The host load fixture correlates each start with one terminal result. Offline local closure remains independent of remote authorization. No controller or emulator input changed.
+
+### Step 142 — Emergency exit and override
+
+Partial. Local STOP and release inhibited simulated drive in all seven states. Mechanical bypass with power absent and physical cutoff independence still require witnessed tests. Remote direction requests cannot override local release or a latched fault. The local fixture has no API, database or diagnostic dependency. Power loss is modeled by discarding volatile state without recording completion. Remote STOP delivery is never assumed during an outage.

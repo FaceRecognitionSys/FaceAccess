@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 135 — ESP32 development environment** (isolated approval). Steps 81–83, 121 and 134 remain open. |
 | Overall completion | **129/180 (71.67%), 51 remaining** |
-| Next task | Step 142 local STOP, release and inhibited reboot traces. |
+| Next task | Step 143 authenticated movement interruption and reconnect checks. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -793,3 +793,7 @@ After approval preserve separate evidence, commits and pushes per checkpoint and
 ### Step 141 — Safe gate closing
 
 Partial. Online and offline passage closure passed with exactly one movement per qualified edge. Physical travel, clearance and stop measurements remain pending.
+
+### Step 142 — Emergency exit and override
+
+Partial. Local STOP and release inhibited simulated drive in all seven states. Mechanical bypass with power absent and physical cutoff independence still require witnessed tests.
