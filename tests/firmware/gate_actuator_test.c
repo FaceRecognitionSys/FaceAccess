@@ -173,6 +173,123 @@ static void adapter_inhibition(void)
     }
 }
 
+enum hazard { BLOCKED, UNKNOWN, MISSING, STUCK_CLEAR, SENSOR_OFF, BOTH_ENDS, FUTURE, REGRESSION, STALE };
+
+static void hazard_case(enum hazard kind, bool moving, bool offline)
+{
+    rig r;
+    ready(&r, true);
+    if (moving) assert(advance(&r, GATE_COMMAND_CLOSE, false).intent == GATE_DRIVE_CLOSE);
+    int position = r.position;
+    now += SAFETY_TICK_MS;
+    gate_feedback f = sense(&r);
+    f.passage = true;
+    switch (kind) {
+        case BLOCKED: f.beam_clear = GATE_SIGNAL_OFF; break;
+        case UNKNOWN: f.beam_clear = GATE_SIGNAL_UNKNOWN; break;
+        case MISSING: break;
+        case STUCK_CLEAR: f.beam_proved = false; break;
+        case SENSOR_OFF: f.powered = false; break;
+        case BOTH_ENDS: f.at_open = f.at_closed = GATE_SIGNAL_ON; break;
+        case FUTURE: ++f.sampled_ms; break;
+        case REGRESSION: f.sampled_ms -= SAFETY_TICK_MS + 1; break;
+        case STALE: f.sampled_ms -= GATE_SENSOR_MAX_AGE_MS + 1; break;
+    }
+    /* Also exercise passage-driven closure with no connection to the service. */
+    gate_command cmd = moving || offline ? GATE_NO_COMMAND : GATE_COMMAND_CLOSE;
+    gate_output out = cycle(&r, kind == MISSING ? NULL : &f, cmd, !offline, false, false);
+    assert(r.trace[r.ticks-1].inhibited && r.position == position && r.starts == r.results);
+    if (kind == BLOCKED) {
+        assert(out.state == (moving ? GATE_STOPPED : GATE_OPEN));
+        if (moving) assert(out.motion_result == GATE_OBSTACLE);
+        else if (!offline) assert(out.command_result == GATE_OBSTACLE);
+        assert(advance(&r, GATE_NO_COMMAND, false).intent == GATE_HOLD);
+        assert(advance(&r, GATE_NO_COMMAND, false).intent == GATE_HOLD);
+        return;
+    }
+    assert(out.state == GATE_FAULT && out.motion_result == (moving ? GATE_FAILED : GATE_NO_RESULT));
+    now += SAFETY_TICK_MS;
+    out = cycle(&r, NULL, GATE_COMMAND_STOP, false, true, true);
+    assert(out.release_requested && out.command_result == GATE_STOPPED_RESULT && out.state == GATE_FAULT);
+    assert(advance(&r, GATE_COMMAND_CLOSE, true).state == GATE_FAULT);
+    assert(advance(&r, GATE_NO_COMMAND, true).state == GATE_FAULT);
+    assert(advance(&r, GATE_COMMAND_CLOSE, false).state == GATE_FAULT);
+    r.position = 2;
+    assert(advance(&r, GATE_NO_COMMAND, true).state == GATE_FAULT); /* no endpoint */
+    r.position = TRAVEL;
+    assert(advance(&r, GATE_NO_COMMAND, true).state == GATE_FAULT);
+    now += SAFETY_TICK_MS;
+    f = sense(&r);
+    f.beam_proved = false;
+    assert(cycle(&r, &f, GATE_NO_COMMAND, true, false, false).state == GATE_FAULT);
+    assert(advance(&r, GATE_NO_COMMAND, true).state == GATE_FAULT); /* unsettled */
+    assert(advance(&r, GATE_NO_COMMAND, true).state == GATE_FAULT);
+    assert(advance(&r, GATE_NO_COMMAND, false).state == GATE_FAULT);
+    assert(advance(&r, GATE_NO_COMMAND, true).state == GATE_OPEN);
+    assert(advance(&r, GATE_NO_COMMAND, false).intent == GATE_HOLD);
+    assert(r.starts == (unsigned)moving);
+}
+
+static void clear_timing(void)
+{
+    rig r;
+    ready(&r, true);
+    gate_feedback f = sense(&r);
+    f.beam_clear = GATE_SIGNAL_OFF;
+    assert(cycle(&r, &f, GATE_COMMAND_CLOSE, true, false, false).intent == GATE_HOLD);
+    now += SAFETY_TICK_MS;
+    f = sense(&r);
+    assert(cycle(&r, &f, GATE_COMMAND_CLOSE, true, false, false).intent == GATE_HOLD);
+    now += 19;
+    f = sense(&r);
+    assert(cycle(&r, &f, GATE_COMMAND_CLOSE, true, false, false).intent == GATE_HOLD);
+    ++now;
+    assert(cycle(&r, &f, GATE_COMMAND_CLOSE, true, false, false).intent == GATE_HOLD);
+    f = sense(&r);
+    assert(cycle(&r, &f, GATE_COMMAND_CLOSE, true, false, false).intent == GATE_DRIVE_CLOSE);
+    assert(advance(&r, GATE_COMMAND_STOP, false).motion_result == GATE_STOPPED_RESULT);
+}
+
+static void sample_limit(bool gap, bool moving, unsigned elapsed)
+{
+    rig r;
+    ready(&r, true);
+    r.jammed = true;
+    if (moving) assert(advance(&r, GATE_COMMAND_CLOSE, false).intent == GATE_DRIVE_CLOSE);
+    gate_feedback old = sense(&r);
+    /* A completed cycle at 50 ms isolates sample age/gap from heartbeat timeout. */
+    now += 50;
+    assert(cycle(&r, &old, GATE_NO_COMMAND, true, false, false).intent ==
+           (moving ? GATE_DRIVE_CLOSE : GATE_HOLD));
+    now = old.sampled_ms + elapsed;
+    gate_feedback fresh = sense(&r);
+    gate_output out = cycle(&r, gap ? &fresh : &old, moving ? GATE_NO_COMMAND : GATE_COMMAND_CLOSE,
+                            true, false, false);
+    if (elapsed == 100) {
+        assert(out.intent == GATE_DRIVE_CLOSE);
+        assert(advance(&r, GATE_COMMAND_STOP, false).intent == GATE_HOLD);
+    } else {
+        assert(out.state == GATE_FAULT && out.intent == GATE_HOLD);
+    }
+    assert(r.starts == r.results);
+}
+
+static void obstacles(void)
+{
+    clear_timing();
+    for (unsigned moving = 0; moving < 2; ++moving) {
+        for (int i = BLOCKED; i <= STALE; ++i) {
+            hazard_case((enum hazard)i, moving != 0, false);
+            hazard_case((enum hazard)i, moving != 0, true);
+        }
+        for (unsigned elapsed = 100; elapsed <= 101; ++elapsed) {
+            sample_limit(false, moving != 0, elapsed);
+            sample_limit(true, moving != 0, elapsed);
+        }
+    }
+    puts("140 passed: 36 hazards, distinct clear, 8 age/gap cases, release and deliberate recovery");
+}
+
 int main(void)
 {
     travel(false);
@@ -183,5 +300,6 @@ int main(void)
     for (int i = POWER; i <= RESET; ++i) interrupt_close((enum interruption)i);
     adapter_inhibition();
     puts("139 passed: simulated load, travel, timing, suppression, feedback and interruptions");
+    obstacles();
     return 0;
 }

@@ -1769,3 +1769,7 @@ The private host consumes a start once on the issuing TLS connection, matching c
 ### Step 139 — Gate actuator integration
 
 The in-memory adapter and deterministic load passed native checks. The portable controller remains the sole source of motion decisions. No pin, driver or production dispatch changes. `simulation/gate_actuator.h` records one requested and applied direction, endpoint and cutoff readings, inhibition and independent release per tick. The native fixture advances a four-position-interval fake load only on a valid drive intent. A malformed request latches inhibition until simulation reinitialization. Ordinary controller stops require position proof and deliberate reset before another remote command. Step 134 component qualification and all electrical, mechanical and guarded bench checks remain pending.
+
+### Step 140 — Obstacle detection
+
+The native sensor-to-load matrix passed. Blockage during closure stopped travel immediately. Missing or invalid proof latched a fault, and holding reset or restoring the beam alone never resumed drive. Physical coverage and stopping measurements remain pending. Run the load fixture without a network process. The controller stops before any diagnostic delivery can occur. Use the separate authenticated observation check for event-ID deduplication. Injected power, beam proof and position cannot establish real sensor coverage, distance, force or independent release performance.
