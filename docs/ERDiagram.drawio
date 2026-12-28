@@ -8,7 +8,7 @@
         <mxCell id="v1" value="FaceAccess | Physical database ER diagram" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=35;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="40" y="25" width="4604" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="v2" value="PostgreSQL • 23 tables • DatabaseSchema.md | 2026-12-21 baseline" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v2" value="PostgreSQL 17.12 • 23 application tables through migration 0034 • private activation, device enrollment and migration history excluded" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="40" y="82" width="4604" height="45" as="geometry" />
         </mxCell>
         <mxCell id="e3" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#B9CDD9;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
@@ -23,10 +23,10 @@
         <mxCell id="v5" value="Reading the relationships" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="56" y="158" width="4572" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="v6" value="PK = primary key (organization PK alone; tenant tables organization_id + identity; role_capability three columns). FK rows name parent; required FK = 1 parent, ? = 0..1 parent; parent has 0..* child rows. All tenant references include organization_id; RESTRICT unless CASCADE or SET NULL shown.&#xA;ID = BIGINT IDENTITY; B = BIGINT; T = TIMESTAMPTZ; V(n) = VARCHAR(n); TIME = TIME WITHOUT TIME ZONE; ? = nullable; UQ = unique; now = CURRENT_TIMESTAMP. Composite tuple notes and relationship examples below." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v6" value="PK = primary key (organization PK alone · tenant tables organization_id + identity · role_capability three columns). FK rows name parent · required FK = 1 parent, ? = 0..1 parent · 0..* children unless unique. All tenant references include organization_id · RESTRICT unless CASCADE or SET NULL shown.&#xA;ID = BIGINT IDENTITY · B = BIGINT · T = TIMESTAMPTZ · V(n) = VARCHAR(n) · TIME = TIME WITHOUT TIME ZONE · ? = nullable · UQ = unique · now = CURRENT_TIMESTAMP. Composite tuple notes and relationship examples below." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="56" y="194" width="4572" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="v7" value="Tenant &amp; identity" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=25;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v7" value="Tenant &amp; identity" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=24;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="40" y="280" width="900" height="35" as="geometry" />
         </mxCell>
         <mxCell id="table_organization" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#9EB4C5;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -395,7 +395,7 @@
         <mxCell id="v124" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#9EB4C5;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="40" y="1473" width="900" height="44" as="geometry" />
         </mxCell>
-        <mxCell id="v125" value="user_credential" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v125" value="user_credential     + mfa_factor_id UUID?  ·  0009" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="52" y="1473" width="876" height="44" as="geometry" />
         </mxCell>
         <mxCell id="v126" value="organization_id" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#172B43;fontStyle=1;spacing=0;" vertex="1" parent="1">
@@ -791,7 +791,7 @@
         <mxCell id="v254" value="" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=15;fontColor=#0D766E;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="495" y="2664" width="435" height="29" as="geometry" />
         </mxCell>
-        <mxCell id="v255" value="Facility &amp; device" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=25;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v255" value="Facility &amp; device" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=24;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="966" y="280" width="900" height="35" as="geometry" />
         </mxCell>
         <mxCell id="table_location" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#9EB4C5;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -1088,7 +1088,7 @@
         <mxCell id="v349" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#9EB4C5;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="966" y="1233" width="900" height="44" as="geometry" />
         </mxCell>
-        <mxCell id="v350" value="device" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v350" value="device     + revision B DEFAULT 1  ·  0017" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="978" y="1233" width="876" height="44" as="geometry" />
         </mxCell>
         <mxCell id="v351" value="organization_id" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#172B43;fontStyle=1;spacing=0;" vertex="1" parent="1">
@@ -1367,7 +1367,7 @@
         <mxCell id="v440" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#9EB4C5;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="966" y="2090" width="900" height="44" as="geometry" />
         </mxCell>
-        <mxCell id="v441" value="face_data" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v441" value="face_data     + template_binding_id UUID? UQ  ·  0018" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="978" y="2090" width="876" height="44" as="geometry" />
         </mxCell>
         <mxCell id="v442" value="organization_id" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#172B43;fontStyle=1;spacing=0;" vertex="1" parent="1">
@@ -1526,7 +1526,7 @@
         <mxCell id="v493" value="TRUE" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=15;fontColor=#0D766E;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1421" y="2540" width="435" height="29" as="geometry" />
         </mxCell>
-        <mxCell id="v494" value="Entitlements &amp; access" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=25;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v494" value="Entitlements &amp; access" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=24;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1892" y="280" width="900" height="35" as="geometry" />
         </mxCell>
         <mxCell id="table_access_plan" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#9EB4C5;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -2066,7 +2066,7 @@
         <mxCell id="v669" value="" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=15;fontColor=#0D766E;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="2347" y="1915" width="435" height="29" as="geometry" />
         </mxCell>
-        <mxCell id="v670" value="Hardware &amp; audit" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=25;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v670" value="Hardware &amp; audit" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=24;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="2818" y="280" width="900" height="35" as="geometry" />
         </mxCell>
         <mxCell id="table_gate_command" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#9EB4C5;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -2294,7 +2294,7 @@
         <mxCell id="v743" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#F0EDF8;strokeColor=#9EB4C5;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="2818" y="956" width="900" height="44" as="geometry" />
         </mxCell>
-        <mxCell id="v744" value="gate_event" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v744" value="gate_event     + provenance TEXT DEFAULT 'UNSPECIFIED'  ·  0028" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="2830" y="956" width="876" height="44" as="geometry" />
         </mxCell>
         <mxCell id="v745" value="organization_id" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#172B43;fontStyle=1;spacing=0;" vertex="1" parent="1">
@@ -2546,7 +2546,7 @@
         <mxCell id="v826" value="empty object" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=15;fontColor=#0D766E;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="3273" y="1704" width="435" height="29" as="geometry" />
         </mxCell>
-        <mxCell id="v827" value="Notification delivery" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=25;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v827" value="Notification delivery" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=24;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="3744" y="280" width="900" height="35" as="geometry" />
         </mxCell>
         <mxCell id="table_notification_preference" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#9EB4C5;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -3194,10 +3194,10 @@
             <mxPoint x="3393" y="2110" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="v1031" value="0..1  —  0..*" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v1031" value="0..1  —  0..1" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="3138" y="2090" width="225" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="v1032" value="same point" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=15;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v1032" value="automatic OPEN" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=15;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="3110" y="2125" width="280" height="28" as="geometry" />
         </mxCell>
         <mxCell id="v1033" value="user_credential" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#9EB4C5;strokeWidth=2;fontColor=#172B43;fontSize=17;fontFamily=Segoe UI;fontStyle=1;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">

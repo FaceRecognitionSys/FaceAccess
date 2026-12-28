@@ -140,7 +140,7 @@
             <mxPoint x="990" y="274" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="v33" value="activate() / localTime()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v33" value="deactivate() / localTime()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="602" y="279" width="376" height="56" as="geometry" />
         </mxCell>
         <mxCell id="zone" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -245,7 +245,7 @@
             <mxPoint x="990" y="1564" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="v58" value="register() / replace() / erase()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v58" value="enroll() / remove()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="602" y="1569" width="376" height="56" as="geometry" />
         </mxCell>
         <mxCell id="plan" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -350,7 +350,7 @@
             <mxPoint x="1510" y="1314" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="v83" value="dispatch() / cancel()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v83" value="acknowledge() / cancel()" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1122" y="1319" width="376" height="56" as="geometry" />
         </mxCell>
         <mxCell id="event" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#A2B8C9;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -602,7 +602,7 @@
         <mxCell id="v143" value="0..1" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1320" y="1128" width="70" height="28" as="geometry" />
         </mxCell>
-        <mxCell id="v144" value="0..*" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v144" value="0..1" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1320" y="1179" width="70" height="28" as="geometry" />
         </mxCell>
         <mxCell id="e145" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1" source="command" target="event">
@@ -709,10 +709,10 @@
         <mxCell id="v169" value="Cross-domain associations" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1656" y="1506" width="688" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="v170" value="Organization 1 → 0..* users, locations, plans. User 1 → 0..* terms, templates, preferences; consent has 0..1 historical user (1 when current). User / plan 0..1 XOR → permissions; Zone 1 → 0..* permissions. Logs: optional user, exactly one point. Notification: optional historical recipient/source; active recipient and one source." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v170" value="Organization 1 → 0..* users, locations, plans. User 1 → 0..* terms, templates, preferences; consent has 0..1 historical user (1 when current). User / plan 0..1 XOR → permissions; Zone 1 → 0..* permissions. Logs: optional user, exactly one point. Notification: optional historical recipient/source; active recipient and one source." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1656" y="1542" width="688" height="97" as="geometry" />
         </mxCell>
-        <mxCell id="v171" value="Services coordinate enrollment, authorization and hardware dispatch under the shared tenant/user lock; credential recovery uses protected delegation. Conceptual classes omit physical keys and storage columns. See the ER diagram for all physical relationships." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=21;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v171" value="Conceptual associations only. A decision has at most one automatic OPEN. Manual commands have no entry decision. Simulator events do not prove passage. External delivery and hardware remain pending." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=21;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="80" y="1670" width="2280" height="85" as="geometry" />
         </mxCell>
       </root>

@@ -53,7 +53,7 @@
             <mxPoint x="1235" y="3230" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="life_1590" value="Gate controller" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#71869A;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=1;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+        <mxCell id="life_1590" value="Gate simulator" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#71869A;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=1;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="1445" y="160" width="290" height="65" as="geometry" />
         </mxCell>
         <mxCell id="e8" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1;strokeColor=#A9BBC9;endArrow=none;endFill=1;dashed=1;" edge="1" parent="1">
@@ -71,7 +71,7 @@
             <mxPoint x="1945" y="3230" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="life_2300" value="Email / WhatsApp" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#71869A;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=1;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+        <mxCell id="life_2300" value="Local sinks" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#71869A;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=1;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="2155" y="160" width="290" height="65" as="geometry" />
         </mxCell>
         <mxCell id="e10" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=1;strokeColor=#A9BBC9;endArrow=none;endFill=1;dashed=1;" edge="1" parent="1">
@@ -119,7 +119,7 @@
             <mxPoint x="880" y="530" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="v20" value="Image / point-bound request" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v20" value="Synthetic camera • fresh challenge" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="530" y="494" width="345" height="34" as="geometry" />
         </mxCell>
         <mxCell id="e21" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#163653;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
@@ -140,7 +140,7 @@
         <mxCell id="v24" value="Ciphertext, model/revision; tenant only" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="885" y="619" width="345" height="34" as="geometry" />
         </mxCell>
-        <mxCell id="v25" value="Decrypt in Python memory; YuNet / SFace / liveness. Provisional candidate only." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v25" value="Private custody • compare • recheck snapshot" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="735" y="675" width="290" height="72" as="geometry" />
         </mxCell>
         <mxCell id="v26" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#C5D6E0;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -173,13 +173,13 @@
             <mxPoint x="880" y="975" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="v33" value="API verifies Argon2id; bind proof" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v33" value="Argon2id worker • one-use proof" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="530" y="939" width="345" height="34" as="geometry" />
         </mxCell>
         <mxCell id="v34" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#C5D6E0;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="35" y="1010" width="2450" height="36" as="geometry" />
         </mxCell>
-        <mxCell id="v35" value="else [MANUAL] — current operator, session/MFA, authority and reason" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v35" value="else [MANUAL] — administrator capability, current MFA, reason and live session. No receptionist control." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="48" y="1010" width="2424" height="36" as="geometry" />
         </mxCell>
         <mxCell id="e36" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#163653;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
@@ -230,7 +230,7 @@
             <mxPoint x="1235" y="1410" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="v47" value="Atomic decision + command / denial" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v47" value="Audit + decision or manual command" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="885" y="1374" width="345" height="34" as="geometry" />
         </mxCell>
         <mxCell id="e48" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#49627A;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1">
@@ -239,13 +239,13 @@
             <mxPoint x="525" y="1475" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="v49" value="Denied or grant pending dispatch" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v49" value="Deny / decision only / pending" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="530" y="1439" width="345" height="34" as="geometry" />
         </mxCell>
         <mxCell id="v50" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFF4DB;strokeColor=#C5D6E0;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="35" y="1510" width="2450" height="36" as="geometry" />
         </mxCell>
-        <mxCell id="v51" value="alt [still valid at bounded dispatch] — reacquire locks and revalidate all origins" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v51" value="alt [simulator only] — optional OPEN after grant or authorized manual command. Revalidate at acknowledgement and start." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="48" y="1510" width="2424" height="36" as="geometry" />
         </mxCell>
         <mxCell id="e52" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#163653;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
@@ -272,7 +272,7 @@
             <mxPoint x="880" y="1725" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="v57" value="Ack / passage / obstacle / outcome" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v57" value="Ack / start / simulated outcome" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="910" y="1689" width="650" height="34" as="geometry" />
         </mxCell>
         <mxCell id="e58" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#163653;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
@@ -329,7 +329,7 @@
             <mxPoint x="2300" y="2155" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="v71" value="If EMAIL: SMTP / email API" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v71" value="Email via local SMTP" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1950" y="2119" width="345" height="34" as="geometry" />
         </mxCell>
         <mxCell id="e72" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#163653;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
@@ -338,7 +338,7 @@
             <mxPoint x="2300" y="2215" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="v73" value="If WHATSAPP: official API / template" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v73" value="WhatsApp template fixture" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1950" y="2179" width="345" height="34" as="geometry" />
         </mxCell>
         <mxCell id="e74" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#49627A;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1">
@@ -371,7 +371,7 @@
             <mxPoint x="525" y="2455" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="v81" value="Grant consent + enroll / update" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v81" value="Subject consent then separate enrollment" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="175" y="2419" width="345" height="34" as="geometry" />
         </mxCell>
         <mxCell id="e82" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#163653;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
@@ -380,7 +380,7 @@
             <mxPoint x="880" y="2515" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="v83" value="Validate consent, generate embedding" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v83" value="New evidence • synthetic capture" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="530" y="2479" width="345" height="34" as="geometry" />
         </mxCell>
         <mxCell id="e84" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#163653;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
@@ -389,7 +389,7 @@
             <mxPoint x="1235" y="2575" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="v85" value="Lock; persist consent and ciphertext" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v85" value="Recheck and seal template + audit" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="885" y="2539" width="345" height="34" as="geometry" />
         </mxCell>
         <mxCell id="e86" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#163653;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
@@ -458,7 +458,7 @@
             <mxPoint x="1235" y="3055" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="v101" value="Same lock at send; recheck current revision" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v101" value="Recheck before handoff" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1265" y="3019" width="650" height="34" as="geometry" />
         </mxCell>
         <mxCell id="e102" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#49627A;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1">
@@ -470,7 +470,7 @@
         <mxCell id="v103" value="Stale consent: cancel; no resend" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1265" y="3079" width="650" height="34" as="geometry" />
         </mxCell>
-        <mxCell id="v104" value="An accepted provider message cannot always be recalled. Face withdrawal prevents subsequent grants/dispatch, not unsafe reversal of a physical movement already accepted. Authentication, role and permission changes share the same authorization lock. Production MFA, liveness, hardware and retention choices remain pending." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v104" value="External delivery and real capture pending. Never retry an uncertain handoff blindly. A provider acceptance cannot be recalled." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="35" y="3250" width="2450" height="105" as="geometry" />
         </mxCell>
       </root>

@@ -26,16 +26,16 @@
         <mxCell id="admin" value="Administrator" style="shape=umlActor;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#163653;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=1;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="25" y="245" width="200" height="155" as="geometry" />
         </mxCell>
-        <mxCell id="operator" value="Operator" style="shape=umlActor;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#163653;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=1;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+        <mxCell id="operator" value="Receptionist" style="shape=umlActor;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#163653;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=1;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="25" y="660" width="200" height="155" as="geometry" />
         </mxCell>
-        <mxCell id="user" value="Authorized User" style="shape=umlActor;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#163653;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=1;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+        <mxCell id="user" value="Subject" style="shape=umlActor;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#163653;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=1;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="2160" y="275" width="215" height="155" as="geometry" />
         </mxCell>
-        <mxCell id="visitor" value="Visitor" style="shape=umlActor;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#163653;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=1;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+        <mxCell id="visitor" value="Terminal user" style="shape=umlActor;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#163653;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=1;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="2160" y="710" width="215" height="155" as="geometry" />
         </mxCell>
-        <mxCell id="emailActor" value="Email / WhatsApp" style="shape=umlActor;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#163653;strokeWidth=2;fontColor=#172B43;fontSize=18;fontFamily=Segoe UI;fontStyle=1;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+        <mxCell id="emailActor" value="Local providers" style="shape=umlActor;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#163653;strokeWidth=2;fontColor=#172B43;fontSize=18;fontFamily=Segoe UI;fontStyle=1;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="2160" y="1250" width="215" height="155" as="geometry" />
         </mxCell>
         <mxCell id="v5" value="Management &amp; administration" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=24;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
@@ -44,7 +44,7 @@
         <mxCell id="v6" value="Entry, consent &amp; notifications" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=24;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1230" y="215" width="850" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="login" value="Authenticate administrator / operator&#xA;FR29 (password + production MFA)" style="ellipse;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#7F9AAE;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+        <mxCell id="login" value="Sign in • MFA&#xA;FR29 / operator session" style="ellipse;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#7F9AAE;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="350" y="275" width="420" height="105" as="geometry" />
         </mxCell>
         <mxCell id="roles" value="Manage roles &amp; capabilities&#xA;FR30 / protected recovery" style="ellipse;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#7F9AAE;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -53,10 +53,10 @@
         <mxCell id="users" value="Create/edit/delete/search users&#xA;Register personal info FR01–02" style="ellipse;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#7F9AAE;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="350" y="435" width="420" height="105" as="geometry" />
         </mxCell>
-        <mxCell id="face" value="Enroll, update, erase face&#xA;FR03–04" style="ellipse;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#7F9AAE;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+        <mxCell id="face" value="Inspect consent / remove template&#xA;FR04 • admin" style="ellipse;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#7F9AAE;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="820" y="435" width="380" height="105" as="geometry" />
         </mxCell>
-        <mxCell id="orgs" value="Manage organizations / locations&#xA;Zones and points FR05–07" style="ellipse;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#7F9AAE;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+        <mxCell id="orgs" value="Edit profile and manage facilities&#xA;FR05–07 • lifecycle held" style="ellipse;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#7F9AAE;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="350" y="595" width="420" height="105" as="geometry" />
         </mxCell>
         <mxCell id="plans" value="Manage plans, assign, renew&#xA;FR08–10" style="ellipse;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#7F9AAE;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -65,13 +65,13 @@
         <mxCell id="perms" value="Grant/suspend/revoke access&#xA;Zones, dates, hours, expiry FR11–14" style="ellipse;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#7F9AAE;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="350" y="755" width="420" height="105" as="geometry" />
         </mxCell>
-        <mxCell id="manual" value="Authorized manual gate control&#xA;FR23" style="ellipse;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#7F9AAE;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+        <mxCell id="manual" value="Simulated manual controls&#xA;FR23 • admin" style="ellipse;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#7F9AAE;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="820" y="755" width="380" height="105" as="geometry" />
         </mxCell>
-        <mxCell id="history" value="Search access history, statistics&#xA;FR25–28" style="ellipse;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#7F9AAE;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+        <mxCell id="history" value="Read scoped access history&#xA;FR25–27" style="ellipse;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#7F9AAE;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="350" y="915" width="420" height="105" as="geometry" />
         </mxCell>
-        <mxCell id="dashboard" value="Administration dashboard&#xA;FR31" style="ellipse;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#7F9AAE;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+        <mxCell id="dashboard" value="Dashboard and statistics&#xA;FR28 / FR31" style="ellipse;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#7F9AAE;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="820" y="915" width="380" height="105" as="geometry" />
         </mxCell>
         <mxCell id="devices" value="Register / revoke site devices&#xA;FR07 / NFR11" style="ellipse;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#7F9AAE;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -92,10 +92,10 @@
         <mxCell id="authorize" value="Evaluate current permissions and proof&#xA;FR18, FR14" style="ellipse;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#7F9AAE;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="1280" y="595" width="760" height="110" as="geometry" />
         </mxCell>
-        <mxCell id="safe" value="Open / deny, record attempt, passage and safe closure&#xA;FR20–26" style="ellipse;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#7F9AAE;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+        <mxCell id="safe" value="Simulate eligible movement and record outcomes" style="ellipse;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#7F9AAE;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="1280" y="755" width="760" height="110" as="geometry" />
         </mxCell>
-        <mxCell id="consent" value="Grant / withdraw biometric consent&#xA;FR34" style="ellipse;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#7F9AAE;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+        <mxCell id="consent" value="Consent, enroll, withdraw&#xA;FR03–04 / FR34" style="ellipse;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#7F9AAE;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="1280" y="915" width="760" height="110" as="geometry" />
         </mxCell>
         <mxCell id="prefs" value="Choose channel and event / opt in or out&#xA;FR32.3" style="ellipse;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#7F9AAE;strokeWidth=2;fontColor=#172B43;fontSize=20;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -109,7 +109,7 @@
         </mxCell>
         <mxCell id="e7" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#163653;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="225" y="320" as="sourcePoint" />
+            <mxPoint x="163" y="294" as="sourcePoint" />
             <mxPoint x="285" y="1130" as="targetPoint" />
             <Array as="points">
               <mxPoint x="285" y="320" />
@@ -200,7 +200,7 @@
         </mxCell>
         <mxCell id="e21" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#49627A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="225" y="735" as="sourcePoint" />
+            <mxPoint x="163" y="709" as="sourcePoint" />
             <mxPoint x="350" y="342" as="targetPoint" />
             <Array as="points">
               <mxPoint x="315" y="735" />
@@ -217,64 +217,15 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e23" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#49627A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="315" y="502" as="sourcePoint" />
-            <mxPoint x="350" y="502" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e24" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#49627A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="315" y="822" as="sourcePoint" />
-            <mxPoint x="350" y="822" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e25" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#49627A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="315" y="735" as="sourcePoint" />
-            <mxPoint x="820" y="502" as="targetPoint" />
-            <Array as="points">
-              <mxPoint x="807" y="735" />
-              <mxPoint x="807" y="502" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e26" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#49627A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="807" y="735" as="sourcePoint" />
-            <mxPoint x="820" y="1142" as="targetPoint" />
-            <Array as="points">
-              <mxPoint x="807" y="1142" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e27" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#49627A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="807" y="662" as="sourcePoint" />
-            <mxPoint x="820" y="662" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e28" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#49627A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="807" y="822" as="sourcePoint" />
-            <mxPoint x="820" y="822" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e29" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#49627A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="807" y="982" as="sourcePoint" />
-            <mxPoint x="820" y="982" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
         <mxCell id="e30" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="2160" y="350" as="sourcePoint" />
+            <mxPoint x="2222" y="324" as="sourcePoint" />
             <mxPoint x="2040" y="330" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e31" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="2160" y="785" as="sourcePoint" />
+            <mxPoint x="2222" y="759" as="sourcePoint" />
             <mxPoint x="2040" y="350" as="targetPoint" />
             <Array as="points">
               <mxPoint x="2100" y="785" />
@@ -284,7 +235,7 @@
         </mxCell>
         <mxCell id="e32" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="2160" y="390" as="sourcePoint" />
+            <mxPoint x="2222" y="324" as="sourcePoint" />
             <mxPoint x="2040" y="970" as="targetPoint" />
             <Array as="points">
               <mxPoint x="2090" y="390" />
@@ -294,7 +245,7 @@
         </mxCell>
         <mxCell id="e33" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="2160" y="410" as="sourcePoint" />
+            <mxPoint x="2222" y="324" as="sourcePoint" />
             <mxPoint x="2040" y="1305" as="targetPoint" />
             <Array as="points">
               <mxPoint x="2110" y="410" />
@@ -308,28 +259,9 @@
             <mxPoint x="2040" y="1130" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e35" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="2160" y="815" as="sourcePoint" />
-            <mxPoint x="2040" y="985" as="targetPoint" />
-            <Array as="points">
-              <mxPoint x="2125" y="815" />
-              <mxPoint x="2125" y="985" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e36" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="2125" y="985" as="sourcePoint" />
-            <mxPoint x="2040" y="1145" as="targetPoint" />
-            <Array as="points">
-              <mxPoint x="2125" y="1145" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
         <mxCell id="e37" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=none;endFill=1;dashed=0;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="2160" y="1315" as="sourcePoint" />
+            <mxPoint x="2222" y="1299" as="sourcePoint" />
             <mxPoint x="2040" y="1465" as="targetPoint" />
             <Array as="points">
               <mxPoint x="2140" y="1315" />
@@ -388,10 +320,10 @@
         <mxCell id="v49" value="Actor scope &amp; common behavior" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="366" y="1256" width="818" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="v50" value="Administrator: authorized management use cases, role delegation, protected reset/recovery, reporting, manual control, security alerts.&#xA;Operator: only delegated management/reporting/manual capabilities. Both authenticate; production MFA required. Registered user or visitor: consent, preferences, face or password entry subject to grants.&#xA;All entry outcomes recorded. Independently safe emergency egress. Delivery recipients opt in; verified contacts and tenant isolation." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v50" value="Administrator actions require live capabilities and fresh MFA. Receptionists can only sign in, read restricted history and sign out. Subjects independently approve biometric consent, synthetic enrollment, password and channel preferences. Terminal use cannot grant dashboard access." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="366" y="1292" width="818" height="222" as="geometry" />
         </mxCell>
-        <mxCell id="v51" value="Use-case associations indicate permitted interactions, subject to current role and tenant. Face and password are alternative entry paths; no biometric enrollment is mandatory. Delivery providers participate in external asynchronous flows." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v51" value="Simulated gate and provider actions only. Real biometric enrollment, external delivery and physical dispatch remain pending." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="300" y="1550" width="1800" height="80" as="geometry" />
         </mxCell>
       </root>

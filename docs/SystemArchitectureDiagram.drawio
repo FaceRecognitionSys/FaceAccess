@@ -20,37 +20,37 @@
         <mxCell id="v4" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="40" y="155" width="520" height="145" as="geometry" />
         </mxCell>
-        <mxCell id="v5" value="Administrator / operator dashboard" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v5" value="Administration and subject entries" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="56" y="161" width="488" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="v6" value="React over HTTPS. Password + production MFA; roles, users, plans, permissions, logs, manual commands." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v6" value="Four HTTPS origins • admin or read-only receptionist, Subject, Notifications and Terminal. Independent sessions." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="56" y="197" width="488" height="97" as="geometry" />
         </mxCell>
         <mxCell id="v7" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="40" y="360" width="520" height="155" as="geometry" />
         </mxCell>
-        <mxCell id="v8" value="Access terminal + camera" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v8" value="Isolated terminal and camera" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="56" y="366" width="488" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="v9" value="Trusted device identity; face-image capture; secure password fallback; point-bound requests." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v9" value="Synthetic frames, camera identity and explicit password fallback. Live capture disabled." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="56" y="402" width="488" height="107" as="geometry" />
         </mxCell>
         <mxCell id="v10" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFF4DB;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="40" y="660" width="520" height="150" as="geometry" />
         </mxCell>
-        <mxCell id="v11" value="Gate controller (ESP32 proposed)" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v11" value="Simulated gate controller" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="56" y="666" width="488" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="v12" value="Authenticate commands, enforce deadline, deduplicate IDs, report passage/obstacles/faults." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v12" value="Software ESP32 profiles, mTLS harness and simulator. No physical dispatch." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="56" y="702" width="488" height="102" as="geometry" />
         </mxCell>
         <mxCell id="v13" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFF4DB;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="40" y="920" width="520" height="150" as="geometry" />
         </mxCell>
-        <mxCell id="v14" value="Door / gate / turnstile" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v14" value="Pending physical gate" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="56" y="926" width="488" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="v15" value="Independent emergency egress, obstacle protection and safe closure. Deny new entry on unverifiable authorization." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v15" value="Independent release, cutoff and sensors require witnessed hardware tests." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="56" y="962" width="488" height="102" as="geometry" />
         </mxCell>
         <mxCell id="v16" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -68,7 +68,7 @@
         <mxCell id="v20" value="Authentication &amp; management" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="696" y="351" width="473" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="v21" value="Argon2id / JWT / rotating refresh tokens; protected credential recovery and delegation; users, consent, facilities, devices, plans." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v21" value="Admin Argon2id, MFA and rotation. Restricted operator sessions. Independent subject verification." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="696" y="387" width="473" height="122" as="geometry" />
         </mxCell>
         <mxCell id="v22" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -77,16 +77,16 @@
         <mxCell id="v23" value="Recognition" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1231" y="351" width="473" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="v24" value="YuNet + liveness method to be selected; SFace; decrypt current templates in Python tenant memory, no persisted plaintext vectors." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v24" value="Synthetic head turn, YuNet and SFace. Separate decrypt custody. Recheck all consented templates." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1231" y="387" width="473" height="122" as="geometry" />
         </mxCell>
         <mxCell id="v25" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="680" y="585" width="1040" height="175" as="geometry" />
         </mxCell>
-        <mxCell id="v26" value="Access control &amp; command dispatcher" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v26" value="Authorization and simulator" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="696" y="591" width="1008" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="v27" value="Default deny; additive direct or valid subscription grants; absolute dates and local hours. Manual authority/MFA. Tenant + user locking; fresh proof and policy checks at decision and bounded dispatch; cancel stale commands." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v27" value="Tenant lock, additive grants and default denial. Optional simulated OPEN. Revalidate before start." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="696" y="627" width="1008" height="127" as="geometry" />
         </mxCell>
         <mxCell id="v28" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -95,7 +95,7 @@
         <mxCell id="v29" value="Audit &amp; reporting" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="696" y="851" width="473" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="v30" value="Access decisions, command outcomes, gate events, administrative audit. Search/statistics, controlled erasure and provisional retention." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v30" value="Access, audit, command and simulated outcomes remain distinct. Restricted read models." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=19;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="696" y="887" width="473" height="132" as="geometry" />
         </mxCell>
         <mxCell id="v31" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -119,28 +119,28 @@
         <mxCell id="v37" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFF4DB;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="1830" y="470" width="610" height="145" as="geometry" />
         </mxCell>
-        <mxCell id="v38" value="External key / secret manager" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v38" value="Isolated custody workers" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1846" y="476" width="578" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="v39" value="Encryption and signing keys, device trust, provider credentials. Key deployment model pending." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v39" value="Separate wrapping, signing and matching authority. Production key management pending." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1846" y="512" width="578" height="97" as="geometry" />
         </mxCell>
         <mxCell id="v40" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="1830" y="775" width="610" height="145" as="geometry" />
         </mxCell>
-        <mxCell id="v41" value="Email provider" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v41" value="Local SMTP sink" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1846" y="781" width="578" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="v42" value="SMTP or transactional email API. Verified contact; delivery status where supported." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v42" value="Synthetic recipients only. Real transport pending." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1846" y="817" width="578" height="97" as="geometry" />
         </mxCell>
         <mxCell id="v43" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="1830" y="1045" width="610" height="160" as="geometry" />
         </mxCell>
-        <mxCell id="v44" value="WhatsApp Business Cloud API" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v44" value="WhatsApp API fixture" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1846" y="1051" width="578" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="v45" value="Official API, approved templates when required, signed callbacks; external provider failure isolated from access." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v45" value="Local template and signed callback tests. External approval pending." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1846" y="1087" width="578" height="112" as="geometry" />
         </mxCell>
         <mxCell id="v46" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFF4DB;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -149,7 +149,7 @@
         <mxCell id="v47" value="Operational boundaries" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="696" y="1186" width="1008" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="v48" value="Dedicated provisioning, scheduler and webhook identity routes; restricted lookup before tenant context. Store minimal metadata; no biometrics in messages. Recovery, liveness, retention and hardware details remain pending. FR01–FR34 and NFR01–NFR12 remain acceptance scope." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v48" value="Recovery stays quarantined. Lifecycle writes, real enrollment, live biometric authorization, external delivery, camera, dispatch and production admission remain off." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="696" y="1222" width="1008" height="132" as="geometry" />
         </mxCell>
         <mxCell id="e49" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
@@ -226,7 +226,7 @@
             <mxPoint x="300" y="920" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="v62" value="local safety" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v62" value="pending" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="315" y="848" width="145" height="30" as="geometry" />
         </mxCell>
         <mxCell id="e63" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
@@ -346,7 +346,7 @@
         <mxCell id="v82" value="callback" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1726" y="1135" width="100" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="v83" value="Legend: solid arrows = authenticated request, query, command or delivery. Dashed arrows = asynchronous queue, status or reconciliation. External provider calls run outside physical-entry decision transactions." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=21;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v83" value="Implemented services use synthetic inputs. Simulated paths stop locally. Pending boundaries have no live connection." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=21;fontColor=#49627A;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="40" y="1390" width="2400" height="95" as="geometry" />
         </mxCell>
       </root>

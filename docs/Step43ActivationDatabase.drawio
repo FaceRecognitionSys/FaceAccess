@@ -8,7 +8,7 @@
         <mxCell id="v1" value="Initial activation database relationships" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=36;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="35" y="24" width="1370" height="61" as="geometry" />
         </mxCell>
-        <mxCell id="v2" value="Migration 0009   •   Physical schema supplement   •   23 application tables and one private activation relation" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#49627A;fontStyle=0;spacing=8;" vertex="1" parent="1">
+        <mxCell id="v2" value="Implemented • 0009 activation scope through 0034 • one private flow here, outside the 23 application tables" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=18;fontColor=#49627A;fontStyle=0;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="35" y="90" width="1370" height="39" as="geometry" />
         </mxCell>
         <mxCell id="v3" value="Tenant boundary   •   Existing application policies preserved   •   Forced RLS on the private flow" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#EAF3FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
@@ -17,11 +17,14 @@
         <mxCell id="v4" value="faceaccess_auth_internal.initial_admin_activation_flow" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=#A9BECF;fillColor=#E5F5F0;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="35" y="236" width="560" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="v5" value="PK (organization_id, flow_id)&#xa;Globally unique flow_id and one open flow per subject&#xa;&#xa;Bound identity and provenance&#xa;Tenant, user, protected role, two audit receipts&#xa;Exact original password and optional pending TOTP factor&#xa;&#xa;State and evidence&#xa;Stage, version, digests, claims, attempt budgets&#xa;Fixed deadlines, terminal status and close reason" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=#A9BECF;fillColor=#F4F8FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=21;fontColor=#172B43;fontStyle=0;spacing=8;" vertex="1" parent="1">
+        <mxCell id="v5" value="PK (organization_id, flow_id)&#xA;Globally unique flow_id and one open flow per subject&#xA;&#xA;Bound identity and provenance&#xA;Tenant, user, protected role, two audit receipts&#xA;Exact original password and optional pending TOTP factor&#xA;&#xA;State and evidence&#xA;Stage, version, digests, claims, attempt budgets&#xA;Fixed deadlines, terminal status and close reason" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=#A9BECF;fillColor=#F4F8FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=21;fontColor=#172B43;fontStyle=0;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="35" y="290" width="560" height="390" as="geometry" />
         </mxCell>
         <mxCell id="e6" value="" style="edgeStyle=none;html=0;strokeColor=#0D766E;strokeWidth=2;endArrow=classic;endFill=1;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="598" y="261" as="sourcePoint" /><mxPoint x="666" y="261" as="targetPoint" /></mxGeometry>
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="598" y="261" as="sourcePoint" />
+            <mxPoint x="666" y="261" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="v7" value="organization" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#EAF3FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=22;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="672" y="236" width="733" height="39" as="geometry" />
@@ -30,7 +33,10 @@
           <mxGeometry x="672" y="275" width="733" height="61" as="geometry" />
         </mxCell>
         <mxCell id="e9" value="" style="edgeStyle=none;html=0;strokeColor=#0D766E;strokeWidth=2;endArrow=classic;endFill=1;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="598" y="374" as="sourcePoint" /><mxPoint x="666" y="374" as="targetPoint" /></mxGeometry>
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="598" y="374" as="sourcePoint" />
+            <mxPoint x="666" y="374" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="v10" value="app_user + role" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#EAF3FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=22;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="672" y="349" width="733" height="39" as="geometry" />
@@ -39,7 +45,10 @@
           <mxGeometry x="672" y="388" width="733" height="61" as="geometry" />
         </mxCell>
         <mxCell id="e12" value="" style="edgeStyle=none;html=0;strokeColor=#0D766E;strokeWidth=2;endArrow=classic;endFill=1;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="598" y="487" as="sourcePoint" /><mxPoint x="666" y="487" as="targetPoint" /></mxGeometry>
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="598" y="487" as="sourcePoint" />
+            <mxPoint x="666" y="487" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="v13" value="audit_log" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#EAF3FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=22;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="672" y="462" width="733" height="39" as="geometry" />
@@ -48,7 +57,10 @@
           <mxGeometry x="672" y="501" width="733" height="61" as="geometry" />
         </mxCell>
         <mxCell id="e15" value="" style="edgeStyle=none;html=0;strokeColor=#0D766E;strokeWidth=2;endArrow=classic;endFill=1;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="598" y="600" as="sourcePoint" /><mxPoint x="666" y="600" as="targetPoint" /></mxGeometry>
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="598" y="600" as="sourcePoint" />
+            <mxPoint x="666" y="600" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="v16" value="user_credential" style="rounded=0;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#EAF3FA;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=22;fontColor=#163653;fontStyle=1;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="672" y="575" width="733" height="39" as="geometry" />

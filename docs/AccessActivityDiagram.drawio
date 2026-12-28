@@ -20,7 +20,7 @@
         <mxCell id="start" value="Access request" style="ellipse;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#0D766E;strokeWidth=2;fontColor=#172B43;fontSize=22;fontFamily=Segoe UI;fontStyle=1;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="850" y="160" width="350" height="65" as="geometry" />
         </mxCell>
-        <mxCell id="trusted" value="Trusted device/point or operator session?&#xA;Active tenant and target?" style="rhombus;html=0;whiteSpace=wrap;fillColor=#FFF4DB;strokeColor=#71869A;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=1;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+        <mxCell id="trusted" value="Bound point or live admin?&#xA;Tenant active?" style="rhombus;html=0;whiteSpace=wrap;fillColor=#FFF4DB;strokeColor=#71869A;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=1;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="780" y="275" width="490" height="140" as="geometry" />
         </mxCell>
         <mxCell id="method" value="Authentication path?" style="rhombus;html=0;whiteSpace=wrap;fillColor=#FFF4DB;strokeColor=#71869A;strokeWidth=2;fontColor=#172B43;fontSize=22;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -32,7 +32,7 @@
         <mxCell id="v5" value="Face authentication" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="96" y="656" width="538" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="v6" value="YuNet detect; liveness check; SFace embedding.&#xA;Tenant-scoped Python match of consented templates.&#xA;Unknown, spoof, ambiguity or no consent → deny." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v6" value="Synthetic challenge · YuNet + SFace. Check current consent and the entire eligible encrypted gallery." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="96" y="692" width="538" height="122" as="geometry" />
         </mxCell>
         <mxCell id="v7" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -50,7 +50,7 @@
         <mxCell id="v11" value="Manual operation" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1446" y="656" width="538" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="v12" value="Current authorized operator and production MFA.&#xA;Target point, operation and explicit reason.&#xA;Session-bound override; audit all actions." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v12" value="Live administrator session, gate capability, MFA within five minutes and operation-specific reason." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1446" y="692" width="538" height="122" as="geometry" />
         </mxCell>
         <mxCell id="verify" value="Identity / required authority valid?" style="rhombus;html=0;whiteSpace=wrap;fillColor=#FFF4DB;strokeColor=#71869A;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -62,7 +62,7 @@
         <mxCell id="v14" value="Serialize and revalidate" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="621" y="1076" width="818" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="v15" value="Tenant authorization lock → user/actor lock → fresh proof, current account/role/consent and device/location/zone/point.&#xA;Automatic: additive direct or subscription grant, dates + local hours. Manual: permitted operator operation." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v15" value="Under tenant lock, check current proof and bindings. Apply additive grants for entry or privileged admin controls." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="621" y="1112" width="818" height="112" as="geometry" />
         </mxCell>
         <mxCell id="allowed" value="Current authorization valid?" style="rhombus;html=0;whiteSpace=wrap;fillColor=#FFF4DB;strokeColor=#71869A;strokeWidth=2;fontColor=#172B43;fontSize=22;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -74,34 +74,34 @@
         <mxCell id="v17" value="Deny new entry" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="86" y="1266" width="498" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="v18" value="Unknown / invalid / expired / spoof / outage.&#xA;Record reason and attempt when available; show result." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v18" value="Reject stale proof or unavailable authority. Record eligible denials. Keep STOP and emergency exit independent." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="86" y="1302" width="498" height="107" as="geometry" />
         </mxCell>
         <mxCell id="v19" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="720" y="1450" width="640" height="145" as="geometry" />
         </mxCell>
-        <mxCell id="v20" value="Record decision + pending command" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v20" value="Commit decision or manual request" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="736" y="1456" width="608" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="v21" value="Atomic decision/audit and idempotent command.&#xA;Bind proof, point and short deadline." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v21" value="Audit atomically. Only eligible simulated paths queue commands. Password demo ends with a decision." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="736" y="1492" width="608" height="97" as="geometry" />
         </mxCell>
         <mxCell id="v22" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="720" y="1650" width="640" height="140" as="geometry" />
         </mxCell>
-        <mxCell id="v23" value="Dispatch under same lock" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v23" value="Optional simulator handoff" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="736" y="1656" width="608" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="v24" value="Revalidate identity, proof, entitlement/authority, device and deadline. Changed → cancel/deny; reconcile uncertain handoff." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v24" value="Check live authority, pending state and deadline before acknowledgement and start. Reject stale or replayed work." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="736" y="1692" width="608" height="92" as="geometry" />
         </mxCell>
         <mxCell id="v25" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#FFF4DB;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="1460" y="1450" width="550" height="175" as="geometry" />
         </mxCell>
-        <mxCell id="v26" value="Independent local controller" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v26" value="Simulated controller" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1476" y="1456" width="518" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="v27" value="Authenticated command + deadline/deduplication.&#xA;Open, detect passage, close safely; stop on obstacle.&#xA;Emergency egress independent of backend/DB." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v27" value="Record starts and outcomes separately. Obstruction stops closing. Physical dispatch remains disabled." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1476" y="1492" width="518" height="127" as="geometry" />
         </mxCell>
         <mxCell id="v28" value="" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#EAF3FA;strokeColor=#A9BECF;strokeWidth=2;fontColor=#172B43;fontSize=21;fontFamily=Segoe UI;fontStyle=0;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -110,7 +110,7 @@
         <mxCell id="v29" value="History and asynchronous alerts" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=23;fontColor=#163653;fontStyle=1;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="86" y="1656" width="498" height="33" as="geometry" />
         </mxCell>
-        <mxCell id="v30" value="Record decision, command and hardware outcome.&#xA;Queue eligible access/security event; consent and verified contact rechecked by worker." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v30" value="Project committed sources. Require consent and verified destinations for asynchronous local delivery." style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Segoe UI;fontSize=20;fontColor=#172B43;fontStyle=0;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="86" y="1692" width="498" height="122" as="geometry" />
         </mxCell>
         <mxCell id="end" value="Result and recorded outcome" style="ellipse;html=0;whiteSpace=wrap;fillColor=#E7F5EE;strokeColor=#0D766E;strokeWidth=2;fontColor=#172B43;fontSize=22;fontFamily=Segoe UI;fontStyle=1;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -271,8 +271,8 @@
             <mxPoint x="600" y="1720" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="v58" value="cancel" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
-          <mxGeometry x="605" y="1685" width="105" height="30" as="geometry" />
+        <mxCell id="v58" value="no start" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="605" y="1685" width="110" height="30" as="geometry" />
         </mxCell>
         <mxCell id="e59" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
@@ -291,7 +291,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="v61" value="hardware outcome" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
+        <mxCell id="v61" value="simulated event" style="text;html=0;whiteSpace=wrap;strokeColor=none;fillColor=#FFFFFF;align=center;verticalAlign=middle;fontSize=17;fontFamily=Segoe UI;fontColor=#49627A;spacing=0;" vertex="1" parent="1">
           <mxGeometry x="1500" y="1805" width="200" height="30" as="geometry" />
         </mxCell>
         <mxCell id="e62" value="" style="edgeStyle=none;rounded=0;html=0;strokeWidth=2;strokeColor=#71869A;endArrow=block;endFill=1;dashed=0;" edge="1" parent="1">
