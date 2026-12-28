@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 175 — Technical documentation** (`210c6d9`), local scope only. See the recovery roadmap for all remaining steps. |
 | Overall progress | **142/180 (78.89%), 38 remaining** |
-| Next task | Joint management design approval for Steps 176–180. Begin Step 176 evidence reconciliation only after approval. |
+| Next task | Step 177 academic manuscript and rendered review copy. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
 | Management review including regression `918cc8b` | Approved 159 `660b0d1`. Partial only for 156 `47199cc`, 157 `06e515c`, 158 `7efc3a0` and 160 `a3bc086`. |
 | Isolated approval including regression `16a6e8e` | Steps 151 `675b8b4` and 155 `3d2860c`. Partial only for 152 `75798b5`, 153 `1f63330` and 154 `6e368d5`. |
@@ -176,7 +176,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Joint management design approval for Steps 176–180. Begin Step 176 evidence reconciliation only after approval.
+**Exact next task.** Step 177 academic manuscript and rendered review copy.
 
 ## Change log
 
@@ -1138,3 +1138,11 @@ Updated ROADMAP.md with a recovery register and dependency order. The 38 distinc
 Fetched development at `28094c6` with zero divergence. Matched all five archived titles, expanded and checked 38 unique recovery entries, verified progress arithmetic, reviewed the three-file diff and checked 1,194 existing and proposed local references across 37 Markdown files with zero unresolved links. Reused prior results without runtime reruns. Elapsed from fetch through design review 13:50:20–13:52:45 Beirut time (145 s).
 
 Next task — Joint management design approval for Steps 176–180. Begin Step 176 evidence reconciliation only after approval.
+
+### Step 176 — Test results documentation
+
+Management approved isolated execution at `f0c8962`. The results companion links existing evidence and preserves external limitations.
+
+Reconciled 52 requirement IDs and 15 decisions via production_review.reconcile. Matched 12 serial p95 values to the vision record and recalculated two differences, mixed headroom and two throughput values using Decimal. Seven switch checks passed. Historical percentiles remain aggregate-only. No runtime suites recounted. Elapsed through review 14:35:47–14:37:16 Beirut time (89 s). Total wall time from 14:35:47 through review was 89 s. Approved count unchanged at 142/180.
+
+Next task — Step 177 academic manuscript and rendered review copy.

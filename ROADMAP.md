@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 175 — Technical documentation** (`210c6d9`), local scope only. See the recovery roadmap for all remaining steps. |
 | Overall completion | **142/180 (78.89%), 38 remaining** |
-| Next task | Joint management design approval for Steps 176–180. Begin Step 176 evidence reconciliation only after approval. |
+| Next task | Step 177 academic manuscript and rendered review copy. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -1074,7 +1074,7 @@ Submitted 171 `64c9b49`, 172 `e8c4d0b`, 173 `87bc411`, 174 `6c9fd07` and 175 `21
 
 Management approved local documentation completion for 171 `64c9b49`, 172 `e8c4d0b`, 173 `87bc411`, 174 `6c9fd07` and 175 `210c6d9`, including combined verification `28094c6`. **142/180 (78.89%), 38 remaining.** Native Draw.io fidelity, installation on a fresh machine, independent user acceptance and external assurance remain unverified.
 
-[Joint design and measurable acceptance criteria](docs/DECISIONS.md#steps-176180--final-delivery-design) are proposed only. Keep the [original titles](docs/roadmap-archive-2026-12-21.md) and one evidence record and commit per step. No release or submission is authorized.
+[Joint design and measurable acceptance criteria](docs/DECISIONS.md#steps-176180--final-delivery-design) were approved at `f0c8962` for isolated execution only. Keep the [original titles](docs/roadmap-archive-2026-12-21.md) and one evidence record and commit per step. No release or submission is authorized.
 
 | Step | Proposed output | Dependency |
 |---|---|---|
@@ -1111,3 +1111,7 @@ This register accounts for **38 distinct outstanding numbers**. Each appears onc
 2. Prioritize 121 and the policy portions of 152, 156 and 166. In parallel schedule blank-target 81, component qualification 83/134 and independent synthetic usability 158. Avoid waiting on hardware for software work.
 3. Once approved, run 82 before independent 153/154. In parallel use 144 as a staged build record, test 136–138 with outputs inhibited, verify sensors and independent cutoff before any separately authorized movement in 139–143, then close 144/145 before 157.
 4. Under a separate external mandate qualify 160, 165 and 164, then 162, 161 and 163. Finish recovery and provider drills, 167 and 168, then reassess 169 last. Reopen affected evidence after any revision. No successor step numbers are created.
+
+### Step 176 — Test results documentation
+
+Management approved isolated execution at `f0c8962`. The results companion links existing evidence and preserves external limitations.
