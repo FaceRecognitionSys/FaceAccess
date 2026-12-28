@@ -2539,3 +2539,7 @@ Extended isolated121 with interrupted and repeatable two-tenant backfill, forced
 ### Recovery 152 — Check retention selection and transactional deletion records
 
 Added bounded dry-run disposition, independent generation and hold checks, observed renewal lock contention, restart, key separation controls and transactional deletion evidence inside disposable profile 152. No purge scheduler or production changes. Partial pending O05/O06, institutional policy and external selective erasure evidence. Synthetic key separation and reconnection do not demonstrate physical deletion or real custody recovery.
+
+### Recovery 156 — Reconcile the stale disposable restore
+
+Added an independent in-memory signed witness over the quiescent synthetic source. The witness binds the stale archive digest, tenant, synthetic revision, policy and ordered generation changes. Replay updates the disposable restore only, with each event and its checkpoint committed together. Partial. Both targets remained quarantined. The synthetic head is separate from the archive but still process-local. No disaster-durable witness, live lifecycle integration, external erasure, real key recovery or recovery objective approval claimed.

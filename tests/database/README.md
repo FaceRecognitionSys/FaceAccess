@@ -1694,3 +1694,7 @@ Only the disposable 152 fixture owns dry152. Its synthetic ticks, two failure li
 ### Recovery 152 — Check retention selection and transactional deletion records
 
 FACEACCESS_TEST_PROFILE=152 via LocalDemo DemoVerify through 0034 passed in 57.28 s after fixing integer range binding. Eight synthetic ticks, two tenants, two committed shadow receipts, two pending (one escalated), four real fixture deletion paths, audit rollback, encrypted controls and metadata checks passed. Reused 179 isolated password fallback. Partial pending O05/O06, institutional policy and external selective erasure evidence. Synthetic key separation and reconnection do not demonstrate physical deletion or real custody recovery.
+
+### Recovery 156 — Reconcile the stale disposable restore
+
+FACEACCESS_TEST_PROFILE=156 through 0034 passed in 103.47 s. Encrypted A/B were 1,334,760 and 1,333,528 bytes, captured five seconds apart. A exposed all ten categories including three deleted templates before replay. Rejected missing, reordered, duplicated, substituted and stale signed tails. Interrupted event two, resumed 14 records and repeated replay. Both reconciled restores had zero target exposures, valid sibling controls, preserved history and restricted probes. Restore checks took 5.782 and 4.734 s. Partial. Both targets remained quarantined. The synthetic head is separate from the archive but still process-local. No disaster-durable witness, live lifecycle integration, external erasure, real key recovery or recovery objective approval claimed.

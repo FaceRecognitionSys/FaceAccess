@@ -183,7 +183,7 @@ def setup(f, port, index):
                            control=control, n=n, recipient=recipient, grant=grant)
 
 
-def invalidate(s, port):
+def invalidate(s, port, witness):
     f = s.f
     control, send, *_ = start_subjects(f, port, {"revoke": (s.user, s.identity)})
     token = control.call("authenticate", account="revoke", password=s.identity)["token"]
@@ -191,19 +191,27 @@ def invalidate(s, port):
     challenge = control.call("view", **intent)["challenge"]
     evidence = control.call("confirm", **intent, challenge=challenge, confirmed=True)["evidence_id"]
     send("/subjects/terminal-password/revoke", dict(request_id=str(uuid4()), evidence_id=evidence), 204, token=token)
+    witness.checkpoint(f.observer)
     revoke_permission(s, s.grant)
+    witness.checkpoint(f.observer)
     revision = rows(f, "SELECT revision FROM faceaccess.device WHERE organization_id=%s AND device_id=%s",
                     f.org, s.terminal.id)[0]["revision"]
     change(f, "devices/retire", device_id=s.terminal.id, expected_revision=revision)
+    witness.checkpoint(f.observer)
     uid, cid, tid, _, token, *_ = s.cases["withdraw"]
     evidence = confirm(s.control, token, "withdraw", consent_id=cid)
     s.request("withdraw", dict(consent_id=cid, request_id=str(uuid4()), evidence_id=evidence["evidence_id"]), token, 200)
+    witness.checkpoint(f.observer)
     uid, _, tid, *_ = s.cases["removal"]
     change(f, "biometrics/templates/remove", 204, user_id=uid, template_id=tid, expected_revision=1)
+    witness.checkpoint(f.observer)
     uid, *_, revision = s.cases["deletion"]
     change(f, "users/delete", user_id=uid, expected_updated_at=revision, expected_active=True)
+    witness.checkpoint(f.observer)
     s.n.opt_out(s.recipient, "EMAIL")
+    witness.checkpoint(f.observer)
     f.request("logout", {"organization": f.org}, cookie=f.refresh, status=204)
+    witness.checkpoint(f.observer)
 
 
 def exposure(db, s):
@@ -295,7 +303,9 @@ def run(port, admin, folder, *, schedule=None):
         s, sibling = setup(f,port,0), setup(other,port,1)
         attempt = proof(s)
         a = snapshot(folder, f, port, admin, b"A", key)
-        invalidate(s, port)
+        from restriction_ledger import Witness
+        witness = Witness(f.observer,f.org,a[2][1])
+        invalidate(s, port, witness)
         epoch = uuid4()
         record = dict(epoch=epoch, exposure=exposure(f.observer,s))
         require(not any(record["exposure"].values()), "Source invalidation")
@@ -322,6 +332,16 @@ def run(port, admin, folder, *, schedule=None):
                     if slot == "a":
                         require(not reconciled(observed,record,epoch) and all(observed.values())
                                 and observed["templates"] == 3, "Missing resurrection evidence")
+                        before=inventory(db)
+                        witness.drill(db,connect,manifest[1])
+                        assert reconciled(exposure(db,s),record,epoch)
+                        after=inventory(db)
+                        for item in ("objects","constraints","routines","sequences","extensions",
+                                     ("faceaccess","access_log"),("faceaccess","audit_log")):
+                            assert before[item]==after[item]
+                        privileges(SimpleNamespace(observer=db))
+                        controls(db,sibling,s)
+                        restricted(ctl,db,connect,name,s,sibling,attempt)
                     else:
                         require(reconciled(observed,record,epoch), "Invalid final fixture")
                         controls(db,sibling,s)

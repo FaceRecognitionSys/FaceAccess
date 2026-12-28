@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 179 — Live demonstration preparation** (`2c8f107`), local scope only. Step 180 remains partial pending authorized delivery. |
 | Overall completion | **146/180 (81.11%), 34 remaining** |
-| Next task | Recovery 156 reconcile independently recorded restrictions under quarantine. |
+| Next task | Recovery 166 durable scheduler interruption and fallback rehearsal. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
@@ -1161,3 +1161,7 @@ Extended isolated121 with interrupted and repeatable two-tenant backfill, forced
 ### Recovery 152 — Check retention selection and transactional deletion records
 
 Added bounded dry-run disposition, independent generation and hold checks, observed renewal lock contention, restart, key separation controls and transactional deletion evidence inside disposable profile 152. No purge scheduler or production changes. Partial pending O05/O06, institutional policy and external selective erasure evidence. Synthetic key separation and reconnection do not demonstrate physical deletion or real custody recovery.
+
+### Recovery 156 — Reconcile the stale disposable restore
+
+Added an independent in-memory signed witness over the quiescent synthetic source. The witness binds the stale archive digest, tenant, synthetic revision, policy and ordered generation changes. Replay updates the disposable restore only, with each event and its checkpoint committed together. Partial. Both targets remained quarantined. The synthetic head is separate from the archive but still process-local. No disaster-durable witness, live lifecycle integration, external erasure, real key recovery or recovery objective approval claimed.

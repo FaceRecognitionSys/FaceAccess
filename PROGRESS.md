@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 179 — Live demonstration preparation** (`2c8f107`), local scope only. Step 180 remains partial pending authorized delivery. |
 | Overall progress | **146/180 (81.11%), 34 remaining** |
-| Next task | Recovery 156 reconcile independently recorded restrictions under quarantine. |
+| Next task | Recovery 166 durable scheduler interruption and fallback rehearsal. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
 | Management review including regression `918cc8b` | Approved 159 `660b0d1`. Partial only for 156 `47199cc`, 157 `06e515c`, 158 `7efc3a0` and 160 `a3bc086`. |
@@ -177,7 +177,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Recovery 156 reconcile independently recorded restrictions under quarantine.
+**Exact next task.** Recovery 166 durable scheduler interruption and fallback rehearsal.
 
 ## Change log
 
@@ -1221,3 +1221,11 @@ Added bounded dry-run disposition, independent generation and hold checks, obser
 FACEACCESS_TEST_PROFILE=152 via LocalDemo DemoVerify through 0034 passed in 57.28 s after fixing integer range binding. Eight synthetic ticks, two tenants, two committed shadow receipts, two pending (one escalated), four real fixture deletion paths, audit rollback, encrypted controls and metadata checks passed. Reused 179 isolated password fallback. Partial pending O05/O06, institutional policy and external selective erasure evidence. Synthetic key separation and reconnection do not demonstrate physical deletion or real custody recovery. Elapsed through review 15:42:01–15:45:18 Beirut (197 s). Approved count stays 146/180.
 
 Next task — Recovery 156 reconcile independently recorded restrictions under quarantine.
+
+### Recovery 156 — Reconcile the stale disposable restore
+
+Added an independent in-memory signed witness over the quiescent synthetic source. The witness binds the stale archive digest, tenant, synthetic revision, policy and ordered generation changes. Replay updates the disposable restore only, with each event and its checkpoint committed together.
+
+FACEACCESS_TEST_PROFILE=156 through 0034 passed in 103.47 s. Encrypted A/B were 1,334,760 and 1,333,528 bytes, captured five seconds apart. A exposed all ten categories including three deleted templates before replay. Rejected missing, reordered, duplicated, substituted and stale signed tails. Interrupted event two, resumed 14 records and repeated replay. Both reconciled restores had zero target exposures, valid sibling controls, preserved history and restricted probes. Restore checks took 5.782 and 4.734 s. Partial. Both targets remained quarantined. The synthetic head is separate from the archive but still process-local. No disaster-durable witness, live lifecycle integration, external erasure, real key recovery or recovery objective approval claimed. Elapsed through review 15:45:18–15:50:13 Beirut (295 s). Approved count stays 146/180.
+
+Next task — Recovery 166 durable scheduler interruption and fallback rehearsal.
