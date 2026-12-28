@@ -1548,3 +1548,7 @@ Earlier runs failed on inherited Windows pg_ctl pipes and a textual CHECK compar
 See [review](../../docs/Step159Review.md) for priorities, source evidence, owners and retest requirements. Preserve existing controls, real-world holds and the Step 155 baseline.
 
 The scoped pending-work check failed on the previous checklist and passed after correction. Step 43, disabled production activation and physical safety controls remained present. Verified all review links and eight distinct referenced commits against HEAD. No runtime tests repeated or new performance claims.
+
+### Step 160 — Offline configuration checks
+
+From the repository root with the pinned Python environment, run `python -B -m unittest discover -s tests/database -p test_offline_configuration.py -v`. Pass only synthetic in-memory descriptors to [review](../../backend/offline_configuration.py). The suite checks pinned versions against tracked files, verifies separate worker contracts, mutates fields one at a time, exercises absent and unsafe switches and intercepts network, database, process and file-write entry points. Expect silence from review and a bounded section name on rejection. Both accepted and rejected fixtures must return an empty enabled set and BLOCKED. See [verification owners](../../docs/TechStack.md#step-160--production-environment-configuration).

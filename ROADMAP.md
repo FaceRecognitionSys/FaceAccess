@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 155 — Performance and load testing** (isolated approval). Steps 81–83, 121 and 134 remain open. Steps 136–145 and 152–154 remain partial. |
 | Overall completion | **136/180 (75.56%), 44 remaining** |
-| Next task | Step 160 offline deployment configuration validator and negative controls. |
+| Next task | Steps 156–160 final affected regression and submission for management verification. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -931,3 +931,7 @@ All eight scripted outcomes have automated evidence. Step 158 remains partial un
 ### Step 159 — Bug fixes and optimization
 
 Defect review recorded. Corrected five obsolete pending items. No reproducible runtime regression warranted code changes or optimization. Step 121 remains separately blocked.
+
+### Step 160 — Production environment configuration
+
+Offline configuration tests passed. Production release remains blocked. All seven switches default off and explicit enabling fails.

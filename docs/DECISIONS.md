@@ -2100,4 +2100,17 @@ All eight scripted outcomes have automated evidence. Step 158 remains partial un
 
 ### Step 159 — Bug fixes and optimization
 
-Defect review recorded. Corrected five obsolete pending items. No reproducible runtime regression warranted code changes or optimization. Step 121 remains separately blocked. See [review](../../docs/Step159Review.md) for priorities, source evidence, owners and retest requirements. Preserve existing controls, real-world holds and the Step 155 baseline.
+Defect review recorded. Corrected five obsolete pending items. No reproducible runtime regression warranted code changes or optimization. Step 121 remains separately blocked. See [review](Step159Review.md) for priorities, source evidence, owners and retest requirements. Preserve existing controls, real-world holds and the Step 155 baseline.
+
+### Step 160 — Production environment configuration
+
+Offline configuration tests passed. Production release remains blocked. All seven switches default off and explicit enabling fails. [Offline review](../backend/offline_configuration.py) compares a synthetic in-memory descriptor against repository pins and fixed test values. No secret lookup, deployment path or live assurance. Counts and reference names apply only to this fixture. Missing pins fail closed. The following evidence and assigned review responsibilities remain pending.
+
+| Responsible reviewer | Required before any future release decision |
+|---|---|
+| Operations and security | Verify installed versions, model integrity, approved isolated origins, live HTTPS and device mTLS chains, hostname, expiry, renewals, clock, MFA and capacity under representative load. |
+| Key custodians | Demonstrate separate signing, MFA, contact, biometric, provider and callback access. Rehearse rotation, revocation, dependency denial and recovery without accepting stale authority. |
+| Database and recovery leads | Inspect deployed identity membership, exact grants, forced RLS, pool limits and encrypted connections. Prove O05/O06 restore reconciliation, erasure and recovery objectives before lifting quarantine. |
+| On-call operations | Route redacted readiness, dependency, latency, queue age and recovery alerts. Security owns authentication incidents, messaging owns uncertain delivery and safety engineering owns safety faults. Exercise escalation and acknowledgement. |
+| Messaging and privacy leads | Verify provider assurance and signed receipts, consent, retention and independently authorized representative biometric validation. |
+| Safety engineering and management | Require physical qualification, independent egress and signed release evidence. Keep lifecycle writes blocked under Step 121. No validator result can authorize production. |

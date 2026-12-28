@@ -100,3 +100,18 @@ The isolated administration browser workspace pins React, TypeScript and Vite in
 Production anti-spoofing validation and solution approval, TOTP compatibility/production policies and recovery process, MFA key provider, identity proofing provider/channel, ingress limiting, email provider, WhatsApp business account/number and approved templates, exact hardware configuration and dependency versions remain to be selected or approved. The activation-first architecture is approved; the exact implementation specification, tested production settings and verification are pending. WhatsApp provider charges may apply. The proposed ESP32 programming framework may be revised during hardware prototyping. See [DECISIONS.md](DECISIONS.md) and [DatabaseSchema.md](DatabaseSchema.md) for the approved database baseline, outstanding decisions and security enforcement responsibilities.
 
 The isolated notification catalog v1 uses en_US by default and provides fr_FR for both loopback transports. Trusted locale settings are per tenant and use the English fallback for an unsupported locale. French advance reminders use the validated UTC expiry date. Security alert templates have fixed content. Message bodies and variables stay transient; live templates and provider assurance remain O09 production work.
+
+### Step 160 — Production environment configuration
+
+[Offline review](../backend/offline_configuration.py) compares a synthetic in-memory descriptor against repository pins and fixed test values. No secret lookup, deployment path or live assurance. Counts and reference names apply only to this fixture. Missing pins fail closed. The following evidence and assigned review responsibilities remain pending.
+
+| Responsible reviewer | Required before any future release decision |
+|---|---|
+| Operations and security | Verify installed versions, model integrity, approved isolated origins, live HTTPS and device mTLS chains, hostname, expiry, renewals, clock, MFA and capacity under representative load. |
+| Key custodians | Demonstrate separate signing, MFA, contact, biometric, provider and callback access. Rehearse rotation, revocation, dependency denial and recovery without accepting stale authority. |
+| Database and recovery leads | Inspect deployed identity membership, exact grants, forced RLS, pool limits and encrypted connections. Prove O05/O06 restore reconciliation, erasure and recovery objectives before lifting quarantine. |
+| On-call operations | Route redacted readiness, dependency, latency, queue age and recovery alerts. Security owns authentication incidents, messaging owns uncertain delivery and safety engineering owns safety faults. Exercise escalation and acknowledgement. |
+| Messaging and privacy leads | Verify provider assurance and signed receipts, consent, retention and independently authorized representative biometric validation. |
+| Safety engineering and management | Require physical qualification, independent egress and signed release evidence. Keep lifecycle writes blocked under Step 121. No validator result can authorize production. |
+
+Pinned Windows Python 3.11.9 passed four offline unittest methods in 0.174 s. Checked 39 isolated worker scopes and 92 distinct API routines against migration declarations, including separate automatic and manual acknowledgement identities. Rejected 161 individual field substitutions, missing and extra fields, unsafe transport, identity, pool and grant combinations, inline and reused references and malformed switch values. Valid and invalid fixtures returned BLOCKED with no enabled feature or sensitive output.

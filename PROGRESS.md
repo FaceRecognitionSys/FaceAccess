@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 155 — Performance and load testing** (isolated approval). Steps 81–83, 121 and 134 remain open. Steps 136–145 and 152–154 remain partial. |
 | Overall progress | **136/180 (75.56%), 44 remaining** |
-| Next task | Step 160 offline deployment configuration validator and negative controls. |
+| Next task | Steps 156–160 final affected regression and submission for management verification. |
 | Isolated approval including regression `16a6e8e` | Steps 151 `675b8b4` and 155 `3d2860c`. Partial only for 152 `75798b5`, 153 `1f63330` and 154 `6e368d5`. |
 | Isolated approval including regression `68cc98e` | Steps 146 `05c7584`, 147 `72b760f`, 148 `eee734e`, 149 `3446d8a` and 150 `0088fda`. |
 | Earlier approved isolated steps | 131 `cc0c09c`, 132 `7ed513a`, 133 `8923edc`, 135 `ef5786c`. Partial only for 121 `3ce3a1e` and 134 `c4ff718`. |
@@ -174,7 +174,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 160 offline deployment configuration validator and negative controls.
+**Exact next task.** Steps 156–160 final affected regression and submission for management verification.
 
 ## Change log
 
@@ -932,3 +932,11 @@ Defect review recorded. Corrected five obsolete pending items. No reproducible r
 The scoped pending-work check failed on the previous checklist and passed after correction. Step 43, disabled production activation and physical safety controls remained present. Verified all review links and eight distinct referenced commits against HEAD. No runtime tests repeated or new performance claims. Elapsed through review 11:28:14–11:29:37 Beirut time (83 s). Approved count unchanged at 136/180.
 
 Next task — Step 160 offline deployment configuration validator and negative controls.
+
+### Step 160 — Production environment configuration
+
+Offline configuration tests passed. Production release remains blocked. All seven switches default off and explicit enabling fails.
+
+Pinned Windows Python 3.11.9 passed four offline unittest methods in 0.174 s. Checked 39 isolated worker scopes and 92 distinct API routines against migration declarations, including separate automatic and manual acknowledgement identities. Rejected 161 individual field substitutions, missing and extra fields, unsafe transport, identity, pool and grant combinations, inline and reused references and malformed switch values. Valid and invalid fixtures returned BLOCKED with no enabled feature or sensitive output. Elapsed through review 11:29:37–11:33:24 Beirut time (227 s). Approved count unchanged at 136/180.
+
+Next task — Steps 156–160 final affected regression and submission for management verification.
