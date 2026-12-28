@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest completed step | **Step 175 — Technical documentation** (`210c6d9`), local scope only. See the recovery roadmap for all remaining steps. |
 | Overall completion | **142/180 (78.89%), 38 remaining** |
-| Next task | Combined verification of Steps 176–180 before management review. |
+| Next task | Management verification of 176–180. Keep Step 180 partial pending independently authorized and confirmed delivery. Await separate recovery approval. |
 
 The [original 180-step roadmap](docs/roadmap-archive-2026-12-21.md) is preserved as a historical reference. Its Steps 42–47 referred to constraints and indexes, data isolation, synthetic test data, database integrity testing, Python–PostgreSQL connection and backend architecture. The approved active scopes and evidence for Steps 42–80 extend the verified 40-step baseline to 79 completed steps. Individual earlier completions require their own evidence.
 
@@ -1131,3 +1131,7 @@ The docs/Demonstration.md runbook extends the isolated presenter walkthrough. Pr
 ### Step 180 — Final project delivery (partial)
 
 Private candidates A and B freeze 2c8f107. See docs/DeliveryReview.md for manifests, exact digests and remaining sign-offs. Staged only, unsubmitted and uncounted.
+
+### Steps 176–180 — Combined documentation and private delivery verification
+
+Submitted for management review only. Results d3c1e73, report 48debc6, defense 8af24b7, rehearsals 2c8f107 and private staging f043765. No new completion counted.

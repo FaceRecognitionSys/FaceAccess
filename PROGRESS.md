@@ -10,7 +10,7 @@
 |---|---|
 | Latest completed step | **Step 175 — Technical documentation** (`210c6d9`), local scope only. See the recovery roadmap for all remaining steps. |
 | Overall progress | **142/180 (78.89%), 38 remaining** |
-| Next task | Combined verification of Steps 176–180 before management review. |
+| Next task | Management verification of 176–180. Keep Step 180 partial pending independently authorized and confirmed delivery. Await separate recovery approval. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
 | Management review including regression `918cc8b` | Approved 159 `660b0d1`. Partial only for 156 `47199cc`, 157 `06e515c`, 158 `7efc3a0` and 160 `a3bc086`. |
 | Isolated approval including regression `16a6e8e` | Steps 151 `675b8b4` and 155 `3d2860c`. Partial only for 152 `75798b5`, 153 `1f63330` and 154 `6e368d5`. |
@@ -176,7 +176,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Combined verification of Steps 176–180 before management review.
+**Exact next task.** Management verification of 176–180. Keep Step 180 partial pending independently authorized and confirmed delivery. Await separate recovery approval.
 
 ## Change log
 
@@ -1178,3 +1178,11 @@ Private candidates A and B freeze 2c8f107. See docs/DeliveryReview.md for manife
 Corrected a false link detection in a PowerShell cast. Step 180 staging checked 2,299 reachable blobs. Both archives matched across 376 payloads and the separate manifest. Extraction verified 1,219 links and 67 trace identifiers. Offline npm, launcher smoke, four origins, administrator login and disposable cleanup passed on this Windows host. Elapsed through review 14:57:41–15:01:55 Beirut time (254 s). Total wall time from 14:35:47 through review was 1568 s. Approved count unchanged at 142/180.
 
 Next task — Combined verification of Steps 176–180 before management review.
+
+### Steps 176–180 — Combined documentation and private delivery verification
+
+Submitted for management review only. Results d3c1e73, report 48debc6, defense 8af24b7, rehearsals 2c8f107 and private staging f043765. No new completion counted.
+
+Combined offline verification at f043765 checked 1,228 references in 39 Markdown files (zero unresolved), 52 requirements and 15 decisions, 12 serial p95 entries and five calculations, all seven holds, eight diagram pairs, 125 routes and 147 schema entries. Cross-checked the report, slides, presenter notes, role boundaries against prior Step 174 evidence, synthetic decision sequence and recorded fallback. Reviewed eight report and ten slide PDF pages and metadata. Corrected a temporary PowerShell argument expansion error, then verified both 9,646,844-byte ZIPs and all 376 payloads each against the frozen manifest. Git whitespace check passed. No repeat of unaffected runtime suites. Elapsed through review 15:01:55–15:03:17 Beirut time (82 s). Total wall time from 14:35:47 through review was 1650 s. Approved count unchanged at 142/180.
+
+Next task — Management verification of 176–180. Keep Step 180 partial pending independently authorized and confirmed delivery. Await separate recovery approval.
