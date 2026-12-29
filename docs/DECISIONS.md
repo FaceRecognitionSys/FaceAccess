@@ -2744,3 +2744,7 @@ Verified local STOP and the independent release indication against the loaded QE
 ### 2026-12-29 — Package D · 143 · Connection and power failure
 
 The same loaded controller bench now restarts the host and QEMU while retaining the stopped synthetic load position. No change to firmware or transport. This combines power loss with invalid beam proof using the existing validity field. Orderly process replacement follows the simulated fault. No physical brownout, electrical or safety qualification.
+
+### 2026-12-29 — Package D · Final affected regression
+
+Submitted Steps 139 `11265b4`, 140 `eb33fa5`, 141 `b1524d9`, 142 `30bb447` and 143 `2d351fd` for management verification. All five remain partial. No Package E work. All seven production release switches and ordinary lifecycle writes remain disabled. TLS, authentication, SQL and receipt correlation run on the host. Only 12 numeric sample fields and five result fields cross the QEMU boundary. Both images remain output inhibited. Board communication, power interruption, physical movement, sensor timing and independent egress still require physical acceptance.

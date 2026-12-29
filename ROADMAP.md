@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall completion | **147/180 (81.67%), 33 remaining** |
-| Next task | Final affected Package D regression and management verification. |
+| Next task | Management verification of Package D only. Await explicit authorization before further recovery. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 
@@ -1296,3 +1296,7 @@ Verified local STOP and the independent release indication against the loaded QE
 ### 2026-12-29 — Package D · 143 · Connection and power failure
 
 The same loaded controller bench now restarts the host and QEMU while retaining the stopped synthetic load position. No change to firmware or transport. Physical acceptance pending. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Final affected Package D regression and management verification.
+
+### 2026-12-29 — Package D · Final affected regression
+
+Submitted Steps 139 `11265b4`, 140 `eb33fa5`, 141 `b1524d9`, 142 `30bb447` and 143 `2d351fd` for management verification. All five remain partial. No Package E work. Physical acceptance pending. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Management verification of Package D only. Await explicit authorization before further recovery.

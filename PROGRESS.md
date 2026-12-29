@@ -10,7 +10,7 @@
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall progress | **147/180 (81.67%), 33 remaining** |
-| Next task | Final affected Package D regression and management verification. |
+| Next task | Management verification of Package D only. Await explicit authorization before further recovery. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
@@ -1359,3 +1359,7 @@ Verified local STOP and the independent release indication against the loaded QE
 ### 2026-12-29 — Package D · 143 · Connection and power failure
 
 The same loaded controller bench now restarts the host and QEMU while retaining the stopped synthetic load position. No change to firmware or transport. `-LoadStep 143` passed on ESP32 and ESP32-C3. Mid-OPEN disconnection stopped travel. Mid-CLOSE simulated power and proof loss faulted. Verified inhibited reboot, stale command and receipt rejection, premature and held reset denial, fresh clearance and deliberate reset before a new CLOSE. Zero unintended restarts and three correlated simulated outcomes per target. 09:31:13–09:33:46 Beirut (2 min 33 s wall time). Physical acceptance pending. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Final affected Package D regression and management verification.
+
+### 2026-12-29 — Package D · Final affected regression
+
+Submitted Steps 139 `11265b4`, 140 `eb33fa5`, 141 `b1524d9`, 142 `30bb447` and 143 `2d351fd` for management verification. All five remain partial. No Package E work. Serial regression at `2d351fd` passed 09:34:04–09:39:27 Beirut (5 min 23 s). `Test-FaceAccessBench.ps1 -LoadStep` 139–143 ran on ESP32 and ESP32-C3 (93, 11, 94, 11 and 95 seconds respectively across both targets). All 10 target runs passed with zero unintended restarts. The three authenticated profiles reconciled eight ordered SIMULATED events per target (3 + 2 + 3) and one additional acknowledged CLOSE with no start per target. All six disposable PostgreSQL runs reported cluster and credential cleanup. Native `Test-FaceAccessBench.ps1` passed (15 s) including 36 hazards and 336 STOP/release combinations. No QEMU process remained. Offline `release_holds.check_holds()` passed. Overall elapsed through review 09:22:38–09:39:45 Beirut (17 min 7 s wall time). Physical acceptance pending. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Management verification of Package D only. Await explicit authorization before further recovery.
