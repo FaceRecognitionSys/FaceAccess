@@ -2783,4 +2783,4 @@ Keep the original ordinary pin. Verify isolated 0035 separately and schedule it 
 
 ### 2026-12-29 — Package F · 169 · Production readiness
 
-Refresh [release review](docs/ReleaseReview.md) through `4dde1f1` with Package A–F evidence, residual holds and containment triggers. Reject malformed and unknown gate records. All seven release switches and ordinary lifecycle writes remain off. Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding.
+Refresh [release review](ReleaseReview.md) through `4dde1f1` with Package A–F evidence, residual holds and containment triggers. Reject malformed and unknown gate records. All seven release switches and ordinary lifecycle writes remain off. Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding.
