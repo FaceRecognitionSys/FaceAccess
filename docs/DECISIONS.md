@@ -2760,3 +2760,7 @@ Package only ordinary Python modules. Exclude lifecycle platform, barrier, trans
 ### 2026-12-29 — Package E · 162 · Check ordinary deployment and fenced archive rollback
 
 Ordinary PostgreSQL excludes the lifecycle schema and disposable roles. Require no inherited login or verifier on every quarantined restore. Reject cutover worker grants and imported worker OIDs on separate 0035 archives. Run 162 then the two Step 156 commands in Package B order. Use only `-RestoreQuarantineOnly` for 0035. Recovery tests compare synthetic evidence in quarantine. No ordinary migration, live transition, production admission or real deletion.
+
+### 2026-12-29 — Package E · 164 · Verify restricted host HTTPS channels
+
+Bind the existing certificate matrix to the four offline trust labels. Require the live administrator and device listeners to reject each other's trust and return 404 for the other interface's route under correct transport and middleware conditions. Use profile 164 through 0034. The matrix uses four disposable authorities. The separate live device fixture uses its own local CA. Reuse Package A private gateway channels and Step 162 database TLS. All TLS observed on the host. Device PKI, board time, board TLS and independent external trust remain pending.

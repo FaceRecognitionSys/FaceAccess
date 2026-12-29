@@ -77,8 +77,11 @@ def reject(*args, **kwargs):
 
 
 def matrix(root):
+    from backend.offline_configuration import _baseline
+    trust = _baseline()["transport"]
     authorities = []
-    for name in ("browser","database","device","client"):
+    for name in ("web_trust","database_trust","device_trust","client_trust"):
+        name = trust[name]
         directory = root/name
         directory.mkdir()
         authorities.append(LocalCertificates(directory))
@@ -117,6 +120,26 @@ def exercise(f, port, origin, certs):
     controller_boot(c,point)
     a,b = [enroll_terminal(f,certs,origin,point) for _ in range(2)]
     path = urlsplit(origin)
+    # Cross the actual listeners in both directions without sending credentials.
+    for endpoint, expected, foreign, route in (
+            (path, a.context, f.context, "/admin/probe"),
+            (urlsplit(f.origin), f.context, a.context, "/device/identity")):
+        with closing(HTTPSConnection(endpoint.netloc, context=foreign, timeout=4)) as wrong:
+            try:
+                wrong.connect()
+            except ssl.SSLCertVerificationError:
+                pass
+            else:
+                raise AssertionError("Foreign server trust accepted")
+        with closing(HTTPSConnection(endpoint.netloc, context=expected, timeout=4)) as right:
+            headers = {"Content-Type":"application/json"}
+            if expected is f.context:
+                headers.update({"Origin":f.origin,"X-FaceAccess-Activation":"1"})
+            right.request("POST", route, b"{}", headers)
+            reply = right.getresponse()
+            reply.read()
+            require(reply.status == 404, "Foreign API mounted")
+    print("164 channels: both actual server trust swaps and foreign routes rejected", flush=True)
     old = certs.context()
     old.minimum_version = old.maximum_version = ssl.TLSVersion.TLSv1_2
     try:

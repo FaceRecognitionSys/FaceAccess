@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall completion | **147/180 (81.67%), 33 remaining** |
-| Next task | Step 164 host HTTPS trust and channel checks. |
+| Next task | Step 165 reconcile custody and missing-provider failures. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 
@@ -1312,3 +1312,7 @@ Package only ordinary Python modules. Exclude lifecycle platform, barrier, trans
 ### 2026-12-29 — Package E · 162 · Check ordinary deployment and fenced archive rollback
 
 Ordinary PostgreSQL excludes the lifecycle schema and disposable roles. Require no inherited login or verifier on every quarantined restore. Reject cutover worker grants and imported worker OIDs on separate 0035 archives. Partial pending independent deployment assurance. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Step 164 host HTTPS trust and channel checks.
+
+### 2026-12-29 — Package E · 164 · Verify restricted host HTTPS channels
+
+Bind the existing certificate matrix to the four offline trust labels. Require the live administrator and device listeners to reject each other's trust and return 404 for the other interface's route under correct transport and middleware conditions. Partial pending independent deployment assurance. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Step 165 reconcile custody and missing-provider failures.
