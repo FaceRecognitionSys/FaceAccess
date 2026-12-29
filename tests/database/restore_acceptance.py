@@ -292,6 +292,15 @@ def restricted(ctl, db, connect, name, s, sibling, attempt):
                 require(api(worker, "verify_device", (s.f.org,t.id,bytes.fromhex(t.fingerprint),t.until))["verify_device"] is None,
                         "Retired device")
         ctl.execute(sql.SQL("ALTER ROLE {} NOLOGIN PASSWORD NULL").format(sql.Identifier(user)))
+        require(ctl.execute("""SELECT NOT rolcanlogin AND rolpassword IS NULL AS retired
+            FROM pg_authid WHERE rolname=%s""",(user,)).fetchone()["retired"], "Restore credential retained")
+        try:
+            with connect(name, user, secret):
+                raise AssertionError("Retired restore credential accepted")
+        except psycopg.OperationalError:
+            # Rule out a service outage masking the negative probe.
+            with connect(name) as observer:
+                require(observer.execute("SELECT 1 AS alive").fetchone()["alive"] == 1, "Restore unavailable")
 
 
 @contextmanager
@@ -302,6 +311,8 @@ def restored(folder,ctl,connect,target,env,path,name,archive_key,label,sealed,ma
          "--single-transaction", "-d", name, data=unseal(archive_key,label,sealed,manifest), env=env)
     with connect(name) as db:
         check(db, path, target)
+        require(not db.execute("""SELECT 1 FROM pg_authid WHERE rolname<>current_user
+                AND (rolcanlogin OR rolpassword IS NOT NULL)""").fetchone(), "Inherited login or verifier")
         restored = inventory(db)
         require(restored == state, "Inventory mismatch " + str([k for k in state if restored.get(k)!=state[k]]))
         yield db
@@ -345,7 +356,10 @@ def quarantine_35(port, admin, folder, directory):
                 name = "restore_"+label.decode()
                 with restored(folder,ctl,connect,target,env,path,name,key,label,sealed,manifest,state) as restored_db:
                     assert not restored_db.execute("SELECT 1 FROM lifecycle.worker_generation").fetchone()
-                    assert not restored_db.execute("SELECT 1 FROM pg_roles WHERE rolcanlogin AND rolname<>current_user").fetchone()
+                    require(not restored_db.execute("""SELECT 1 FROM pg_auth_members m
+                        JOIN pg_roles p ON p.oid=m.roleid JOIN pg_roles c ON c.oid=m.member
+                        WHERE p.rolname LIKE 'fa121_%' AND c.rolname LIKE 'fa_step43_%'""").fetchone(),
+                            "Unexpected cutover worker grant")
                     for w,hold in zip(witnesses,("approval-hold","lifecycle-hold")):
                         result = discrepancy(restored_db,manifest[1],w,w.head,revision=1)
                         assert result == ("divergent" if label==b"before" else hold), result

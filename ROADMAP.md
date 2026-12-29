@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall completion | **147/180 (81.67%), 33 remaining** |
-| Next task | Step 162 clean 0034 deployment then separate quarantined rollback checks. |
+| Next task | Step 164 host HTTPS trust and channel checks. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 
@@ -1308,3 +1308,7 @@ Management accepted Package D as partial pending physical tests (139 `11265b4`, 
 ### 2026-12-29 — Package E · 161 · Isolate the ordinary backend bundle
 
 Package only ordinary Python modules. Exclude lifecycle platform, barrier, transport and platform approval. Keep the shared revision helper inert. A regular package prevents fallback imports from the checkout and rejects the disposable cohort variable at import. Partial pending independent deployment assurance. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Step 162 clean 0034 deployment then separate quarantined rollback checks.
+
+### 2026-12-29 — Package E · 162 · Check ordinary deployment and fenced archive rollback
+
+Ordinary PostgreSQL excludes the lifecycle schema and disposable roles. Require no inherited login or verifier on every quarantined restore. Reject cutover worker grants and imported worker OIDs on separate 0035 archives. Partial pending independent deployment assurance. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Step 164 host HTTPS trust and channel checks.

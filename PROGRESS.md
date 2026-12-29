@@ -10,7 +10,7 @@
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall progress | **147/180 (81.67%), 33 remaining** |
-| Next task | Step 162 clean 0034 deployment then separate quarantined rollback checks. |
+| Next task | Step 164 host HTTPS trust and channel checks. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
@@ -1371,3 +1371,7 @@ Management accepted Package D as partial pending physical tests (139 `11265b4`, 
 ### 2026-12-29 — Package E · 161 · Isolate the ordinary backend bundle
 
 Package only ordinary Python modules. Exclude lifecycle platform, barrier, transport and platform approval. Keep the shared revision helper inert. A regular package prevents fallback imports from the checkout and rejects the disposable cohort variable at import. Profile 161 passed in 81 s through ordinary 0034. Two matching 64-file inventories from `345dd6f`, 30 verified offline wheels, manifest SHA-256 `48676a30564ecfb21a5c588672a900557d35766c0c46ecc8e59d310f9b25e216`. Both launches verified seven explicit disabled switches, worker isolation and tenant denial. Refused 0035, injected cohort and incomplete or tampered inputs. Worker loss returned 503. Cluster and credentials removed. 09:51:18–09:53:28 Beirut (2 min 10 s wall time). Partial pending independent deployment assurance. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Step 162 clean 0034 deployment then separate quarantined rollback checks.
+
+### 2026-12-29 — Package E · 162 · Check ordinary deployment and fenced archive rollback
+
+Ordinary PostgreSQL excludes the lifecycle schema and disposable roles. Require no inherited login or verifier on every quarantined restore. Reject cutover worker grants and imported worker OIDs on separate 0035 archives. Profile 162 passed in 45 s (PostgreSQL 17.12, 34 checksums, 23 forced-RLS tables, 38 logins, 94 signatures, verified TLS, two waiters and rollback). Profile 156 passed through 0034 in 106 s. The older snapshot exposed all ten categories including three synthetic templates. Fourteen restrictions survived interrupted replay and brought exposure to zero. The newer archive matched. Three temporary login retirements per archive rejected reconnect. Separate 0035 restore-only run passed in 36 s with two fenced tenants, two snapshots and zero trusted login bindings. All four restores stayed quarantined. Disposable clusters removed. 09:53:40–09:57:27 Beirut (3 min 47 s wall time). Partial pending independent deployment assurance. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Step 164 host HTTPS trust and channel checks.

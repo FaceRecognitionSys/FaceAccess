@@ -183,6 +183,9 @@ def run(port, admin):
               AND relowner='faceaccess_owner'::regrole""").fetchone()["n"] == 23, "RLS")
         require(db.execute("""SELECT count(*) n FROM pg_extension WHERE (extname,extversion)
             IN (('vector','1.0.0'),('btree_gist','1.7'))""").fetchone()["n"] == 2, "Extensions")
+        require(len(names) == 34 and not db.execute("""SELECT 1 FROM pg_namespace WHERE nspname='lifecycle'
+             UNION ALL SELECT 1 FROM pg_roles WHERE rolname ~ '^(fa121_|fa_step43_(fresh_|legacy_delivery))'"""
+             ).fetchone(), "Disposable authority on ordinary target")
         privileges(db)
         require(not reconciled({"sessions":0},None,1), "Unreconciled restore")
     with api_fixture(port, admin, facilities=True, history=True, login=False, second_login=True) as f:

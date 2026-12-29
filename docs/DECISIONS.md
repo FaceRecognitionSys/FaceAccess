@@ -2756,3 +2756,7 @@ Management accepted Package D as partial pending physical tests (139 `11265b4`, 
 ### 2026-12-29 — Package E · 161 · Isolate the ordinary backend bundle
 
 Package only ordinary Python modules. Exclude lifecycle platform, barrier, transport and platform approval. Keep the shared revision helper inert. A regular package prevents fallback imports from the checkout and rejects the disposable cohort variable at import. Use the existing Step 161 disposable command. No frontend, firmware or model rebuild. Only packaging changes, no source environment cutover or activation approval.
+
+### 2026-12-29 — Package E · 162 · Check ordinary deployment and fenced archive rollback
+
+Ordinary PostgreSQL excludes the lifecycle schema and disposable roles. Require no inherited login or verifier on every quarantined restore. Reject cutover worker grants and imported worker OIDs on separate 0035 archives. Run 162 then the two Step 156 commands in Package B order. Use only `-RestoreQuarantineOnly` for 0035. Recovery tests compare synthetic evidence in quarantine. No ordinary migration, live transition, production admission or real deletion.
