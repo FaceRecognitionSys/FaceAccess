@@ -231,3 +231,7 @@ Step 139 passed on ESP32 and ESP32-C3. Each traversed four positions in both dir
 ### 2026-12-29 — Package D · 142 · Emergency exit
 
 `-LoadStep 142` passed boot release and four offline midpoint cases per target. STOP alone, release alone and both together took priority over obstruction. With invalid proof the controller latched a fault while preserving STOP and release. All eight subsequent OPEN/CLOSE intents per target were denied with no change in load position. The offline test injects the existing command enum and release bit directly at the simulated input boundary. No TLS receipt bypass was added. A release flag cannot demonstrate independent physical egress. The native seven-state matrix remains separate evidence.
+
+### 2026-12-29 — Package D · 143 · Connection and power failure
+
+`-LoadStep 143` passed on ESP32 and ESP32-C3. Mid-OPEN disconnection stopped travel. Mid-CLOSE simulated power and proof loss faulted. Verified inhibited reboot, stale command and receipt rejection, premature and held reset denial, fresh clearance and deliberate reset before a new CLOSE. Zero unintended restarts and three correlated simulated outcomes per target. This combines power loss with invalid beam proof using the existing validity field. Orderly process replacement follows the simulated fault. No physical brownout, electrical or safety qualification.

@@ -462,10 +462,18 @@ def exercise(port, admin, executable):
                     "Different outcome correlation was accepted")
             return fields
 
-        if os.environ.get("FACEACCESS_TEST_PROFILE") in ("139","141"):
+        if os.environ.get("FACEACCESS_TEST_PROFILE") in ("139","141","143"):
             from integrated_load import verify
             require(emulated, "Load requires QEMU")
-            verify(f,controller,point,exchange_sample,manual,start_command,finish,host)
+            def restart():
+                nonlocal host,transport,child
+                transport.close()
+                child.join(5)
+                require(child.exitcode == 0, "Previous emulated controller did not exit")
+                host,transport,child = start_host(f,executable,origin,certificates,paths)
+                return host
+
+            verify(f,controller,point,exchange_sample,manual,start_command,finish,host,restart)
             require(not feedback and moving_receipt is None and not starts,"Incomplete load correlation")
             transport.close()
             child.join(5)

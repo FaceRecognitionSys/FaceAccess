@@ -10,7 +10,7 @@
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall progress | **147/180 (81.67%), 33 remaining** |
-| Next task | Step 143 connection and simulated power interruption. |
+| Next task | Final affected Package D regression and management verification. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
@@ -1355,3 +1355,7 @@ Injected loss after the second CLOSE acknowledgement commits and before its star
 ### 2026-12-29 — Package D · 142 · Emergency exit
 
 Verified local STOP and the independent release indication against the loaded QEMU cycle without a backend, authorization service or credentials. Corrected the preceding Step 141 start time to the Step 140 push. `-LoadStep 142` passed boot release and four offline midpoint cases per target. STOP alone, release alone and both together took priority over obstruction. With invalid proof the controller latched a fault while preserving STOP and release. All eight subsequent OPEN/CLOSE intents per target were denied with no change in load position. 09:30:15–09:31:03 Beirut (0 min 48 s wall time). Physical acceptance pending. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Step 143 connection and simulated power interruption.
+
+### 2026-12-29 — Package D · 143 · Connection and power failure
+
+The same loaded controller bench now restarts the host and QEMU while retaining the stopped synthetic load position. No change to firmware or transport. `-LoadStep 143` passed on ESP32 and ESP32-C3. Mid-OPEN disconnection stopped travel. Mid-CLOSE simulated power and proof loss faulted. Verified inhibited reboot, stale command and receipt rejection, premature and held reset denial, fresh clearance and deliberate reset before a new CLOSE. Zero unintended restarts and three correlated simulated outcomes per target. 09:31:13–09:33:46 Beirut (2 min 33 s wall time). Physical acceptance pending. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Final affected Package D regression and management verification.

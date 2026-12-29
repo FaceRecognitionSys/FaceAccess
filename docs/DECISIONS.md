@@ -2740,3 +2740,7 @@ Injected loss after the second CLOSE acknowledgement commits and before its star
 ### 2026-12-29 — Package D · 142 · Emergency exit
 
 Verified local STOP and the independent release indication against the loaded QEMU cycle without a backend, authorization service or credentials. Corrected the preceding Step 141 start time to the Step 140 push. The offline test injects the existing command enum and release bit directly at the simulated input boundary. No TLS receipt bypass was added. A release flag cannot demonstrate independent physical egress. The native seven-state matrix remains separate evidence.
+
+### 2026-12-29 — Package D · 143 · Connection and power failure
+
+The same loaded controller bench now restarts the host and QEMU while retaining the stopped synthetic load position. No change to firmware or transport. This combines power loss with invalid beam proof using the existing validity field. Orderly process replacement follows the simulated fault. No physical brownout, electrical or safety qualification.

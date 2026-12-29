@@ -54,7 +54,7 @@ def reconcile(f,controller,point,expected):
             "Unattributed gate event")
 
 
-def verify(f,controller,point,exchange,manual,start,finish,host):
+def verify(f,controller,point,exchange,manual,start,finish,host,restart):
     expected = []
 
     def begin(operation):
@@ -65,6 +65,11 @@ def verify(f,controller,point,exchange,manual,start,finish,host):
         fields = finish(*receipt,result,status)
         expected.append((fields,event,status))
 
+    if os.environ["FACEACCESS_TEST_PROFILE"] == "143":
+        interruptions(exchange,begin,report,host,restart)
+        reconcile(f,controller,point,expected)
+        print("143 passed: link loss, power fault, QEMU restart, stale denial, fresh reset and travel",flush=True)
+        return
     if os.environ["FACEACCESS_TEST_PROFILE"] == "141":
         closing(f,exchange,begin,manual,host,finish,expected)
         reconcile(f,controller,point,expected)
@@ -124,6 +129,45 @@ def closing(f,exchange,begin,manual,host,finish,expected):
         require(load.tick()[1]==2,"Lost fresh travel")
     require(load.tick()[:3]==[1,0,3] and load.position==0,"Unproved closure")
     expected.append((finish(*fresh,"CLOSED","COMPLETED"),"GATE_CLOSED","COMPLETED"))
+
+
+def interruptions(exchange,begin,report,host,restart):
+    load = Load(exchange,0)
+    require(load.tick()[:2]==[0,0] and load.tick(reset=True)[:2]==[1,0],"Unqualified boot")
+    interrupted = begin("OPEN")
+    require(load.tick(1,interrupted[0])[1]==1 and load.tick()[1]==1 and load.position==2,"Missing travel")
+    require(host.call("disconnect"),"Disconnect failed")
+    require(load.tick(link=False)[:3]==[5,0,4] and load.tick()[:2]==[5,0] and load.position==2,
+            "Link recovery restarted load")
+    require(host.call("start",command_id=interrupted[0])["http"]==403,"Reconnected start replay")
+    report(interrupted,"STOPPED","GATE_STOPPED","FAILED")
+
+    load.library.load_init(4)
+    require(load.tick()[:2]==[5,0] and load.tick(reset=True)[:2]==[2,0],"Recovery without endpoint")
+    power = begin("CLOSE")
+    require(load.tick(2,power[0])[1]==2 and load.tick()[1]==2 and load.position==2,"No power-loss travel")
+    # The existing sample validity bit drops both simulated power and beam proof.
+    require(load.tick(valid=False)[:3]==[6,0,6] and load.position==2,"Power failure did not inhibit")
+    report(power,"FAULT","GATE_FAULT","FAILED")
+    host = restart()
+    load.time = -20  # keep the same physical-position fixture across the new process
+    require(load.tick()[:2]==[0,0] and load.tick(reset=True)[:2]==[0,0] and load.position==2,
+            "Reboot homed or reset mid-travel")
+    require(host.call("sample",ticks=[40,40,2,1,0,0,1,0,0,2,1,0],command_id=power[0],
+                      start_id=power[1]) is None and host.call("start",command_id=power[0])["http"]==403,
+            "Previous process receipt reused")
+    load.library.load_init(4)
+    require(load.tick(clear=1)[:2]==[0,0],"Endpoint alone reset")
+    require(load.tick(reset=True)[:2]==[0,0] and load.tick(reset=True)[:2]==[0,0],
+            "Premature or held reset accepted")
+    require(load.tick()[:2]==[0,0] and load.tick(reset=True)[:2]==[2,0]
+            and load.tick()[:2]==[2,0] and load.position==4,"Reset initiated motion")
+    fresh = begin("CLOSE")
+    require(load.tick(2,fresh[0])[1]==2,"Fresh close refused")
+    for _ in range(3):
+        require(load.tick()[1]==2,"Fresh travel interrupted")
+    require(load.tick()[:3]==[1,0,3] and load.position==0,"No fresh endpoint")
+    report(fresh,"CLOSED","GATE_CLOSED","COMPLETED")
 
 
 def obstacles(load):
