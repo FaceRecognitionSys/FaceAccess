@@ -13,11 +13,13 @@ from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 
-def verify(path, slot, evidence, key, auth):
+def verify(path, slot, evidence, key, auth, expected_head):
     msg, signature = evidence
     if not hmac.compare_digest(hmac.digest(auth,msg.encode(),"sha256").hex(),signature):
         raise ValueError("Manifest")
-    index,label,size,digest = json.loads(msg)
+    index,label,size,digest,head = json.loads(msg)
+    if not isinstance(head,str) or len(head)!=64 or head!=expected_head:
+        raise ValueError("Restriction head")
     if slot!=index or not 28<size<=32*1024*1024+28 or path.stat().st_size!=size:
         raise ValueError("Slot or size")
     body=path.read_bytes()
@@ -27,7 +29,7 @@ def verify(path, slot, evidence, key, auth):
     return body
 
 
-def tick(root,slot,evidence,key,auth,stop):
+def tick(root,slot,evidence,key,auth,head,stop):
     def checkpoint(stage):
         if stop==stage:
             os._exit(71)  # abrupt process loss, including any open transaction
@@ -48,7 +50,7 @@ def tick(root,slot,evidence,key,auth,stop):
             if original!=saved:
                 raise ValueError("Changed evidence")
             if target.exists():
-                verify(target,slot,evidence,key,auth)
+                verify(target,slot,evidence,key,auth,head)
                 db.execute("UPDATE runs SET done=1 WHERE slot=?",(slot,))
                 db.commit()
                 return "verified"
@@ -65,7 +67,7 @@ def tick(root,slot,evidence,key,auth,stop):
                 return "early"
             if db.execute("SELECT attempts FROM runs WHERE slot=?",(slot,)).fetchone()[0]!=attempts+1:
                 return "superseded"
-            body=verify(source,slot,evidence,key,auth)
+            body=verify(source,slot,evidence,key,auth,head)
             stage=root/"published"/(uuid4().hex+".partial")
             with stage.open("xb") as stream:
                 stream.write(body[:100])
@@ -75,10 +77,10 @@ def tick(root,slot,evidence,key,auth,stop):
                 stream.write(body[100:])
                 stream.flush()
                 os.fsync(stream.fileno())
-            verify(stage,slot,evidence,key,auth)
+            verify(stage,slot,evidence,key,auth,head)
             os.link(stage,target)
             checkpoint("linked")
-            verify(target,slot,evidence,key,auth)
+            verify(target,slot,evidence,key,auth,head)
             db.execute("UPDATE runs SET done=1 WHERE slot=?",(slot,))
             checkpoint("confirming")
             db.commit()
@@ -92,5 +94,5 @@ def tick(root,slot,evidence,key,auth,stop):
 
 if __name__=="__main__":
     # No keys in argv, environment, ledger or files.
-    slot,evidence,key,auth,stop=json.loads(sys.stdin.buffer.read(4096))
-    print(tick(Path.cwd(),slot,evidence,bytes.fromhex(key),bytes.fromhex(auth),stop))
+    slot,evidence,key,auth,head,stop=json.loads(sys.stdin.buffer.read(4096))
+    print(tick(Path.cwd(),slot,evidence,bytes.fromhex(key),bytes.fromhex(auth),head,stop))

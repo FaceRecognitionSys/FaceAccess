@@ -100,10 +100,10 @@ class Scheduler:
                 return "failed"
 
 
-def scheduled(folder,f,port,admin):
+def scheduled(folder,f,port,admin,invalidate_after):
     from database_release import guard
     guard(f.root)
-    state = inventory(f.observer)
+    previous = inventory(f.observer)
     def dump():
         return tool(folder,"pg_dump","-h",HOST,"-p",str(port),"-U",admin,"-w","-Fc",DATABASE)
     ledger = Ledger(f.root/"synthetic-archives")
@@ -124,6 +124,10 @@ def scheduled(folder,f,port,admin):
     require(job.tick(FIRST+2*DAY,"crash")=="interrupted_after_link","Crash point")
     job = Scheduler(ledger,dump)
     require(job.tick(FIRST+2*DAY+TICK)=="verified" and ledger.attempts=={0:1,1:1,2:1},"Restart replay")
+    # Slot 2 predates the committed restrictions. Slot 5 must carry their results.
+    witness, stale_head = invalidate_after(ledger.trusted[2][1][1])
+    current = inventory(f.observer)
+    require(previous != current and witness.head != stale_head, "No restriction changes")
     require(job.tick(FIRST+5*DAY+TICK)=="published" and ledger.missed==[3,4],"Older missed slots")
     require(ledger.complete=={0,1,2,5},"Publications")
     original = {i:ledger.read(i) for i in ledger.complete}
@@ -152,9 +156,10 @@ def scheduled(folder,f,port,admin):
         raise AssertionError("Unbound manifest")
     print("166 passed: 3 slots + 1 catch-up, 2 missed, 5 terminal alerts, 4 intact, dry-run [1],",
           len(body),"bytes, simulated age 1 microsecond",flush=True)
-    return loss_drill(f,ledger,state)
+    primary,fallback = loss_drill(f,ledger,{2:previous,5:current},witness.head,stale_head)
+    return primary,fallback,witness,stale_head
 
-def loss_drill(f, ledger, state):
+def loss_drill(f, ledger, inventories, head, stale_head):
     """Restart with only a private directory and an independent ephemeral custodian."""
     import hmac
     import sqlite3
@@ -171,11 +176,11 @@ def loss_drill(f, ledger, state):
     for slot in (0,1,2,5):
         label,body,(size,digest)=ledger.read(slot)
         (root/"sealed"/str(slot)).write_bytes(body)
-        msg=json.dumps([slot,label.decode(),size,digest.hex()])
+        msg=json.dumps([slot,label.decode(),size,digest.hex(),head])
         records[slot]=(msg,hmac.digest(auth,msg.encode(),"sha256").hex())
 
     def run(slot,stop=None,key=None,evidence=None):
-        raw=json.dumps([slot,evidence or records[slot],(key or ledger.keys[slot]).hex(),auth.hex(),stop])
+        raw=json.dumps([slot,evidence or records[slot],(key or ledger.keys[slot]).hex(),auth.hex(),head,stop])
         env={k:v for k,v in os.environ.items() if k.upper() in {"SYSTEMROOT","WINDIR","TEMP","TMP"}}
         task=subprocess.run([sys.executable,"-I","-B",str(Path(__file__).with_name("backup_supervisor.py").resolve())],
                             input=raw.encode(),cwd=root,env=env,stdout=subprocess.PIPE,timeout=15)
@@ -195,8 +200,8 @@ def loss_drill(f, ledger, state):
     def read(slot):
         label,manifest=ledger.trusted[slot]
         path=root/"published"/str(slot)
-        body=verify(path,slot,records[slot],ledger.keys[slot],auth)
-        return (label,body,manifest,state),ledger.keys[slot]
+        body=verify(path,slot,records[slot],ledger.keys[slot],auth,head)
+        return (label,body,manifest,inventories[slot]),ledger.keys[slot]
 
     require(run(2)=="early" and run(5,key=os.urandom(32))=="failed","Regression or wrong key")
     require(run(5,evidence=records[1])=="failed","Substitution")
@@ -207,6 +212,12 @@ def loss_drill(f, ledger, state):
         stream.seek(-1,2)
         stream.write(bytes([primary[0][1][-1]^1]))
     require(run(5)=="failed","Corrupted publication accepted")
+    for missing in (None, stale_head):
+        try:
+            verify(root/"published"/"2",2,records[2],ledger.keys[2],auth,missing)
+        except ValueError:
+            continue
+        raise AssertionError("Missing or superseded recovery head accepted")
     fallback=read(2)
     require(ledger.read(5)[1]==primary[0][1],"Original altered")
     # A separate synthetic quota incident cannot replace an existing archive.
@@ -217,7 +228,7 @@ def loss_drill(f, ledger, state):
     new_label=json.dumps([DATABASE,(FIRST+6*DAY).isoformat(),uuid4().hex,34,1]).encode()
     sealed=nonce+AESGCM(key).encrypt(nonce,unseal(ledger.keys[2],label,body,(size,digest)),new_label)
     (root/"sealed"/"6").write_bytes(sealed)
-    msg=json.dumps([6,new_label.decode(),len(sealed),sha256(sealed).hexdigest()])
+    msg=json.dumps([6,new_label.decode(),len(sealed),sha256(sealed).hexdigest(),head])
     records[6]=(msg,hmac.digest(auth,msg.encode(),"sha256").hex())
     require([run(6,"quota",key) for _ in range(3)]==["failed","failed","held"],"Quota")
     with closing(sqlite3.connect(root/"schedule.db")) as db:

@@ -370,21 +370,25 @@ def run(port, admin, folder, *, schedule=None):
         f.observer.execute("""INSERT INTO dry152.pending(org,template,consent,generation,policy,cutoff,held)
             SELECT organization_id,face_data_id,consent_id,template_revision,'fixture-v1',10,int4range(12,15)
             FROM faceaccess.face_data""")
-        a = snapshot(folder, f, port, admin, b"A", key)
         from restriction_ledger import Witness, discrepancy
-        witness = Witness(f.observer,f.org,a[2][1])
-        witness.checkpoint(f.observer)
-        stale_head = witness.head
-        invalidate(s, port, witness)
+
+        def invalidate_after(archive):
+            witness = Witness(f.observer,f.org,archive)
+            witness.checkpoint(f.observer)
+            stale_head = witness.head
+            invalidate(s,port,witness)
+            return witness, stale_head
+
+        if schedule:
+            primary, fallback, witness, stale_head = schedule(folder,f,port,admin,invalidate_after)
+            cases = [("fallback",*fallback),("b",*primary)]
+        else:
+            a = snapshot(folder,f,port,admin,b"A",key)
+            witness, stale_head = invalidate_after(a[2][1])
+            cases = [("a",a,key),("b",snapshot(folder,f,port,admin,b"B",key),key)]
         epoch = uuid4()
         record = dict(epoch=epoch, exposure=exposure(f.observer,s))
         require(not any(record["exposure"].values()), "Source invalidation")
-        cases = [("a",a,key)]
-        if schedule:
-            primary, fallback = schedule(folder, f, port, admin)
-            cases.extend([("b",*primary),("fallback",*fallback)])
-        else:
-            cases.append(("b",snapshot(folder, f, port, admin, b"B", key),key))
         post = Witness(f.observer,f.org,cases[1][1][2][1])
         post.checkpoint(f.observer)
         assert post.evidence == witness.evidence
@@ -399,7 +403,7 @@ def run(port, admin, folder, *, schedule=None):
                     observed = exposure(db,s)
                     for bad in (None, dict(record,epoch=uuid4()),dict(epoch=epoch),dict(record,exposure={})):
                         require(not reconciled(observed,bad,epoch), "Incomplete reconciliation")
-                    if slot == "a":
+                    if slot in ("a","fallback"):
                         require(not reconciled(observed,record,epoch) and all(observed.values())
                                 and observed["templates"] == 3, "Missing resurrection evidence")
                         assert discrepancy(db,manifest[1],None,witness.head)=="missing-or-stale"
@@ -418,11 +422,10 @@ def run(port, admin, folder, *, schedule=None):
                         restricted(ctl,db,connect,name,s,sibling,attempt)
                     else:
                         require(reconciled(observed,record,epoch), "Invalid final fixture")
-                        if slot == "b":
-                            assert post.matches(db,manifest[1]) and not witness.matches(db,manifest[1])
-                            with db.transaction(force_rollback=True):
-                                db.execute("UPDATE dry152.pending SET held=int4range(0,99) WHERE org=%s",(f.org,))
-                                assert not post.matches(db,manifest[1])
+                        assert post.matches(db,manifest[1]) and not witness.matches(db,manifest[1])
+                        with db.transaction(force_rollback=True):
+                            db.execute("UPDATE dry152.pending SET held=int4range(0,99) WHERE org=%s",(f.org,))
+                            assert not post.matches(db,manifest[1])
                         controls(db,sibling,s)
                         restricted(ctl,db,connect,name,s,sibling,attempt)
                     print("156 restore",name,len(state),observed,round(time.monotonic()-start,3),flush=True)
