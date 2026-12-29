@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall completion | **147/180 (81.67%), 33 remaining** |
-| Next task | Final affected Package E regression. |
+| Next task | Management verification of Package E only. Await separate approval before further recovery. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 
@@ -1320,3 +1320,7 @@ Bind the existing certificate matrix to the four offline trust labels. Require t
 ### 2026-12-29 — Package E · 165 · Check missing custody and retired material
 
 Require exact agreement between the ten ordinary custody purposes and the isolated policy inventory. Stop actual MFA, contact-open and recognition providers after successful controls. Require closed handles and replacement processes to reject prior material and accept fresh bound controls. Partial pending independent deployment assurance. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Final affected Package E regression.
+
+### 2026-12-29 — Package E · Final affected regression
+
+Submitted Steps 160 `345dd6f`, 161 `84a4b47`, 162 `05259aa`, 164 `8644220` and 165 `e9ea027` together for management verification. All five remain partial. No Package F work. Partial pending independent deployment assurance. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Management verification of Package E only. Await separate approval before further recovery.

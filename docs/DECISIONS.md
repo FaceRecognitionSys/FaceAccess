@@ -2768,3 +2768,7 @@ Bind the existing certificate matrix to the four offline trust labels. Require t
 ### 2026-12-29 — Package E · 165 · Check missing custody and retired material
 
 Require exact agreement between the ten ordinary custody purposes and the isolated policy inventory. Stop actual MFA, contact-open and recognition providers after successful controls. Require closed handles and replacement processes to reject prior material and accept fresh bound controls. Package A paired approval keys, generation-pinned database workers and gateway delivery and challenge channels remain disposable-only. Package B archive encryption, manifest authentication and independent restriction signing stay separate quarantine concerns. None grants an ordinary deployment credential. Replacement tests prove cold restart only. External custody, live rotation and forensic erasure assurance remain open.
+
+### 2026-12-29 — Package E · Final affected regression
+
+Submitted Steps 160 `345dd6f`, 161 `84a4b47`, 162 `05259aa`, 164 `8644220` and 165 `e9ea027` together for management verification. All five remain partial. No Package F work. The ordinary baseline remains 0034. Use 0035 only in the disposable harness. All seven production switches, ordinary lifecycle writes and protected initial administrator delivery remain disabled. Preserve external deployment, independent recovery, PKI, key custody, privacy and physical assurance holds.
