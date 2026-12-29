@@ -2685,3 +2685,7 @@ For each of DRAINING, SUSPENDED, ACTIVE and DELETED, the harness dropped the wor
 **Software boundary.** The normal launcher has no lifecycle writer. Keep 0035 in the disposable harness. The initial administrator path is explicitly withheld pending separate authority design approval. Recovery with no surviving exit witness intentionally stays pending. The controlled trial measures the request to terminate and the time to give up, without treating an unobserved exit as a success.
 
 **External boundary.** Management and DBA adoption, independent operator identity, OS service separation, host egress enforcement, real credential retirement, provider guarantees, off-host recovery continuity and independent release review remain outstanding. No approval for ordinary lifecycle writes, a production switch or a further package.
+
+### 2026-12-29 — Package B · 152 · Biometric retention
+
+Management accepted Step 121 Package A (`1ed554e`, `8a1b71e`, `b1e7de0`) as partial. Protected initial administrator delivery and external assurance remain on hold. Management authorized only Package B. The existing independent witness now signs tenant state, consent, encrypted template digests, removed generations, shadow holds and receipts. It checks each lost template against its exact deletion record. Synthetic policy only. No purges, erasure assurance, institutional policy approval or new key custody claim.

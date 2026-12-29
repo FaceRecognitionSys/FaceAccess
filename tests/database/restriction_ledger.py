@@ -33,42 +33,76 @@ def read(db, org):
     return result
 
 
+def restrictions(db, org):
+    """Quiescent disposable source or quarantined target. Sign digests, never payloads."""
+    rows = db.execute("""SELECT is_active, deleted_at FROM faceaccess.organization
+                         WHERE organization_id=%s""", (org,)).fetchall()
+    if len(rows) != 1:
+        raise ValueError("Missing tenant state")
+    result = {"organization": digest([rows[0]["is_active"], str(rows[0]["deleted_at"])])}
+    for table in ("biometric_consent", "face_data"):
+        result[table] = digest(sorted(digest(row["v"]) for row in db.execute(
+            sql.SQL("SELECT to_jsonb(t) v FROM faceaccess.{} t WHERE organization_id=%s")
+            .format(sql.Identifier(table)), (org,))))
+    if db.execute("SELECT to_regnamespace('dry152') IS NOT NULL AS present").fetchone()["present"]:
+        for table in ("removed", "pending", "receipt"):
+            result[table] = digest(sorted(digest(row["v"]) for row in db.execute(
+                sql.SQL("SELECT to_jsonb(t) v FROM dry152.{} t WHERE org=%s")
+                .format(sql.Identifier(table)), (org,))))
+    return result
+
+
 class Witness:
     def __init__(self,db,org,archive):
         self.signer=Ed25519PrivateKey.generate()
         self.binding=[uuid4().hex,org,archive.hex(),1,"synthetic-v1"]
         self.events=[]
         self.state=read(db,org)
+        self.evidence=restrictions(db,org)
 
     def checkpoint(self,db):
         # Single quiescent source. Only record after the protected request commits.
         assert db.autocommit
         current=read(db,self.binding[1])
+        evidence=restrictions(db,self.binding[1])
+        changes=[]
         for (table,key),before in self.state.items():
             after=current.get((table,key))
             if before==after:
                 continue
             if after is None:
                 assert table=="face_data"
+                if "removed" in self.evidence and not db.execute(
+                        """SELECT 1 FROM dry152.removed WHERE org=%s AND template=%s
+                           AND consent=%s AND generation=%s""",
+                        (self.binding[1],key,before["consent_id"],before["template_revision"])).fetchone():
+                    raise ValueError("Unwitnessed template generation")
                 patch=None
             else:
                 patch={k:v for k,v in after.items() if before[k]!=v}
                 assert not any(v is not None and any(s in k for s in ("hash","encrypted","secret","password"))
                                for k,v in patch.items())
-            self.events.append([len(self.events)+1,uuid4().hex,table,key,digest(before),patch,digest(after)])
+            changes.append([len(self.events)+len(changes)+1,uuid4().hex,table,key,digest(before),patch,digest(after)])
+        self.events.extend(changes)
+        self.evidence=evidence
         self.state=current
-        self.head=digest([self.binding,self.events])
+        self.head=digest([self.binding,self.events,self.evidence])
         self.signature=self.signer.sign(bytes.fromhex(self.head))
 
     def valid(self,binding,events,signature):
-        head=digest([binding,events])
+        head=digest([binding,events,self.evidence])
         try:
             self.signer.public_key().verify(signature,bytes.fromhex(head))
         except InvalidSignature:
             return False
-        return (head==self.head and binding==self.binding and len(events)>0
+        return (head==self.head and binding==self.binding
                 and len({row[1] for row in events})==len(events)
                 and all(row[0]==i for i,row in enumerate(events,1)))
+
+    def matches(self, db, archive):
+        return (archive.hex()==self.binding[2]
+                and self.valid(self.binding,self.events,self.signature)
+                and restrictions(db,self.binding[1])==self.evidence)
 
     def drill(self,db,connect,archive):
         assert db.info.dbname=="restore_a" and db.info.host=="127.0.0.1" and archive.hex()==self.binding[2]
@@ -78,7 +112,7 @@ class Witness:
             assert not self.valid(b,wrong,s)
         assert not self.valid(b,e,s[:-1])
         assert not self.valid([uuid4().hex,*b[1:]],e,s)
-        assert not self.valid(b,e[:-1],self.signer.sign(bytes.fromhex(digest([b,e[:-1]]))))
+        assert not self.valid(b,e[:-1],self.signer.sign(bytes.fromhex(digest([b,e[:-1],self.evidence]))))
         db.execute("CREATE TABLE public.replayed156(seq integer PRIMARY KEY, head text, event text UNIQUE)")
         org=b[1]
 

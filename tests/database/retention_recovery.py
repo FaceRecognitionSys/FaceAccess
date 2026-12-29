@@ -81,10 +81,16 @@ def verify(f, sibling, port, admin):
     assert not due(10,17) and not due(10,policy=None) and not due(10,policy="unknown")
     assert len(due(10,2))==2
     a,b,c,d,e=due(10)
+    from restriction_ledger import Witness
+    archive = b"shadow-152"
+    shadow = Witness(db,org,archive)
+    shadow.checkpoint(db)
+    assert shadow.matches(db,archive)
     assert not dispose_copy(db,a,12)
     with db.transaction(force_rollback=True):
         assert dispose_copy(db,a,15)
-    assert len(due(15))==5
+        assert not shadow.matches(db,archive)
+    assert len(due(15))==5 and shadow.matches(db,archive)
     with connect(port,admin,"dry152_restart",autocommit=True) as worker:
         assert dispose_copy(worker,a,15)
     with connect(port,admin,"dry152_retry",autocommit=True) as worker, ThreadPoolExecutor(1) as executor:
@@ -113,5 +119,16 @@ def verify(f, sibling, port, admin):
         WHERE org=%s AND cutoff<=15 AND NOT reviewed""",(org,)).fetchone()
     assert stats==dict(pending=2,overdue=5,escalated=1)
     assert db.execute("SELECT count(*) AS n FROM dry152.receipt").fetchone()["n"]==2
+    assert not shadow.matches(db,archive)
+    shadow.checkpoint(db)
+    assert shadow.matches(db,archive)
+    for change in ("held=int4range(8,30)", "generation=generation+1", "consent=consent+1"):
+        with db.transaction(force_rollback=True):
+            db.execute("UPDATE dry152.pending SET "+change+" WHERE org=%s AND template=2",(org,))
+            assert not shadow.matches(db,archive)
+    with db.transaction(force_rollback=True):
+        db.execute("UPDATE faceaccess.organization SET is_active=false WHERE organization_id=%s",(org,))
+        assert not shadow.matches(db,archive)
+    assert shadow.matches(db,archive)
     blocked_key()
     print("152 recovery shadow pending=2 oldest=5 synthetic ticks escalated=1 receipts=2",flush=True)

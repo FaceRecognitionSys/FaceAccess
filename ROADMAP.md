@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall completion | **147/180 (81.67%), 33 remaining** |
-| Next task | Management verification of Step 121 Package A and the remaining holds. Do not start Package B. |
+| Next task | Step 156 quarantined restoration, ordinary 0034 then separate disposable 0035. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 
@@ -1244,3 +1244,7 @@ After `1ed554e`, the supervised queue and challenge paths passed separate interr
 ### Package A • submitted for management verification
 
 Step 121 remains partial. Milestones `1ed554e` and `8a1b71e` and the [final application evidence](tests/database/README.md#package-a--final-verification-scope) address the approved isolated scope. Ordinary 0034 compatibility passed. Keep the [initial enrollment hold and external approvals](docs/DECISIONS.md#package-a--acceptance-boundary) separate. No migration, production setting or remaining package was activated. **147/180 (81.67%), 33 outstanding.**
+
+### 2026-12-29 — Package B · 152 · Biometric retention
+
+Management accepted Step 121 Package A (`1ed554e`, `8a1b71e`, `b1e7de0`) as partial. Protected initial administrator delivery and external assurance remain on hold. Management authorized only Package B. The existing independent witness now signs tenant state, consent, encrypted template digests, removed generations, shadow holds and receipts. It checks each lost template against its exact deletion record. Partial. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Step 156 quarantined restoration, ordinary 0034 then separate disposable 0035.

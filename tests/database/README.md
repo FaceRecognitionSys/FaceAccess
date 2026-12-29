@@ -1745,3 +1745,7 @@ Run the existing Step 121 invocation above at 0035 with the isolated Windows vis
 | Safety under loss | Retain the existing observed advisory waits, protected receipt rollback, offline passage, obstacle stop, release and restart checks. Never infer physical behavior from these simulations. |
 
 Final 2026-12-29 application result at 0035 passed. A changed destination invalidated the delivered code. A second confirmation delayed across suspension failed. A queued retry, expiring-term reminder and security alert were cancelled with no extra provider calls. The missing-witness trial requested termination once at 10.032 s and returned pending at 15.000 s. The independent boundary probes passed. The 0034 browser and recovery run, approval preflight and six focused unit checks passed. No live provider, human face or physical actuator participated.
+
+### 2026-12-29 — Package B · 152 · Biometric retention
+
+`FACEACCESS_TEST_PROFILE=152` via `Invoke-TenantIdentityIntegration.ps1 -ThroughMigration 34 -LocalDemo -DemoVerify` passed. Seven synthetic templates, four committed deletion paths, rollback, interrupted shadow receipt and restart, changed generation, hold, consent and tenant status, two unaffected controls and retained access history. Two shadow receipts, two pending, one escalated. Reused Step 179 password fallback evidence. Disposable cluster removed. Synthetic policy only. No purges, erasure assurance, institutional policy approval or new key custody claim.

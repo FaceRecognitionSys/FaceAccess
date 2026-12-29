@@ -76,6 +76,10 @@ def run(port, admin):
         for name, action in (("removal","bio52_template_remove"), ("renew","bio52_consent_renew"),
                              ("withdraw","bio52_consent_withdraw"), ("deletion","admin_user_soft_delete")):
             uid, cid, tid, blob, token, grant, revision = subjects[name]
+            from restriction_ledger import Witness
+            archive = uuid4().bytes
+            witness = Witness(f.observer,f.org,archive)
+            witness.checkpoint(f.observer)
             commands = queue(f, uid, cid, tid)
             def history():
                 return rows(f, """SELECT access_log_id,authentication_method,result,occurred_at
@@ -87,6 +91,7 @@ def run(port, admin):
                 with audit_failure(f.observer, action):
                     f.call("biometrics/templates/remove", 503, **params)
                 assert not rows(f,"SELECT 1 FROM dry152.removed")
+                assert witness.matches(f.observer,archive)
                 require(encrypted(f, uid) == [{"embedding_encrypted": blob}] and
                         all(row["status"] == "PENDING" for row in rows(f, """SELECT status FROM faceaccess.gate_command
                             WHERE organization_id=%s AND gate_command_id=ANY(%s)""", f.org, list(commands))) and
@@ -110,6 +115,13 @@ def run(port, admin):
                 AND action=%s AND outcome='SUCCESS'""", f.org, rid, action)) == 1, "Scoped receipt missing")
             assert rows(f,"SELECT generation FROM dry152.removed WHERE org=%s AND template=%s AND consent=%s",
                         f.org,tid,cid)==[{"generation":1}]
+            assert not witness.matches(f.observer,archive)
+            witness.checkpoint(f.observer)
+            with f.observer.transaction(force_rollback=True):
+                f.observer.execute("UPDATE dry152.removed SET generation=2 WHERE org=%s AND template=%s",
+                                   (f.org,tid))
+                assert not witness.matches(f.observer,archive)
+            assert witness.matches(f.observer,archive)
             states = rows(f, """SELECT g.gate_command_id,g.status,g.command_type,a.authentication_method
                 FROM faceaccess.gate_command g JOIN faceaccess.access_log a USING(organization_id,access_log_id)
                 WHERE g.organization_id=%s AND a.user_id=%s""", f.org, uid)
