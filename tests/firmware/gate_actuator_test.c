@@ -21,7 +21,9 @@ typedef struct {
 } rig;
 
 static uint64_t now;
+#ifndef FACEACCESS_EXTERNAL_CYCLE
 static uint64_t clock_ms(void) { return now; }
+#endif
 
 static gate_feedback sense(const rig *r)
 {
@@ -72,6 +74,42 @@ static gate_output trace_output(rig *r, const gate_feedback *f, gate_command com
     return out;
 }
 
+#ifdef FACEACCESS_EXTERNAL_CYCLE
+/* Host-only test library. The controller itself runs in QEMU. Feed its
+ * replies into the very same load and assertions used by the native tests. */
+static rig load;
+
+__declspec(dllexport) void load_init(int position)
+{
+    assert(position == 0 || position == TRAVEL);
+    load = (rig){.position = position};
+}
+
+__declspec(dllexport) void load_sense(int *endpoints)
+{
+    gate_feedback f = sense(&load);
+    endpoints[0] = f.at_open == GATE_SIGNAL_ON;
+    endpoints[1] = f.at_closed == GATE_SIGNAL_ON;
+}
+
+__declspec(dllexport) int load_apply(const int *v, const int *reply)
+{
+    now = (uint64_t)v[0];
+    gate_feedback f = sense(&load);
+    f.sampled_ms = (uint64_t)v[1];
+    f.beam_clear = v[2] == GATE_CLEAR ? GATE_SIGNAL_ON :
+                   v[2] == GATE_BLOCKED ? GATE_SIGNAL_OFF : GATE_SIGNAL_UNKNOWN;
+    f.powered = f.beam_proved = v[3] != 0;
+    f.at_open = v[4] ? GATE_SIGNAL_ON : GATE_SIGNAL_OFF;
+    f.at_closed = v[5] ? GATE_SIGNAL_ON : GATE_SIGNAL_OFF;
+    f.cutoff_ok = v[6] ? GATE_SIGNAL_ON : GATE_SIGNAL_OFF;
+    f.passage = v[7] != 0;
+    gate_output out = {(gate_state)reply[0], (gate_intent)reply[1],
+                       (gate_result)reply[2], (gate_result)reply[3], reply[4] != 0};
+    trace_output(&load, &f, (gate_command)v[9], v[11] != 0, v[8] != 0, out);
+    return load.position;
+}
+#else
 static gate_output cycle(rig *r, const gate_feedback *f, gate_command command,
                          bool link, bool reset, bool release)
 {
@@ -473,3 +511,4 @@ int main(void)
     emergency();
     return 0;
 }
+#endif

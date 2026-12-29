@@ -378,12 +378,15 @@ def exercise(port, admin, executable):
         outcomes = {2:"OPENED", 3:"CLOSED", 4:"STOPPED", 5:"OBSTACLE", 6:"FAULT", 7:"BUSY"}
 
         def sample(*, opened=False, closed=False, command=0, command_id=None, reset=False, clear=2, connected=True, egress=False):
-            nonlocal time, moving_receipt
+            nonlocal time
             time += 20 if emulated else 10
+            return exchange_sample([time, time, clear, 1, int(opened), int(closed), 1, 0,
+                                    int(egress), command, int(connected), int(reset)],command_id)
+
+        def exchange_sample(ticks, command_id):
+            nonlocal moving_receipt
             receipt = (command_id, starts.pop(command_id, None))
-            result = host.call("sample", ticks=[time, time, clear, 1, int(opened), int(closed), 1, 0,
-                                                int(egress), command, int(connected), int(reset)], command_id=command_id,
-                               start_id=receipt[1])
+            result = host.call("sample", ticks=ticks, command_id=command_id, start_id=receipt[1])
             require(isinstance(result, list) and len(result) == 5, "Controller did not emit a bounded result")
             # The core can complete an interrupted movement and a new STOP on
             # the same sample. Keep their original host-side correlations distinct.
@@ -448,6 +451,16 @@ def exercise(port, admin, executable):
             require(host.call("finish", **(fields | {"event_id": str(uuid4())}))["http"] == 403,
                     "Different outcome correlation was accepted")
             return fields
+
+        if os.environ.get("FACEACCESS_TEST_PROFILE") in ("139",):
+            from integrated_load import verify
+            require(emulated, "Load requires QEMU")
+            verify(f,controller,point,exchange_sample,manual,start_command,finish,host)
+            require(not feedback and moving_receipt is None and not starts,"Incomplete load correlation")
+            transport.close()
+            child.join(5)
+            require(child.exitcode == 0,"Load controller shutdown")
+            return
 
         def capture_automatic(issue, method):
             # Observe the committed command as soon as it is visible. The source and

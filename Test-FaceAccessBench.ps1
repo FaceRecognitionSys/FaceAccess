@@ -2,6 +2,9 @@
 [CmdletBinding()]
 param(
     [switch]$Integration,
+    [ValidateSet(139)][int]$LoadStep,
+    [string]$OutputDirectory,
+    [string]$Tools,
     [string]$BuildToolsRoot,
     [string]$PostgresBin = 'C:\Program Files\PostgreSQL\17\bin',
     [string]$Python = (Join-Path $env:LOCALAPPDATA 'FaceAccess\vision\cpython311-win64\Scripts\python.exe')
@@ -48,6 +51,19 @@ if (@($vcvars, $PSScriptRoot, $build) -match '[%"\r\n]') { throw 'The MSVC build
 try {
     Push-Location -LiteralPath $build
     try {
+        if ($LoadStep) {
+            if ($Integration -or !$OutputDirectory -or !$Tools) { throw 'Select only the QEMU load profile with absolute build and tool directories.' }
+            Build-Host 'gate_actuator_test.c' 'gate-load.dll' '/LD /DFACEACCESS_EXTERNAL_CYCLE'
+            $prior = $env:FACEACCESS_QEMU_LOAD
+            try {
+                $env:FACEACCESS_QEMU_LOAD = Join-Path $build 'gate-load.dll'
+                & "$PSScriptRoot/firmware/esp32/Test-ControllerIntegration.ps1" -Step $LoadStep `
+                    -OutputDirectory $OutputDirectory -Tools $Tools -Python $Python -PostgresBin $PostgresBin
+            } finally {
+                $env:FACEACCESS_QEMU_LOAD = $prior
+            }
+            return
+        }
         Build-Host 'gate_controller_test.c' 'gate-test.exe'
         & (Join-Path $build 'gate-test.exe')
         if ($LASTEXITCODE -ne 0) { throw 'The native controller fault matrix failed.' }
