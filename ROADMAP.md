@@ -4,15 +4,20 @@
 
 The scope remains FR01–FR34 (including FR32.1–FR32.6) and NFR01–NFR12 in [Requirements.md](docs/Requirements.md). Dates and effort estimates remain to be agreed with the project manager. Each phase is complete when its acceptance criteria have been demonstrated.
 
+## 2026-12-29 — Planned software recovery closed within isolated scopes
+
+Management approved Package G local verification at `2022fea` and `caea23e`. All seven packages A–G are now approved within their recorded isolated scopes only. Owner-dependent practical verification is the current phase. No additional step receives completion credit. **147/180 (81.67%) approved, 33 outstanding.**
+Use the [owner checklist](#owner-action-register) for outstanding evidence. Keep protected initial administrator delivery, ordinary lifecycle writes and all seven production switches disabled.
+
 ## Verified numbered checkpoint
 
 The project manager confirmed Step 41 and 40/180 completed at development commit `9bb62cb` (secure organization provisioning). Step 42, the initial-administrator credential enrollment migration, has since been implemented and tested on a disposable cluster.
 
 | Item | Verified status |
 |---|---|
-| Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
+| Latest recovery counted toward completion | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall completion | **147/180 (81.67%), 33 remaining** |
-| Next task | Management verification of Package G only. Await independent owner and university review. |
+| Next task | Await owner instructions for practical verification. No further recovery cycle authorized. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 
@@ -1100,7 +1105,7 @@ Use each row below as one sign-off item. Record responsible person, reviewed rev
 | D · 139–143 · `ddc242f` | Loaded emulated movement, interlocks, stop, release and inhibited recovery. |
 | E · 160–162, 164–165 · `b3ec41a` | Ordinary deployment rehearsals and segregated archive-only 0035. Step 163 retains its own earlier frontend evidence. |
 | F · 167–169 · `360f63f` | Bounded reporting, local verifier and release review. Independent sign-off absent. |
-| G · 170, 180 | [Private delivery review](docs/DeliveryReview.md). Verify the candidate independently before any distribution. |
+| G · 170, 180 · `2022fea`, `caea23e` | [Private delivery review](docs/DeliveryReview.md). Verify the candidate independently before any distribution. |
 
 ### Owner action register
 

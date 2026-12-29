@@ -2,15 +2,15 @@
 
 **Last updated:** 2026-12-29
 
-**Current phase:** Package G isolated recovery | **Latest approved checkpoint:** Step 12 (local reconciliation) | **Production readiness:** Blocked.
+**Current phase:** Owner-dependent practical verification | **Latest approved checkpoint:** Package G (local verification only) | **Production readiness:** Blocked.
 
 ## Verified roadmap checkpoint
 
 | Item | Status |
 |---|---|
-| Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
+| Latest recovery counted toward completion | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall progress | **147/180 (81.67%), 33 remaining** |
-| Next task | Management verification of Package G only. Await independent owner and university review. |
+| Next task | Await owner instructions for practical verification. No further recovery cycle authorized. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
@@ -1411,3 +1411,8 @@ Consolidated Packages A–G and the 33 owner actions in the roadmap. Keep the Gi
 ### 2026-12-29 — Package G · 180 · Private delivery candidates
 
 Freeze `2022fea` for two private review candidates. See the [delivery review](docs/DeliveryReview.md) for digests and approval holds. Submit Steps 170 and 180 for management verification only. No distribution, submission, acknowledgement or further recovery authorized. `delivery_review.py --stage-180` passed both inventories, extraction, fixed metadata and matching hashes across 393 payloads plus manifest. 1,289 local references checked per candidate. Reread ZIPs byte-identical. Fresh B extraction passed manifest and release review (52 requirements, O01–O15, seven switches disabled). Initial automatic review interrupted the smoke request before launch. Approved retry passed `Start-FaceAccessDemo.ps1 -IsolatedSimulation -Smoke` in 67.86 s with offline npm, four origins, administrator login and cleanup. Ordinary schema 0034, no lifecycle activation. Overall interval includes the interruption. 11:44:52–11:55:58 Beirut (666 s through review). Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding. Next — Management verification of Package G only. Await independent owner and university review.
+
+### 2026-12-29 — Planned software recovery closed within isolated scopes
+
+Management approved Package G local verification at `2022fea` and `caea23e`. All seven packages A–G are now approved within their recorded isolated scopes only. Owner-dependent practical verification is the current phase. No additional step receives completion credit. **147/180 (81.67%) approved, 33 outstanding.**
+Reviewed development at caea23e and the recorded package checkpoints. Documentation only. No tests rerun or archives regenerated. Elapsed through drafting 26 seconds from 11:58:13 Beirut. Protected initial administrator delivery remains blocked pending separate approval of a purpose-specific gateway binding. Keep 0035 disposable-only, ordinary lifecycle writes disabled and all seven production switches off. Await owner instructions. No new recovery cycle is authorized.

@@ -2796,3 +2796,8 @@ Consolidated Packages A–G and the 33 owner actions in the roadmap. Keep the Gi
 ### 2026-12-29 — Package G · 180 · Private delivery candidates
 
 Freeze `2022fea` for two private review candidates. See the [delivery review](DeliveryReview.md) for digests and approval holds. Submit Steps 170 and 180 for management verification only. No distribution, submission, acknowledgement or further recovery authorized. Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding.
+
+### 2026-12-29 — Planned software recovery closed within isolated scopes
+
+Management approved Package G local verification at `2022fea` and `caea23e`. All seven packages A–G are now approved within their recorded isolated scopes only. Owner-dependent practical verification is the current phase. No additional step receives completion credit. **147/180 (81.67%) approved, 33 outstanding.**
+Approval covers A (121), B (152, 156, 166), C (136–138), D (139–143), E (160–162, 164–165), F (167–169) and G (170, 180). The [owner register](../ROADMAP.md#owner-action-register) retains all acceptance criteria, including independent physical, participant, privacy, security, provider and deployment evidence. Private staging grants no distribution rights. Licensing, university instructions, independent digest verification, authorized submission and acknowledgement remain separate. Protected initial administrator delivery remains blocked pending separate approval of a purpose-specific gateway binding. Keep 0035 disposable-only, ordinary lifecycle writes disabled and all seven production switches off. Await owner instructions. No new recovery cycle is authorized.
