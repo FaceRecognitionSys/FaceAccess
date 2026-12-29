@@ -10,7 +10,7 @@
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall progress | **147/180 (81.67%), 33 remaining** |
-| Next task | Continue approved Package A only with restricted transport supervision, settlement and application verification. |
+| Next task | Management verification of Step 121 Package A and the remaining holds. Do not start Package B. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
@@ -178,7 +178,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Continue approved Package A only with restricted transport supervision, settlement and application verification.
+**Exact next task.** Management verification of Step 121 Package A and the remaining holds. Do not start Package B.
 
 ## Change log
 
@@ -1301,3 +1301,9 @@ Next task is management review of the Step 121 findings and proposed sequence. N
 ### Package A • bounded transport
 
 07:26:40–07:32:38 Beirut (5 min 58 s). Two 0035 integration passes, first with supervised challenge recovery and then with both gateway processes interrupted. Scoped factory delivery, retry, reminder, security alert, lost responses, delayed match, stale enrollment proof, remote command denial and safety checks passed. A callback stalled beyond the deadline. Termination requested at 10.031 s, pending returned at 15.015 s (31 ms polling and 15 ms return overhead). No successful late transition. Next verify original-request recovery and final regressions. 147/180.
+
+### 2026-12-29 — Step 121 Package A submitted for verification
+
+07:33:04–07:39:30 Beirut through final results review (6 min 26 s, 17 min 05 s elapsed overall from 07:22:25). After `1ed554e` and `8a1b71e`, the final 0035 disposable PostgreSQL run passed both authorization compositions, staged password/MFA rejection, lost replies across four transitions, original-request lookups, changed destination and delayed confirmation denial, retry/reminder/alert cancellation, restart and offline safety. One termination request at 10.032 s, pending at 15.000 s. No witness was fabricated. The 0034 compatibility run passed tenant switching, delayed results, profile and location protection, historical recovery and cleanup. Both clusters and credentials were removed. Approval preflight and six focused unit checks passed. No migration files changed.
+
+See [test evidence](tests/database/README.md#package-a--final-verification-scope). Protected initial handoff remains blocked pending separate approval. Host, provider, recovery and independent security assurance remain external. No production switches enabled. **147/180 (81.67%), 33 outstanding.** Next task is management verification of Step 121 only.

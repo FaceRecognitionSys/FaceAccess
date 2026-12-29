@@ -401,6 +401,22 @@ def transport(f, port, point):
     assert worker.tick(f.org)==2 and worker.tick(f.org)==0
     assert term_jobs(n,term)[0]["status"]=="SENT" and len(n.smtp.received)==4
 
+    from biometric_management_smoke import change
+    changed = n.configure(2,("WHATSAPP",))
+    fields2 = dict(fields,user=changed,session=uuid4().hex)
+    proof2 = verifier("issue",**fields2)
+    original_code = inbox.record["code"]
+    profile = f.call("users/get",user_id=changed)
+    change(f,"users/contact/write",user_id=changed,channel="EMAIL",value="changed@example.invalid",
+           expected_updated_at=profile["updated_at"])
+    assert verifier("confirm",**fields2,challenge_id=proof2["challenge_id"],code=original_code) is None
+    pending_fields = dict(fields,user=n.configure(3,()),session=uuid4().hex)
+    pending_code = verifier("issue",**pending_fields)
+    delayed_code = inbox.record["code"]
+    n.wa.status=429
+    retry_source = n.source(changed)
+    assert worker.tick(f.org)==1 and n.jobs(retry_source)["WHATSAPP"]["status"]=="RETRY"
+
     def interrupt_job():
         from threading import Event
         from backend.activation_crypto import VerificationUnavailable
@@ -426,9 +442,29 @@ def transport(f, port, point):
             finally:
                 release.set()
         assert n.jobs(source)["WHATSAPP"]["last_error_code"]=="HANDOFF_STARTED"
+        upcoming = seeded_term(n,uid,plan(n,"Deferred reminder"),datetime.now(timezone.utc)+timedelta(hours=2))
+        f.observer.execute("""INSERT INTO faceaccess.gate_event(organization_id,access_point_id,event_id,
+            event_type,severity,occurred_at) VALUES(%s,%s,gen_random_uuid(),'GATE_FAULT','WARNING',clock_timestamp())""",
+            (f.org,point))
+        n.generate()
+        assert term_jobs(n,upcoming)[0]["status"]=="PENDING"
+        def alert_count(status):
+            return f.observer.execute("""SELECT count(*) n FROM faceaccess.notification
+                WHERE organization_id=%s AND event_type='GATE_FAULT' AND status=%s""",
+                (f.org,status)).fetchone()["n"]
+        assert alert_count("PENDING")==1
+        sent = len(n.smtp.received)
         def settled():
             assert n.jobs(source)["WHATSAPP"]["last_error_code"]=="OUTCOME_UNKNOWN"
-            assert len(n.wa.calls)==4
+            assert term_jobs(n,upcoming)[0]["status"]=="CANCELLED" and alert_count("CANCELLED")==1
+            assert n.jobs(retry_source)["WHATSAPP"]["status"]=="CANCELLED"
+            try:
+                assert verifier("confirm",**pending_fields,challenge_id=pending_code["challenge_id"],
+                                code=delayed_code) is None
+            except VerificationUnavailable:
+                pass
+            assert len(n.wa.calls)==5 and len(n.smtp.received)==sent
+            print("121 stale destination, held confirmation and queued retry, reminder and fault cancellation passed",flush=True)
         return settled
 
     def late_receipt():
@@ -437,7 +473,7 @@ def transport(f, port, point):
         assert n.receipts.call("receipt",org=f.org,**delivered)=={"recorded":True}
         assert n.receipts.call("receipt",org=f.org,**delivered)=={"recorded":False}
         assert n.jobs(lost)["WHATSAPP"]["status"]=="DELIVERED"
-        assert len(n.wa.calls)==4
+        assert len(n.wa.calls)==5
     return interrupt_job, late_receipt, gateway, process, monitor, observer, settlement, inbox, uid, subject, token_id, fresh_gateway
 
 
@@ -533,6 +569,34 @@ def verify_application(port, admin):
         direct(s)
         password_result(s,"GRANTED")
         face_result(s,"GRANTED")
+        from terminal_password_smoke import enroll_terminal, start_terminal
+        from administrator_login_smoke import observed_worker, start_worker
+        from backend.activation_runtime import PrivateClient
+        from backend.recognition_pipeline import isolated_recognition
+        from tests.vision.synthetic_faces import challenge_frames
+        from functools import partial
+        from types import SimpleNamespace
+
+        controller = enroll_terminal(f,s.certs,s.origin,s.point,"GATE_CONTROLLER")
+        assert db.execute("SELECT count(*) n FROM faceaccess.gate_command WHERE organization_id=%s",
+                          (org,)).fetchone()["n"]==0
+        automatic = SimpleNamespace(**vars(s))
+        automatic.pipeline = f.stack.enter_context(isolated_recognition(s.models,challenge_frames(),
+            simulated_commands=True,**s.recognition_options))
+        simulated_worker,_ = start_worker(f.stack,port,"access_decision",f.limiter,
+                                         entry=partial(observed_worker,simulated_commands=True))
+        _,automatic.origin,*_ = start_terminal(f,port,certs=s.certs,access_decision=PrivateClient(simulated_worker),
+                                               facial_recognition=automatic.pipeline)
+        password_result(automatic,"GRANTED")
+        face_result(automatic,"GRANTED")
+        def automatic_commands(state):
+            actual = db.execute("""SELECT a.authentication_method FROM faceaccess.gate_command g
+                JOIN faceaccess.access_log a USING(organization_id,access_log_id)
+                WHERE g.organization_id=%s AND g.source='AUTOMATIC' AND g.command_type='OPEN'
+                AND g.device_id=%s AND g.status=%s ORDER BY a.authentication_method::text""",
+                (org,controller.id,state)).fetchall()
+            assert [r["authentication_method"] for r in actual]==["FACE","PASSWORD"]
+        automatic_commands("PENDING")
         assert f.call("users/list")["users"]
         print("121 login, permissions, scoped privileges, subject enrollment, password and face passed",flush=True)
         manual = ManualFixture(f, port, admin)
@@ -593,6 +657,25 @@ def verify_application(port, admin):
         assert not platform.change(*first)
         assert model.record(advance())=="COMPLETED"
         print("121 expiry behind lock and active movement deferral passed",flush=True)
+
+        def discard_reply(result, request, expected):
+            # Simulate a reply lost after the worker committed. A replacement
+            # worker gets only the original request. No transition is retried.
+            from dataclasses import replace
+            from multiprocessing import Pipe
+            from backend.activation_runtime import send
+            receiver, sender = Pipe(duplex=False)
+            receiver.close()
+            with sender:
+                try:
+                    send(sender,{"committed":result})
+                    raise AssertionError("Reply unexpectedly delivered")
+                except OSError:
+                    pass
+            recovery = Platform(client("transition"), *(k.public_key() for k in keys))
+            assert recovery.status(request)==expected
+            assert recovery.status(replace(request,organization=other)) is None
+            assert recovery.status(replace(request,request_id=uuid4())) is None
 
         def rollback(action, bundle, **kwargs):
             with audit_failure(db, "org121_"+action):
@@ -671,6 +754,9 @@ def verify_application(port, admin):
             return (org,device["device_id"],bytes.fromhex(fp),datetime.now(timezone.utc)+timedelta(minutes=1),
                     enrollment_digest(authorization["enrollment_secret"]))
 
+        f.now[0] += 300
+        staged = f.clients["password"].call("password",org=org,username="admin",password=f.phrase)
+        assert UUID(staged).int
         check_capture = pending_capture(s,port)
         early = change(f,"devices/register",201,access_point_id=manual.point,device_type="TERMINAL",
                        name="Concurrent enrollment")
@@ -712,7 +798,6 @@ def verify_application(port, admin):
         from http.client import HTTPSConnection
         from urllib.parse import urlsplit
         endpoint = urlsplit(s.origin)
-        controller = enroll_terminal(f,s.certs,s.origin,s.point,"GATE_CONTROLLER")
         sockets = []
         for peer in (s.terminal,s.camera,controller):
             connection = HTTPSConnection(endpoint.hostname,endpoint.port,context=peer.context,timeout=2)
@@ -756,8 +841,8 @@ def verify_application(port, admin):
                     sleep(.005)
                 else:
                     raise AssertionError("Missing authorization lock wait")
-            assert blocked.result()
             resume.set()
+            discard_reply(blocked.result(),first[0],"DRAINING")
             delayed.result()
             waiting.result()
             assert all(job.result()=="denied" for job in (stale_rotation,stale_issue,stale_start))
@@ -797,7 +882,7 @@ def verify_application(port, admin):
         assert not monitor.call("exited",org=org,incarnation=str(live))
         print("121 gateway loss after acceptance blocked suspension until durable quarantine and witnessed exit",flush=True)
         assert platform.status(first[0])=="DRAINING"
-        assert platform.drain(*first,observer)
+        discard_reply(platform.drain(*first,observer),first[0],"SUSPENDED")
         assert platform.status(first[0]) == "SUSPENDED"
         probe_channels(False)
         settled_job()
@@ -825,14 +910,25 @@ def verify_application(port, admin):
                 restored = pool.submit(platform.change,*reactivation)
                 wait_for_platform()
                 delayed_device = queue(pool,"device_identity","verify_device",credentials,denied=True)
-            assert restored.result() and delayed_device.result()=="denied"
+            discard_reply(restored.result(),reactivation[0],"ACTIVE")
+            assert delayed_device.result()=="denied"
         probe_channels(False)
         print("121 same terminal, camera and controller TLS sockets denied through reactivation",flush=True)
+        f.now[0] += 300
+        f.request("probe",dict(organization=org),token=rotated["access_token"],status=503)
+        try:
+            assert f.clients["mfa"].call("totp",org=org,attempt=staged,code=f.otp.now()) is None
+        except VerificationUnavailable:
+            pass
+        assert f.clients["mfa"].call("totp",org=org,attempt=staged,code=f.otp.now()) is None
         assert platform.status(reactivation[0])=="ACTIVE"
+        automatic_commands("CANCELLED")
+        authorize(automatic,stale,503)
+        face(automatic,uuid4(),503)
         assert not platform.change(*reactivation)
         authorize(s,stale,503)
         face(s,uuid4(),503)
-        assert db.execute("SELECT count(*) n FROM faceaccess.access_log WHERE organization_id=%s AND device_id IS NOT NULL",(org,)).fetchone()["n"]==3
+        assert db.execute("SELECT count(*) n FROM faceaccess.access_log WHERE organization_id=%s AND device_id IS NOT NULL",(org,)).fetchone()["n"]==5
         assert client("reader").execute("SELECT lifecycle.pin(%s,1)",(other,)).fetchone()["pin"] == 1
         assert not db.execute("SELECT 1 FROM faceaccess.auth_session WHERE organization_id=%s AND revoked_at IS NULL",(org,)).fetchone()
         assert not db.execute("SELECT 1 FROM faceaccess.auth_refresh_token WHERE organization_id=%s AND revoked_at IS NULL",(org,)).fetchone()
@@ -865,7 +961,8 @@ def verify_application(port, admin):
         suspended = db.execute("SELECT org FROM lifecycle.state WHERE phase='SUSPENDED'").fetchone()["org"]
         deletion = pair(1,"delete",Change(suspended,"delete","1","tenant_closed",uuid4()))
         rollback("deleted",deletion)
-        assert platform.change(*deletion) and not platform.change(*deletion)
+        discard_reply(platform.change(*deletion),deletion[0],"DELETED")
+        assert not platform.change(*deletion)
         assert not platform.change(*pair(2,"reactivate",Change(suspended,"reactivate","2","hold_cleared",uuid4())))
         assert db.execute("SELECT deleted_at IS NOT NULL gone FROM faceaccess.organization WHERE organization_id=%s",
                           (suspended,)).fetchone()["gone"]
