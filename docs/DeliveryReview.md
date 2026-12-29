@@ -41,6 +41,14 @@ This historical checklist describes the Step 170 baseline. Steps 171–175 subse
 
 University liaison must confirm official rubric, submission rights, audience and visibility, required naming, formats, attribution, size, deadline and submission channel. No submission assumption follows from a public repository.
 
+## Package G — Current repository review
+
+At development `360f63f` on 2026-12-29, the 393 tracked files comprise root 8, backend 67, database 69, frontend 27, firmware 20, tests 153 and docs 49. Retain the reviewers above. The additional test text file is the 106-signature disposable lifecycle inventory. Only its exact path was added to the exporter. Including the cutover source conveys no authority to run it. The launcher still uses ordinary 0034 for synthetic smoke.
+
+Step 170 scanned 2,600 unique reachable blobs across local refs (387 commits) and checked 1,287 local Markdown references in the baseline tree. Eight PNGs, two pinned PDFs and 383 text files passed classification. No scoped exposure findings. The prior 376-file staging pair was retained. Compared with `2c8f107`, the Python requirements, Windows wheel lock, frontend package and lock, diagram pairs, academic HTML and PDFs were unchanged. Reuse [installation evidence](Installation.md), [stack provenance](TechStack.md) and the preceding licensing holds. Package E verified 30 hash-locked offline wheels. Package F separated the ordinary pin and the 0035 digest. Neither verifies current advisories or grants distribution rights.
+
+Cached origin/main `8b2465e` had zero main-only and 344 development-only commits at review. Only development was fetched. Visibility, live roles, protected-branch settings and university terms remain owner checks. Keep archives outside Git. Review named authors, metadata and rights independently before sharing.
+
 ## Step 180 — Private review checkpoint
 
 **Staged only.** The two local ZIPs are private candidates for verification. Neither has distribution authorization, a submission receipt or an acknowledgement. No release or upload was made. The frozen payload precedes this review record to avoid hashing itself.
@@ -53,7 +61,7 @@ University liaison must confirm official rubric, submission rights, audience and
 | A.zip and B.zip SHA-256 | `d71aa40463a38af50b4f8ece3ed87e9a4f0af621b262d737c0168aa23f8dbdcf` |
 | MANIFEST.tsv SHA-256 | `c058df17a10f4b27a532ccbc6e9572a6ab0f056faa2a87db67bc123e82fe7b0f` |
 
-On Windows with the [installation environment](Installation.md), run `& $python -B tests/database/delivery_review.py --stage-180` from the **review checkout containing this update** with PYTHONPATH set to its root and $python pointing to the dedicated interpreter. It needs the frozen Git object and the private local FaceAccess application data directory. The frozen checkout contains the original Step 170 tool, without this later staging option. No archive needs to be put in Git. Tested with Git 2.56.1.windows.2, CPython 3.11.9, PowerShell 7.6.11, Node 22.20.0, npm 10.9.3 and PostgreSQL 17.12. Use the same Git archive and line-ending configuration. Stop on any mismatch.
+On Windows with the [installation environment](Installation.md), run `& $python -B tests/database/delivery_review.py --stage-180` from the **review checkout containing this update** with PYTHONPATH set to its root and $python pointing to the dedicated interpreter. It needs the frozen Git object and the private local FaceAccess application data directory. The historical frozen checkout contains the original Step 170 tool, without this later staging option. No archive needs to be put in Git. Tested with Git 2.56.1.windows.2, CPython 3.11.9, PowerShell 7.6.11, Node 22.20.0, npm 10.9.3 and PostgreSQL 17.12. Use the same Git archive and line-ending configuration. Stop on any mismatch.
 
 Each clean export includes 376 payload files and a manifest listing their paths, lengths, hashes and review dispositions. The manifest excludes itself. Both ZIPs have fixed timestamps and no extra fields or comments. All extracted payloads and both manifest digests matched. Checked 1,219 internal references in 39 Markdown files including the page-8 fallback. Offline setup needs separately verified model, runtime and package caches. No vendor packages, models, database data, certificates or Git history are bundled.
 

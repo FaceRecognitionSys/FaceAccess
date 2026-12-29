@@ -1831,3 +1831,7 @@ Final serial check at `e9ea027` passed 7/7, 10:01:46–10:07:32 Beirut (5 min 46
 ### 2026-12-29 — Package F · Combined verification
 
 Initial combined preflight caught an incorrect relative link in docs/DECISIONS.md. Corrected it and reran `Test-LocalVerification.ps1` on full revisions for `2ffe186` against `b3ec41a`. Passed 6/6 from 11:30:25 to 11:34:32 Beirut (247 s). Job seconds were 156 90.969, 160 1.344, 166 106.359, 167 1.813, 169 0.625 and separate disposable 0035 archive-only 31.578. Ordinary baseline stayed at 0034. No artifacts built, cleanup confirmed, vulnerability feed unknown, release BLOCKED and zero publications. Overall wall time includes the interrupted Step 168 commit approval and retry.
+
+### 2026-12-29 — Package G · 170 · Repository review and owner checklist
+
+At `360f63f` the existing delivery history and inventory functions passed on 2,600 reachable blobs, 393 paths and 1,287 local links. Compared lockfiles, diagram pairs and academic sources against `2c8f107`. No changes to those inputs. Independently expanded the 13 action rows to exactly 33 distinct outstanding step numbers. Prior private archives retained. Only local refs and scoped exposure patterns reviewed.

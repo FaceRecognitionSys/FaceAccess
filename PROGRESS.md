@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-29
 
-**Current phase:** Package F isolated recovery | **Latest approved checkpoint:** Step 12 (local reconciliation) | **Production readiness:** Blocked.
+**Current phase:** Package G isolated recovery | **Latest approved checkpoint:** Step 12 (local reconciliation) | **Production readiness:** Blocked.
 
 ## Verified roadmap checkpoint
 
@@ -10,7 +10,7 @@
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall progress | **147/180 (81.67%), 33 remaining** |
-| Next task | Management verification of Package F only. Await further authorization. |
+| Next task | Step 180 freeze the Step 170 checkpoint and verify two private candidates. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
@@ -1403,3 +1403,7 @@ Refresh [release review](docs/ReleaseReview.md) through `4dde1f1` with Package A
 ### 2026-12-29 — Package F · Combined verification
 
 Submitted Step 167 `4a2181e`, Step 168 `4dde1f1` and Step 169 `39e0b98` with link correction `2ffe186` for management verification. Keep all seven production switches and ordinary lifecycle writes disabled. Preserve independent physical, privacy, security, deployment and operational review. No Package G work. Initial combined preflight caught an incorrect relative link in docs/DECISIONS.md. Corrected it and reran `Test-LocalVerification.ps1` on full revisions for `2ffe186` against `b3ec41a`. Passed 6/6 from 11:30:25 to 11:34:32 Beirut (247 s). Job seconds were 156 90.969, 160 1.344, 166 106.359, 167 1.813, 169 0.625 and separate disposable 0035 archive-only 31.578. Ordinary baseline stayed at 0034. No artifacts built, cleanup confirmed, vulnerability feed unknown, release BLOCKED and zero publications. Overall wall time includes the interrupted Step 168 commit approval and retry. 11:21:00–11:34:43 Beirut (823 s through review). Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding. Next — Management verification of Package F only. Await further authorization.
+
+### 2026-12-29 — Package G · 170 · Repository review and owner checklist
+
+Consolidated Packages A–G and the 33 owner actions in the roadmap. Keep the GitHub governance, redistribution, privacy and university holds. Added only the reviewed lifecycle signature inventory to the private export allowlist. At `360f63f` the existing delivery history and inventory functions passed on 2,600 reachable blobs, 393 paths and 1,287 local links. Compared lockfiles, diagram pairs and academic sources against `2c8f107`. No changes to those inputs. Independently expanded the 13 action rows to exactly 33 distinct outstanding step numbers. Prior private archives retained. Only local refs and scoped exposure patterns reviewed. 11:44:52–11:47:23 Beirut (151 s through review). Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding. Next — Step 180 freeze the Step 170 checkpoint and verify two private candidates.

@@ -88,6 +88,7 @@ def history():
 def inventory(rev):
     output = {}
     counts = Counter()
+    links = 0
     paths = git("ls-tree","-r","--name-only",rev).decode().splitlines()
     with zipfile.ZipFile(io.BytesIO(git("archive","--format=zip",rev))) as source:
         for name in paths:
@@ -98,17 +99,20 @@ def inventory(rev):
             counts[level] += 1
             if level not in ("text","diagram","reviewed_pdf"):
                 continue
-            check(name in ROOT_FILES or name in PAGES or name in PDF or path.suffix in TYPES.get(path.parts[0],set()))
+            check(name in ROOT_FILES or name in PAGES or name in PDF
+                  or name == "tests/database/lifecycle_contracts.txt"
+                  or path.suffix in TYPES.get(path.parts[0],set()))
             if level=="diagram" or name.endswith(".drawio"):
                 check(str(path.with_suffix(".drawio")).replace("\\","/") in paths and
                       name.rsplit(".",1)[0]+".png" in paths)
             if name.endswith(".md"):
                 for link in re.findall(r"\]\(([^)#\s]+)(?:#[^\s)]*)?\)",data.decode("utf-8-sig")):
                     if ":" not in link:
+                        links += 1
                         target = ((ROOT/name).parent/link).resolve().relative_to(ROOT).as_posix()
                         check(target in paths or any(p.startswith(target.rstrip("/")+"/") for p in paths))
             output[name] = data
-    print("tracked",sorted(counts.items()),flush=True)
+    print("tracked",sorted(counts.items()),"local links",links,flush=True)
     check(len(output)==len(paths) and len(set(map(str.lower,paths)))==len(paths))
     return output
 

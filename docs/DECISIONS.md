@@ -2788,3 +2788,7 @@ Refresh [release review](ReleaseReview.md) through `4dde1f1` with Package A–F 
 ### 2026-12-29 — Package F · Combined verification
 
 Submitted Step 167 `4a2181e`, Step 168 `4dde1f1` and Step 169 `39e0b98` with link correction `2ffe186` for management verification. Keep all seven production switches and ordinary lifecycle writes disabled. Preserve independent physical, privacy, security, deployment and operational review. No Package G work. Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding.
+
+### 2026-12-29 — Package G · 170 · Repository review and owner checklist
+
+Consolidated Packages A–G and the 33 owner actions in the roadmap. Keep the GitHub governance, redistribution, privacy and university holds. Added only the reviewed lifecycle signature inventory to the private export allowlist. Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding.
