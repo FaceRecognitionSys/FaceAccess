@@ -10,7 +10,7 @@
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall progress | **147/180 (81.67%), 33 remaining** |
-| Next task | Step 137 controller authentication on the private host boundary. |
+| Next task | Step 138 authenticated command and feedback integration. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
@@ -1327,3 +1327,7 @@ Submitted Step 152 `897b92a`, Step 156 `430c4d4` and Step 166 `969f928` for mana
 ### 2026-12-29 — Package C · 136 · Firmware control cycle
 
 Management accepted Package B `897b92a`, `430c4d4`, `969f928` and regression `7b52f52` as partial. Only Package C is authorized. The ESP-IDF regression entry now runs the existing supervised controller cycle on the private QEMU console. Normal firmware stays pinned and outputs remain inhibited. Windows x64, `Test-FaceAccessBench.ps1` and Step 135 `Test-PinnedBuild.ps1 -SensorRegression`, ESP-IDF v5.5.7 at `90072eb9`, Python 3.11.9, GCC 14.4.0 esp-14.4.0_20261030, Espressif QEMU 9.2.2. Native MSVC x64 C17 passed. Both ESP32 WROOM and ESP32-C3 replayed two 1,000-cycle passes with digest `793197d5` and 36 faults. Each image answered eight samples covering inhibited startup, qualified reset, travel, endpoint, obstacle, offline STOP with release and stalled cycle. Invalid command framing retired the stream. 08:44:11–08:55:22 Beirut (11 min 11 s wall time). Physical acceptance pending. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Step 137 controller authentication on the private host boundary.
+
+### 2026-12-29 — Package C · 137 · Controller authentication
+
+Reused the private TLS 1.3 software controller and existing device identity and simulation routes. Only the host manages disposable client credentials, trust, command IDs and TLS connections. QEMU receives no credentials or network adapter. The focused authentication profile on Windows with disposable PostgreSQL 17.12 through 0028 and both Step 136 QEMU images passed. Enrolled identity and fresh reconnect matched tenant, controller, type and point. Expired leaf, substituted fingerprint, foreign tenant and wrong point could not start the pending OPEN. Retirement cancelled it and denied identity on the retained socket and reconnect. Zero gate events. The core remained inhibited. Corrected the wrapper to use the harness process exit code because the final pg_ctl probe returns 3 on successful shutdown. 08:55:35–08:59:54 Beirut (4 min 19 s wall time). Physical acceptance pending. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Step 138 authenticated command and feedback integration.

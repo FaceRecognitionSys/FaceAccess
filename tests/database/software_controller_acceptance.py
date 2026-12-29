@@ -6,7 +6,7 @@ import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import closing
+from contextlib import closing, contextmanager
 from datetime import datetime, timedelta
 from dataclasses import replace
 from http.client import HTTPException, HTTPSConnection
@@ -46,7 +46,8 @@ from user_management_api_smoke import api_fixture
 
 def exchange(http, operation, payload):
     try:
-        http.request("POST", "/device/simulation/"+operation, json.dumps(payload), {"Content-Type": "application/json"})
+        path = "/device/identity" if operation == "identity" else "/device/simulation/"+operation
+        http.request("POST", path, json.dumps(payload), {"Content-Type": "application/json"})
         response = http.getresponse()
         body = response.read(513)
         require(len(body) <= 512 and response.headers.get("Cache-Control") == "no-store", "Unbounded simulation response")
@@ -64,19 +65,50 @@ def request(origin, tls, operation, payload):
         return exchange(http, operation, payload)
 
 
+@contextmanager
+def controller_core(executable):
+    build = os.environ.get("FACEACCESS_QEMU_BUILD")
+    if build:
+        from firmware.esp32.qemu_cycle import emulated
+        with emulated(Path(build),executable) as cycle:
+            yield cycle.sample
+        return
+    with subprocess.Popen([executable], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                          text=True, stderr=subprocess.DEVNULL) as core:
+        def sample(ticks):
+            core.stdin.write(" ".join(map(str, ticks))+"\n")
+            core.stdin.flush()
+            reply = core.stdout.readline(28).split()
+            return [int(item) for item in reply] if len(reply) == 5 else None
+        try:
+            yield sample
+        finally:
+            core.stdin.close()
+            try:
+                core.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                core.kill()
+                core.wait()
+
+
 def run_host(connection, executable, origin, server_cert, client_cert, client_key):
-    """The controller uses its client certificate and an independent native process."""
+    """Only the host owns the TLS client. The core receives private samples."""
     require(not any(variable.startswith("PG") for variable in os.environ), "Controller inherited database configuration")
     context = controller_context(server_cert, client_cert, client_key, trusted_time=True)
     with (
         closing(HTTPSConnection("127.0.0.1", urlsplit(origin).port, context=context, timeout=3)) as http,
-        subprocess.Popen([executable], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, stderr=subprocess.DEVNULL) as core,
+        controller_core(executable) as sample,
     ):
         staged = None
         last_exchange = 0
 
         def dispatch(operation, **fields):
             nonlocal staged, last_exchange
+            if operation == "identity":
+                staged = None
+                previous = http.sock
+                result = exchange(http,"identity",{})
+                return dict(result, retained=previous is not None and http.sock is previous)
             if operation == "disconnect":
                 staged = None
                 http.close()
@@ -95,10 +127,7 @@ def run_host(connection, executable, origin, server_cert, client_cert, client_ke
                             or now >= receipt[3] or not ticks[10] or http.sock is not receipt[4]
                             or http.sock is None or http.sock.fileno() < 0):
                         return None
-                core.stdin.write(" ".join(map(str, ticks))+"\n")
-                core.stdin.flush()
-                reply = core.stdout.readline(28).split()
-                return [int(item) for item in reply] if len(reply) == 5 else None
+                return sample(ticks)
             if operation in {"start", "finish"}:
                 staged = None
                 lose_reply = fields.pop("lose_reply", False)
@@ -119,15 +148,7 @@ def run_host(connection, executable, origin, server_cert, client_cert, client_ke
                 return result
             return None
 
-        try:
-            serve(connection, dispatch, request_limit=1024, response_limit=512)
-        finally:
-            core.stdin.close()
-            try:
-                core.wait(timeout=2)
-            except subprocess.TimeoutExpired:
-                core.kill()
-                core.wait()
+        serve(connection, dispatch, request_limit=1024, response_limit=512)
 
 
 def start_host(f, executable, origin, certificates, paths):
@@ -281,6 +302,43 @@ def diagnostics_checks(f, certificates, origin, peers, point, worker):
     print("89 passed: authenticated health, bounded recovery, tenant/device isolation, replay and simulated history", flush=True)
 
 
+def verify_controller_identity(f, certificates, origin, point, controller, host, wrong_point):
+    expected = dict(organization_id=f.org,device_id=controller,access_point_id=point,
+                    device_type="GATE_CONTROLLER")
+    for reconnect in (False, True):
+        if reconnect:
+            require(host.call("disconnect"), "Disconnect failed")
+        require(host.call("identity")==dict(http=200,body=expected,retained=False),
+                "Enrolled controller identity differed")
+    _, _, expired = certificates.client(f.org,controller,expired=True,include_paths=True)
+    expired_tls = controller_context(certificates.server,*expired,trusted_time=True)
+    impostor, _ = certificates.client(f.org,controller)
+    foreign, _ = certificates.client(f.foreign.organization_id,controller)
+    command = change(f,"gate-commands/manual",access_point_id=point,operation="OPEN",
+                     reason="AUTHORIZED_VISITOR")["command_id"]
+    for context, status in ((expired_tls,503),(impostor,403),(foreign,403),(wrong_point,403)):
+        require(request(origin,context,"start",{"command_id":command})["http"]==status,
+                "Invalid certificate or authority accepted")
+    ticks = [0,0,2,1,0,1,1,0,0,0,1,0]
+    require(host.call("sample",ticks=ticks)==[0,0,0,0,0],"Firmware boot not inhibited")
+    require(host.call("sample",ticks=ticks[:9]+[1,1,0],command_id=command) is None,
+            "Unbound OPEN crossed controller boundary")
+    revision = f.call("devices/get",device_id=controller)["revision"]
+    require(host.call("identity")["body"]==expected,"Live identity unavailable")
+    change(f,"devices/retire",device_id=controller,expected_revision=revision)
+    denied = dict(http=403,body={"status":"denied"})
+    require(host.call("identity")==dict(denied,retained=True),"Retained channel escaped revocation")
+    require(host.call("disconnect") and host.call("identity")==dict(denied,retained=False),
+            "Fresh channel escaped revocation")
+    require(host.call("start",command_id=command)==denied,"Revoked controller started a command")
+    require(host.call("sample",ticks=[20,20,*ticks[2:]])==[0,0,0,0,0],"Rejected peer initiated motion")
+    require(rows(f, """SELECT status FROM faceaccess.gate_command WHERE organization_id=%s AND command_id=%s""",
+                 f.org,UUID(command)) == [{"status":"CANCELLED"}], "Retired controller retained OPEN")
+    require(not rows(f,"SELECT 1 FROM faceaccess.gate_event WHERE organization_id=%s",f.org),
+            "Unauthorized gate event")
+    print("137 passed: host TLS identity, reconnect, expired leaf, scope, live revocation and inhibited core",flush=True)
+
+
 def exercise(port, admin, executable):
     for role in ("software_gate", "recognition_reader", "biometric_authorization", "terminal_setup", "terminal_evidence",
                  "terminal_verify", "terminal_proof", "access_decision"):
@@ -303,6 +361,13 @@ def exercise(port, admin, executable):
         terminal = enroll_terminal(f, certificates, origin, point)
         digest = change(f, "access-permissions/create", 201, zone_id=zone, user_id=uid, **_UNBOUNDED)
         host, transport, child = start_host(f, executable, origin, certificates, paths)
+        if os.environ.get("FACEACCESS_TEST_PROFILE") == "137":
+            require(os.environ.get("FACEACCESS_QEMU_BUILD"), "Emulator profile required")
+            verify_controller_identity(f,certificates,origin,point,controller,host,wrong_point)
+            transport.close()
+            child.join(5)
+            require(child.exitcode == 0, "Emulated controller failed to exit")
+            return
         time = 10
         starts = {}
 

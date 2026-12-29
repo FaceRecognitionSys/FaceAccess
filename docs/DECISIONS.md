@@ -2712,3 +2712,7 @@ Regression application images (SHA-256)
 esp32 149088 bytes BAA300EFB2F3EC7284C60EA0AC03CC3E5A3D69D7E93A76C2F554B24C9954E983
 esp32c3 153840 bytes D68723434D0BDB9724431ECF9FCAD71F92D9E615F8CB2EF45276D1C44C54C08C
 ```
+
+### 2026-12-29 — Package C · 137 · Controller authentication
+
+Reused the private TLS 1.3 software controller and existing device identity and simulation routes. Only the host manages disposable client credentials, trust, command IDs and TLS connections. QEMU receives no credentials or network adapter. From the repository root after the Step 136 build, run `pwsh -NoProfile -File firmware/esp32/Test-ControllerIntegration.ps1 -Tools "$base/tools557" -OutputDirectory $build` with the actual verified tool and output directories. Local hashes check accidental image changes only. Keep the SDK, tools and outputs in a trusted local directory. The software boundary reuses the Step 137 device enrollment evidence. Board TLS, trusted device time, physical provisioning and protected key custody are pending.
