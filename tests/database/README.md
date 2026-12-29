@@ -1835,3 +1835,7 @@ Initial combined preflight caught an incorrect relative link in docs/DECISIONS.m
 ### 2026-12-29 — Package G · 170 · Repository review and owner checklist
 
 At `360f63f` the existing delivery history and inventory functions passed on 2,600 reachable blobs, 393 paths and 1,287 local links. Compared lockfiles, diagram pairs and academic sources against `2c8f107`. No changes to those inputs. Independently expanded the 13 action rows to exactly 33 distinct outstanding step numbers. Prior private archives retained. Only local refs and scoped exposure patterns reviewed.
+
+### 2026-12-29 — Package G · 180 · Private delivery candidates
+
+`delivery_review.py --stage-180` passed both inventories, extraction, fixed metadata and matching hashes across 393 payloads plus manifest. 1,289 local references checked per candidate. Reread ZIPs byte-identical. Fresh B extraction passed manifest and release review (52 requirements, O01–O15, seven switches disabled). Initial automatic review interrupted the smoke request before launch. Approved retry passed `Start-FaceAccessDemo.ps1 -IsolatedSimulation -Smoke` in 67.86 s with offline npm, four origins, administrator login and cleanup. Ordinary schema 0034, no lifecycle activation. Overall interval includes the interruption.

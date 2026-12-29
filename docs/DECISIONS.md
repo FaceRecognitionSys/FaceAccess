@@ -2792,3 +2792,7 @@ Submitted Step 167 `4a2181e`, Step 168 `4dde1f1` and Step 169 `39e0b98` with lin
 ### 2026-12-29 — Package G · 170 · Repository review and owner checklist
 
 Consolidated Packages A–G and the 33 owner actions in the roadmap. Keep the GitHub governance, redistribution, privacy and university holds. Added only the reviewed lifecycle signature inventory to the private export allowlist. Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding.
+
+### 2026-12-29 — Package G · 180 · Private delivery candidates
+
+Freeze `2022fea` for two private review candidates. See the [delivery review](DeliveryReview.md) for digests and approval holds. Submit Steps 170 and 180 for management verification only. No distribution, submission, acknowledgement or further recovery authorized. Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding.

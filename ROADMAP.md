@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall completion | **147/180 (81.67%), 33 remaining** |
-| Next task | Step 180 freeze the Step 170 checkpoint and verify two private candidates. |
+| Next task | Management verification of Package G only. Await independent owner and university review. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 
@@ -1358,3 +1358,7 @@ Submitted Step 167 `4a2181e`, Step 168 `4dde1f1` and Step 169 `39e0b98` with lin
 ### 2026-12-29 — Package G · 170 · Repository review and owner checklist
 
 Consolidated Packages A–G and the 33 owner actions in the roadmap. Keep the GitHub governance, redistribution, privacy and university holds. Added only the reviewed lifecycle signature inventory to the private export allowlist. Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding. Next — Step 180 freeze the Step 170 checkpoint and verify two private candidates.
+
+### 2026-12-29 — Package G · 180 · Private delivery candidates
+
+Freeze `2022fea` for two private review candidates. See the [delivery review](docs/DeliveryReview.md) for digests and approval holds. Submit Steps 170 and 180 for management verification only. No distribution, submission, acknowledgement or further recovery authorized. Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding. Next — Management verification of Package G only. Await independent owner and university review.

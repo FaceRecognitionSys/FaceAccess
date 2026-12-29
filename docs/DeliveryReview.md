@@ -49,7 +49,23 @@ Step 170 scanned 2,600 unique reachable blobs across local refs (387 commits) an
 
 Cached origin/main `8b2465e` had zero main-only and 344 development-only commits at review. Only development was fetched. Visibility, live roles, protected-branch settings and university terms remain owner checks. Keep archives outside Git. Review named authors, metadata and rights independently before sharing.
 
-## Step 180 — Private review checkpoint
+## Package G — Step 180 private candidates
+
+Use this record for the current private pair. The earlier pair below is historical. Neither pair is authorized for delivery. The record and final staging tool intentionally follow the frozen input commit to avoid self-reference.
+
+| Review item | Verified value |
+|---|---|
+| Source including the consolidated [owner checklist](../ROADMAP.md#owner-action-register) | `2022fea1ccff13fc0424bbb4fd3467500d5845fa` |
+| A.zip and B.zip SHA-256 | `db37d71842bff099420636ee64d298ac909642f110845ab7854d5a0993351cf4` |
+| MANIFEST.tsv SHA-256 | `6833fd3c4483a583ce194cdf9f3eaa862f20a69a7fc1516b92de31b5259a2951` |
+| Coverage per ZIP | 393 payload paths plus one manifest, 1,289 local Markdown references, eight editable diagrams with images and two pinned PDFs |
+| Reachable local history at freeze | 2,570 text blobs, 34 diagram blobs and two pinned PDF blobs |
+
+Run the staging command below from the **post-freeze review checkout** with the source commit available. The embedded older tool still points at the historical revision. The staging process creates a new private review directory under local FaceAccess application data. Compare both SHA-256 values independently. Every extracted file matched its source hash. Each entry had fixed timestamp and permissions without ZIP comments or extra fields. Preserve the academic versions listed below as dated results. Consult [progress](../PROGRESS.md) and [current release holds](ReleaseReview.md) for subsequent changes. No approval of attribution, private metadata or redistribution is inferred.
+
+An independent local reread found A and B byte-identical. A fresh temporary extraction of B passed ZIP integrity, manifest verification, the extracted release review (52 requirements, 15 decisions, seven disabled switches) and the [installation smoke](Installation.md) in 67.86 seconds for the launcher. It used existing Windows prerequisites, offline npm, pinned models and ordinary 0034. Four loopback origins reached readiness, protected administrator login passed and disposable credentials, database and temporary extraction were removed. This same-host check does not replace a second reviewer or fresh-machine testing.
+
+## Step 180 — Historical private review checkpoint
 
 **Staged only.** The two local ZIPs are private candidates for verification. Neither has distribution authorization, a submission receipt or an acknowledgement. No release or upload was made. The frozen payload precedes this review record to avoid hashing itself.
 

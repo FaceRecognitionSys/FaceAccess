@@ -10,7 +10,7 @@
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall progress | **147/180 (81.67%), 33 remaining** |
-| Next task | Step 180 freeze the Step 170 checkpoint and verify two private candidates. |
+| Next task | Management verification of Package G only. Await independent owner and university review. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
@@ -1407,3 +1407,7 @@ Submitted Step 167 `4a2181e`, Step 168 `4dde1f1` and Step 169 `39e0b98` with lin
 ### 2026-12-29 — Package G · 170 · Repository review and owner checklist
 
 Consolidated Packages A–G and the 33 owner actions in the roadmap. Keep the GitHub governance, redistribution, privacy and university holds. Added only the reviewed lifecycle signature inventory to the private export allowlist. At `360f63f` the existing delivery history and inventory functions passed on 2,600 reachable blobs, 393 paths and 1,287 local links. Compared lockfiles, diagram pairs and academic sources against `2c8f107`. No changes to those inputs. Independently expanded the 13 action rows to exactly 33 distinct outstanding step numbers. Prior private archives retained. Only local refs and scoped exposure patterns reviewed. 11:44:52–11:47:23 Beirut (151 s through review). Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding. Next — Step 180 freeze the Step 170 checkpoint and verify two private candidates.
+
+### 2026-12-29 — Package G · 180 · Private delivery candidates
+
+Freeze `2022fea` for two private review candidates. See the [delivery review](docs/DeliveryReview.md) for digests and approval holds. Submit Steps 170 and 180 for management verification only. No distribution, submission, acknowledgement or further recovery authorized. `delivery_review.py --stage-180` passed both inventories, extraction, fixed metadata and matching hashes across 393 payloads plus manifest. 1,289 local references checked per candidate. Reread ZIPs byte-identical. Fresh B extraction passed manifest and release review (52 requirements, O01–O15, seven switches disabled). Initial automatic review interrupted the smoke request before launch. Approved retry passed `Start-FaceAccessDemo.ps1 -IsolatedSimulation -Smoke` in 67.86 s with offline npm, four origins, administrator login and cleanup. Ordinary schema 0034, no lifecycle activation. Overall interval includes the interruption. 11:44:52–11:55:58 Beirut (666 s through review). Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding. Next — Management verification of Package G only. Await independent owner and university review.

@@ -47,7 +47,7 @@ PDF = {
     "docs/Report.pdf": "7a6f9b04dd12521425ff484d5c8c672f45ad0cd50710e6e21da07db4ea73c730",
 }
 PAGES = {"docs/Report.html", "docs/Defense.html"}
-FROZEN = "2c8f107b454c4d1df2122e54f3c5e35a5593fa2f"
+FROZEN = "2022fea1ccff13fc0424bbb4fd3467500d5845fa"
 
 
 def risk(name,data):
@@ -132,7 +132,9 @@ def export(files, folder, destination=None):
             buffer = io.BytesIO(destination.read_bytes())
             check(sha256(buffer.getvalue()).hexdigest() == digest)
         with zipfile.ZipFile(buffer) as archive:
-            check(archive.namelist()==sorted(files))
+            check(archive.namelist()==sorted(files) and not archive.comment)
+            check(all(not entry.extra and not entry.comment and entry.date_time==(1980,1,1,0,0,0)
+                      and entry.external_attr == 0o100644 << 16 for entry in archive.infolist()))
             for name in archive.namelist():
                 check(risk(name,archive.read(name)) in ("text","diagram","reviewed_pdf"))
             archive.extractall(folder)
