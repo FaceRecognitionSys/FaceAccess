@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall completion | **147/180 (81.67%), 33 remaining** |
-| Next task | Final affected Package B regression and management verification. |
+| Next task | Management verification of Package B (152, 156 and 166). Await explicit authorization for any further recovery. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 
@@ -1256,3 +1256,7 @@ Use the existing encrypted restore workflow and signed restriction witness. Bind
 ### 2026-12-29 — Package B · 166 · Scheduled fallback recovery
 
 Slot 2 now precedes the application revocations and three synthetic template removals. Slot 5 follows them. The one-shot supervisor authenticates the restriction head with each publication manifest. Each restore uses its own inventory and requires current independent evidence. Partial. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Final affected Package B regression and management verification.
+
+### 2026-12-29 — Package B · Final affected regression
+
+Submitted Step 152 `897b92a`, Step 156 `430c4d4` and Step 166 `969f928` for management verification. All three remain partial. No approval for Package C. Partial. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Management verification of Package B (152, 156 and 166). Await explicit authorization for any further recovery.

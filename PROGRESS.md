@@ -10,7 +10,7 @@
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall progress | **147/180 (81.67%), 33 remaining** |
-| Next task | Final affected Package B regression and management verification. |
+| Next task | Management verification of Package B (152, 156 and 166). Await explicit authorization for any further recovery. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
@@ -1319,3 +1319,7 @@ Use the existing encrypted restore workflow and signed restriction witness. Bind
 ### 2026-12-29 — Package B · 166 · Scheduled fallback recovery
 
 Slot 2 now precedes the application revocations and three synthetic template removals. Slot 5 follows them. The one-shot supervisor authenticates the restriction head with each publication manifest. Each restore uses its own inventory and requires current independent evidence. Profile 166 through 0034 passed with release holds. Three slots and catch-up, two missed slots, four interrupted supervisor processes, eight competing starters, quota retry ceiling, two deduplicated publication alerts and dry-run retention. Rejected changed manifest, corrupt replica, wrong key, missing and stale heads. The three-day simulated fallback exposed all ten categories before interrupted replay of 14 restrictions. Both targets reconciled to zero remaining exposures and stayed quarantined. Restore checks took 6.063 and 4.594 s. 08:29:44–08:32:31 Beirut (2 min 47 s wall time). Partial. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Final affected Package B regression and management verification.
+
+### 2026-12-29 — Package B · Final affected regression
+
+Submitted Step 152 `897b92a`, Step 156 `430c4d4` and Step 166 `969f928` for management verification. All three remain partial. No approval for Package C. Serial regression on `969f928` passed 4/4, 08:32:44–08:37:39 Beirut (4 min 55 s). Through 0034, retention took 56 s and ordinary restoration 90 s. The separate 0035 restore-only profile took 39 s. Scheduled recovery through 0034 took 107 s. Both older restores detected all ten exposure categories including three synthetic templates, resumed 14 restrictions after interruption and reached zero remaining exposures. Both 0035 archives had zero worker login mappings. All six restores remained quarantined. Each disposable cluster and its credentials were removed. Overall elapsed through evidence review 08:09:48–08:37:48 Beirut (28 min 0 s wall time). Includes the session interruption, automatic review and checkpoint pushes. Partial. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Management verification of Package B (152, 156 and 166). Await explicit authorization for any further recovery.

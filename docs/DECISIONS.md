@@ -2697,3 +2697,7 @@ Use the existing encrypted restore workflow and signed restriction witness. Bind
 ### 2026-12-29 — Package B · 166 · Scheduled fallback recovery
 
 Slot 2 now precedes the application revocations and three synthetic template removals. Slot 5 follows them. The one-shot supervisor authenticates the restriction head with each publication manifest. Each restore uses its own inventory and requires current independent evidence. Use the ordinary Step 156 command with `FACEACCESS_TEST_PROFILE=166`. The stale scheduled fallback replaces the separate unscheduled A restore in this profile. No persistent timer, actual pruning, service admission or external recovery claim. The independent synthetic custodian survives supervisor loss. Durable off-host witness storage and key recovery remain outstanding.
+
+### 2026-12-29 — Package B · Final affected regression
+
+Submitted Step 152 `897b92a`, Step 156 `430c4d4` and Step 166 `969f928` for management verification. All three remain partial. No approval for Package C. All seven release switches remain off. Ordinary lifecycle writes and protected initial administrator delivery remain disabled. No real purge, backup deletion, task installation or deployment. Owner policy, independent deletion and recovery assurance, off-host custody and operational disaster rehearsal remain outstanding.
