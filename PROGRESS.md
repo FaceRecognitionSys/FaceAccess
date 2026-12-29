@@ -1,8 +1,8 @@
 # FaceAccess — Project Progress
 
-**Last updated:** 2026-12-28
+**Last updated:** 2026-12-29
 
-**Current phase:** Focused Step 121 recovery | **Latest approved checkpoint:** Step 12 (local reconciliation) | **Production readiness:** Blocked.
+**Current phase:** Recovery audit awaiting management review | **Latest approved checkpoint:** Step 12 (local reconciliation) | **Production readiness:** Blocked.
 
 ## Verified roadmap checkpoint
 
@@ -10,7 +10,7 @@
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall progress | **147/180 (81.67%), 33 remaining** |
-| Next task | Step 121 management verification of isolated application evidence and remaining assurance gaps. Keep ordinary lifecycle writes disabled. |
+| Next task | Management review of the Step 121 audit and proposed recovery sequence. No implementation or activation authorized by this audit. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
@@ -178,7 +178,7 @@ The successful setup and endpoint tests are confirmed by the project manager. Fu
 
 The approved plan originally estimated 8–13 engineer-days of isolated delivery, with one target commit per package. The three isolated packages passed. Remaining external provider lead time and production profile validation are separate. It assumes approval and access to an isolated IdP/proof and delivery fixture, TLS/browser setup, policy-capable KMS sandbox, trusted clock test inputs, shared limiter and separated worker environment. Provider lead time is excluded. A further 3–6 engineer-days is provisionally estimated for production-profile validation and operational review after provider selection and access. Production settings, memberships and approvals remain pending.
 
-**Exact next task.** Step 121 management verification of isolated application evidence and remaining assurance gaps. Keep ordinary lifecycle writes disabled.
+**Exact next task.** Management review of the Step 121 audit and proposed recovery sequence. No implementation or activation authorized by this audit.
 
 ## Change log
 
@@ -1285,3 +1285,11 @@ Submitted for management verification, partial. **147/180 (81.67%), 33 outstandi
 * Ordinary 0034. Browser tenant switch, delayed response, protected location and receipt regression passed. The existing recovery suite passed including 12 delayed ticket classes. Both disposable clusters and credentials were removed. No earlier migration changed.
 * Approval preflight including blocked legacy handoff passed. Six delivery and offline configuration unit tests passed. The document review checked 39 Markdown files and the count of 33 distinct outstanding steps. AGENTS now records the disposable-only migration boundary.
 * Next task is Step 121 management review of the evidence and remaining gaps in the decision register. No credit, deployment or other recovery batch. Full host credential retirement, independent process and provider assurance, protected recovery authority and restore continuity remain outstanding. Ordinary lifecycle writes and all seven release switches stay disabled.
+
+### 2026-12-29 — Focused recovery audit
+
+Management accepted isolated Step 121 evidence at `f5750e4`, `b125b93`, `eeb9e9d` and `683f73e` as partial only. **147/180 (81.67%), 33 outstanding.** Fetched GitHub development and confirmed a clean matching HEAD at `683f73e`. The audit ran 07:16:42–07:19:31 Beirut through the first documentation checks (2 min 49 s).
+
+Reviewed instructions, prior evidence, SQL privileges and signatures, worker and transport composition, connection reuse, firmware entry, retention, restore, backup and release tooling. The [authority findings](docs/DECISIONS.md#2026-12-29--step-121-software-completion-audit) distinguish missing integration from unverified behavior. The [proposed packages and owner checklist](ROADMAP.md#recovery-audit-and-proposed-packages) cover 22 numbers with local or dependent software work and 11 awaiting new inputs. A set comparison against the owner register confirmed exact coverage without duplicate numbers and at most five steps per package. Local Markdown links, whitespace and sensitive-marker checks passed. No new application tests, fixtures or implementation changes.
+
+Next task is management review of the Step 121 findings and proposed sequence. No completion credit or execution approval. Keep 0035 disposable-only, ordinary lifecycle writes disabled and all seven release switches off. Existing external and physical acceptance requirements remain open.
