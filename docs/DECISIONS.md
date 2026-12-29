@@ -2748,3 +2748,7 @@ The same loaded controller bench now restarts the host and QEMU while retaining 
 ### 2026-12-29 — Package D · Final affected regression
 
 Submitted Steps 139 `11265b4`, 140 `eb33fa5`, 141 `b1524d9`, 142 `30bb447` and 143 `2d351fd` for management verification. All five remain partial. No Package E work. All seven production release switches and ordinary lifecycle writes remain disabled. TLS, authentication, SQL and receipt correlation run on the host. Only 12 numeric sample fields and five result fields cross the QEMU boundary. Both images remain output inhibited. Board communication, power interruption, physical movement, sensor timing and independent egress still require physical acceptance.
+
+### 2026-12-29 — Package E · 160 · Reconcile ordinary environment inventories
+
+Management accepted Package D as partial pending physical tests (139 `11265b4`, 140 `eb33fa5`, 141 `b1524d9`, 142 `30bb447`, 143 `2d351fd`, regression `ddc242f`). Only Package E is authorized. The ordinary descriptor now separates four trust domains and ten custody purposes and rejects disposable roles, cohorts and lifecycle writes. The descriptor is offline evidence only. Step 162 checks actual login mappings and overloaded signatures. Preserve the initial administrator delivery hold.

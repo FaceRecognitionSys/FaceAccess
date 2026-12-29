@@ -6,7 +6,8 @@ from .initial_admin_activation import _ROUTINES
 
 SWITCHES = ("production_admission", "organization_lifecycle", "physical_camera", "real_enrollment",
             "biometric_authorization", "external_delivery", "hardware_dispatch")
-PURPOSES = ("signing", "mfa", "contact", "biometric", "email", "whatsapp", "webhook")
+PURPOSES = ("signing", "mfa", "contact", "biometric", "email", "whatsapp", "webhook",
+            "database", "tls", "recovery")
 ALERTS = ("authentication", "dependency", "latency", "queue_age", "uncertain_delivery", "recovery", "safety")
 ENTRIES = ("administrator", "subject", "notifications", "terminal")
 GRANTS = {**_ROUTINES, "provisioning": {"provision_organization"},
@@ -47,6 +48,7 @@ def _baseline():
                     "sface": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79"},
         "origins": {entry: f"https://{entry}.invalid" for entry in ENTRIES},
         "transport": {"verify_hostname": True, "verify_expiry": True, "web_trust": "synthetic-web",
+                      "database_trust": "synthetic-database", "client_trust": "synthetic-client",
                       "device_trust": "synthetic-devices", "device_tls": "1.3", "verify_client": True,
                       "secure": True, "http_only": True, "same_site": "strict"},
         "identity": {"privileged_mfa": True, "live_revocation": True, "trusted_clock": True,
@@ -55,7 +57,8 @@ def _baseline():
         "recovery": {"rotation": "review-required", "revocation": "deny", "dependency_loss": "fail-closed",
                      "restore": "quarantined"},
         "database": {"postgres": "17.12", "vector": "1.0.0", "btree_gist": "1.7",
-                     "head": "0034_organization_profile.sql", "tls": "verify-full",
+                     "head": "0034_organization_profile.sql", "isolated_cohort": False,
+                     "lifecycle_writes": False, "tls": "verify-full",
                      "bootstrap": "fixture-bootstrap", "migration": "fixture-migration",
                      "owner": "faceaccess_owner", "owner_login": False, "forced_rls_tables": 23,
                      "context": "transaction-local", "direct_rights": False, "bypass_rls": False,

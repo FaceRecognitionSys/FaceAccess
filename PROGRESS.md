@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-29
 
-**Current phase:** Package D isolated recovery | **Latest approved checkpoint:** Step 12 (local reconciliation) | **Production readiness:** Blocked.
+**Current phase:** Package E isolated recovery | **Latest approved checkpoint:** Step 12 (local reconciliation) | **Production readiness:** Blocked.
 
 ## Verified roadmap checkpoint
 
@@ -10,7 +10,7 @@
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall progress | **147/180 (81.67%), 33 remaining** |
-| Next task | Management verification of Package D only. Await explicit authorization before further recovery. |
+| Next task | Step 161 ordinary backend artifact isolation. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
@@ -1363,3 +1363,7 @@ The same loaded controller bench now restarts the host and QEMU while retaining 
 ### 2026-12-29 — Package D · Final affected regression
 
 Submitted Steps 139 `11265b4`, 140 `eb33fa5`, 141 `b1524d9`, 142 `30bb447` and 143 `2d351fd` for management verification. All five remain partial. No Package E work. Serial regression at `2d351fd` passed 09:34:04–09:39:27 Beirut (5 min 23 s). `Test-FaceAccessBench.ps1 -LoadStep` 139–143 ran on ESP32 and ESP32-C3 (93, 11, 94, 11 and 95 seconds respectively across both targets). All 10 target runs passed with zero unintended restarts. The three authenticated profiles reconciled eight ordered SIMULATED events per target (3 + 2 + 3) and one additional acknowledged CLOSE with no start per target. All six disposable PostgreSQL runs reported cluster and credential cleanup. Native `Test-FaceAccessBench.ps1` passed (15 s) including 36 hazards and 336 STOP/release combinations. No QEMU process remained. Offline `release_holds.check_holds()` passed. Overall elapsed through review 09:22:38–09:39:45 Beirut (17 min 7 s wall time). Physical acceptance pending. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Management verification of Package D only. Await explicit authorization before further recovery.
+
+### 2026-12-29 — Package E · 160 · Reconcile ordinary environment inventories
+
+Management accepted Package D as partial pending physical tests (139 `11265b4`, 140 `eb33fa5`, 141 `b1524d9`, 142 `30bb447`, 143 `2d351fd`, regression `ddc242f`). Only Package E is authorized. The ordinary descriptor now separates four trust domains and ten custody purposes and rejects disposable roles, cohorts and lifecycle writes. `python -B -m unittest discover -s tests/database -p test_offline_configuration.py` passed 5/5. Matched 25 direct pins to 30 locked wheels, 39 worker scopes to 92 distinct API names from the 34-entry ordinary manifest and rejected 168 individual field changes. All seven switches remain off. 09:47:15–09:51:08 Beirut (3 min 53 s wall time). Partial pending independent deployment assurance. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Step 161 ordinary backend artifact isolation.

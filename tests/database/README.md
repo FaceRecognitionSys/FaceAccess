@@ -1791,3 +1791,7 @@ Step 139 passed on ESP32 and ESP32-C3. Each traversed four positions in both dir
 ### Package D · 143 · Connection and power failure
 
 `-LoadStep 143` passed on ESP32 and ESP32-C3. Mid-OPEN disconnection stopped travel. Mid-CLOSE simulated power and proof loss faulted. Verified inhibited reboot, stale command and receipt rejection, premature and held reset denial, fresh clearance and deliberate reset before a new CLOSE. Zero unintended restarts and three correlated simulated outcomes per target. See the [software bench instructions](../../firmware/README.md).
+
+### 2026-12-29 — Package E · 160 · Reconcile ordinary environment inventories
+
+`python -B -m unittest discover -s tests/database -p test_offline_configuration.py` passed 5/5. Matched 25 direct pins to 30 locked wheels, 39 worker scopes to 92 distinct API names from the 34-entry ordinary manifest and rejected 168 individual field changes. All seven switches remain off. The descriptor is offline evidence only. Step 162 checks actual login mappings and overloaded signatures. Preserve the initial administrator delivery hold.

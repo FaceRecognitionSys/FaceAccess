@@ -145,7 +145,7 @@ The isolated notification catalog v1 uses en_US by default and provides fr_FR fo
 
 ### Step 160 — Production environment configuration
 
-[Offline review](../backend/offline_configuration.py) compares a synthetic in-memory descriptor against repository pins and fixed test values. No secret lookup, deployment path or live assurance. Counts and reference names apply only to this fixture. Missing pins fail closed. The following evidence and assigned review responsibilities remain pending.
+[Offline review](../backend/offline_configuration.py) compares a synthetic in-memory descriptor against repository pins and fixed test values. No secret lookup, deployment path or live assurance. The ordinary 0034 descriptor has 39 logical worker scopes, four separate trust labels (browser, database, device server and client) and ten synthetic custody references including database, TLS and quarantine recovery. Isolated cohort and lifecycle writes must both be false. Counts and reference names apply only to this fixture. Missing pins fail closed. The following evidence and assigned review responsibilities remain pending.
 
 | Responsible reviewer | Required before any future release decision |
 |---|---|
