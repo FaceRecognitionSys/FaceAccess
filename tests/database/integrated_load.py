@@ -65,6 +65,12 @@ def verify(f,controller,point,exchange,manual,start,finish,host):
         fields = finish(*receipt,result,status)
         expected.append((fields,event,status))
 
+    if os.environ["FACEACCESS_TEST_PROFILE"] == "141":
+        closing(f,exchange,begin,manual,host,finish,expected)
+        reconcile(f,controller,point,expected)
+        print("141 passed: lost CLOSE ack, obstacle priority at link loss, reconnect, explicit recovery",flush=True)
+        return
+
     load = Load(exchange,0)
     require(load.tick()[:2]==[0,0] and load.tick(reset=True)[:2]==[1,0],"Load startup")
     for direction,operation,positions,state in ((1,"OPEN",(1,2,3,4),2),(2,"CLOSE",(3,2,1,0),1)):
@@ -82,6 +88,42 @@ def verify(f,controller,point,exchange,manual,start,finish,host):
     report(receipt,"FAULT","GATE_FAULT","FAILED")
     reconcile(f,controller,point,expected)
     print("139 passed: four-tick travel both ways, midpoint cutoff, three ordered outcomes",flush=True)
+
+
+def closing(f,exchange,begin,manual,host,finish,expected):
+    load = Load(exchange,4)
+    require(load.tick()[:2]==[0,0] and load.tick(reset=True)[:2]==[2,0],"Open endpoint")
+    active = begin("CLOSE")
+    require(load.tick(2,active[0])[1]==2 and load.tick()[1]==2 and load.position==2,"Closing")
+    lost = manual("CLOSE")
+    require(host.call("start",command_id=lost)["http"]==503,"Missing acknowledgement loss")
+    require(host.call("disconnect"),"Connection loss")
+    require(load.tick(link=False,clear=1)[:3]==[5,0,5] and load.position==2,
+            "Link loss superseded obstruction")
+    require(host.call("start",command_id=lost)["http"]==403,"Lost acknowledgement restarted")
+    require(load.tick()[:2]==[5,0] and load.tick(reset=True)[:2]==[5,0] and load.position==2,
+            "Reconnect or reset in transit restarted movement")
+    fields = finish(*active,"OBSTACLE","FAILED",lose_reply=True)
+    expected.append((fields,"OBSTACLE_DETECTED","FAILED"))
+    timeline = rows(f, """SELECT g.command_id,a.action FROM faceaccess.gate_command g
+        JOIN faceaccess.audit_log a ON a.organization_id=g.organization_id AND a.target_id=g.gate_command_id
+        WHERE g.organization_id=%s AND a.action IN
+        ('step63_manual_ack','step64_simulation_start','step64_simulation_result')
+        ORDER BY a.audit_log_id""",f.org)
+    require([(str(r["command_id"]),r["action"]) for r in timeline]==[
+        (active[0],"step63_manual_ack"),(active[0],"step64_simulation_start"),
+        (lost,"step63_manual_ack"),(active[0],"step64_simulation_result")],"Uncertain CLOSE order")
+    require(rows(f,"SELECT status FROM faceaccess.gate_command WHERE organization_id=%s AND command_id=%s",
+                 f.org,UUID(lost))==[{"status":"ACKNOWLEDGED"}],"Uncertain acknowledgement overwritten")
+    # Explicitly reposition only the stopped test rig. No automatic homing.
+    load.library.load_init(4)
+    require(load.tick()[:2]==[5,0] and load.tick(reset=True)[:2]==[2,0],"Deliberate recovery")
+    fresh = begin("CLOSE")
+    require(load.tick(2,fresh[0])[1]==2,"Fresh CLOSE failed")
+    for _ in range(3):
+        require(load.tick()[1]==2,"Lost fresh travel")
+    require(load.tick()[:3]==[1,0,3] and load.position==0,"Unproved closure")
+    expected.append((finish(*fresh,"CLOSED","COMPLETED"),"GATE_CLOSED","COMPLETED"))
 
 
 def obstacles(load):

@@ -195,7 +195,17 @@ def observed_gate(connection, options):
 
     execute = software_gate._routine
 
+    lose_second = os.environ.get("FACEACCESS_TEST_PROFILE") == "141"
+    start_count = 0
+
     def trace(database, name, values):
+        nonlocal start_count
+        if lose_second and name == "start_gate_simulation":
+            start_count += 1
+            if start_count == 2:
+                # Acknowledgement already committed. Lose the worker response
+                # before the second CLOSE can acquire a movement receipt.
+                raise ConnectionError("Lost acknowledgement")
         result = execute(database, name, values)
         if name.startswith("acknowledge") and result == "ACKNOWLEDGED":
             count = database.execute("""SELECT pg_stat_get_xact_tuples_inserted(c.oid)
@@ -452,7 +462,7 @@ def exercise(port, admin, executable):
                     "Different outcome correlation was accepted")
             return fields
 
-        if os.environ.get("FACEACCESS_TEST_PROFILE") in ("139",):
+        if os.environ.get("FACEACCESS_TEST_PROFILE") in ("139","141"):
             from integrated_load import verify
             require(emulated, "Load requires QEMU")
             verify(f,controller,point,exchange_sample,manual,start_command,finish,host)

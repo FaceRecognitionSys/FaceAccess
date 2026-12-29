@@ -223,3 +223,7 @@ Step 139 passed on ESP32 and ESP32-C3. Each traversed four positions in both dir
 ### 2026-12-29 — Package D · 140 · Obstacle detection
 
 `Test-FaceAccessBench.ps1 -LoadStep 140` passed five hazards per target. Blocked beam stopped movement. Unknown beam, absent validity proof, contradictory endpoints and a 101 ms old observation latched faults. All ten traces held position on the same sample and through clear samples, repeated passage and restored link. Use Step 139 tool and output arguments. Direct private QEMU samples only. The backend and its credentials are absent. The stale sample is also out of order. Reuse Step 140 native threshold evidence. The test repositions the inhibited synthetic load between trials and requires a clear endpoint and reset. No physical stopping-distance claim.
+
+### 2026-12-29 — Package D · 141 · Safe closing
+
+`-LoadStep 141` passed on both targets. The second CLOSE remained ACKNOWLEDGED with no start or event after reconnect. The first stopped on simultaneous obstruction and link loss. Confirmed exact receipt order, replay denial, a lost finish reply reconciled by the original IDs, no restart after clearance or mid-travel reset and successful closure only on fresh authority after explicit recovery. The test interrupts the worker response at the database routine boundary. It checks the actual host TLS exchange and both protected transactions. The rig is deliberately returned to its open endpoint before reset. No automatic homing or physical safety credit.

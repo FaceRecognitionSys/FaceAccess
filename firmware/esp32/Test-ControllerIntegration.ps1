@@ -3,7 +3,7 @@
 param(
     [Parameter(Mandatory)][string]$OutputDirectory,
     [Parameter(Mandatory)][string]$Tools,
-    [ValidateSet(137,138,139,140)][int]$Step = 137,
+    [ValidateSet(137,138,139,140,141)][int]$Step = 137,
     [ValidateSet('esp32','esp32c3')][string[]]$Targets = @('esp32','esp32c3'),
     [string]$Python = (Join-Path $env:LOCALAPPDATA 'FaceAccess/vision/cpython311-win64/Scripts/python.exe'),
     [string]$PostgresBin = 'C:\Program Files\PostgreSQL\17\bin'

@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall completion | **147/180 (81.67%), 33 remaining** |
-| Next task | Step 141 acknowledgement loss and closing recovery. |
+| Next task | Step 142 independent local STOP and release. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 
@@ -1284,3 +1284,7 @@ Management accepted Package C (`da4015a`, `e5d8c49`, `0adef3e`, regression `5ffd
 ### 2026-12-29 — Package D · 140 · Obstacle detection
 
 Applied existing obstacle and invalid-feedback cases at the midpoint of offline passage-triggered closing with the native test load and Package C images. Physical acceptance pending. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Step 141 acknowledgement loss and closing recovery.
+
+### 2026-12-29 — Package D · 141 · Safe closing
+
+Injected loss after the second CLOSE acknowledgement commits and before its start transaction, while another authenticated closure is at the midpoint. The existing simulator and firmware contracts remain unchanged. Physical acceptance pending. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Step 142 independent local STOP and release.

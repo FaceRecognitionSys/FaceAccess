@@ -1779,3 +1779,7 @@ Step 139 passed on ESP32 and ESP32-C3. Each traversed four positions in both dir
 ### Package D · 140 · Obstacle detection
 
 `Test-FaceAccessBench.ps1 -LoadStep 140` passed five hazards per target. Blocked beam stopped movement. Unknown beam, absent validity proof, contradictory endpoints and a 101 ms old observation latched faults. All ten traces held position on the same sample and through clear samples, repeated passage and restored link. See the [software bench instructions](../../firmware/README.md).
+
+### Package D · 141 · Safe closing
+
+`-LoadStep 141` passed on both targets. The second CLOSE remained ACKNOWLEDGED with no start or event after reconnect. The first stopped on simultaneous obstruction and link loss. Confirmed exact receipt order, replay denial, a lost finish reply reconciled by the original IDs, no restart after clearance or mid-travel reset and successful closure only on fresh authority after explicit recovery. See the [software bench instructions](../../firmware/README.md).

@@ -2732,3 +2732,7 @@ Management accepted Package C (`da4015a`, `e5d8c49`, `0adef3e`, regression `5ffd
 ### 2026-12-29 — Package D · 140 · Obstacle detection
 
 Applied existing obstacle and invalid-feedback cases at the midpoint of offline passage-triggered closing with the native test load and Package C images. Use Step 139 tool and output arguments. Direct private QEMU samples only. The backend and its credentials are absent. The stale sample is also out of order. Reuse Step 140 native threshold evidence. The test repositions the inhibited synthetic load between trials and requires a clear endpoint and reset. No physical stopping-distance claim.
+
+### 2026-12-29 — Package D · 141 · Safe closing
+
+Injected loss after the second CLOSE acknowledgement commits and before its start transaction, while another authenticated closure is at the midpoint. The existing simulator and firmware contracts remain unchanged. The test interrupts the worker response at the database routine boundary. It checks the actual host TLS exchange and both protected transactions. The rig is deliberately returned to its open endpoint before reset. No automatic homing or physical safety credit.
