@@ -10,7 +10,7 @@
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall progress | **147/180 (81.67%), 33 remaining** |
-| Next task | Step 165 reconcile custody and missing-provider failures. |
+| Next task | Final affected Package E regression. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
@@ -1379,3 +1379,7 @@ Ordinary PostgreSQL excludes the lifecycle schema and disposable roles. Require 
 ### 2026-12-29 — Package E · 164 · Verify restricted host HTTPS channels
 
 Bind the existing certificate matrix to the four offline trust labels. Require the live administrator and device listeners to reject each other's trust and return 404 for the other interface's route under correct transport and middleware conditions. Profile 164 passed in 44 s. Twelve matrix swaps and two actual listener trust swaps rejected. Valid peers confirmed both foreign routes absent. TLS 1.3 leaf validity, purpose, renewal, retirement on an open connection and reconnect, and sibling control passed. First probe omitted the browser origin and activation header and failed before reaching the expected 404. Corrected the request and reran. Disposable credentials and cluster removed. 09:57:37–09:59:42 Beirut (2 min 5 s wall time). Partial pending independent deployment assurance. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Step 165 reconcile custody and missing-provider failures.
+
+### 2026-12-29 — Package E · 165 · Check missing custody and retired material
+
+Require exact agreement between the ten ordinary custody purposes and the isolated policy inventory. Stop actual MFA, contact-open and recognition providers after successful controls. Require closed handles and replacement processes to reject prior material and accept fresh bound controls. Profile 165 passed in 54 s. Ten purposes, 19 policy bindings. Seven provider failure diagnostics included in scoped canary checks. No canaries observed, residual workers, private key files or unauthorized access effects. Temporary PostgreSQL and credentials removed. Reused Step 162 retired restore login checks and Step 164 peer revocation. 09:59:53–10:01:28 Beirut (1 min 35 s wall time). Partial pending independent deployment assurance. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Final affected Package E regression.

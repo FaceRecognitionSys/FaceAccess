@@ -2764,3 +2764,7 @@ Ordinary PostgreSQL excludes the lifecycle schema and disposable roles. Require 
 ### 2026-12-29 — Package E · 164 · Verify restricted host HTTPS channels
 
 Bind the existing certificate matrix to the four offline trust labels. Require the live administrator and device listeners to reject each other's trust and return 404 for the other interface's route under correct transport and middleware conditions. Use profile 164 through 0034. The matrix uses four disposable authorities. The separate live device fixture uses its own local CA. Reuse Package A private gateway channels and Step 162 database TLS. All TLS observed on the host. Device PKI, board time, board TLS and independent external trust remain pending.
+
+### 2026-12-29 — Package E · 165 · Check missing custody and retired material
+
+Require exact agreement between the ten ordinary custody purposes and the isolated policy inventory. Stop actual MFA, contact-open and recognition providers after successful controls. Require closed handles and replacement processes to reject prior material and accept fresh bound controls. Package A paired approval keys, generation-pinned database workers and gateway delivery and challenge channels remain disposable-only. Package B archive encryption, manifest authentication and independent restriction signing stay separate quarantine concerns. None grants an ordinary deployment credential. Replacement tests prove cold restart only. External custody, live rotation and forensic erasure assurance remain open.

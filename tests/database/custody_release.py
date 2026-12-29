@@ -90,7 +90,7 @@ def denied(call, *args, **kwargs):
 
 def policy_cases(canary):
     policy = Policy()
-    require(set(PURPOSES) <= SCOPES.keys(), "Missing contract")
+    require(set(PURPOSES) == SCOPES.keys(), "Unexpected or missing custody purpose")
     for purpose, roles in SCOPES.items():
         for principal, operation in roles.items():
             key = 1,purpose,principal
@@ -145,15 +145,29 @@ def custody_cases(stack, canaries):
         key = secrets.token_bytes(32)
         canaries.extend([key.hex(),base64.b64encode(key).decode()])
         return key
-    factors = RemoteCustody(exercise(stack,custody_provider,material())[0])
+    def retire(child):
+        child.terminate()
+        child.join(5)
+        require(not child.is_alive(), "Custody process survived retirement")
+
+    client, factor_process = exercise(stack,custody_provider,material())
+    factors = RemoteCustody(client)
     factor = uuid4()
     seed, data, label = seal_factor(factors,1,4,factor)
     canaries.append(base64.b64encode(seed).decode())
     require(open_factor(factors,1,4,factor,data,label)==seed, "Factor control")
     denied(open_factor,factors,2,4,factor,data,label)
+    retire(factor_process)
+    errors = [denied(open_factor,factors,1,4,factor,data,label)]
+    replacement = RemoteCustody(exercise(stack,custody_provider,material())[0])
+    errors.append(denied(open_factor,replacement,1,4,factor,data,label))
+    new_seed, new_data, new_label = seal_factor(replacement,1,4,factor)
+    canaries.extend(base64.b64encode(raw).decode() for raw in (data,new_seed,new_data))
+    require(open_factor(replacement,1,4,factor,new_data,new_label)==new_seed, "New MFA control")
+
     contact_key = material()
     contact = exercise(stack,contact_key_provider,contact_key,"contact-v1")[0]
-    delivery = exercise(stack,contact_key_provider,contact_key,"contact-v1",open_only=True)[0]
+    delivery, reader = exercise(stack,contact_key_provider,contact_key,"contact-v1",open_only=True)
     subject = dict(org=1,user=4,channel="EMAIL")
     value = canaries[0]+"@example.invalid"
     sealed = contact.call("seal",**subject,value=value)
@@ -161,6 +175,17 @@ def custody_cases(stack, canaries):
     denied(contact.call,"open",**subject,value=sealed)
     denied(delivery.call,"seal",**subject,value=value)
     denied(delivery.call,"open",**dict(subject,org=2),value=sealed)
+
+    canaries.append(sealed)
+    retire(reader)
+    errors.append(denied(delivery.call,"open",**subject,value=sealed))
+    next_contact = material()
+    fresh = exercise(stack,contact_key_provider,next_contact,"contact-v2",open_only=True)[0]
+    errors.append(denied(fresh.call,"open",**subject,value=sealed))
+    writer = exercise(stack,contact_key_provider,next_contact,"contact-v2")[0]
+    updated = writer.call("seal",**subject,value=value)
+    canaries.append(updated)
+    require(fresh.call("open",**subject,value=updated)==value, "New contact control")
 
     def matching(key, name):
         return exercise(stack,recognition_custody_provider,{(1,name):key})
@@ -191,13 +216,11 @@ def custody_cases(stack, canaries):
     candidate = enroll(next_key,"bio-v2")
     new,_ = matching(next_key,"bio-v2")
     require(match(new,candidate)==expected,"Replacement")
-    process1.terminate()
-    process1.join(5)
-    require(not process1.is_alive(),"Old provider still live")
-    denied(match,old,prior)
-    denied(match,new,prior)
+    retire(process1)
+    errors.append(denied(match,old,prior))
+    errors.append(denied(match,new,prior))
     restarted,_ = matching(next_key,"bio-v2")
-    denied(match,restarted,prior)
+    errors.append(denied(match,restarted,prior))
     require(match(restarted,candidate)==expected, "Fresh custody failed")
     password = secrets.token_urlsafe(24)
     canaries.append(password)
@@ -211,6 +234,7 @@ def custody_cases(stack, canaries):
     nonce = secrets.token_bytes(12)
     archive = AESGCM(archive_key).encrypt(nonce,payload,b"quarantine")
     require(AESGCM(archive_key).decrypt(nonce,archive,b"quarantine")==payload,"Recovery control")
+    return errors
 
 
 def run(port, admin):
@@ -231,7 +255,7 @@ def run(port, admin):
         return result.stdout
     with redirect_stdout(output), redirect_stderr(output), ExitStack() as stack:
         audit = policy_cases(marker)
-        custody_cases(stack,canaries)
+        errors = custody_cases(stack,canaries)
         arguments = check_children()
     require(not mp.active_children(),"Custody resource leak")
     report = review({"profile":marker})
@@ -247,7 +271,7 @@ def run(port, admin):
             AND NOT EXISTS(SELECT FROM faceaccess.access_log) AND NOT EXISTS(SELECT FROM faceaccess.notification)
             AND NOT EXISTS(SELECT FROM faceaccess.face_data) ok""").fetchone()["ok"],"Unauthorized effects")
         receipts = f.observer.execute("SELECT action,metadata FROM faceaccess.audit_log").fetchall()
-        material = [str(report),json.dumps(audit),json.dumps(denial),str(receipts),output.getvalue(),
+        material = [*errors, str(report),json.dumps(audit),json.dumps(denial),str(receipts),output.getvalue(),
                     (f.root/"postgres.log").read_text(encoding="utf-8",errors="replace"),str(sys.argv)]
         require(set(f.root.glob("*.key"))==before,"Unexpected secret file")
     require(not list(f.root.rglob("*.key")) and not mp.active_children(),"Residual private files or workers")
