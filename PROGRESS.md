@@ -10,7 +10,7 @@
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall progress | **147/180 (81.67%), 33 remaining** |
-| Next task | Combined affected Package F regression. |
+| Next task | Management verification of Package F only. Await further authorization. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
@@ -1399,3 +1399,7 @@ Keep the original ordinary pin. Verify isolated 0035 separately and schedule it 
 ### 2026-12-29 — Package F · 169 · Production readiness
 
 Refresh [release review](docs/ReleaseReview.md) through `4dde1f1` with Package A–F evidence, residual holds and containment triggers. Reject malformed and unknown gate records. All seven release switches and ordinary lifecycle writes remain off. `production_review.py` passed 52 unique requirements and 15 decision records, 43 invalid review cases and seven switch checks. Eight inert drills selected one compatible candidate fallback and seven quarantines including unresolved drain, missing witness, custody loss and monitoring failure. Even valid synthetic records remain BLOCKED. No independent approval inferred. 11:28:38–11:29:20 Beirut (42 s through review). Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding. Next — Combined affected Package F regression.
+
+### 2026-12-29 — Package F · Combined verification
+
+Submitted Step 167 `4a2181e`, Step 168 `4dde1f1` and Step 169 `39e0b98` with link correction `2ffe186` for management verification. Keep all seven production switches and ordinary lifecycle writes disabled. Preserve independent physical, privacy, security, deployment and operational review. No Package G work. Initial combined preflight caught an incorrect relative link in docs/DECISIONS.md. Corrected it and reran `Test-LocalVerification.ps1` on full revisions for `2ffe186` against `b3ec41a`. Passed 6/6 from 11:30:25 to 11:34:32 Beirut (247 s). Job seconds were 156 90.969, 160 1.344, 166 106.359, 167 1.813, 169 0.625 and separate disposable 0035 archive-only 31.578. Ordinary baseline stayed at 0034. No artifacts built, cleanup confirmed, vulnerability feed unknown, release BLOCKED and zero publications. Overall wall time includes the interrupted Step 168 commit approval and retry. 11:21:00–11:34:43 Beirut (823 s through review). Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding. Next — Management verification of Package F only. Await further authorization.

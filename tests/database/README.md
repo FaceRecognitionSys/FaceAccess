@@ -1827,3 +1827,7 @@ Final serial check at `e9ea027` passed 7/7, 10:01:46–10:07:32 Beirut (5 min 46
 ### 2026-12-29 — Package F · 169 · Production readiness
 
 `production_review.py` passed 52 unique requirements and 15 decision records, 43 invalid review cases and seven switch checks. Eight inert drills selected one compatible candidate fallback and seven quarantines including unresolved drain, missing witness, custody loss and monitoring failure. Even valid synthetic records remain BLOCKED. No independent approval inferred.
+
+### 2026-12-29 — Package F · Combined verification
+
+Initial combined preflight caught an incorrect relative link in docs/DECISIONS.md. Corrected it and reran `Test-LocalVerification.ps1` on full revisions for `2ffe186` against `b3ec41a`. Passed 6/6 from 11:30:25 to 11:34:32 Beirut (247 s). Job seconds were 156 90.969, 160 1.344, 166 106.359, 167 1.813, 169 0.625 and separate disposable 0035 archive-only 31.578. Ordinary baseline stayed at 0034. No artifacts built, cleanup confirmed, vulnerability feed unknown, release BLOCKED and zero publications. Overall wall time includes the interrupted Step 168 commit approval and retry.

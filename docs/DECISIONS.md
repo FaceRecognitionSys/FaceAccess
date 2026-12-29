@@ -2784,3 +2784,7 @@ Keep the original ordinary pin. Verify isolated 0035 separately and schedule it 
 ### 2026-12-29 — Package F · 169 · Production readiness
 
 Refresh [release review](ReleaseReview.md) through `4dde1f1` with Package A–F evidence, residual holds and containment triggers. Reject malformed and unknown gate records. All seven release switches and ordinary lifecycle writes remain off. Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding.
+
+### 2026-12-29 — Package F · Combined verification
+
+Submitted Step 167 `4a2181e`, Step 168 `4dde1f1` and Step 169 `39e0b98` with link correction `2ffe186` for management verification. Keep all seven production switches and ordinary lifecycle writes disabled. Preserve independent physical, privacy, security, deployment and operational review. No Package G work. Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding.
