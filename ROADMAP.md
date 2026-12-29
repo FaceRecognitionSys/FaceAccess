@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall completion | **147/180 (81.67%), 33 remaining** |
-| Next task | Final affected Package C regression, then management verification. |
+| Next task | Management verification of Package C only. Await separate authorization before further recovery. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 
@@ -1272,3 +1272,7 @@ Reused the private TLS 1.3 software controller and existing device identity and 
 ### 2026-12-29 — Package C · 138 · Command and feedback integration
 
 The existing disposable controller harness now correlates QEMU feedback to the one-use command and start receipt. The TLS host checks direction, command ID, start ID, link, same socket and monotonic deadline before forwarding. STOP and interrupted travel keep distinct outcomes. The default application and backend APIs are unchanged. Physical acceptance pending. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Final affected Package C regression, then management verification.
+
+### 2026-12-29 — Package C · Final affected regression
+
+Submitted Step 136 `da4015a`, Step 137 `e5d8c49` and Step 138 `0adef3e` together for management verification. All three remain partial. No Package D work authorized or started. Physical acceptance pending. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Management verification of Package C only. Await separate authorization before further recovery.
