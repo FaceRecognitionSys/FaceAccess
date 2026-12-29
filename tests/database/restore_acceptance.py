@@ -148,7 +148,8 @@ def snapshot(folder, f, port, admin, label, key):
     before = time.monotonic()
     state = inventory(f.observer)
     stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    data = tool(folder, "pg_dump", "-h", HOST, "-p", str(port), "-U", admin, "-w", "-Fc", DATABASE)
+    data = tool(folder, "pg_dump", "-h", HOST, "-p", str(port), "-U", admin, "-w", "-Fc",
+                "--exclude-table-data=lifecycle.worker_generation", DATABASE)
     require(0 < len(data) <= MAX, "Archive size")
     nonce = os.urandom(12)
     sealed = nonce + AESGCM(key).encrypt(nonce, data, label)
@@ -292,6 +293,68 @@ def restricted(ctl, db, connect, name, s, sibling, attempt):
                         "Retired device")
         ctl.execute(sql.SQL("ALTER ROLE {} NOLOGIN PASSWORD NULL").format(sql.Identifier(user)))
 
+
+@contextmanager
+def restored(folder,ctl,connect,target,env,path,name,archive_key,label,sealed,manifest,state):
+    ctl.execute(sql.SQL("CREATE DATABASE {} TEMPLATE template0").format(sql.Identifier(name)))
+    ctl.execute(sql.SQL("REVOKE ALL ON DATABASE {} FROM PUBLIC").format(sql.Identifier(name)))
+    tool(folder, "pg_restore", "-h", HOST, "-p", str(target), "-U", ctl.info.user, "-w", "--exit-on-error",
+         "--single-transaction", "-d", name, data=unseal(archive_key,label,sealed,manifest), env=env)
+    with connect(name) as db:
+        check(db, path, target)
+        restored = inventory(db)
+        require(restored == state, "Inventory mismatch " + str([k for k in state if restored.get(k)!=state[k]]))
+        yield db
+
+
+def quarantine_35(port, admin, folder, directory):
+    """Archive-only synthetic rows. No platform requests, transitions or service logins."""
+    from activation_concurrency import connect as source
+    from restriction_ledger import Witness, discrepancy
+    verify_target_environment(port)
+    with source(port,admin,"restore156",autocommit=True) as db:
+        check(db,directory,port)
+        assert db.execute("SELECT max(version) v FROM faceaccess.schema_migrations").fetchone()["v"] == 35
+        assert not db.execute("SELECT 1 FROM faceaccess.organization").fetchone()
+        db.execute(Path("database/bootstrap/isolated_121_cutover.sql").read_text())
+        # Revision initialization pins one tenant per transaction.
+        tenants = [db.execute("""INSERT INTO faceaccess.organization
+            (name,slug,address,updated_at) VALUES ('Archive fixture',%s,'Synthetic',now())
+            RETURNING organization_id""", (slug,)).fetchone()["organization_id"]
+            for slug in ("restore-approval","restore-admission")]
+        f = SimpleNamespace(root=directory.parent,observer=db)
+        # The source OID is a canary. Never transfer it or issue a service credential.
+        db.execute("""INSERT INTO lifecycle.worker_generation SELECT org,current_user::regrole::oid,revision
+                      FROM lifecycle.state""")
+        assert db.execute("SELECT count(*) n FROM lifecycle.worker_generation").fetchone()["n"] == 2
+        key = os.urandom(32)
+        before = snapshot(folder,f,port,admin,b"before",key)
+        # Orphaned records must fence even an otherwise active tenant.
+        db.execute("""INSERT INTO lifecycle.approval VALUES
+                   (%s,%s,%s,%s,%s,now()-interval '1 hour','DRAINING')""",
+                   (tenants[0],uuid4(),uuid4(),uuid4(),os.urandom(32)))
+        attempt = uuid4()
+        db.execute("""INSERT INTO lifecycle.admission VALUES
+                   (%s,%s,1,NULL,%s,%s,false,'UNKNOWN')""",(tenants[1],attempt,str(attempt),uuid4()))
+        after = snapshot(folder,f,port,admin,b"after",key)
+        with recovery(folder,f,admin,port) as (ctl,connect,target,env,path):
+            for label,sealed,manifest,state in (before,after):
+                witnesses = [Witness(db,org,manifest[1]) for org in tenants]
+                for w in witnesses:
+                    w.checkpoint(db)
+                name = "restore_"+label.decode()
+                with restored(folder,ctl,connect,target,env,path,name,key,label,sealed,manifest,state) as restored_db:
+                    assert not restored_db.execute("SELECT 1 FROM lifecycle.worker_generation").fetchone()
+                    assert not restored_db.execute("SELECT 1 FROM pg_roles WHERE rolcanlogin AND rolname<>current_user").fetchone()
+                    for w,hold in zip(witnesses,("approval-hold","lifecycle-hold")):
+                        result = discrepancy(restored_db,manifest[1],w,w.head,revision=1)
+                        assert result == ("divergent" if label==b"before" else hold), result
+                        if label==b"after":
+                            for stale in (None,0,2):
+                                assert discrepancy(restored_db,manifest[1],w,w.head,revision=stale)=="missing-or-stale"
+                    print("156 isolated 0035",name,"two fenced tenants, zero trusted login bindings",flush=True)
+
+
 def run(port, admin, folder, *, schedule=None):
     verify_target_environment(port)
     for role in ("terminal_verify","terminal_proof","terminal_evidence","terminal_setup"):
@@ -302,9 +365,16 @@ def run(port, admin, folder, *, schedule=None):
         key = os.urandom(32)
         s, sibling = setup(f,port,0), setup(other,port,1)
         attempt = proof(s)
+        from retention_recovery import OBSERVE
+        f.observer.execute(OBSERVE)
+        f.observer.execute("""INSERT INTO dry152.pending(org,template,consent,generation,policy,cutoff,held)
+            SELECT organization_id,face_data_id,consent_id,template_revision,'fixture-v1',10,int4range(12,15)
+            FROM faceaccess.face_data""")
         a = snapshot(folder, f, port, admin, b"A", key)
-        from restriction_ledger import Witness
+        from restriction_ledger import Witness, discrepancy
         witness = Witness(f.observer,f.org,a[2][1])
+        witness.checkpoint(f.observer)
+        stale_head = witness.head
         invalidate(s, port, witness)
         epoch = uuid4()
         record = dict(epoch=epoch, exposure=exposure(f.observer,s))
@@ -315,18 +385,16 @@ def run(port, admin, folder, *, schedule=None):
             cases.extend([("b",*primary),("fallback",*fallback)])
         else:
             cases.append(("b",snapshot(folder, f, port, admin, b"B", key),key))
+        post = Witness(f.observer,f.org,cases[1][1][2][1])
+        post.checkpoint(f.observer)
+        assert post.evidence == witness.evidence
+        assert f.observer.execute("SELECT count(*) n FROM dry152.removed WHERE org=%s",
+                                  (f.org,)).fetchone()["n"] == 3
         with recovery(folder, f, admin, port) as (ctl, connect, target, env, path):
             for slot, (label, sealed, manifest, state), archive_key in cases:
                 start = time.monotonic()
                 name = "restore_"+slot
-                ctl.execute(sql.SQL("CREATE DATABASE {} TEMPLATE template0").format(sql.Identifier(name)))
-                ctl.execute(sql.SQL("REVOKE ALL ON DATABASE {} FROM PUBLIC").format(sql.Identifier(name)))
-                tool(folder, "pg_restore", "-h", HOST, "-p", str(target), "-U", admin, "-w", "--exit-on-error",
-                     "--single-transaction", "-d", name, data=unseal(archive_key,label,sealed,manifest), env=env)
-                with connect(name) as db:
-                    check(db, path, target)
-                    restored = inventory(db)
-                    require(restored == state, "Inventory mismatch " + str([k for k in state if restored.get(k)!=state[k]]))
+                with restored(folder,ctl,connect,target,env,path,name,archive_key,label,sealed,manifest,state) as db:
                     privileges(SimpleNamespace(observer=db))
                     observed = exposure(db,s)
                     for bad in (None, dict(record,epoch=uuid4()),dict(epoch=epoch),dict(record,exposure={})):
@@ -334,8 +402,12 @@ def run(port, admin, folder, *, schedule=None):
                     if slot == "a":
                         require(not reconciled(observed,record,epoch) and all(observed.values())
                                 and observed["templates"] == 3, "Missing resurrection evidence")
+                        assert discrepancy(db,manifest[1],None,witness.head)=="missing-or-stale"
+                        assert discrepancy(db,manifest[1],witness,stale_head)=="missing-or-stale"
+                        assert discrepancy(db,manifest[1],witness,witness.head)=="divergent"
                         before=inventory(db)
                         witness.drill(db,connect,manifest[1])
+                        assert discrepancy(db,manifest[1],witness,witness.head)=="compared-only"
                         assert reconciled(exposure(db,s),record,epoch)
                         after=inventory(db)
                         for item in ("objects","constraints","routines","sequences","extensions",
@@ -346,8 +418,19 @@ def run(port, admin, folder, *, schedule=None):
                         restricted(ctl,db,connect,name,s,sibling,attempt)
                     else:
                         require(reconciled(observed,record,epoch), "Invalid final fixture")
+                        if slot == "b":
+                            assert post.matches(db,manifest[1]) and not witness.matches(db,manifest[1])
+                            with db.transaction(force_rollback=True):
+                                db.execute("UPDATE dry152.pending SET held=int4range(0,99) WHERE org=%s",(f.org,))
+                                assert not post.matches(db,manifest[1])
                         controls(db,sibling,s)
                         restricted(ctl,db,connect,name,s,sibling,attempt)
                     print("156 restore",name,len(state),observed,round(time.monotonic()-start,3),flush=True)
                 ctl.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(name)))
     print("156 passed:", len(cases), "quarantined snapshots, integrity, custody, grants, isolation and recovery", flush=True)
+
+
+
+if __name__ == "__main__":
+    import sys
+    quarantine_35(int(sys.argv[1]),sys.argv[2],Path(sys.argv[3]),Path(sys.argv[4]))

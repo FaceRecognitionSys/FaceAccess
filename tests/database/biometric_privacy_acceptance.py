@@ -79,8 +79,8 @@ def run(port, admin):
             from restriction_ledger import Witness
             archive = uuid4().bytes
             witness = Witness(f.observer,f.org,archive)
-            witness.checkpoint(f.observer)
             commands = queue(f, uid, cid, tid)
+            witness.checkpoint(f.observer)
             def history():
                 return rows(f, """SELECT access_log_id,authentication_method,result,occurred_at
                     FROM faceaccess.access_log WHERE organization_id=%s AND user_id=%s ORDER BY access_log_id""", f.org, uid)

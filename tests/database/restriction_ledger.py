@@ -49,7 +49,40 @@ def restrictions(db, org):
             result[table] = digest(sorted(digest(row["v"]) for row in db.execute(
                 sql.SQL("SELECT to_jsonb(t) v FROM dry152.{} t WHERE org=%s")
                 .format(sql.Identifier(table)), (org,))))
+    if db.execute("SELECT to_regnamespace('lifecycle') IS NOT NULL AS present").fetchone()["present"]:
+        for table in ("state", "approval", "admission"):
+            result[table] = digest(sorted(digest(row["v"]) for row in db.execute(
+                sql.SQL("SELECT to_jsonb(t) v FROM lifecycle.{} t WHERE org=%s")
+                .format(sql.Identifier(table)), (org,))))
+        for schema, table in (("faceaccess_auth_internal", "device_enrollment"),
+                              ("faceaccess_auth_internal", "initial_admin_activation_flow"),
+                              ("faceaccess", "audit_log")):
+            result[table] = digest(sorted(digest(row["v"]) for row in db.execute(
+                sql.SQL("SELECT to_jsonb(t) v FROM {} t WHERE organization_id=%s")
+                .format(sql.Identifier(schema, table)), (org,))))
     return result
+
+
+def discrepancy(db, archive, witness, expected_head, *, revision=None):
+    """Report quarantine reasons only. Even a clean comparison cannot admit service."""
+    if witness is None or not expected_head or witness.head != expected_head:
+        return "missing-or-stale"
+    if not witness.matches(db, archive):
+        return "divergent"
+    if "state" in witness.evidence:
+        org = witness.binding[1]
+        if not db.execute("SELECT 1 FROM lifecycle.state WHERE org=%s AND revision=%s",
+                          (org,revision)).fetchone():
+            return "missing-or-stale"
+        if db.execute("""SELECT 1 FROM lifecycle.approval WHERE org=%s AND target='DRAINING'""",(org,)).fetchone():
+            return "approval-hold"
+        if db.execute("""SELECT 1 FROM lifecycle.state s WHERE s.org=%s AND
+                         (s.phase <> 'ACTIVE' OR s.pending IS NOT NULL OR EXISTS
+                          (SELECT 1 FROM lifecycle.admission a WHERE a.org=s.org AND
+                           (NOT exited OR outcome IS NULL OR outcome='UNKNOWN')))""",
+                      (witness.binding[1],)).fetchone():
+            return "lifecycle-hold"
+    return "compared-only"
 
 
 class Witness:
@@ -65,6 +98,7 @@ class Witness:
         assert db.autocommit
         current=read(db,self.binding[1])
         evidence=restrictions(db,self.binding[1])
+        evidence["authority"] = digest(sorted((t,k,digest(v)) for (t,k),v in current.items()))
         changes=[]
         for (table,key),before in self.state.items():
             after=current.get((table,key))
@@ -100,12 +134,15 @@ class Witness:
                 and all(row[0]==i for i,row in enumerate(events,1)))
 
     def matches(self, db, archive):
+        authority = read(db,self.binding[1])
+        observed = restrictions(db,self.binding[1])
+        observed["authority"] = digest(sorted((t,k,digest(v)) for (t,k),v in authority.items()))
         return (archive.hex()==self.binding[2]
                 and self.valid(self.binding,self.events,self.signature)
-                and restrictions(db,self.binding[1])==self.evidence)
+                and observed==self.evidence)
 
     def drill(self,db,connect,archive):
-        assert db.info.dbname=="restore_a" and db.info.host=="127.0.0.1" and archive.hex()==self.binding[2]
+        assert db.info.dbname in ("restore_a","restore_fallback") and db.info.host=="127.0.0.1" and archive.hex()==self.binding[2]
         b,e,s=self.binding,self.events,self.signature
         assert {row[2] for row in e}>=set(KEYS)-{"auth_refresh_token"}
         for wrong in ([],e[1:],e[:-1],e[::-1],e+[e[0]],[[*e[0][:3],-1,*e[0][4:]],*e[1:]]):
@@ -144,7 +181,7 @@ class Witness:
                     if interrupt and seq==2:
                         raise InterruptedError
         try:
-            with connect("restore_a") as session:
+            with connect(db.info.dbname) as session:
                 replay(session,True)
         except InterruptedError:
             assert db.execute("SELECT count(*) AS n FROM public.replayed156").fetchone()["n"]==1
@@ -152,6 +189,6 @@ class Witness:
             raise AssertionError("Interruption missed")
         replay(db)
         replay(db)
-        assert self.valid(b,e,s) and read(db,org)==self.state
+        assert self.matches(db,archive) and read(db,org)==self.state
         assert db.execute("SELECT count(*) AS n FROM public.replayed156").fetchone()["n"]==len(e)
         print("156 recovery witness events",len(e),"interrupted, resumed, replayed, quarantined",flush=True)

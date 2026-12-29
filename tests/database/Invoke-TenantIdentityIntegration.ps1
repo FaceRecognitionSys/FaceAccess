@@ -61,6 +61,7 @@ param(
     [switch]$BrowserRegressions,
     [switch]$LocalDemo,
     [switch]$DemoSmoke,
+    [switch]$RestoreQuarantineOnly,
     [switch]$DemoVerify,
     [int]$DemoAdministratorPort,
     [string]$PilotApprovalFile,
@@ -68,6 +69,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if ($RestoreQuarantineOnly -and ($ThroughMigration -ne 35 -or $BrowserStep -or $BrowserRegressions -or
+        $LocalDemo -or -not $AdministratorLoginOnly -or -not $GateHistoryOnly)) {
+    throw 'The isolated 156 restore requires its own disposable 0035 run without application workers.'
+}
 if ($AccessControlAcceptance -and (-not $GateHistoryOnly -or $ThroughMigration -lt 31 -or ($AccessControlAcceptance -in '108','110','115','combined-106-110','combined-111-115' -and $ThroughMigration -lt 32) -or $BrowserStep -or $LocalDemo)) {
     throw 'Access control acceptance requires the disposable gate history profile through at least migration 0031.'
 }
@@ -575,7 +580,7 @@ try {
     }
 
     if ($ThroughMigration -eq 35) {
-        if ($BrowserStep -ne 121 -or $BrowserRegressions) { throw '0035 requires the isolated Step 121 harness' }
+        if (-not $RestoreQuarantineOnly -and ($BrowserStep -ne 121 -or $BrowserRegressions)) { throw '0035 requires the isolated Step 121 harness' }
         Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/bootstrap_lifecycle.sql'))
     }
     # Send the generated secret on stdin only, with no query or error echo.
@@ -642,7 +647,7 @@ try {
     if ($fullActivationSuite) { Invoke-Pg psql $extensionBootstrap }
     # The focused frontend package verifies the established prefix and the new migration with safe rerun.
     $frontendPrefix = $BrowserStep -ge 120 -and $ThroughMigration -ge 33 -and $AdministratorLoginOnly
-    $versions = if ($LocalDemo) { @($ThroughMigration) } elseif ($frontendPrefix) { 32..$ThroughMigration } elseif ($AdministratorLoginOnly) { 9..$ThroughMigration } elseif ($focusedSuites.Count -gt 0 -and -not $CredentialConstraintsOnly) { @(9) } else { 2..$ThroughMigration }
+    $versions = if ($LocalDemo -or $RestoreQuarantineOnly) { @($ThroughMigration) } elseif ($frontendPrefix) { 32..$ThroughMigration } elseif ($AdministratorLoginOnly) { 9..$ThroughMigration } elseif ($focusedSuites.Count -gt 0 -and -not $CredentialConstraintsOnly) { @(9) } else { 2..$ThroughMigration }
     foreach ($version in $versions) {
         ConvertTo-Json -InputObject $manifest[0..($version - 1)] |
             Set-Content -LiteralPath (Join-Path $migrations 'manifest.json') -Encoding utf8
@@ -669,6 +674,11 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
             if ($LASTEXITCODE) { throw 'Disposable TLS migration test failed.' }
         }
         & $runner -Database $database -Psql $psql
+        if ($RestoreQuarantineOnly) {
+            & $ActivationPython -B tests/database/restore_acceptance.py $port $admin $PostgresBin $data
+            if ($LASTEXITCODE) { throw 'Quarantined 0035 restore verification failed.' }
+            return
+        }
         if ($FlowConstraintsOnly) {
             Invoke-Pg psql ($adminConnection + @('-f', 'tests/database/activation_flow_constraints.sql'))
             continue
