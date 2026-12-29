@@ -79,11 +79,27 @@ class Platform:
             return False
         if sha256((operator + ":" + reviewer).encode("ascii")).digest() != self.bindings.get(key):
             return False
+        # A private observer may have lost its process or be blocked on IPC.
+        # Only this worker may finalize. No callback receives platform credentials.
+        from threading import Event, Thread
         while (now := monotonic()) < deadline:
             terminate = key not in self.termination_requested and now >= deadline - 5
             if terminate:
                 self.termination_requested.add(key)
-            reap(request.organization, terminate=terminate)
+            done = Event()
+            succeeded = []
+            def observe():
+                try:
+                    if monotonic() < deadline:
+                        reap(request.organization, terminate=terminate, deadline=deadline)
+                        succeeded.append(True)
+                except Exception:
+                    pass  # The durable admission remains fenced.
+                finally:
+                    done.set()
+            Thread(target=observe, daemon=True).start()
+            if not done.wait(max(0,deadline-monotonic())) or not succeeded:
+                return False
             try:
                 if self.change(request, operator, reviewer, finish=True):
                     return True

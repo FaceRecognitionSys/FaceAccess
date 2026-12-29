@@ -1236,3 +1236,7 @@ Disposable verification covers both orders of refresh, enrollment and password u
 ### Package A • Step 121 authority checkpoint
 
 Management approved the audit at `80263eb` and authorized Package A alone. Disposable credential retirement, signature comparison and established channel tests passed. Keep 147/180 approved and 33 checkpoints open pending applicable review. Ordinary deployment remains at 0034.
+
+### Package A • transport checkpoint
+
+After `1ed554e`, the supervised queue and challenge paths passed separate interruption and uncertain settlement checks. Continue only the final Step 121 application regression and original-request review. No owner gates have changed.

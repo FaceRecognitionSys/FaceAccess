@@ -1297,3 +1297,7 @@ Next task is management review of the Step 121 findings and proposed sequence. N
 ### 2026-12-29 — Package A authority
 
 07:22:25–07:26:06 Beirut through integration (3 min 41 s). Fetched clean development at `80263eb`. The PostgreSQL 17.12 application rehearsal at 0035 passed the exact 106-routine inventory, legacy queue retirement and overload checks. Three established TLS 1.3 connections remained open while old-worker requests were denied during drain, suspension and after reactivation. Existing sibling and fresh-generation controls passed. No ordinary lifecycle writes. Continue restricted supervisor integration. 147/180 unchanged.
+
+### Package A • bounded transport
+
+07:26:40–07:32:38 Beirut (5 min 58 s). Two 0035 integration passes, first with supervised challenge recovery and then with both gateway processes interrupted. Scoped factory delivery, retry, reminder, security alert, lost responses, delayed match, stale enrollment proof, remote command denial and safety checks passed. A callback stalled beyond the deadline. Termination requested at 10.031 s, pending returned at 15.015 s (31 ms polling and 15 ms return overhead). No successful late transition. Next verify original-request recovery and final regressions. 147/180.

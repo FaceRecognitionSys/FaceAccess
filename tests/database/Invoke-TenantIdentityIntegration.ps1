@@ -833,7 +833,7 @@ FROM faceaccess.app_user ORDER BY user_id LIMIT 1
                                     New-ActivationTestLogins @{transition='fa121_transition';gateway='fa121_gateway';
                                         supervisor='fa121_supervisor';reader='fa121_reader';
                                         fresh_device='faceaccess_device_identity';fresh_access='faceaccess_access_decision';
-                                        fresh_gateway='fa121_gateway';legacy_delivery='faceaccess_notify_delivery'}
+                                        fresh_capture='faceaccess_face_enrollment';fresh_gateway='fa121_gateway';legacy_delivery='faceaccess_notify_delivery'}
                                 } elseif ($BrowserStep -eq 121) {
                                     $roles121 = @{}
                                     foreach ($purpose in @('issuer','gateway','supervisor','receipt')) {

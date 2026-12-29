@@ -30,7 +30,7 @@ def _name(incarnation):
     return "Local\\FaceAccess-" + UUID(str(incarnation)).hex
 
 
-def _send(payload, deadline, supervisor, org, incarnation):
+def _send(payload, deadline, supervisor, org, incarnation, attempt, job):
     """A child cannot see the payload until assigned. No breakaway or descendants."""
     if os.name != "nt":
         raise RuntimeError("Windows isolation required")
@@ -62,7 +62,7 @@ def _send(payload, deadline, supervisor, org, incarnation):
             try:
                 if not api.AssignProcessToJobObject(group, wintypes.HANDLE(child._handle)):
                     raise OSError("Sender isolation unavailable")
-                if not supervisor.call("watch", org=org, incarnation=str(incarnation)):
+                if not supervisor.call("watch", org=org, incarnation=str(incarnation), attempt=str(attempt), job=job):
                     raise OSError("Missing independent observer")
                 reply, _ = child.communicate(data, timeout=max(.001, deadline-time.monotonic()))
             except BaseException:
@@ -111,6 +111,8 @@ class Gateway:
         self.leads, self.locales = leads or {}, locales or {}
 
     def __call__(self, operation, *, org, attempt, epoch, job=None, user=None, channel=None, until=None, code=None):
+        if operation != ("challenge" if self.challenges else "job"):
+            return None
         if epoch is None or epoch != revision(org):
             return None
         started = time.monotonic()
@@ -151,12 +153,12 @@ class Gateway:
             # No transport capability for preparation failures. Start a supervised
             # single-use process with no address or payload to witness closure.
             payload = {"abort": True}
-            result, message = _send(payload, started+10, self.supervisor, org, i)
+            result, message = _send(payload, started+10, self.supervisor, org, i, a, job)
         else:
             deadline = started+10
             if job is None:
                 deadline = min(deadline, time.monotonic()+datetime.fromisoformat(until).timestamp()-time.time())
-            result, message = _send(payload, deadline, self.supervisor, org, i)
+            result, message = _send(payload, deadline, self.supervisor, org, i, a, job)
         transaction(self.db, "SELECT lifecycle.outcome(%s,%s,%s,%s,%s,%s)", (org,a,i,job,result,message))
         if not self.supervisor.call("exited", org=org, incarnation=str(i)):
             raise RuntimeError("Unconfirmed exit")
@@ -165,24 +167,73 @@ class Gateway:
         return True
 
 
+def run_settlement(connection, db_options):
+    """Gateway-side recovery endpoint. No recipient, content, route or retry input."""
+    import psycopg
+    from .activation_runtime import serve
+
+    def settle(operation, *, org, attempt, incarnation, job):
+        if operation != "unknown":
+            return False
+        with psycopg.connect(**db_options, autocommit=True) as db:
+            return transaction(db, "SELECT lifecycle.outcome(%s,%s,%s,%s,'UNKNOWN',NULL)",
+                               (org,UUID(attempt),UUID(incarnation),job))
+    serve(connection, settle)
+
+
+class DrainObserver:
+    """Separate channel for the platform. Never share the gateway response stream."""
+    def __init__(self, *clients):
+        if not clients:
+            raise ValueError("Missing observer")
+        self.clients = clients
+
+    def __call__(self, org, *, terminate, deadline):
+        for client in self.clients:
+            if not client.call("drain",org=org,terminate=terminate,deadline=deadline):
+                raise RuntimeError("Observer unavailable")
+
+
 class ExitMonitor:
-    """Open a query-only job handle before payload release and retain it to exit."""
-    def __init__(self, options):
-        self.options = options
+    """Hold query and termination rights on the single-use job until exit."""
+    def __init__(self, options, settlement=None):
+        self.options, self.settlement = options, settlement
+        self.correlations = {}
+        self.requested = set()
         self.handles = {}
         self.api = ctypes.WinDLL("kernel32", use_last_error=True)
         self.api.OpenJobObjectW.restype = wintypes.HANDLE
 
-    def __call__(self, operation, *, org, incarnation):
+    def drain(self, operation, *, org, terminate, deadline):
+        if operation != "drain" or self.settlement is None or time.monotonic() >= deadline:
+            return False
+        for key in tuple(self.handles):
+            if key[0]!=org:
+                continue
+            incarnation = str(key[1])
+            if self("exited",org=org,incarnation=incarnation):
+                continue
+            if not self("empty",org=org,incarnation=incarnation):
+                if terminate and key not in self.requested and time.monotonic()<deadline:
+                    self.requested.add(key)
+                    self.api.TerminateJobObject(self.handles[key],1)
+                continue
+            attempt,job = self.correlations[key]
+            if self.settlement.call("unknown",org=org,incarnation=incarnation,attempt=attempt,job=job):
+                self("exited",org=org,incarnation=incarnation)
+        return True
+
+    def __call__(self, operation, *, org, incarnation, attempt=None, job=None):
         key = org, UUID(incarnation)
         if operation == "watch":
             if key in self.handles or len(self.handles)>=64:
                 return False
-            group = wintypes.HANDLE(self.api.OpenJobObjectW(4, False, ctypes.c_wchar_p(_name(incarnation))))
+            group = wintypes.HANDLE(self.api.OpenJobObjectW(4 | 8, False, ctypes.c_wchar_p(_name(incarnation))))
             if not group:
                 return False
             self.handles[key] = group
-        elif operation != "exited" or key not in self.handles:
+            self.correlations[key] = (attempt,job)
+        elif operation not in ("exited","empty") or key not in self.handles:
             return False
         # JOBOBJECT_BASIC_ACCOUNTING_INFORMATION has four LARGE_INTEGERs
         # followed by page faults, total processes, active and terminated counts.
@@ -192,13 +243,15 @@ class ExitMonitor:
             return False
         if counts[9] != 1 or counts[10] != int(operation=="watch"):
             return False
-        if operation == "watch":
+        if operation in ("watch","empty"):
             return True
         import psycopg
         with psycopg.connect(**self.options, autocommit=True) as db:
             if not transaction(db,"SELECT lifecycle.exited(%s,%s)",key):
                 return False
         self.api.CloseHandle(self.handles.pop(key))
+        self.correlations.pop(key)
+        self.requested.discard(key)
         return True
 
     def close(self):
@@ -207,11 +260,28 @@ class ExitMonitor:
         self.handles.clear()
 
 
-def run_exit_monitor(connection, options):
-    from .activation_runtime import serve
-    monitor = ExitMonitor(options)
+def run_exit_monitor(connection, options, *, control=None, settlement=None):
+    from multiprocessing.connection import wait
+    from .activation_runtime import PrivateClient, receive, send
+    monitor = ExitMonitor(options,PrivateClient(settlement) if settlement else None)
+    channels = {connection:monitor}
+    if control is not None:
+        channels[control] = monitor.drain
     try:
-        serve(connection, monitor)
+        # Only the separate platform endpoint can request termination.
+        # Keep observing even when a gateway dies and its pipe closes.
+        while channels:
+            for pipe in wait(channels):
+                try:
+                    request = receive(pipe)
+                    try:
+                        response = {"ok":True, "result":channels[pipe](**request)}
+                    except Exception:
+                        response = {"ok":False}
+                    send(pipe,response)
+                except (EOFError,OSError,ValueError):
+                    channels.pop(pipe)
+                    pipe.close()
     finally:
         monitor.close()
 

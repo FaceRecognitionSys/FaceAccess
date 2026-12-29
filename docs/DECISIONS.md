@@ -2669,3 +2669,9 @@ These are software and evidence gaps, not findings of unauthorized access. Reuse
 ### Package A authority verification
 
 Management approved the December 29 audit at `80263eb` and Package A only. Freeze the disposable catalog separately from ordinary 0034. Check exact signatures in both directions alongside effective rights and explicit denied calls. Retire a dedicated legacy sender login before isolated cutover. A shared service credential must retain sibling access only through its existing authorized revision. No new initial administrator delivery binding is approved. Keep its isolated approval, receiver and direct delivery blocks.
+
+### Package A • supervised settlement
+
+In the isolated composition a gateway with a challenge route refuses jobs and the job gateway refuses challenges. The background claimant has route labels and private job IPC only. The verifier has a separate challenge endpoint. An independent observer now holds query and termination rights for its own single-use Windows jobs. Termination requests arrive on a separate platform channel. The observer has no gateway credentials. It can request UNKNOWN settlement by exact attempt, incarnation and job through gateway-side IPC after witnessing an empty job. Exit recording still requires a durable outcome. The database remains the admission fence. An expired callback has no power to finalize a suspension.
+
+Initial enrollment and activation delivery remain blocked in 0035. Separately proposed for management consideration only, any future channel would need independent appointment and operator verification, single-purpose receiver identity, revision-bound one-time delivery, protected QR response and explicit cancellation, audit and non-replay semantics on loss. Neither existing notification endpoint carries that authority.

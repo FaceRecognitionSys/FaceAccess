@@ -66,7 +66,7 @@ def verify_catalog(db):
     expected["authentication"] = expected.pop("enrollment")
     expected["notify_delivery"] -= {"finish_notification","prepare_notification"}
     expected["notify_verify"] -= {"notification_destination"}
-    expected.update(fresh_device=expected["device_identity"],fresh_access=expected["access_decision"])
+    expected.update(fresh_capture=expected["face_enrollment"],fresh_device=expected["device_identity"],fresh_access=expected["access_decision"])
     private = {
         "transition":{"change","status"}, "gateway":{"admit","challenge","outcome"},
         "fresh_gateway":{"admit","challenge","outcome"}, "supervisor":{"exited"},
@@ -152,7 +152,7 @@ def retire_legacy(port, db):
         AND rolpassword IS NULL AND NOT EXISTS(SELECT FROM pg_auth_members WHERE member=pg_authid.oid)""",
         (principal,)).fetchone()
     db.execute("DROP ROLE fa_step43_legacy_delivery")
-    print("121 retired legacy credential, terminated pool connection and rejected reconnect",flush=True)
+    print("121 retired legacy credential, terminated open connection and rejected reconnect",flush=True)
 
 
 def queue_contract(conn, org, active):
@@ -224,7 +224,11 @@ def interrupted_gateway(connection, *args, **kwargs):
 
 def transport(f, port, point):
     from backend.lifecycle_transport import run_gateway, run_exit_monitor
-    from backend.notification_delivery import NotificationDelivery
+    import multiprocessing
+    from activation_runtime_integration import process as spawn
+    from backend.activation_runtime import PrivateClient
+    from backend.lifecycle_transport import DrainObserver, run_settlement
+    from backend.notification_delivery import NotificationDelivery, run_notification_delivery
     from notification_provider_workflow_acceptance import NotificationFixture
     from notification_preferences_acceptance import start
     from activation_concurrency import SERVICE_LOGINS
@@ -232,7 +236,7 @@ def transport(f, port, point):
     from backend.contact_custody import contact_key_provider
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
     from notification_delivery_acceptance import running
-    from backend.notification_preferences import DestinationVerifier
+    from backend.notification_preferences import run_notification_service
     from backend.initial_admin_activation import ActivationDatabase
     from functools import partial
     import json
@@ -255,10 +259,18 @@ def transport(f, port, point):
     inbox = f.stack.enter_context(running(ThreadingHTTPServer(("127.0.0.1", 0), Inbox)))
     n = NotificationFixture(f, port, point)
     uid = n.configure(1,("EMAIL","WHATSAPP"))
-    for name in ("gateway","supervisor"):
+    for name in ("gateway","supervisor","notify_verify"):
         SERVICE_LOGINS[name] = "fa_step43_"+name
     custody,_ = start(f,contact_key_provider,(f.key,f.key_ref),{"open_only":True})
-    monitor,_ = start(f,run_exit_monitor,(worker_options(port,'supervisor','exit'),))
+    settlement,_ = start(f,run_settlement,(worker_options(port,"gateway","unknown"),))
+    control, endpoint = multiprocessing.Pipe()
+    f.stack.callback(control.close)
+    monitor,_ = start(f,run_exit_monitor,(worker_options(port,'supervisor','exit'),),
+                      {"control":endpoint,"settlement":settlement._connection})
+    endpoint.close()
+    job_control, job_endpoint = multiprocessing.Pipe()
+    f.stack.callback(job_control.close)
+    observer = DrainObserver(PrivateClient(control),PrivateClient(job_control))
     gateway, process = start(f,run_gateway,(worker_options(port,"gateway","transport"),
         monitor._connection,custody._connection,{f.org:n.routes}),
         {"challenges":{f.org:(inbox.server_address[1],token)}})
@@ -277,7 +289,16 @@ def transport(f, port, point):
         AND attempt=%s AND outcome='UNKNOWN' AND exited""",(f.org,stopped)).fetchone()
     print("121 pre-payload sender termination quarantined with zero challenges delivered",flush=True)
     routes = {f.org:{ch:route.route for ch,route in n.routes.items()}}
-    worker = NotificationDelivery(n.db,routes,None,None,gateway=gateway)
+    job_settlement,_ = start(f,run_settlement,(worker_options(port,"gateway","job_unknown"),))
+    jobs_monitor,_ = start(f,run_exit_monitor,(worker_options(port,'supervisor','jobs'),),
+                           {"control":job_endpoint,"settlement":job_settlement._connection})
+    job_endpoint.close()
+    job_custody,_ = start(f,contact_key_provider,(f.key,f.key_ref),{"open_only":True})
+    jobs_gateway,job_process = start(f,run_gateway,(worker_options(port,"gateway","jobs"),
+        jobs_monitor._connection,job_custody._connection,{f.org:n.routes}))
+    assert jobs_gateway.call("challenge",org=f.org,epoch=1,attempt=str(uuid4())) is None
+    assert gateway.call("job",org=f.org,epoch=1,attempt=str(uuid4()),job=1) is None
+    worker = NotificationDelivery(n.db,routes,None,None,gateway=jobs_gateway)
     try:
         n.tick()
         raise AssertionError("Legacy sender bypass")
@@ -291,7 +312,21 @@ def transport(f, port, point):
             pass
     n.wa.status = 429
     row = n.source(uid)
-    assert worker.tick(f.org)==2
+    stop = multiprocessing.get_context("spawn").Event()
+    with spawn(run_notification_delivery,
+               (worker_options(port,"notify_delivery","queue"),routes,None,None,stop),
+               {"gateway":jobs_gateway._connection,"interval":.25}) as background:
+        try:
+            for _ in range(200):
+                jobs = n.jobs(row)
+                if jobs.get("WHATSAPP",{}).get("status")=="RETRY" and jobs.get("EMAIL",{}).get("status")=="SENT":
+                    break
+                assert background.is_alive()
+                sleep(.05)
+        finally:
+            stop.set()
+            background.join(4)
+        assert background.exitcode==0
     jobs = n.jobs(row)
     assert jobs["EMAIL"]["status"]=="SENT" and jobs["WHATSAPP"]["status"]=="RETRY"
     n.make_retry_due(jobs["WHATSAPP"])
@@ -299,8 +334,10 @@ def transport(f, port, point):
     assert worker.tick(f.org)==1 and worker.tick(f.org)==0
     assert len(n.smtp.received)==1 and len(n.wa.calls)==2
     assert n.jobs(row)["WHATSAPP"]["status"]=="SENT"
-    verifier = DestinationVerifier(ActivationDatabase(partial(connect,port,"fa_step43_notify_verify","verify"),
-        "notify_verify",scalar=True),None,gateway,{f.org:("EMAIL",)})
+    verifier_client,_ = start(f,run_notification_service,
+        (worker_options(port,"notify_verify","challenge"),"notify_verify"),
+        {"channels":{f.org:("EMAIL",)},"inbox":gateway._connection})
+    verifier = verifier_client.call
     fields = dict(org=f.org,user=uid,session=uuid4().hex,channel="EMAIL",
         until=(datetime.now(timezone.utc)+timedelta(minutes=2)).isoformat())
     issued = verifier("issue",**fields)
@@ -341,14 +378,97 @@ def transport(f, port, point):
                 {"challenges":{f.org:(inbox.server_address[1],token)}})
         return new, sender, watcher
 
+    # Existing reminder and security event sources must pass through the
+    # same gateway. Seed only disposable, encrypted administrator contact.
+    from notification_reminder_acceptance import plan, enable_reminders, seeded_term, term_jobs
+    import secrets
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    enable_reminders(n,uid)
+    term = seeded_term(n,uid,plan(n,"Drain reminder"),datetime.now(timezone.utc)+timedelta(hours=1))
+    ref = f.key_ref.encode("ascii")
+    nonce = secrets.token_bytes(12)
+    envelope = bytes((1,len(ref)))+ref+nonce+AESGCM(f.key).encrypt(nonce,b"alert@example.invalid",
+        f"FA_CONTACT_V1|{f.org}|{f.subject.user_id}|EMAIL|".encode("ascii")+ref)
+    f.observer.execute("""UPDATE faceaccess.app_user SET email_encrypted=%s,email_verified_at=clock_timestamp()
+        WHERE organization_id=%s AND user_id=%s""",(envelope,f.org,f.subject.user_id))
+    f.observer.execute("""INSERT INTO faceaccess.notification_preference(organization_id,user_id,channel,event_type,
+        is_enabled,opt_in_at,consent_revision,policy_version,updated_at) VALUES(%s,%s,'EMAIL','GATE_FAULT',
+        true,clock_timestamp()-interval '2 days',1,'notifications-isolated-v1',clock_timestamp())""",
+        (f.org,f.subject.user_id))
+    f.observer.execute("""INSERT INTO faceaccess.gate_event(organization_id,access_point_id,event_id,
+        event_type,severity,occurred_at) VALUES(%s,%s,gen_random_uuid(),'GATE_FAULT','WARNING',clock_timestamp())""",
+        (f.org,point))
+    assert worker.tick(f.org)==2 and worker.tick(f.org)==0
+    assert term_jobs(n,term)[0]["status"]=="SENT" and len(n.smtp.received)==4
+
+    def interrupt_job():
+        from threading import Event
+        from backend.activation_crypto import VerificationUnavailable
+        accepted,release = Event(),Event()
+        def delay_response(_):
+            accepted.set()
+            release.wait(4)
+            return "{}"
+        n.wa.status=200
+        source = n.source(uid)
+        with patch.object(n.wa.RequestHandlerClass,"response_body",delay_response), ThreadPoolExecutor(1) as pool:
+            future = pool.submit(worker.tick,f.org)
+            try:
+                assert accepted.wait(7)
+                job_process.kill()
+                job_process.join(3)
+                assert job_process.exitcode is not None
+                try:
+                    future.result()
+                    raise AssertionError("Uncertain job returned success")
+                except VerificationUnavailable:
+                    pass
+            finally:
+                release.set()
+        assert n.jobs(source)["WHATSAPP"]["last_error_code"]=="HANDOFF_STARTED"
+        def settled():
+            assert n.jobs(source)["WHATSAPP"]["last_error_code"]=="OUTCOME_UNKNOWN"
+            assert len(n.wa.calls)==4
+        return settled
+
     def late_receipt():
         delivered = dict(event,event="provider:"+uuid4().hex+uuid4().hex,status="DELIVERED")
         assert n.receipts.call("receipt",org=f.org,**dict(delivered,message="wrong")) is None
         assert n.receipts.call("receipt",org=f.org,**delivered)=={"recorded":True}
         assert n.receipts.call("receipt",org=f.org,**delivered)=={"recorded":False}
         assert n.jobs(lost)["WHATSAPP"]["status"]=="DELIVERED"
-        assert len(n.wa.calls)==3
-    return late_receipt, worker, process, monitor, inbox, uid, subject, token_id, fresh_gateway
+        assert len(n.wa.calls)==4
+    return interrupt_job, late_receipt, gateway, process, monitor, observer, settlement, inbox, uid, subject, token_id, fresh_gateway
+
+
+def pending_capture(s, port):
+    """Obtain actual one-use subject evidence, pausing before capture."""
+    from backend.activation_crypto import create_password_hash, new_token
+    from backend.facial_enrollment import EnrollmentSubjectProvider
+    from backend.initial_admin_activation import ActivationDatabase
+    from functools import partial
+
+    def worker(name, role):
+        return ActivationDatabase(partial(connect,port,"fa_step43_"+name,"enroll_121"),role,scalar=True)
+    issuer = worker("face_enrollment_evidence","face_enrollment_evidence")
+    phrase = new_token()
+    subject = EnrollmentSubjectProvider({"visitor":(s.f.org,s.uid,create_password_hash(phrase))},issuer)
+    token = subject.control("authenticate",account="visitor",password=phrase)["token"]
+    scope = dict(token=token,action="enroll",consent_id=s.consent)
+    view = subject.control("view",**scope)
+    grant = subject.control("confirm",**scope,challenge=view["challenge"],confirmed=True)
+    live = subject.resolve("resolve",**scope,**grant)
+    args = (s.f.org,s.uid,UUID(live["session"]),s.consent,UUID(grant["request_id"]),UUID(grant["evidence_id"]))
+    assert worker("face_enrollment","face_enrollment").call("preflight_facial_enrollment",*args)=={"eligible":True}
+
+    def stale():
+        try:
+            subject.resolve("resolve",**scope,**grant)
+            raise AssertionError("Stale subject session")
+        except (PermissionError, InsufficientPrivilege):
+            pass
+        assert worker("fresh_capture","face_enrollment").call("preflight_facial_enrollment",*args) is None
+    return stale
 
 
 def verify_application(port, admin):
@@ -416,7 +536,7 @@ def verify_application(port, admin):
         assert f.call("users/list")["users"]
         print("121 login, permissions, scoped privileges, subject enrollment, password and face passed",flush=True)
         manual = ManualFixture(f, port, admin)
-        late_receipt, worker, process, monitor, inbox, uid, identity, token, fresh_gateway = transport(f,port,manual.point)
+        interrupt_job, late_receipt, gateway, process, monitor, observer, settlement, inbox, uid, identity, token, fresh_gateway = transport(f,port,manual.point)
         first = pair(1)
         from biometric_management_smoke import change
         pending = change(f,"devices/register",201,access_point_id=manual.point,device_type="TERMINAL",
@@ -488,10 +608,11 @@ def verify_application(port, admin):
         from backend.activation_crypto import VerificationUnavailable
         from backend.activation_crypto import new_token
         inbox.accepted, inbox.release = Event(), Event()
+        settled_job = interrupt_job()
         attempt = uuid4()
         def race_challenge():
             try:
-                worker.gateway.call("challenge",org=org,epoch=1,attempt=str(attempt),
+                gateway.call("challenge",org=org,epoch=1,attempt=str(attempt),
                     user=uid,channel="EMAIL",until=(datetime.now(timezone.utc)+timedelta(minutes=2)).isoformat(),
                     code=new_token())
             except VerificationUnavailable:
@@ -509,12 +630,11 @@ def verify_application(port, admin):
         assert not monitor.call("exited",org=org,incarnation=str(live))
         stale = proof(s)
         captured, resume = Event(), Event()
-        real_capture = s.pipeline._capture.capture
-        def pause_capture(*args, **kwargs):
-            value = real_capture(*args,**kwargs)
+        real_authorize = s.pipeline._authorize
+        def pause_result(*args, **kwargs):
             captured.set()
             assert resume.wait(3)
-            return value
+            return real_authorize(*args,**kwargs)
         # Queue real restricted consumers on either side of the lifecycle lock.
         # Observe each distinct backend before admitting the next contender.
         from backend.administrator_workers import refresh_digest
@@ -551,6 +671,7 @@ def verify_application(port, admin):
             return (org,device["device_id"],bytes.fromhex(fp),datetime.now(timezone.utc)+timedelta(minutes=1),
                     enrollment_digest(authorization["enrollment_secret"]))
 
+        check_capture = pending_capture(s,port)
         early = change(f,"devices/register",201,access_point_id=manual.point,device_type="TERMINAL",
                        name="Concurrent enrollment")
         _,early_fp = s.certs.client(org,early["device_id"])
@@ -611,7 +732,7 @@ def verify_application(port, admin):
         accepted_open = manual.http(manual.request())
         acknowledge(accepted_open)
         opened = manual.http(manual.request())
-        with ThreadPoolExecutor(10) as pool, patch.object(s.pipeline._capture,"capture",pause_capture):
+        with ThreadPoolExecutor(10) as pool, patch.object(s.pipeline,"_authorize",pause_result):
             delayed = pool.submit(face,s,uuid4(),503)
             assert captured.wait(4)
             with db.transaction():
@@ -658,24 +779,28 @@ def verify_application(port, admin):
         probe_channels(False)
         assert platform.status(first[0]) == "DRAINING"
         assert manual.command(opened)["status"] == "CANCELLED"
+        for operation in ("OPEN","STOP","CLOSE"):
+            manual.http(manual.request(operation),status=503)
         assert not platform.change(*first,finish=True)
         gw = client("gateway")
-        assert gw.execute("SELECT lifecycle.outcome(%s,%s,%s,NULL,'UNKNOWN',NULL)",
-                          (org,attempt,live)).fetchone()["outcome"]
-        for _ in range(50):
-            if monitor.call("exited",org=org,incarnation=str(live)):
-                break
-            sleep(.02)
-        else:
-            raise AssertionError("No independent transport closure")
+        # A lost provider response is reconciled through the monitor and
+        # the dedicated gateway endpoint. No SQL observer may force closure.
+        assert not platform.change(*pair(1, original=first[0], lifetime=39), finish=True)
+        with audit_failure(db, "org121_suspended"):
+            try:
+                platform.drain(*first,observer)
+                raise AssertionError("Suspension should have rolled back")
+            except RaiseException:
+                pass
+        assert db.execute("""SELECT 1 FROM lifecycle.admission WHERE org=%s AND incarnation=%s
+            AND outcome='UNKNOWN' AND exited""",(org,live)).fetchone()
         assert not monitor.call("exited",org=org,incarnation=str(live))
         print("121 gateway loss after acceptance blocked suspension until durable quarantine and witnessed exit",flush=True)
-        assert not platform.change(*pair(1, original=first[0], lifetime=39), finish=True)
-        rollback("suspended",first,finish=True)
         assert platform.status(first[0])=="DRAINING"
-        assert platform.change(*first, finish=True)
+        assert platform.drain(*first,observer)
         assert platform.status(first[0]) == "SUSPENDED"
         probe_channels(False)
+        settled_job()
         late_receipt()
         queue_contract(queue_login,org,False)
         queue_contract(queue_login,other,True)
@@ -725,8 +850,9 @@ def verify_application(port, admin):
         assert db.execute("""INSERT INTO lifecycle.worker_generation
             SELECT s.org,r.oid,s.revision FROM lifecycle.state s CROSS JOIN pg_roles r
             WHERE s.org=%s AND s.phase='ACTIVE' AND starts_with(r.rolname,'fa_step43_fresh_')
-              AND r.rolcanlogin""",(org,)).rowcount==3
+              AND r.rolcanlogin""",(org,)).rowcount==4
         with patch.dict(lifecycle_authority._COHORT,{org:3}):
+            check_capture()
             fresh = ActivationDatabase(partial(connect,port,"fa_step43_fresh_access","new_cohort"),
                                        "access_decision",scalar=True)
             assert fresh.call("authorize_terminal_access",org,s.terminal.id,bytes.fromhex(s.terminal.fingerprint),
@@ -767,16 +893,17 @@ def verify_application(port, admin):
                 pass
         orphan = db.execute("SELECT incarnation FROM lifecycle.admission WHERE attempt=%s AND org=%s AND NOT exited",
                             (lost_id,org)).fetchone()["incarnation"]
-        assert client("fresh_gateway").execute("SELECT lifecycle.outcome(%s,%s,%s,NULL,'UNKNOWN',NULL)",
-                                              (org,lost_id,orphan)).fetchone()["outcome"]
+        assert settlement.call("unknown",org=org,attempt=str(lost_id),incarnation=str(orphan),job=None)
         again = pair(3)
         start = monotonic()
         assert platform.change(*again)
         attempts = []
-        def lost_handle(tenant, *, terminate):
+        def lost_handle(tenant, *, terminate, deadline):
             assert tenant == org
             if terminate:
                 attempts.append(monotonic()-start)
+                # Stall beyond the deadline without holding any database authority.
+                sleep(6)
         assert not platform.drain(*again,lost_handle)
         duration = monotonic()-start
         assert len(attempts)==1 and 10 <= attempts[0] < 11 and 15 <= duration < 15.6
@@ -814,7 +941,7 @@ def verify_application(port, admin):
         observed = []
         def progress(_):
             instant[0] = end + next(offsets)
-        def callback(tenant,*,terminate):
+        def callback(tenant,*,terminate,deadline):
             assert tenant==org
             observed.append(terminate)
         with patch("backend.lifecycle_platform.monotonic",lambda:instant[0]), patch("backend.lifecycle_platform.sleep",progress):
