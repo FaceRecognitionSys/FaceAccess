@@ -1,0 +1,106 @@
+faceaccess_api.acknowledge_simulated_manual(bigint,bigint,bytea,timestamp with time zone,uuid) | faceaccess_manual_gate_owner | text | faceaccess_manual_gate_simulator
+faceaccess_api.acknowledge_simulated_open(bigint,bigint,bytea,timestamp with time zone,uuid) | faceaccess_gate_command_owner | text | faceaccess_gate_simulator
+faceaccess_api.admin_access_history(bigint,bigint,bigint,bigint,timestamp with time zone,timestamp with time zone,timestamp with time zone,bigint,bigint,bigint,text,text) | faceaccess_history_reader_owner | jsonb | faceaccess_history_reader
+faceaccess_api.admin_access_plan_change(bigint,bigint,bigint,bigint,text,uuid,bigint,timestamp with time zone,text,text,integer,text,text) | faceaccess_subscription_admin_owner | jsonb | faceaccess_subscription_admin
+faceaccess_api.admin_access_statistics(bigint,bigint,bigint,bigint,date,date,text,bigint,text,text) | faceaccess_access_statistics_owner | jsonb | faceaccess_history_reader
+faceaccess_api.admin_audit_history(bigint,bigint,bigint,bigint,timestamp with time zone,timestamp with time zone,timestamp with time zone,bigint,text,text,text,bigint) | faceaccess_history_reader_owner | jsonb | faceaccess_history_reader
+faceaccess_api.admin_biometric_list(bigint,bigint,bigint,bigint,text,bigint,bigint) | faceaccess_bio_admin_owner | jsonb | faceaccess_bio_admin
+faceaccess_api.admin_biometric_template(bigint,bigint,bigint,bigint,text,uuid,bigint,bigint,bigint,bigint,uuid,bytea,text) | faceaccess_bio_admin_owner | jsonb | faceaccess_bio_admin
+faceaccess_api.admin_device_change(bigint,bigint,bigint,bigint,text,uuid,bigint,bigint,bigint,text,text,text,text,bytea,bytea) | faceaccess_device_admin_owner | jsonb | faceaccess_device_admin
+faceaccess_api.admin_device_read(bigint,bigint,bigint,bigint,bigint,bigint,bigint,text,text) | faceaccess_device_admin_owner | jsonb | faceaccess_device_admin
+faceaccess_api.admin_entitlement_read(bigint,bigint,bigint,bigint,text,bigint,bigint,text,boolean,bigint,bigint,text) | faceaccess_subscription_admin_owner | jsonb | faceaccess_subscription_admin
+faceaccess_api.admin_facility_change(bigint,bigint,bigint,bigint,text,text,uuid,bigint,timestamp with time zone,bigint,text,text,text,text) | faceaccess_facility_admin_owner | jsonb | faceaccess_facility_admin
+faceaccess_api.admin_facility_read(bigint,bigint,bigint,bigint,text,bigint,bigint,text,boolean,bigint) | faceaccess_facility_admin_owner | jsonb | faceaccess_facility_admin
+faceaccess_api.admin_gate_command_history(bigint,bigint,bigint,bigint,timestamp with time zone,timestamp with time zone,uuid,bigint,bigint,text,text,text) | faceaccess_gate_history_owner | jsonb | faceaccess_gate_history
+faceaccess_api.admin_gate_event_history(bigint,bigint,bigint,bigint,timestamp with time zone,timestamp with time zone,uuid,bigint,bigint,text,text) | faceaccess_gate_history_owner | jsonb | faceaccess_gate_history
+faceaccess_api.admin_login_factor(bigint,jsonb,uuid) | faceaccess_login_mfa_owner | jsonb | faceaccess_login_mfa
+faceaccess_api.admin_login_password(bigint,text,uuid) | faceaccess_login_password_owner | jsonb | faceaccess_login_password
+faceaccess_api.admin_login_password_failed(bigint,jsonb,uuid) | faceaccess_login_password_owner | void | faceaccess_login_password
+faceaccess_api.admin_login_password_passed(bigint,jsonb,uuid,numeric) | faceaccess_login_password_owner | jsonb | faceaccess_login_password
+faceaccess_api.admin_login_totp_failed(bigint,jsonb,uuid) | faceaccess_login_mfa_owner | void | faceaccess_login_mfa
+faceaccess_api.admin_manual_gate_command(bigint,bigint,bigint,bigint,uuid,bigint,text,text) | faceaccess_manual_gate_owner | jsonb | faceaccess_manual_gate
+faceaccess_api.admin_notification_history(bigint,bigint,bigint,bigint,uuid,text,text) | faceaccess_notify_history_owner | jsonb | faceaccess_notify_history
+faceaccess_api.admin_permission_change(bigint,bigint,bigint,bigint,text,uuid,bigint,timestamp with time zone,bigint,bigint,bigint,timestamp with time zone,timestamp with time zone,time without time zone,time without time zone) | faceaccess_permission_admin_owner | jsonb | faceaccess_permission_admin
+faceaccess_api.admin_permission_read(bigint,bigint,bigint,bigint,bigint,bigint,bigint,bigint,bigint,text,text) | faceaccess_permission_admin_owner | jsonb | faceaccess_permission_admin
+faceaccess_api.admin_role_change(bigint,bigint,bigint,bigint,uuid,text,bigint,jsonb,jsonb) | faceaccess_role_admin_owner | jsonb | faceaccess_role_admin
+faceaccess_api.admin_role_list(bigint,bigint,bigint,bigint,bigint) | faceaccess_role_admin_owner | jsonb | faceaccess_role_admin
+faceaccess_api.admin_role_user(bigint,bigint,bigint,bigint,bigint) | faceaccess_role_admin_owner | jsonb | faceaccess_role_admin
+faceaccess_api.admin_session_action(text,bigint,bigint,bigint,bytea,bytea) | faceaccess_login_session_owner | jsonb | faceaccess_login_session
+faceaccess_api.admin_subscription_change(bigint,bigint,bigint,bigint,text,uuid,bigint,timestamp with time zone,bigint,bigint,timestamp with time zone,timestamp with time zone,boolean) | faceaccess_subscription_admin_owner | jsonb | faceaccess_subscription_admin
+faceaccess_api.admin_user_contact_read(bigint,bigint,bigint,bigint,uuid,bigint,text) | faceaccess_user_admin_owner | TABLE(envelope bytea, verified_at timestamp with time zone) | faceaccess_user_admin
+faceaccess_api.admin_user_contact_write(bigint,bigint,bigint,bigint,uuid,bigint,timestamp with time zone,text,bytea) | faceaccess_user_admin_owner | jsonb | faceaccess_user_admin
+faceaccess_api.admin_user_create(bigint,bigint,bigint,bigint,uuid,bigint,text,text,text) | faceaccess_user_admin_owner | jsonb | faceaccess_user_admin
+faceaccess_api.admin_user_get(bigint,bigint,bigint,bigint,bigint) | faceaccess_user_admin_owner | jsonb | faceaccess_user_admin
+faceaccess_api.admin_user_lifecycle(bigint,bigint,bigint,bigint,uuid,text,bigint,timestamp with time zone,boolean) | faceaccess_user_admin_owner | jsonb | faceaccess_user_admin
+faceaccess_api.admin_user_list(bigint,bigint,bigint,bigint,bigint,boolean,text) | faceaccess_user_admin_owner | jsonb | faceaccess_user_admin
+faceaccess_api.admin_user_profile(bigint,bigint,bigint,bigint,uuid,bigint,timestamp with time zone,text,text,text) | faceaccess_user_admin_owner | jsonb | faceaccess_user_admin
+faceaccess_api.apply_biometric_consent(bigint,bigint,uuid,uuid,text,bigint,text) | faceaccess_bio_consent_owner | jsonb | faceaccess_bio_consent
+faceaccess_api.apply_terminal_password(bigint,bigint,uuid,uuid,text,text) | faceaccess_terminal_setup_owner | jsonb | faceaccess_terminal_setup
+faceaccess_api.authorize_facial_access(bigint,bigint,bytea,timestamp with time zone,timestamp with time zone,uuid,bigint,text,bigint,bigint,bigint,bigint) | faceaccess_biometric_authorization_owner | jsonb | faceaccess_biometric_authorization
+faceaccess_api.authorize_facial_access_with_simulated_command(bigint,bigint,bytea,timestamp with time zone,timestamp with time zone,uuid,bigint,text,bigint,bigint,bigint,bigint) | faceaccess_biometric_authorization_owner | jsonb | faceaccess_biometric_authorization
+faceaccess_api.authorize_initial_admin_enrollment(bigint,bigint,uuid,uuid) | faceaccess_enrollment_approval_owner | void | faceaccess_provisioning
+faceaccess_api.authorize_terminal_access(bigint,bigint,bytea,timestamp with time zone,uuid,uuid) | faceaccess_access_decision_owner | jsonb | faceaccess_access_decision
+faceaccess_api.authorize_terminal_access_with_simulated_command(bigint,bigint,bytea,timestamp with time zone,uuid,uuid) | faceaccess_access_decision_owner | jsonb | faceaccess_access_decision
+faceaccess_api.begin_terminal_password(bigint,bigint,bytea,timestamp with time zone,uuid,uuid,text) | faceaccess_terminal_verify_owner | jsonb | faceaccess_terminal_verify
+faceaccess_api.change_notification_preference(bigint,bigint,timestamp with time zone,uuid,text,text,bigint,boolean) | faceaccess_notify_preferences_owner | jsonb | faceaccess_notify_preferences
+faceaccess_api.claim_initial_admin_password(bigint,uuid,bytea) | faceaccess_activation_password_lookup_owner | faceaccess_api.initial_admin_activation_result | faceaccess_admin_password_verifier
+faceaccess_api.claim_initial_admin_totp_setup(bigint,uuid,bytea) | faceaccess_activation_totp_owner | faceaccess_api.initial_admin_activation_result | faceaccess_admin_mfa_verifier
+faceaccess_api.claim_initial_admin_totp_verification(bigint,uuid,bytea) | faceaccess_activation_totp_owner | faceaccess_api.initial_admin_activation_result | faceaccess_admin_mfa_verifier
+faceaccess_api.claim_notification(bigint,uuid) | faceaccess_notify_delivery_owner | jsonb | faceaccess_notify_delivery
+faceaccess_api.close_initial_admin_activation(bigint,uuid,bigint,text,uuid,uuid) | faceaccess_activation_approval_owner | faceaccess_api.initial_admin_activation_result | faceaccess_activation_approval
+faceaccess_api.confirm_totp_and_activate_initial_admin(bigint,uuid,bytea,bigint,uuid,bigint,uuid,bytea,text,bigint) | faceaccess_activation_finalize_owner | faceaccess_api.initial_admin_activation_result | faceaccess_admin_mfa_verifier
+faceaccess_api.consume_terminal_password(bigint,bigint,bytea,timestamp with time zone,uuid,bigint,uuid) | faceaccess_terminal_proof_owner | jsonb | faceaccess_terminal_proof
+faceaccess_api.enroll_device(bigint,bigint,bytea,timestamp with time zone,bytea) | faceaccess_device_identity_owner | jsonb | faceaccess_device_identity
+faceaccess_api.enroll_initial_admin_password(bigint,bigint,uuid,uuid,text) | faceaccess_enrollment_owner | void | faceaccess_authentication
+faceaccess_api.finish_admin_login(bigint,jsonb,uuid,numeric,bigint,bytea) | faceaccess_login_mfa_owner | jsonb | faceaccess_login_mfa
+faceaccess_api.finish_gate_simulation(bigint,bigint,bytea,timestamp with time zone,uuid,uuid,uuid,text) | faceaccess_gate_outcome_owner | text | faceaccess_gate_outcome
+faceaccess_api.finish_notification(bigint,bigint,uuid,text,text) | faceaccess_notify_delivery_owner | jsonb | fa121_gateway_owner
+faceaccess_api.finish_terminal_password(bigint,bigint,bytea,timestamp with time zone,uuid,boolean) | faceaccess_terminal_verify_owner | jsonb | faceaccess_terminal_verify
+faceaccess_api.generate_notifications(bigint,text,text) | faceaccess_notify_delivery_owner | jsonb | faceaccess_notify_delivery
+faceaccess_api.generate_notifications(bigint,text,text,integer) | faceaccess_notify_delivery_owner | jsonb | faceaccess_notify_delivery
+faceaccess_api.get_initial_admin_activation_hold_status(bigint,bigint,uuid) | faceaccess_activation_approval_owner | faceaccess_api.initial_admin_activation_result | faceaccess_activation_approval
+faceaccess_api.get_initial_admin_activation_status(bigint,uuid) | faceaccess_activation_approval_owner | faceaccess_api.initial_admin_activation_result | faceaccess_activation_approval
+faceaccess_api.hold_initial_admin_activation(bigint,bigint,uuid,uuid,uuid,uuid,uuid,uuid) | faceaccess_activation_approval_owner | faceaccess_api.initial_admin_activation_result | faceaccess_activation_approval
+faceaccess_api.issue_initial_admin_activation(bigint,uuid,bigint,uuid,uuid,bytea,uuid,uuid,uuid,uuid,text) | faceaccess_activation_approval_owner | faceaccess_api.initial_admin_activation_result | faceaccess_activation_approval
+faceaccess_api.notification_destination(bigint,bigint,text) | faceaccess_notify_verify_owner | jsonb | fa121_gateway_owner
+faceaccess_api.operator_factor(bigint,jsonb,uuid) | faceaccess_login_mfa_owner | jsonb | faceaccess_login_mfa
+faceaccess_api.operator_finish(bigint,jsonb,uuid,bigint) | faceaccess_login_mfa_owner | jsonb | faceaccess_login_mfa
+faceaccess_api.operator_history(bigint,bigint,bigint,bigint,timestamp with time zone,timestamp with time zone,timestamp with time zone,bigint,bigint,text) | faceaccess_history_reader_owner | jsonb | faceaccess_history_reader
+faceaccess_api.operator_logout(bigint,bigint,bigint) | faceaccess_login_session_owner | boolean | faceaccess_login_session
+faceaccess_api.operator_password(bigint,text,uuid) | faceaccess_login_password_owner | jsonb | faceaccess_login_password
+faceaccess_api.operator_password_result(bigint,jsonb,uuid,numeric,boolean) | faceaccess_login_password_owner | jsonb | faceaccess_login_password
+faceaccess_api.organization_profile(bigint,bigint,bigint,bigint,uuid,timestamp with time zone,text,text) | faceaccess_facility_admin_owner | jsonb | faceaccess_facility_admin
+faceaccess_api.persist_facial_enrollment(bigint,bigint,uuid,bigint,uuid,uuid,uuid,bytea,text) | faceaccess_face_enrollment_owner | jsonb | faceaccess_face_enrollment
+faceaccess_api.preflight_facial_enrollment(bigint,bigint,uuid,bigint,uuid,uuid) | faceaccess_face_enrollment_owner | jsonb | faceaccess_face_enrollment
+faceaccess_api.prepare_notification(bigint,bigint,uuid,text,text) | faceaccess_notify_delivery_owner | jsonb | -
+faceaccess_api.prepare_notification(bigint,bigint,uuid,text,text,integer) | faceaccess_notify_delivery_owner | jsonb | fa121_gateway_owner
+faceaccess_api.provision_organization(text,text,text,text,text,text,uuid) | faceaccess_provisioning_owner | TABLE(organization_id bigint, administrator_user_id bigint) | faceaccess_provisioning
+faceaccess_api.record_biometric_evidence(bigint,bigint,uuid,text,bigint,text,bytea,integer) | faceaccess_bio_evidence_owner | jsonb | faceaccess_bio_evidence
+faceaccess_api.record_facial_enrollment_evidence(bigint,bigint,uuid,timestamp with time zone,bigint,text,bytea,uuid,uuid) | faceaccess_face_enrollment_evidence_owner | jsonb | faceaccess_face_enrollment_evidence
+faceaccess_api.record_gate_simulation_observation(bigint,bigint,bytea,timestamp with time zone,uuid,text) | faceaccess_gate_outcome_owner | boolean | faceaccess_gate_outcome
+faceaccess_api.record_initial_admin_password_failure(bigint,uuid,bytea,bigint,uuid,bigint,text) | faceaccess_activation_password_result_owner | faceaccess_api.initial_admin_activation_result | faceaccess_admin_password_verifier
+faceaccess_api.record_initial_admin_password_verified(bigint,uuid,bytea,bigint,uuid,bigint,bytea) | faceaccess_activation_password_result_owner | faceaccess_api.initial_admin_activation_result | faceaccess_admin_password_verifier
+faceaccess_api.record_initial_admin_totp_failure(bigint,uuid,bytea,bigint,uuid,bigint,uuid,text) | faceaccess_activation_totp_owner | faceaccess_api.initial_admin_activation_result | faceaccess_admin_mfa_verifier
+faceaccess_api.record_notification_receipt(bigint,text,text,text,text,text,text) | faceaccess_notify_receipts_owner | jsonb | faceaccess_notify_receipts
+faceaccess_api.record_terminal_password_evidence(bigint,bigint,uuid,text,double precision) | faceaccess_terminal_evidence_owner | jsonb | faceaccess_terminal_evidence
+faceaccess_api.redeem_initial_admin_activation(bigint,uuid,bytea,bytea) | faceaccess_activation_approval_owner | faceaccess_api.initial_admin_activation_result | faceaccess_activation_approval
+faceaccess_api.revalidate_facial_recognition(bigint,bigint,bytea,timestamp with time zone,text) | faceaccess_recognition_owner | boolean | faceaccess_recognition_reader
+faceaccess_api.revoke_closed_pending_totp(bigint,uuid) | faceaccess_activation_totp_owner | faceaccess_api.initial_admin_activation_result | faceaccess_admin_mfa_verifier
+faceaccess_api.snapshot_facial_recognition(bigint,bigint,bytea,timestamp with time zone) | faceaccess_recognition_owner | jsonb | faceaccess_recognition_reader
+faceaccess_api.start_gate_simulation(bigint,bigint,bytea,timestamp with time zone,uuid,uuid) | faceaccess_gate_outcome_owner | jsonb | faceaccess_gate_outcome
+faceaccess_api.store_initial_admin_totp(bigint,uuid,bytea,bigint,uuid,uuid,bytea,text) | faceaccess_activation_totp_owner | faceaccess_api.initial_admin_activation_result | faceaccess_admin_mfa_verifier
+faceaccess_api.subject_notification_preferences(bigint,bigint) | faceaccess_notify_preferences_owner | jsonb | faceaccess_notify_preferences
+faceaccess_api.verify_device(bigint,bigint,bytea,timestamp with time zone) | faceaccess_device_identity_owner | jsonb | faceaccess_device_identity,faceaccess_gate_command_owner,faceaccess_gate_outcome_owner,faceaccess_manual_gate_owner,faceaccess_recognition_owner
+faceaccess_api.verify_notification_destination(bigint,bigint,timestamp with time zone,uuid,text,bytea) | faceaccess_notify_verify_owner | jsonb | faceaccess_notify_verify
+lifecycle.admit(bigint,bigint,bigint,uuid,uuid,text,text,integer) | fa121_gateway_owner | jsonb | fa121_gateway
+lifecycle.backfill(bigint) | fa121_transition_owner | boolean | -
+lifecycle.challenge(bigint,bigint,bigint,text,uuid,uuid,timestamp with time zone) | fa121_gateway_owner | jsonb | fa121_gateway
+lifecycle.change(bigint,uuid,bigint,text,uuid,uuid,bytea,timestamp with time zone,boolean) | fa121_transition_owner | boolean | fa121_transition
+lifecycle.current_generation(bigint) | fa121_reader_owner | boolean | faceaccess_access_decision_owner,faceaccess_access_statistics_owner,faceaccess_activation_approval_owner,faceaccess_activation_eligibility_owner,faceaccess_activation_finalize_owner,faceaccess_activation_password_lookup_owner,faceaccess_activation_password_result_owner,faceaccess_activation_totp_owner,faceaccess_bio_admin_owner,faceaccess_bio_consent_owner,faceaccess_bio_evidence_owner,faceaccess_biometric_authorization_owner,faceaccess_device_admin_owner,faceaccess_device_identity_owner,faceaccess_enrollment_approval_owner,faceaccess_enrollment_owner,faceaccess_face_enrollment_evidence_owner,faceaccess_face_enrollment_owner,faceaccess_facility_admin_owner,faceaccess_gate_command_owner,faceaccess_gate_history_owner,faceaccess_gate_outcome_owner,faceaccess_history_reader_owner,faceaccess_login_mfa_owner,faceaccess_login_password_owner,faceaccess_login_session_owner,faceaccess_manual_gate_owner,faceaccess_notify_delivery_owner,faceaccess_notify_history_owner,faceaccess_notify_preferences_owner,faceaccess_notify_receipts_owner,faceaccess_notify_verify_owner,faceaccess_permission_admin_owner,faceaccess_provisioning_owner,faceaccess_recognition_owner,faceaccess_role_admin_owner,faceaccess_subscription_admin_owner,faceaccess_terminal_evidence_owner,faceaccess_terminal_proof_owner,faceaccess_terminal_setup_owner,faceaccess_terminal_verify_owner,faceaccess_user_admin_owner
+lifecycle.exited(bigint,uuid) | fa121_supervisor_owner | boolean | fa121_supervisor
+lifecycle.initialize() | fa121_transition_owner | trigger | -
+lifecycle.outcome(bigint,uuid,uuid,bigint,text,text) | fa121_gateway_owner | boolean | fa121_gateway
+lifecycle.pin(bigint,bigint) | fa121_reader_owner | bigint | fa121_gateway_owner,fa121_reader,faceaccess_access_decision,faceaccess_activation_approval,faceaccess_admin_mfa_verifier,faceaccess_admin_password_verifier,faceaccess_authentication,faceaccess_bio_admin,faceaccess_bio_consent,faceaccess_bio_evidence,faceaccess_biometric_authorization,faceaccess_device_admin,faceaccess_device_identity,faceaccess_face_enrollment,faceaccess_face_enrollment_evidence,faceaccess_facility_admin,faceaccess_gate_command_owner,faceaccess_gate_history,faceaccess_gate_outcome,faceaccess_gate_outcome_owner,faceaccess_gate_simulator,faceaccess_history_reader,faceaccess_login_mfa,faceaccess_login_password,faceaccess_login_session,faceaccess_manual_gate,faceaccess_manual_gate_owner,faceaccess_manual_gate_simulator,faceaccess_notify_delivery,faceaccess_notify_history,faceaccess_notify_preferences,faceaccess_notify_verify,faceaccess_permission_admin,faceaccess_recognition_owner,faceaccess_recognition_reader,faceaccess_role_admin,faceaccess_subscription_admin,faceaccess_terminal_evidence,faceaccess_terminal_proof,faceaccess_terminal_setup,faceaccess_terminal_verify,faceaccess_user_admin
+lifecycle.retry_active(bigint,uuid) | fa121_gateway_owner | boolean | -
+lifecycle.stamp() | fa121_transition_owner | trigger | -
+lifecycle.status(bigint,uuid) | fa121_transition_owner | text | fa121_transition

@@ -39,7 +39,27 @@ def authority(port, admin):
         print("0035 migration and interrupted backfill passed", flush=True)
 
 
+def catalog(db):
+    return [row["contract"] for row in db.execute("""
+        SELECT concat_ws(' | ',p.oid::regprocedure::text,pg_get_userbyid(p.proowner),
+            pg_get_function_result(p.oid),
+            coalesce((SELECT string_agg(pg_get_userbyid(a.grantee),',' ORDER BY pg_get_userbyid(a.grantee) COLLATE "C")
+              FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a
+              WHERE a.grantee<>p.proowner AND a.privilege_type='EXECUTE'),'-')) contract
+        FROM pg_proc p WHERE p.pronamespace IN ('faceaccess_api'::regnamespace,'lifecycle'::regnamespace)
+        ORDER BY p.oid::regprocedure::text COLLATE "C"
+    """)]
+
+
 def verify_catalog(db):
+    contract = Path(__file__).with_name("lifecycle_contracts.txt").read_text(encoding="utf8").splitlines()
+    actual = catalog(db)
+    assert actual == contract, set(actual).symmetric_difference(contract)
+    assert not db.execute("""SELECT 1 FROM pg_proc p JOIN pg_roles r ON r.oid=p.proowner
+        WHERE pronamespace IN ('faceaccess_api'::regnamespace,'lifecycle'::regnamespace)
+        AND (r.rolcanlogin OR r.rolbypassrls OR r.rolsuper OR EXISTS(
+            SELECT FROM aclexplode(p.proacl) x WHERE x.grantee<>r.oid AND x.is_grantable))""").fetchone()
+    print("121 exact signatures, owners, return types and grants",len(actual),flush=True)
     from backend.offline_configuration import GRANTS
     expected = {key:set(names) for key,names in GRANTS.items()}
     expected["provisioning"].update(expected.pop("enrollment_approval"))
@@ -104,7 +124,64 @@ def rights(client):
        AND proname IN ('prepare_notification','finish_notification') AND has_function_privilege(oid,'EXECUTE')""").fetchone()
 
 
+def retire_legacy(port, db):
+    """Retire the previous disposable queue principal before granting any new generation."""
+    import psycopg
+    principal = "fa_step43_legacy_delivery"
+    old = connect(port,principal,"legacy_sender",autocommit=True)
+    pid = old.info.backend_pid
+    assert db.execute("""SELECT has_function_privilege(%s,
+        'faceaccess_api.prepare_notification(bigint,bigint,uuid,text,text)','EXECUTE') ok""",
+        (principal,)).fetchone()["ok"]
+    with db.transaction():
+        db.execute("ALTER ROLE fa_step43_legacy_delivery NOLOGIN PASSWORD NULL")
+        db.execute("REVOKE faceaccess_notify_delivery FROM fa_step43_legacy_delivery")
+    assert db.execute("""SELECT pg_terminate_backend(pid,2000) killed FROM pg_stat_activity
+        WHERE pid=%s AND usename=%s AND datname=current_database()""",(pid,principal)).fetchone()["killed"]
+    try:
+        old.execute("SELECT 1")
+        raise AssertionError("Retired connection usable")
+    except psycopg.OperationalError:
+        old.close()
+    try:
+        with connect(port,principal,"legacy_reconnect"):
+            raise AssertionError("Retired login authenticated")
+    except psycopg.OperationalError:
+        pass
+    assert db.execute("""SELECT 1 FROM pg_authid WHERE rolname=%s AND NOT rolcanlogin
+        AND rolpassword IS NULL AND NOT EXISTS(SELECT FROM pg_auth_members WHERE member=pg_authid.oid)""",
+        (principal,)).fetchone()
+    db.execute("DROP ROLE fa_step43_legacy_delivery")
+    print("121 retired legacy credential, terminated pool connection and rejected reconnect",flush=True)
+
+
+def queue_contract(conn, org, active):
+    from backend.lifecycle_authority import pin
+    from activation_concurrency import api
+    # The queue may generate at the default or configured lead. It may never
+    # prepare a payload or record its own delivery result.
+    for lead in ((), (24,)):
+        try:
+            with conn.transaction():
+                pin(conn,org)
+                api(conn,"generate_notifications",(org,"fixture-email","fixture-wa",*lead))
+                assert active
+        except InsufficientPrivilege:
+            assert not active
+    for query in (
+        "prepare_notification(%s,1::bigint,gen_random_uuid(),'a','b')",
+        "prepare_notification(%s,1::bigint,gen_random_uuid(),'a','b',24)",
+        "finish_notification(%s,1::bigint,gen_random_uuid(),'UNKNOWN',NULL)",
+    ):
+        try:
+            conn.execute("SELECT faceaccess_api."+query,(org,))
+            raise AssertionError("Queue received gateway rights")
+        except InsufficientPrivilege:
+            pass
+
+
 def install(stack, db, org, sibling):
+    retire_legacy(db.info.port, db)
     import os
     import json
     from backend import lifecycle_authority
@@ -303,6 +380,8 @@ def verify_application(port, admin):
         platform = Platform(client("transition"), *(k.public_key() for k in keys))
         verify_catalog(db)
         rights(client)
+        queue_login = client("notify_delivery")
+        queue_contract(queue_login,org,True)
         reuse = client("reader")
         try:
             with reuse.transaction():
@@ -508,6 +587,27 @@ def verify_application(port, admin):
         acknowledge(guard)
         ok, events = model.begin(UUID(guard["command_id"]))
         assert ok and model.record(events[0])=="COMPLETED"
+        from terminal_password_smoke import enroll_terminal
+        from http.client import HTTPSConnection
+        from urllib.parse import urlsplit
+        endpoint = urlsplit(s.origin)
+        controller = enroll_terminal(f,s.certs,s.origin,s.point,"GATE_CONTROLLER")
+        sockets = []
+        for peer in (s.terminal,s.camera,controller):
+            connection = HTTPSConnection(endpoint.hostname,endpoint.port,context=peer.context,timeout=2)
+            f.stack.callback(connection.close)
+            connection.connect()
+            assert connection.sock.version()=="TLSv1.3"
+            sockets.append((connection,connection.sock))
+
+        def probe_channels(active):
+            for connection, original in sockets:
+                connection.request("POST","/device/identity",b"{}",{"Content-Type":"application/json"})
+                response = connection.getresponse()
+                response.read()
+                assert connection.sock is original and original.fileno()>=0
+                assert response.status in ((200,) if active else (403,503)),response.status
+        probe_channels(True)
         accepted_open = manual.http(manual.request())
         acknowledge(accepted_open)
         opened = manual.http(manual.request())
@@ -555,6 +655,7 @@ def verify_application(port, admin):
             pass
         assert not model.begin(UUID(accepted_open["command_id"]))[0]
         assert manual.command(accepted_open)["status"]=="ACKNOWLEDGED"
+        probe_channels(False)
         assert platform.status(first[0]) == "DRAINING"
         assert manual.command(opened)["status"] == "CANCELLED"
         assert not platform.change(*first,finish=True)
@@ -574,7 +675,10 @@ def verify_application(port, admin):
         assert platform.status(first[0])=="DRAINING"
         assert platform.change(*first, finish=True)
         assert platform.status(first[0]) == "SUSPENDED"
+        probe_channels(False)
         late_receipt()
+        queue_contract(queue_login,org,False)
+        queue_contract(queue_login,other,True)
         try:
             gw.execute("SELECT lifecycle.challenge(%s,1,%s,'EMAIL',%s,%s,now()+interval '10 seconds')",
                        (org,uid,uuid4(),uuid4()))
@@ -597,6 +701,8 @@ def verify_application(port, admin):
                 wait_for_platform()
                 delayed_device = queue(pool,"device_identity","verify_device",credentials,denied=True)
             assert restored.result() and delayed_device.result()=="denied"
+        probe_channels(False)
+        print("121 same terminal, camera and controller TLS sockets denied through reactivation",flush=True)
         assert platform.status(reactivation[0])=="ACTIVE"
         assert not platform.change(*reactivation)
         authorize(s,stale,503)

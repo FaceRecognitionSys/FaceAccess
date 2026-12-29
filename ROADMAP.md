@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall completion | **147/180 (81.67%), 33 remaining** |
-| Next task | Management review of the Step 121 audit and proposed recovery sequence. No implementation or activation authorized by this audit. |
+| Next task | Continue approved Package A only with restricted transport supervision, settlement and application verification. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 
@@ -1232,3 +1232,7 @@ Disposable verification covers both orders of refresh, enrollment and password u
 6. **Submission owner.** Freeze and independently verify the permitted revision and digests, authorize the exact private handoff and retain acknowledgement. Do not count 180 on packaging alone.
 
 **University prototype and commercial production.** The local evaluation can demonstrate synthetic workflows, simulated movement, emulation, measured isolated performance and documented limitations. The university decides what it will accept. Commercial operation additionally requires verified live infrastructure, providers, physical safety, privacy controls, operational recovery and independent approvals. Any applicable human, hardware or institutional prerequisites still apply to prototype work. Acceptance of a university demonstration cannot close unverified roadmap items or release any of the seven switches.
+
+### Package A • Step 121 authority checkpoint
+
+Management approved the audit at `80263eb` and authorized Package A alone. Disposable credential retirement, signature comparison and established channel tests passed. Keep 147/180 approved and 33 checkpoints open pending applicable review. Ordinary deployment remains at 0034.
