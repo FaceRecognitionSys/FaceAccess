@@ -1783,3 +1783,7 @@ Step 139 passed on ESP32 and ESP32-C3. Each traversed four positions in both dir
 ### Package D · 141 · Safe closing
 
 `-LoadStep 141` passed on both targets. The second CLOSE remained ACKNOWLEDGED with no start or event after reconnect. The first stopped on simultaneous obstruction and link loss. Confirmed exact receipt order, replay denial, a lost finish reply reconciled by the original IDs, no restart after clearance or mid-travel reset and successful closure only on fresh authority after explicit recovery. See the [software bench instructions](../../firmware/README.md).
+
+### Package D · 142 · Emergency exit
+
+`-LoadStep 142` passed boot release and four offline midpoint cases per target. STOP alone, release alone and both together took priority over obstruction. With invalid proof the controller latched a fault while preserving STOP and release. All eight subsequent OPEN/CLOSE intents per target were denied with no change in load position. See the [software bench instructions](../../firmware/README.md).

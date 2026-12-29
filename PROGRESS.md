@@ -10,7 +10,7 @@
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall progress | **147/180 (81.67%), 33 remaining** |
-| Next task | Step 142 independent local STOP and release. |
+| Next task | Step 143 connection and simulated power interruption. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
@@ -1350,4 +1350,8 @@ Applied existing obstacle and invalid-feedback cases at the midpoint of offline 
 
 ### 2026-12-29 — Package D · 141 · Safe closing
 
-Injected loss after the second CLOSE acknowledgement commits and before its start transaction, while another authenticated closure is at the midpoint. The existing simulator and firmware contracts remain unchanged. `-LoadStep 141` passed on both targets. The second CLOSE remained ACKNOWLEDGED with no start or event after reconnect. The first stopped on simultaneous obstruction and link loss. Confirmed exact receipt order, replay denial, a lost finish reply reconciled by the original IDs, no restart after clearance or mid-travel reset and successful closure only on fresh authority after explicit recovery. 09:26:51–09:30:05 Beirut (3 min 14 s wall time). Physical acceptance pending. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Step 142 independent local STOP and release.
+Injected loss after the second CLOSE acknowledgement commits and before its start transaction, while another authenticated closure is at the midpoint. The existing simulator and firmware contracts remain unchanged. `-LoadStep 141` passed on both targets. The second CLOSE remained ACKNOWLEDGED with no start or event after reconnect. The first stopped on simultaneous obstruction and link loss. Confirmed exact receipt order, replay denial, a lost finish reply reconciled by the original IDs, no restart after clearance or mid-travel reset and successful closure only on fresh authority after explicit recovery. 09:27:44–09:30:05 Beirut (2 min 21 s wall time). Physical acceptance pending. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Step 142 independent local STOP and release.
+
+### 2026-12-29 — Package D · 142 · Emergency exit
+
+Verified local STOP and the independent release indication against the loaded QEMU cycle without a backend, authorization service or credentials. Corrected the preceding Step 141 start time to the Step 140 push. `-LoadStep 142` passed boot release and four offline midpoint cases per target. STOP alone, release alone and both together took priority over obstruction. With invalid proof the controller latched a fault while preserving STOP and release. All eight subsequent OPEN/CLOSE intents per target were denied with no change in load position. 09:30:15–09:31:03 Beirut (0 min 48 s wall time). Physical acceptance pending. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Step 143 connection and simulated power interruption.

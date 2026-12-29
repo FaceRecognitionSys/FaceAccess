@@ -19,14 +19,14 @@ class Load:
         self.time = -20
 
     def tick(self, command=0, command_id=None, *, reset=False, cutoff=True,
-             clear=2, valid=True, conflict=False, age=0, link=True, passage=False):
+             clear=2, valid=True, conflict=False, age=0, link=True, passage=False, release=False):
         self.time += 20
         ends = (c_int * 2)()
         self.library.load_sense(ends)
         if conflict:
             ends[0] = ends[1] = 1
         ticks = [self.time,self.time-age,clear,int(valid),*ends,int(cutoff),int(passage),
-                 0,command,int(link),int(reset)]
+                 int(release),command,int(link),int(reset)]
         result = self.exchange(ticks,command_id)
         self.position = self.library.load_apply((c_int * 12)(*ticks),(c_int * 5)(*result))
         return result
@@ -143,7 +143,29 @@ def obstacles(load):
     print("140 passed: five offline closing hazards, midpoint hold through reconnect",flush=True)
 
 
+def emergency(load):
+    # Local input only on the private bench. No receipt bypass in the TLS host.
+    require(load.tick(link=False,release=True)==[0,0,0,0,1],"Boot release")
+    for stop,release,valid in ((3,False,True),(0,True,True),(3,True,True),(3,True,False)):
+        load.library.load_init(4)
+        require(load.tick(link=False)[1]==0 and load.tick(reset=True,link=False)[:2]==[2,0],
+                "Unavailable offline reset")
+        require(load.tick(passage=True,link=False)[1]==2 and load.tick(link=False)[1]==2
+                and load.position==2,"No local closing travel")
+        observed = load.tick(stop,link=False,release=release,clear=1,valid=valid)
+        state = 5 if valid else 6
+        require(observed==[state,0,4 if valid else 6,4 if stop else 0,int(release)]
+                and load.position==2,"Local safety priority")
+        for command in (1,2):
+            require(load.tick(command,link=True) == [state,0,0,8,0] and load.position==2,
+                    "Remote intent defeated local inhibition")
+        require(load.tick(link=False,release=True)==[state,0,0,0,1] and load.position==2,
+                "Release indication lost")
+    print("142 passed: inhibited release and four offline priority traces, eight intents denied",flush=True)
+
+
 if __name__ == "__main__":
     from firmware.esp32.qemu_cycle import emulated
     with emulated(Path(os.environ["FACEACCESS_QEMU_BUILD"]),sys.argv[1]) as console:
-        obstacles(Load(lambda ticks,_: console.sample(ticks),4))
+        scenario = {"140":obstacles, "142":emergency}[os.environ["FACEACCESS_TEST_PROFILE"]]
+        scenario(Load(lambda ticks,_: console.sample(ticks),4))

@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [switch]$Integration,
-    [ValidateSet(139,140,141)][int]$LoadStep,
+    [ValidateSet(139,140,141,142)][int]$LoadStep,
     [string]$OutputDirectory,
     [string]$Tools,
     [string]$BuildToolsRoot,

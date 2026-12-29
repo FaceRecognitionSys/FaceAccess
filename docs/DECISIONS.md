@@ -2736,3 +2736,7 @@ Applied existing obstacle and invalid-feedback cases at the midpoint of offline 
 ### 2026-12-29 — Package D · 141 · Safe closing
 
 Injected loss after the second CLOSE acknowledgement commits and before its start transaction, while another authenticated closure is at the midpoint. The existing simulator and firmware contracts remain unchanged. The test interrupts the worker response at the database routine boundary. It checks the actual host TLS exchange and both protected transactions. The rig is deliberately returned to its open endpoint before reset. No automatic homing or physical safety credit.
+
+### 2026-12-29 — Package D · 142 · Emergency exit
+
+Verified local STOP and the independent release indication against the loaded QEMU cycle without a backend, authorization service or credentials. Corrected the preceding Step 141 start time to the Step 140 push. The offline test injects the existing command enum and release bit directly at the simulated input boundary. No TLS receipt bypass was added. A release flag cannot demonstrate independent physical egress. The native seven-state matrix remains separate evidence.
