@@ -75,6 +75,8 @@ class Monitor:
         fields = {k:v for k in METRICS if type(v:=metrics.get(k)) is int and 0<=v<=2**53}
         record = dict(interval=(UTC+timedelta(milliseconds=ms)).isoformat(),component="rehearsal",
                       error=kind if valid else "invalid",severity="warning",trial=self.trial,counts=fields)
+        if ignored.get("reason") in ("clear","drain","witness","hold"):
+            record["reason"] = ignored["reason"]
         data = json.dumps(record,separators=(",",":")).encode()
         require(len(data)<=1024, "Oversize")
         self.records.append((ms,data))
@@ -87,14 +89,30 @@ class Monitor:
             self.records.popleft()
             self.sent += 1
 
-    def alert(self, kind, failed, sink):
-        if kind not in OWNERS or failed == (kind in self.active):
+    def restriction(self, ms, source, status, sink):
+        # One monitor per independent review. No identifiers, text or authority.
+        kind, good = {"drain": ("uncertain_delivery", ("ACTIVE","SUSPENDED","DELETED")),
+                      "restore": ("recovery", ("compared-only",))}[source]
+        failed = type(status) is not str or status not in good
+        reason = ("clear" if not failed else "drain" if source=="drain" else
+                  "witness" if status=="missing-or-stale" else "hold")
+        self.observe(ms, kind, {"faults":int(failed)}, reason=reason)
+        self.alert(kind, failed, sink, scope=source)
+
+    def alert(self, kind, failed, sink, *, scope=None):
+        key = (kind,scope)
+        if kind not in OWNERS or failed == (key in self.active):
             return
         if failed:
-            self.active.add(kind)
+            self.active.add(key)
         else:
-            self.active.remove(kind)
-        if not sink((OWNERS[kind],kind,"open" if failed else "recovered")):
+            self.active.remove(key)
+        event = (OWNERS[kind],kind,"open" if failed else "recovered")
+        try:
+            sent = sink(event if scope is None else (*event,scope))
+        except Exception:
+            sent = False
+        if not sent:
             self.alert_loss += 1
 
 
@@ -137,6 +155,27 @@ def alerts(monitor):
     return events
 
 
+def restrictions():
+    from restriction_ledger import discrepancy
+    m = Monitor()
+    events = []
+    def sink(event):
+        events.append(event)
+        raise OSError("private-canary")
+    missing = discrepancy(None,None,None,None)
+    for i in range(500):
+        m.restriction(i,"drain","DRAINING",sink)
+        m.restriction(i,"restore",(missing,"approval-hold","lifecycle-hold","private-canary")[i%4],sink)
+    require(len(m.records)==64 and m.dropped==936 and len(events)==m.alert_loss==2, "Restriction flood")
+    require({json.loads(data)["reason"] for _,data in m.records}=={"witness","hold","drain"},
+            "Restriction categories")
+    for source,status in (("drain","SUSPENDED"),("restore","compared-only")):
+        m.restriction(501,source,status,sink)
+    require(not m.active and len(events)==m.alert_loss==4 and
+            "private-canary" not in repr((events,m.records)), "Restriction leak or duplicate")
+    print("167 restrictions: 1000 observations, 936 drops, 2 opens, 2 recoveries, 4 sink errors")
+
+
 def independent():
     class Authority:
         available = True
@@ -161,6 +200,7 @@ def independent():
 
 def run():
     probes()
+    restrictions()
     monitor = Monitor()
     events = alerts(monitor)
     canaries = ["identifier-X","private@example.invalid","credential-X","token-X","embedding-X","line\nforged"]

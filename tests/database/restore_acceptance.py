@@ -360,12 +360,26 @@ def quarantine_35(port, admin, folder, directory):
                         JOIN pg_roles p ON p.oid=m.roleid JOIN pg_roles c ON c.oid=m.member
                         WHERE p.rolname LIKE 'fa121_%' AND c.rolname LIKE 'fa_step43_%'""").fetchone(),
                             "Unexpected cutover worker grant")
+                    from monitoring_review import Monitor
+                    incidents = []
+                    def collect(event):
+                        incidents.append(event)
+                        return True
                     for w,hold in zip(witnesses,("approval-hold","lifecycle-hold")):
+                        review = Monitor()
                         result = discrepancy(restored_db,manifest[1],w,w.head,revision=1)
                         assert result == ("divergent" if label==b"before" else hold), result
+                        review.restriction(0,"restore",result,collect)
                         if label==b"after":
+                            if hold=="approval-hold":
+                                pending = restored_db.execute("SELECT target FROM lifecycle.approval").fetchone()
+                                review.restriction(1,"drain",pending["target"],collect)
                             for stale in (None,0,2):
-                                assert discrepancy(restored_db,manifest[1],w,w.head,revision=stale)=="missing-or-stale"
+                                reason = discrepancy(restored_db,manifest[1],w,w.head,revision=stale)
+                                assert reason=="missing-or-stale"
+                                review.restriction(2,"restore",reason,collect)
+                    require([e[-1] for e in incidents]==(["restore","drain","restore"] if label==b"after"
+                            else ["restore","restore"]), "Recovery incident routing")
                     print("156 isolated 0035",name,"two fenced tenants, zero trusted login bindings",flush=True)
 
 

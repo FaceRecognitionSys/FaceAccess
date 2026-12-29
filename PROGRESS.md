@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-29
 
-**Current phase:** Package E isolated recovery | **Latest approved checkpoint:** Step 12 (local reconciliation) | **Production readiness:** Blocked.
+**Current phase:** Package F isolated recovery | **Latest approved checkpoint:** Step 12 (local reconciliation) | **Production readiness:** Blocked.
 
 ## Verified roadmap checkpoint
 
@@ -10,7 +10,7 @@
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall progress | **147/180 (81.67%), 33 remaining** |
-| Next task | Management verification of Package E only. Await separate approval before further recovery. |
+| Next task | Step 168 affected local verification selection. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
@@ -1387,3 +1387,7 @@ Require exact agreement between the ten ordinary custody purposes and the isolat
 ### 2026-12-29 — Package E · Final affected regression
 
 Submitted Steps 160 `345dd6f`, 161 `84a4b47`, 162 `05259aa`, 164 `8644220` and 165 `e9ea027` together for management verification. All five remain partial. No Package F work. Final serial check at `e9ea027` passed 7/7, 10:01:46–10:07:32 Beirut (5 min 46 s). Offline validator 5 s, backend 66 s, ordinary database 43 s, ordinary 0034 rollback 93 s, separate 0035 archive-only quarantine 38 s, host HTTPS 44 s and custody 52 s. Both backend inventories matched (64 files, 30 wheels, revision-bound manifest SHA-256 `1845817388cc6d00e187b4b92d3f5f4dc82a5dd4d816dd7cccc18f028efe76e2`). The 94-signature fingerprint was unchanged. All four restores stayed quarantined. Six disposable cluster and credential cleanups confirmed, zero tracebacks. Reviewed the 12 changed paths and whitespace. No migration, firmware or frontend changes. Overall elapsed through evidence review 09:47:15–10:07:49 Beirut (20 min 34 s wall time). Partial pending independent deployment assurance. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Management verification of Package E only. Await separate approval before further recovery.
+
+### 2026-12-29 — Package F · 167 · Monitoring and error reporting
+
+Management accepted Package E as partial pending independent deployment assurance (160 `345dd6f`, 161 `84a4b47`, 162 `05259aa`, 164 `8644220`, 165 `e9ea027`, combined `b3ec41a`). Only Package F is authorized. Report unresolved drains to messaging and restriction discrepancies to recovery operations through the existing bounded monitor. Comparison can clear a reporting incident only. Quarantine persists. `monitoring_review.py` passed seven routes and a separate 1,000-observation recovery flood (64 retained, 936 dropped, two opens and two recoveries, four throwing sink failures counted, no canary disclosure). `-ThroughMigration 35 -RestoreQuarantineOnly` passed real archive discrepancy and pending drain reporting for two quarantined snapshots, zero trusted login bindings and disposable cleanup. No live alert service. 11:21:00–11:22:52 Beirut (112 s through review). Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding. Next — Step 168 affected local verification selection.

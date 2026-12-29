@@ -2772,3 +2772,7 @@ Require exact agreement between the ten ordinary custody purposes and the isolat
 ### 2026-12-29 — Package E · Final affected regression
 
 Submitted Steps 160 `345dd6f`, 161 `84a4b47`, 162 `05259aa`, 164 `8644220` and 165 `e9ea027` together for management verification. All five remain partial. No Package F work. The ordinary baseline remains 0034. Use 0035 only in the disposable harness. All seven production switches, ordinary lifecycle writes and protected initial administrator delivery remain disabled. Preserve external deployment, independent recovery, PKI, key custody, privacy and physical assurance holds.
+
+### 2026-12-29 — Package F · 167 · Monitoring and error reporting
+
+Management accepted Package E as partial pending independent deployment assurance (160 `345dd6f`, 161 `84a4b47`, 162 `05259aa`, 164 `8644220`, 165 `e9ea027`, combined `b3ec41a`). Only Package F is authorized. Report unresolved drains to messaging and restriction discrepancies to recovery operations through the existing bounded monitor. Comparison can clear a reporting incident only. Quarantine persists. Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding.
