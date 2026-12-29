@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-29
 
-**Current phase:** Package B isolated recovery | **Latest approved checkpoint:** Step 12 (local reconciliation) | **Production readiness:** Blocked.
+**Current phase:** Package C isolated recovery | **Latest approved checkpoint:** Step 12 (local reconciliation) | **Production readiness:** Blocked.
 
 ## Verified roadmap checkpoint
 
@@ -10,7 +10,7 @@
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall progress | **147/180 (81.67%), 33 remaining** |
-| Next task | Management verification of Package B (152, 156 and 166). Await explicit authorization for any further recovery. |
+| Next task | Step 137 controller authentication on the private host boundary. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
@@ -1323,3 +1323,7 @@ Slot 2 now precedes the application revocations and three synthetic template rem
 ### 2026-12-29 — Package B · Final affected regression
 
 Submitted Step 152 `897b92a`, Step 156 `430c4d4` and Step 166 `969f928` for management verification. All three remain partial. No approval for Package C. Serial regression on `969f928` passed 4/4, 08:32:44–08:37:39 Beirut (4 min 55 s). Through 0034, retention took 56 s and ordinary restoration 90 s. The separate 0035 restore-only profile took 39 s. Scheduled recovery through 0034 took 107 s. Both older restores detected all ten exposure categories including three synthetic templates, resumed 14 restrictions after interruption and reached zero remaining exposures. Both 0035 archives had zero worker login mappings. All six restores remained quarantined. Each disposable cluster and its credentials were removed. Overall elapsed through evidence review 08:09:48–08:37:48 Beirut (28 min 0 s wall time). Includes the session interruption, automatic review and checkpoint pushes. Partial. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Management verification of Package B (152, 156 and 166). Await explicit authorization for any further recovery.
+
+### 2026-12-29 — Package C · 136 · Firmware control cycle
+
+Management accepted Package B `897b92a`, `430c4d4`, `969f928` and regression `7b52f52` as partial. Only Package C is authorized. The ESP-IDF regression entry now runs the existing supervised controller cycle on the private QEMU console. Normal firmware stays pinned and outputs remain inhibited. Windows x64, `Test-FaceAccessBench.ps1` and Step 135 `Test-PinnedBuild.ps1 -SensorRegression`, ESP-IDF v5.5.7 at `90072eb9`, Python 3.11.9, GCC 14.4.0 esp-14.4.0_20261030, Espressif QEMU 9.2.2. Native MSVC x64 C17 passed. Both ESP32 WROOM and ESP32-C3 replayed two 1,000-cycle passes with digest `793197d5` and 36 faults. Each image answered eight samples covering inhibited startup, qualified reset, travel, endpoint, obstacle, offline STOP with release and stalled cycle. Invalid command framing retired the stream. 08:44:11–08:55:22 Beirut (11 min 11 s wall time). Physical acceptance pending. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Step 137 controller authentication on the private host boundary.

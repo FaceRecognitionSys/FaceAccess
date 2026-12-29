@@ -2701,3 +2701,14 @@ Slot 2 now precedes the application revocations and three synthetic template rem
 ### 2026-12-29 — Package B · Final affected regression
 
 Submitted Step 152 `897b92a`, Step 156 `430c4d4` and Step 166 `969f928` for management verification. All three remain partial. No approval for Package C. All seven release switches remain off. Ordinary lifecycle writes and protected initial administrator delivery remain disabled. No real purge, backup deletion, task installation or deployment. Owner policy, independent deletion and recovery assurance, off-host custody and operational disaster rehearsal remain outstanding.
+
+### 2026-12-29 — Package C · 136 · Firmware control cycle
+
+Management accepted Package B `897b92a`, `430c4d4`, `969f928` and regression `7b52f52` as partial. Only Package C is authorized. The ESP-IDF regression entry now runs the existing supervised controller cycle on the private QEMU console. Normal firmware stays pinned and outputs remain inhibited. Only the regression overlay changes `app_main` to enter `gate_console()` after the sensor checks. The existing gate_host stream carries two simulated millisecond timestamps, clearance, validity, open and closed feedback, cutoff, passage, egress, command, link and reset. The reply contains state, intent, motion and command results and release request. The monitor treats invalid feedback as unproved. Clock time advances only on supplied samples. No motion hardware, board watchdog, network interface, credentials or safety timing qualification. Keep the generated images and local integrity record outside Git. They are test outputs, not trusted release artifacts.
+
+Regression application images (SHA-256)
+
+```
+esp32 149088 bytes BAA300EFB2F3EC7284C60EA0AC03CC3E5A3D69D7E93A76C2F554B24C9954E983
+esp32c3 153840 bytes D68723434D0BDB9724431ECF9FCAD71F92D9E615F8CB2EF45276D1C44C54C08C
+```

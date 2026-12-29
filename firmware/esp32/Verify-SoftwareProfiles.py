@@ -5,12 +5,11 @@ import json
 import os
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
-from time import monotonic, sleep
+from time import monotonic
 
 
-PROFILES = {"esp32": "32,33,25,26,27", "esp32c3": "0,1,3,10,4"}
+from qemu_cycle import PROFILES, emulated, inventory
 
 
 def verify(build, target, pins, emulator, sensor_regression):
@@ -19,55 +18,38 @@ def verify(build, target, pins, emulator, sensor_regression):
         raise SystemExit(f"Unexpected image target in {target} build.")
     config = Path(description["config_file"]).read_text(encoding="utf-8").splitlines()
     size = next(line.split('"')[1] for line in config if line.startswith('CONFIG_ESPTOOLPY_FLASHSIZE="'))
-    markers = [f"FACEACCESS BOOT PASS {target} pins {pins}"]
-    if sensor_regression:
-        markers.append("FACEACCESS SENSOR PASS")
+    record = build / "cycle.json"
+    if record.exists():
+        record.unlink()
+    flash = build/"cycle-flash.bin"
+    subprocess.run([sys.executable, "-m", "esptool", f"--chip={target}", "merge_bin",
+                    f"--output={flash}", f"--fill-flash-size={size}", "@flash_args"],
+                   cwd=build, check=True, timeout=30)
+    (build/"cycle-efuse.bin").write_bytes(emulator.default_efuse)
+    with emulated(build, emulator.qemu_prog, regression=sensor_regression, verifying=True) as cycle:
+        if sensor_regression:
+            verify_cycles(cycle)
+            record.write_text(json.dumps(inventory(build),sort_keys=True))
+            print(f"{target}: {cycle.samples} cycle exchanges, bad frame inhibited",flush=True)
 
-    with tempfile.TemporaryDirectory(prefix="faceaccess-emu-") as directory:
-        working = Path(directory)
-        flash, efuse, log = (working / name for name in ("flash.bin", "efuse.bin", "serial.log"))
-        subprocess.run([sys.executable, "-m", "esptool", f"--chip={target}", "merge_bin",
-                        f"--output={flash}", f"--fill-flash-size={size}", "@flash_args"],
-                       cwd=build, check=True, timeout=30)
-        efuse.write_bytes(emulator.default_efuse)
-        args = [emulator.qemu_prog, *emulator.qemu_args.split(),
-                "-drive", f"file={flash},if=mtd,format=raw",
-                "-drive", f"file={efuse},if=none,format=raw,id=efuse",
-                "-global", f"driver=nvram.{target}.efuse,property=drive,value=efuse",
-                "-global", f"driver=timer.{target}.timg,property=wdt_disable,value=true",
-                "-nic", "none", "-nographic", "-monitor", "none", "-serial", "stdio"]
-        passed = False
-        with log.open("wb") as output, subprocess.Popen(args, cwd=working, stdin=subprocess.DEVNULL,
-                                                         stdout=output, stderr=subprocess.STDOUT) as process:
-            try:
-                deadline = monotonic() + 30
-                while monotonic() < deadline:
-                    with log.open("rb") as recording:
-                        lines = recording.read(131072).decode(errors="replace").splitlines()
-                    if all(marker in lines for marker in markers):
-                        if sensor_regression:
-                            # Verify the injected run itself, not just successful boot.
-                            expected = "157 passed: 2x1000 cycles digest 793197d5 793197d5, 36 faults, supervisor "
-                            evidence = [line for line in lines if line.startswith(expected)
-                                        and line.endswith(" bytes, queue 0")]
-                            if len(evidence) != 1:
-                                raise SystemExit(f"Missing or inconsistent {target} reliability evidence.")
-                            print(f"{target}: {evidence[0]}")
-                        passed = True
-                        break
-                    if process.poll() is not None:
-                        break
-                    sleep(0.1)
-            finally:
-                if process.poll() is None:
-                    process.kill()
-                    process.wait(timeout=5)
-        if not passed:
-            with log.open(encoding="utf-8", errors="replace") as recording:
-                print("\n".join(recording.read(131072).splitlines()[-20:]), file=sys.stderr)
-            raise SystemExit(f"Missing expected {target} software verification markers.")
-    for marker in markers:
-        print(f"{target}: {marker}")
+
+def verify_cycles(cycle):
+    def check(ms, expected, *, close=1, opened=0, cmd=0, reset=0, link=1, release=0, clear=2):
+        reply = cycle.sample([ms,ms,clear,1,opened,close,1,0,release,cmd,link,reset])
+        if reply != expected:
+            raise AssertionError((ms,reply,expected))
+    check(0, [0,0,0,8,0],cmd=1)
+    check(20,[1,0,0,0,0],reset=1)
+    check(40,[3,1,0,1,0],cmd=1)
+    check(60,[2,0,2,0,0],close=0,opened=1)
+    check(80,[4,2,0,1,0],close=0,opened=1,cmd=2)
+    check(100,[5,0,5,0,0],close=0,clear=1)
+    check(120,[5,0,0,4,1],close=0,link=0,release=1,cmd=3)
+    check(240,[6,0,0,0,0])
+    cycle.process.stdin.write(b"0 0 2 1 0 1 1 0 0 9 1 0\n")
+    cycle.process.stdin.flush()
+    if cycle.line(monotonic()+1) != "FACEACCESS CYCLE INHIBITED":
+        raise AssertionError("Malformed command accepted")
 
 
 def main():

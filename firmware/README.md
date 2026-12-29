@@ -192,3 +192,14 @@ The injected profile requires explicit trace evidence from both targets. Half th
 Windows native Test-FaceAccessBench.ps1, MSVC x64 C17 /W4 /WX, passed in 15.36 s after the initial test requested reset before renewed clear proof following stall. Corrected the trace to sample through recovery. No controller change. Test-PinnedBuild.ps1 -SensorRegression passed in 558.38 s on Windows with ESP-IDF 5.5.7, Python 3.11.9, CMake 3.30.2, Ninja 1.12.1, Xtensa and RISC-V esp-14.4.0_20261030, network-disabled QEMU 9.2.2 esp_develop_9.2.2_20260417. Each of native, esp32 and esp32c3 completed two 1,000-cycle runs (both digests 793197d5), 36 fault traces and 36 fresh controls with zero failed cycles, zero queued entries and supervisor size 104/96/96 bytes respectively. Both BOOT and SENSOR markers passed.
 
 Injected esp32 image 147,952 bytes SHA-256 `74c1c3744f779a37f15251c2128909a152c5c38c17f099eb02bedc219e1506eb`. Injected esp32c3 image 152,544 bytes SHA-256 `90abe0b2b1aa1e8c55d3bad474f7c3ddd6a3d81c75bc0afd5405f380f96bd62c`. Source snapshot test matched the working file.
+
+### 2026-12-29 — Package C · 136 · Firmware control cycle
+
+Windows x64, `Test-FaceAccessBench.ps1` and Step 135 `Test-PinnedBuild.ps1 -SensorRegression`, ESP-IDF v5.5.7 at `90072eb9`, Python 3.11.9, GCC 14.4.0 esp-14.4.0_20261030, Espressif QEMU 9.2.2. Native MSVC x64 C17 passed. Both ESP32 WROOM and ESP32-C3 replayed two 1,000-cycle passes with digest `793197d5` and 36 faults. Each image answered eight samples covering inhibited startup, qualified reset, travel, endpoint, obstacle, offline STOP with release and stalled cycle. Invalid command framing retired the stream. Only the regression overlay changes `app_main` to enter `gate_console()` after the sensor checks. The existing gate_host stream carries two simulated millisecond timestamps, clearance, validity, open and closed feedback, cutoff, passage, egress, command, link and reset. The reply contains state, intent, motion and command results and release request. The monitor treats invalid feedback as unproved. Clock time advances only on supplied samples. No motion hardware, board watchdog, network interface, credentials or safety timing qualification. Keep the generated images and local integrity record outside Git. They are test outputs, not trusted release artifacts.
+
+Regression application images (SHA-256)
+
+```
+esp32 149088 bytes BAA300EFB2F3EC7284C60EA0AC03CC3E5A3D69D7E93A76C2F554B24C9954E983
+esp32c3 153840 bytes D68723434D0BDB9724431ECF9FCAD71F92D9E615F8CB2EF45276D1C44C54C08C
+```

@@ -108,7 +108,16 @@ python -m pip check
 $reference = '7cfa71fd4ad3d6b2b4054960774f3c7c3e74aa67'
 $inputs = @('firmware/esp32/main','firmware/esp32/CMakeLists.txt','firmware/esp32/sdkconfig.defaults',
             ':(glob)firmware/*.c',':(glob)firmware/*.h')
-git -C $repo diff --exit-code $reference -- @inputs
+# Only two test-only hooks may differ from the pinned entry. Default builds
+# still compile the unmodified reference and verify the original image hashes.
+$entry = 'firmware/esp32/main/main.c'
+$base = (git -C $repo show "${reference}:$entry") -join "`n"
+$expected = $base.Replace('void gate_monitor_verify', "#include `"simulation/gate_console.h`"`nvoid gate_monitor_verify").Replace(
+    '    puts("FACEACCESS SENSOR PASS");', "    puts(`"FACEACCESS SENSOR PASS`");`n    gate_console();")
+if (((Get-Content -LiteralPath "$repo/$entry") -join "`n") -cne $expected) {
+    throw 'Unexpected firmware entry changes.'
+}
+git -C $repo diff --exit-code $reference -- @inputs ":(exclude)$entry"
 if ($LASTEXITCODE -or (git -C $repo ls-files --others --exclude-standard -- @inputs)) {
     throw 'Firmware inputs changed. Review source and update reproducibility baseline before use.'
 }
@@ -121,6 +130,7 @@ if ((git -C $snapshot rev-parse HEAD) -ne $reference) { throw 'Wrong source snap
 # Only the regression executable consumes the current injected tests.
 # Never replace the released firmware sources or reference image hashes.
 if ($SensorRegression) {
+    Copy-Item -LiteralPath "$repo/$entry" -Destination "$snapshot/$entry"
     Copy-Item -LiteralPath "$repo/tests/firmware/gate_monitor_test.c" -Destination "$snapshot/tests/firmware/gate_monitor_test.c"
     Copy-Item -LiteralPath "$repo/firmware/simulation" -Destination "$snapshot/firmware/simulation" -Recurse
 }

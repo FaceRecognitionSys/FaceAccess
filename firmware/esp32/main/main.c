@@ -15,6 +15,7 @@
 static gate_monitor monitor;
 
 #ifdef FACEACCESS_SENSOR_REGRESSION
+#include "simulation/gate_console.h"
 void gate_monitor_verify(void);
 #endif
 
@@ -38,6 +39,7 @@ void app_main(void)
 #ifdef FACEACCESS_SENSOR_REGRESSION
     gate_monitor_verify();
     puts("FACEACCESS SENSOR PASS");
+    gate_console();
 #endif
     fflush(stdout);
 }
