@@ -10,7 +10,7 @@
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall progress | **147/180 (81.67%), 33 remaining** |
-| Next task | Step 168 affected local verification selection. |
+| Next task | Step 169 evidence and rollback review. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
@@ -1391,3 +1391,7 @@ Submitted Steps 160 `345dd6f`, 161 `84a4b47`, 162 `05259aa`, 164 `8644220` and 1
 ### 2026-12-29 — Package F · 167 · Monitoring and error reporting
 
 Management accepted Package E as partial pending independent deployment assurance (160 `345dd6f`, 161 `84a4b47`, 162 `05259aa`, 164 `8644220`, 165 `e9ea027`, combined `b3ec41a`). Only Package F is authorized. Report unresolved drains to messaging and restriction discrepancies to recovery operations through the existing bounded monitor. Comparison can clear a reporting incident only. Quarantine persists. `monitoring_review.py` passed seven routes and a separate 1,000-observation recovery flood (64 retained, 936 dropped, two opens and two recoveries, four throwing sink failures counted, no canary disclosure). `-ThroughMigration 35 -RestoreQuarantineOnly` passed real archive discrepancy and pending drain reporting for two quarantined snapshots, zero trusted login bindings and disposable cleanup. No live alert service. 11:21:00–11:22:52 Beirut (112 s through review). Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding. Next — Step 168 affected local verification selection.
+
+### 2026-12-29 — Package F · 168 · Local CI/CD verification
+
+Keep the original ordinary pin. Verify isolated 0035 separately and schedule it only as a disposable archive check. Route recovery dependencies to existing local profiles. A shared integration runner change still selects the broad set. Native selection flags separate dual-target review. Archive checks cannot replace application lifecycle verification. `Test-LocalVerification.ps1` clean clone of `4a2181e` with equal base passed preflight, 15 selection cases, seven failure paths and six review cases. Zero workload jobs by design. Hosted CI guard refused a local CI flag. Corrected a planner edit in the link loop and reused the delivery link pattern after a PowerShell expression in Installation.md triggered a false link failure. Original pin verified in the isolated checkout, not the working tree with mixed line endings. Release BLOCKED, zero publications. 11:23:04–11:26:32 Beirut (208 s through review). Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding. Next — Step 169 evidence and rollback review.

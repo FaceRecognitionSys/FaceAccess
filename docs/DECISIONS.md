@@ -2776,3 +2776,7 @@ Submitted Steps 160 `345dd6f`, 161 `84a4b47`, 162 `05259aa`, 164 `8644220` and 1
 ### 2026-12-29 — Package F · 167 · Monitoring and error reporting
 
 Management accepted Package E as partial pending independent deployment assurance (160 `345dd6f`, 161 `84a4b47`, 162 `05259aa`, 164 `8644220`, 165 `e9ea027`, combined `b3ec41a`). Only Package F is authorized. Report unresolved drains to messaging and restriction discrepancies to recovery operations through the existing bounded monitor. Comparison can clear a reporting incident only. Quarantine persists. Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding.
+
+### 2026-12-29 — Package F · 168 · Local CI/CD verification
+
+Keep the original ordinary pin. Verify isolated 0035 separately and schedule it only as a disposable archive check. Route recovery dependencies to existing local profiles. A shared integration runner change still selects the broad set. Native selection flags separate dual-target review. Archive checks cannot replace application lifecycle verification. Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding.

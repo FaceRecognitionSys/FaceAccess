@@ -1819,3 +1819,7 @@ Final serial check at `e9ea027` passed 7/7, 10:01:46–10:07:32 Beirut (5 min 46
 ### 2026-12-29 — Package F · 167 · Monitoring and error reporting
 
 `monitoring_review.py` passed seven routes and a separate 1,000-observation recovery flood (64 retained, 936 dropped, two opens and two recoveries, four throwing sink failures counted, no canary disclosure). `-ThroughMigration 35 -RestoreQuarantineOnly` passed real archive discrepancy and pending drain reporting for two quarantined snapshots, zero trusted login bindings and disposable cleanup. No live alert service.
+
+### 2026-12-29 — Package F · 168 · Local CI/CD verification
+
+`Test-LocalVerification.ps1` clean clone of `4a2181e` with equal base passed preflight, 15 selection cases, seven failure paths and six review cases. Zero workload jobs by design. Hosted CI guard refused a local CI flag. Corrected a planner edit in the link loop and reused the delivery link pattern after a PowerShell expression in Installation.md triggered a false link failure. Original pin verified in the isolated checkout, not the working tree with mixed line endings. Release BLOCKED, zero publications.
