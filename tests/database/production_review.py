@@ -34,6 +34,8 @@ def reconcile():
 
 def assess(records, switches=()):
     faults = set()
+    if any(type(r) is not dict or r.get("gate") not in GATES for r in records):
+        return "BLOCKED", set(GATES)
     for gate in GATES:
         rows = [r for r in records if r["gate"]==gate]
         if len(rows)!=1:
@@ -63,12 +65,14 @@ def approvals():
             cases.append(other+[dict(row,**change)])
         for case in cases:
             check(assess(case)==("BLOCKED",{row["gate"]}))
+    for extra in (None, {}, dict(rows[0],gate="unrecognized")):
+        check(assess(rows+[extra])==("BLOCKED",set(GATES)))
     for name in SWITCHES:
         check(assess(rows,[name])==("BLOCKED",{"Ops"}))
 
 
 def drill():
-    for fault in ("candidate","schema","trust","recovery"):
+    for fault in ("candidate","schema","trust","recovery","drain","witness","custody","monitoring"):
         admission = True
         generation = 1
         queued = [(generation,op) for op in ("grant","send","movement")]
@@ -79,7 +83,8 @@ def drill():
         generation += 1
         workers = set()
         contained = perf_counter_ns()
-        facts = dict(candidate=True,schema=True,trust=True,recovery=True)
+        facts = dict(candidate=True,schema=True,trust=True,recovery=True,drain=True,witness=True,
+                     custody=True,monitoring=True)
         facts[fault] = False
         good_backup = dict(facts,candidate=True)
         action = "fallback" if all(good_backup.values()) else "quarantine"
@@ -104,4 +109,4 @@ if __name__=="__main__":
         reconcile()
         approvals()
         drill()
-    print("169 passed: 52 requirements, 15 decisions, 40 invalid reviews, 7 switches, BLOCKED")
+    print("169 passed: 52 requirements, 15 decisions, 43 invalid reviews, 7 switches, BLOCKED")

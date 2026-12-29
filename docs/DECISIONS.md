@@ -2780,3 +2780,7 @@ Management accepted Package E as partial pending independent deployment assuranc
 ### 2026-12-29 — Package F · 168 · Local CI/CD verification
 
 Keep the original ordinary pin. Verify isolated 0035 separately and schedule it only as a disposable archive check. Route recovery dependencies to existing local profiles. A shared integration runner change still selects the broad set. Native selection flags separate dual-target review. Archive checks cannot replace application lifecycle verification. Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding.
+
+### 2026-12-29 — Package F · 169 · Production readiness
+
+Refresh [release review](docs/ReleaseReview.md) through `4dde1f1` with Package A–F evidence, residual holds and containment triggers. Reject malformed and unknown gate records. All seven release switches and ordinary lifecycle writes remain off. Partial pending external acceptance. Approved progress remains 147/180 (81.67%), 33 outstanding.

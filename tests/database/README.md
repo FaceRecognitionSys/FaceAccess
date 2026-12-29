@@ -1823,3 +1823,7 @@ Final serial check at `e9ea027` passed 7/7, 10:01:46–10:07:32 Beirut (5 min 46
 ### 2026-12-29 — Package F · 168 · Local CI/CD verification
 
 `Test-LocalVerification.ps1` clean clone of `4a2181e` with equal base passed preflight, 15 selection cases, seven failure paths and six review cases. Zero workload jobs by design. Hosted CI guard refused a local CI flag. Corrected a planner edit in the link loop and reused the delivery link pattern after a PowerShell expression in Installation.md triggered a false link failure. Original pin verified in the isolated checkout, not the working tree with mixed line endings. Release BLOCKED, zero publications.
+
+### 2026-12-29 — Package F · 169 · Production readiness
+
+`production_review.py` passed 52 unique requirements and 15 decision records, 43 invalid review cases and seven switch checks. Eight inert drills selected one compatible candidate fallback and seven quarantines including unresolved drain, missing witness, custody loss and monitoring failure. Even valid synthetic records remain BLOCKED. No independent approval inferred.
