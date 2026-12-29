@@ -3,7 +3,7 @@
 param(
     [Parameter(Mandatory)][string]$OutputDirectory,
     [Parameter(Mandatory)][string]$Tools,
-    [ValidateSet(137,138,139)][int]$Step = 137,
+    [ValidateSet(137,138,139,140)][int]$Step = 137,
     [ValidateSet('esp32','esp32c3')][string[]]$Targets = @('esp32','esp32c3'),
     [string]$Python = (Join-Path $env:LOCALAPPDATA 'FaceAccess/vision/cpython311-win64/Scripts/python.exe'),
     [string]$PostgresBin = 'C:\Program Files\PostgreSQL\17\bin'
@@ -23,6 +23,11 @@ try {
             throw 'Run the pinned sensor regression before controller integration.'
         }
         Write-Host "Emulated $target | profile $env:FACEACCESS_TEST_PROFILE | private stdio"
+        if ($Step -eq 140) {
+            & $Python -B tests/database/integrated_load.py $exe
+            if ($LASTEXITCODE) { throw "Offline load check failed for $target" }
+            continue
+        }
         # Use the harness process exit code. Its final native command verifies pg_ctl status 3 (stopped).
         & pwsh -NoProfile -File ./tests/database/Invoke-TenantIdentityIntegration.ps1 -PostgresBin $PostgresBin -ThroughMigration 28 `
             -AdministratorLoginOnly -RoleAdministrationOnly -BiometricAuthorizationOnly -GateOutcomeOnly `

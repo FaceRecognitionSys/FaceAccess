@@ -10,7 +10,7 @@
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall progress | **147/180 (81.67%), 33 remaining** |
-| Next task | Step 140 integrated obstacle and invalid-feedback checks. |
+| Next task | Step 141 acknowledgement loss and closing recovery. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
@@ -1343,3 +1343,7 @@ Submitted Step 136 `da4015a`, Step 137 `e5d8c49` and Step 138 `0adef3e` together
 ### 2026-12-29 — Package D · 139 · Gate movement
 
 Management accepted Package C (`da4015a`, `e5d8c49`, `0adef3e`, regression `5ffd342`) as partial. Only Package D is authorized. The existing native test load supplies endpoints and applies QEMU replies through the same C actuator checks. No second controller or wire contract. Step 139 passed on ESP32 and ESP32-C3. Each traversed four positions in both directions, completed only after endpoint feedback and halted halfway on cutoff loss without restart. Three ordered SIMULATED events per target matched the ack, start, result, command status and event correlations in disposable PostgreSQL 17.12. 09:22:38–09:26:39 Beirut (4 min 1 s wall time). Physical acceptance pending. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Step 140 integrated obstacle and invalid-feedback checks.
+
+### 2026-12-29 — Package D · 140 · Obstacle detection
+
+Applied existing obstacle and invalid-feedback cases at the midpoint of offline passage-triggered closing with the native test load and Package C images. `Test-FaceAccessBench.ps1 -LoadStep 140` passed five hazards per target. Blocked beam stopped movement. Unknown beam, absent validity proof, contradictory endpoints and a 101 ms old observation latched faults. All ten traces held position on the same sample and through clear samples, repeated passage and restored link. 09:26:51–09:27:34 Beirut (0 min 43 s wall time). Physical acceptance pending. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Step 141 acknowledgement loss and closing recovery.

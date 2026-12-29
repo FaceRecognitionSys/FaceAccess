@@ -1,6 +1,8 @@
 """Feed the native bench load from the existing QEMU sample stream."""
 from ctypes import CDLL, c_int
 import os
+from pathlib import Path
+import sys
 from uuid import UUID
 
 from activation_concurrency import require
@@ -16,11 +18,15 @@ class Load:
         self.position = position
         self.time = -20
 
-    def tick(self, command=0, command_id=None, *, reset=False, cutoff=True):
+    def tick(self, command=0, command_id=None, *, reset=False, cutoff=True,
+             clear=2, valid=True, conflict=False, age=0, link=True, passage=False):
         self.time += 20
         ends = (c_int * 2)()
         self.library.load_sense(ends)
-        ticks = [self.time,self.time,2,1,*ends,int(cutoff),0,0,command,1,int(reset)]
+        if conflict:
+            ends[0] = ends[1] = 1
+        ticks = [self.time,self.time-age,clear,int(valid),*ends,int(cutoff),int(passage),
+                 0,command,int(link),int(reset)]
         result = self.exchange(ticks,command_id)
         self.position = self.library.load_apply((c_int * 12)(*ticks),(c_int * 5)(*result))
         return result
@@ -76,3 +82,26 @@ def verify(f,controller,point,exchange,manual,start,finish,host):
     report(receipt,"FAULT","GATE_FAULT","FAILED")
     reconcile(f,controller,point,expected)
     print("139 passed: four-tick travel both ways, midpoint cutoff, three ordered outcomes",flush=True)
+
+
+def obstacles(load):
+    for fault in (dict(clear=1), dict(clear=0), dict(valid=False), dict(conflict=True), dict(age=101)):
+        # Reposition only the stopped test load. Keep the same controller and clock.
+        load.library.load_init(4)
+        for _ in range(4):
+            require(load.tick(link=False)[1]==0,"Recovery moved before reset")
+        require(load.tick(reset=True,link=False)[:2]==[2,0],"Unproved open origin")
+        require(load.tick(passage=True,link=False)[1]==2 and load.tick(link=False)[1]==2
+                and load.position==2,"Offline load did not reach midpoint")
+        expected = [5,0,5] if fault==dict(clear=1) else [6,0,6]
+        require(load.tick(link=False,**fault)[:3]==expected and load.position==2,"Hazard overrun")
+        for link in (False,True,True):
+            require(load.tick(link=link,passage=True)[:2]==expected[:2] and load.position==2,
+                    "Clear or restored link restarted travel")
+    print("140 passed: five offline closing hazards, midpoint hold through reconnect",flush=True)
+
+
+if __name__ == "__main__":
+    from firmware.esp32.qemu_cycle import emulated
+    with emulated(Path(os.environ["FACEACCESS_QEMU_BUILD"]),sys.argv[1]) as console:
+        obstacles(Load(lambda ticks,_: console.sample(ticks),4))

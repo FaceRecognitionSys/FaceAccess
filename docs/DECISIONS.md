@@ -2728,3 +2728,7 @@ Submitted Step 136 `da4015a`, Step 137 `e5d8c49` and Step 138 `0adef3e` together
 ### 2026-12-29 — Package D · 139 · Gate movement
 
 Management accepted Package C (`da4015a`, `e5d8c49`, `0adef3e`, regression `5ffd342`) as partial. Only Package D is authorized. The existing native test load supplies endpoints and applies QEMU replies through the same C actuator checks. No second controller or wire contract. Use `pwsh -NoProfile -File Test-FaceAccessBench.ps1 -LoadStep 139 -Tools $tools -OutputDirectory $build` with absolute paths to the trusted Step 136 tool root and verified regression build. Reused Windows x64, MSVC C17 /W4 /WX, ESP-IDF 5.5.7, Xtensa and RISC-V GCC 14.4.0 esp-14.4.0_20261030 and Espressif QEMU 9.2.2 from Package C. The temporary test DLL exposes the native load only. QEMU owns the simulated controller cycle. TLS, command IDs and receipt checks stay on the host. No physical drivers or motion. Timing limits remain simulation parameters.
+
+### 2026-12-29 — Package D · 140 · Obstacle detection
+
+Applied existing obstacle and invalid-feedback cases at the midpoint of offline passage-triggered closing with the native test load and Package C images. Use Step 139 tool and output arguments. Direct private QEMU samples only. The backend and its credentials are absent. The stale sample is also out of order. Reuse Step 140 native threshold evidence. The test repositions the inhibited synthetic load between trials and requires a clear endpoint and reset. No physical stopping-distance claim.

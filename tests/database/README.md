@@ -1775,3 +1775,7 @@ Add `-Step 138` to the Step 137 command. Each new virtual boot begins with a fre
 ### Package D · 139 · Gate movement
 
 Step 139 passed on ESP32 and ESP32-C3. Each traversed four positions in both directions, completed only after endpoint feedback and halted halfway on cutoff loss without restart. Three ordered SIMULATED events per target matched the ack, start, result, command status and event correlations in disposable PostgreSQL 17.12. See the [software bench instructions](../../firmware/README.md).
+
+### Package D · 140 · Obstacle detection
+
+`Test-FaceAccessBench.ps1 -LoadStep 140` passed five hazards per target. Blocked beam stopped movement. Unknown beam, absent validity proof, contradictory endpoints and a 101 ms old observation latched faults. All ten traces held position on the same sample and through clear samples, repeated passage and restored link. See the [software bench instructions](../../firmware/README.md).
