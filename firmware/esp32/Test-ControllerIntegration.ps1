@@ -3,6 +3,7 @@
 param(
     [Parameter(Mandatory)][string]$OutputDirectory,
     [Parameter(Mandatory)][string]$Tools,
+    [ValidateSet(137,138)][int]$Step = 137,
     [ValidateSet('esp32','esp32c3')][string[]]$Targets = @('esp32','esp32c3'),
     [string]$Python = (Join-Path $env:LOCALAPPDATA 'FaceAccess/vision/cpython311-win64/Scripts/python.exe'),
     [string]$PostgresBin = 'C:\Program Files\PostgreSQL\17\bin'
@@ -13,7 +14,7 @@ $priorBuild = $env:FACEACCESS_QEMU_BUILD
 $priorProfile = $env:FACEACCESS_TEST_PROFILE
 Push-Location $repo
 try {
-    $env:FACEACCESS_TEST_PROFILE = '137'
+    $env:FACEACCESS_TEST_PROFILE = [string]$Step
     foreach ($target in $Targets) {
         $arch = if ($target -eq 'esp32') { 'xtensa' } else { 'riscv32' }
         $exe = (Resolve-Path -LiteralPath "$Tools/tools/qemu-$arch/esp_develop_9.2.2_20260417/qemu/bin/qemu-system-$arch.exe").Path

@@ -12,7 +12,7 @@ The project manager confirmed Step 41 and 40/180 completed at development commit
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall completion | **147/180 (81.67%), 33 remaining** |
-| Next task | Step 138 authenticated command and feedback integration. |
+| Next task | Final affected Package C regression, then management verification. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 
@@ -1268,3 +1268,7 @@ Management accepted Package B `897b92a`, `430c4d4`, `969f928` and regression `7b
 ### 2026-12-29 — Package C · 137 · Controller authentication
 
 Reused the private TLS 1.3 software controller and existing device identity and simulation routes. Only the host manages disposable client credentials, trust, command IDs and TLS connections. QEMU receives no credentials or network adapter. Physical acceptance pending. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Step 138 authenticated command and feedback integration.
+
+### 2026-12-29 — Package C · 138 · Command and feedback integration
+
+The existing disposable controller harness now correlates QEMU feedback to the one-use command and start receipt. The TLS host checks direction, command ID, start ID, link, same socket and monotonic deadline before forwarding. STOP and interrupted travel keep distinct outcomes. The default application and backend APIs are unchanged. Physical acceptance pending. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Final affected Package C regression, then management verification.

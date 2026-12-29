@@ -114,7 +114,7 @@ def run_host(connection, executable, origin, server_cert, client_cert, client_ke
                 http.close()
                 return True
             if operation == "sample":
-                # The native core has no authority to cache or replay a network receipt.
+                # The controller core has no authority to cache or replay a network receipt.
                 receipt, staged = staged, None
                 ticks = fields["ticks"]
                 if len(ticks) != 12 or any(type(item) is not int or not 0 <= item < 2**64 for item in ticks):
@@ -368,16 +368,36 @@ def exercise(port, admin, executable):
             child.join(5)
             require(child.exitcode == 0, "Emulated controller failed to exit")
             return
-        time = 10
+        emulated = bool(os.environ.get("FACEACCESS_QEMU_BUILD"))
+        if os.environ.get("FACEACCESS_TEST_PROFILE") == "138":
+            require(emulated, "Missing QEMU target")
+        time = -20 if emulated else 10
         starts = {}
+        moving_receipt = None
+        feedback = {}
+        outcomes = {2:"OPENED", 3:"CLOSED", 4:"STOPPED", 5:"OBSTACLE", 6:"FAULT", 7:"BUSY"}
 
         def sample(*, opened=False, closed=False, command=0, command_id=None, reset=False, clear=2, connected=True, egress=False):
-            nonlocal time
-            time += 10
+            nonlocal time, moving_receipt
+            time += 20 if emulated else 10
+            receipt = (command_id, starts.pop(command_id, None))
             result = host.call("sample", ticks=[time, time, clear, 1, int(opened), int(closed), 1, 0,
                                                 int(egress), command, int(connected), int(reset)], command_id=command_id,
-                               start_id=starts.pop(command_id, None))
+                               start_id=receipt[1])
             require(isinstance(result, list) and len(result) == 5, "Controller did not emit a bounded result")
+            # The core can complete an interrupted movement and a new STOP on
+            # the same sample. Keep their original host-side correlations distinct.
+            motion, disposition = result[2:4]
+            if motion:
+                require(moving_receipt is not None, "Uncorrelated motion outcome")
+                feedback[moving_receipt] = outcomes[motion]
+                moving_receipt = None
+            if disposition == 1:
+                require(moving_receipt is None and all(receipt), "Uncorrelated movement start")
+                moving_receipt = receipt
+            elif disposition:
+                require(all(receipt), "Uncorrelated command outcome")
+                feedback[receipt] = outcomes[disposition]
             return result
 
         def proof():
@@ -414,7 +434,13 @@ def exercise(port, admin, executable):
             return starts[command]
 
         def finish(command, start_id, result, expected, *, lose_reply=False):
-            fields = dict(command_id=command, start_id=start_id, event_id=str(uuid4()), result=result)
+            # Only a lost, never-dispatched start can be reconciled as a host fault.
+            observed = feedback.pop((command,start_id), None)
+            if observed is None:
+                require(result == "FAULT" and moving_receipt is None, "Missing controller feedback")
+                observed = "FAULT"
+            require(observed == result, "Controller feedback mismatch")
+            fields = dict(command_id=command, start_id=start_id, event_id=str(uuid4()), result=observed)
             exact = {"http": 200, "body": {"status": expected}}
             first = host.call("finish", **fields, lose_reply=lose_reply)
             require((first["http"] == 503 if lose_reply else first == exact) and host.call("finish", **fields) == exact,
@@ -446,12 +472,14 @@ def exercise(port, admin, executable):
                 command = str(command_rows[0]["command_id"])
                 receipt = start_command(command, "OPEN")
                 require(sample(closed=True, command=1, command_id=command)[1] == 1 and sample(opened=True)[2] == 2,
-                        f"Native {method} OPEN failed")
+                        f"Controller {method} OPEN failed")
                 return command, receipt, source.result()
 
+        if emulated:
+            require(sample(closed=True)[:2] == [0,0], "Unqualified boot sample released inhibition")
         require(sample(closed=True, reset=True)[:2] == [1, 0], "Physical output was not inhibited after reset")
         unbound = host.call("sample", ticks=[time, time, 2, 1, 0, 1, 1, 0, 0, 1, 1, 0], command_id=str(uuid4()))
-        require(unbound is None, "A command without a fresh receipt reached the native controller")
+        require(unbound is None, "A command without a fresh receipt reached the controller")
         off_controller = enroll_terminal(f, disabled, disabled_origin, point, "TERMINAL")
         require(request(disabled_origin, off_controller.context, "start", {"command_id": str(uuid4())})["http"] == 404,
                 "Default device composition exposed the simulation endpoint")
@@ -481,7 +509,7 @@ def exercise(port, admin, executable):
 
         close = manual("CLOSE")
         close_start = start_command(close, "CLOSE")
-        require(sample(opened=True, command=2, command_id=close)[1] == 2, "Native close did not start")
+        require(sample(opened=True, command=2, command_id=close)[1] == 2, "Controller close did not start")
         saturated = ControllerDiagnostics((f.org, controller, point), lambda: None, lambda event: None)
         for index in range(BUFFER_LIMIT + 1):
             require(saturated.offer(Observation(uuid4(), "EMERGENCY_EGRESS", monotonic_ns())) == (index < 8),
@@ -498,6 +526,8 @@ def exercise(port, admin, executable):
         require(sample(opened=True, clear=1, command=2, command_id=close)[3] == 5, "Blocked closing returned a movement intent")
         finish(close, close_start, "OBSTACLE", "FAILED")
 
+        if emulated:
+            require(sample(opened=True)[:2] == [2,0], "Obstacle recovery skipped clear qualification")
         require(sample(closed=True, reset=True)[0] == 1, "Synthetic endpoint reset failed")
         consent = grant_consent(f, port, uid)
         key = AESGCM.generate_key(bit_length=256)
@@ -578,7 +608,7 @@ def exercise(port, admin, executable):
             finish(rejected, original, "FAULT", "FAILED")
         require(sample(opened=True)[1] == 0, "Transport recovery initiated motion")
 
-        # Interrupt actual native motion on the first observed offline sample.
+        # Interrupt simulated motion on the first observed offline sample.
         interruptions = []
         for operation, direction in (("CLOSE", 2), ("OPEN", 1)):
             opening = operation == "OPEN"
@@ -608,6 +638,8 @@ def exercise(port, admin, executable):
         child.join(5)
         require(child.exitcode == 0, "Host did not exit cleanly")
         host, transport, child = start_host(f, executable, origin, certificates, paths)
+        if emulated:
+            time = -20  # the newly booted image has a fresh simulation clock
         require(host.call("sample", ticks=ticks, command_id=staged, start_id=starts.pop(staged)) is None
                 and host.call("start", command_id=staged)["http"] == 403,
                 "Reboot accepted a staged receipt")
@@ -628,7 +660,7 @@ def exercise(port, admin, executable):
         successful = [item["body"] for item in results if item["http"] == 200]
         require(len(successful) == 1, "Competing simulated starts did not produce exactly one receipt")
         lost = successful[0]["start_id"]
-        replacement, _, _ = start_host(f, executable, origin, certificates, paths)
+        replacement, replacement_pipe, replacement_child = start_host(f, executable, origin, certificates, paths)
         require(replacement.call("start", command_id=pending)["http"] == 403, "Restart replayed an uncertain start")
 
         revision = rows(f, "SELECT revision FROM faceaccess.device WHERE organization_id=%s AND device_id=%s", f.org, controller)
@@ -667,12 +699,18 @@ def exercise(port, admin, executable):
                 "Replay or outage changed durable receipt counts")
         print("143 passed: both interrupted directions, staged restart, reconnect and audit reconciliation", flush=True)
         print("138 passed: correlated one-use receipts, link loss, delay, substitution, STOP and lost finish", flush=True)
-        print("85 passed: native host and real TLS 1.3, automatic face/password and manual commands, isolation, expiry, replay, rollback and recovery", flush=True)
+        require(not feedback and moving_receipt is None, "Unconsumed controller feedback")
+        profile = Path(os.environ["FACEACCESS_QEMU_BUILD"]).name if emulated else "native"
+        print(f"85 passed: {profile} core and host TLS 1.3, automatic face/password and manual commands, isolation, expiry, replay, rollback and recovery", flush=True)
         counts_sql = """SELECT (SELECT count(*) FROM faceaccess.access_log WHERE organization_id=%s) AS decisions,
             (SELECT count(*) FROM faceaccess.gate_command WHERE organization_id=%s) AS commands"""
         baseline = rows(f, counts_sql, f.org, f.org)
         diagnostics_checks(f, disabled, disabled_origin, diagnostic_peers, other, replacement_link)
         require(rows(f, counts_sql, f.org, f.org) == baseline, "Diagnostics granted access or created a command")
+        for pipe, engine in ((transport, child), (replacement_pipe, replacement_child)):
+            pipe.close()
+            engine.join(5)
+            require(engine.exitcode == 0, "Controller subprocess cleanup failed")
 
 
 if __name__ == "__main__":

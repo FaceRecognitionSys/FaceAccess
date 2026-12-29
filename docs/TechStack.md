@@ -157,3 +157,7 @@ The isolated notification catalog v1 uses en_US by default and provides fr_FR fo
 | Safety engineering and management | Require physical qualification, independent egress and signed release evidence. Keep lifecycle writes blocked under Step 121. No validator result can authorize production. |
 
 Pinned Windows Python 3.11.9 passed four offline unittest methods in 0.174 s. Checked 39 isolated worker scopes and 92 distinct API routines against migration declarations, including separate automatic and manual acknowledgement identities. Rejected 161 individual field substitutions, missing and extra fields, unsafe transport, identity, pool and grant combinations, inline and reused references and malformed switch values. Valid and invalid fixtures returned BLOCKED with no enabled feature or sensitive output.
+
+### Package C · Software controller boundary
+
+The [firmware bench](../firmware/README.md) runs an output-inhibited ESP-IDF regression on the ESP32 and ESP32-C3 QEMU targets. The existing Python controller owns mTLS, command correlation, expiry and protected outcome submission. A private QEMU console carries only simulated samples and results. QEMU networking is disabled. Embedded networking, hardware key custody, sensor timing and powered commissioning remain pending.
