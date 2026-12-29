@@ -61,14 +61,27 @@ def wheelhouse(folder):
     return inventory(folder)
 
 
+# A regular package prevents namespace merging with the test checkout.
+ISOLATED = {"lifecycle_barrier", "lifecycle_platform", "lifecycle_transport", "platform_approval"}
+ORDINARY = b"""import os
+if 'FACEACCESS_ISOLATED_EPOCHS' in os.environ:
+    raise RuntimeError('Ordinary release refuses isolated authority')
+"""
+
+
 def build(path, revision, wheels):
     from backend.face_alignment import _YUNET, _SFACE
     for item in git("ls-tree", "-r", "--name-only", revision, "backend").decode().splitlines():
+        if Path(item).stem in ISOLATED:
+            continue
         if item.endswith(".py") or item.startswith("backend/requirements"):
             target = path / item
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(git("show", revision + ":" + item))
+    (path/"backend/__init__.py").write_bytes(ORDINARY)
+    from backend.offline_configuration import SWITCHES
     description = dict(commit=revision, files=inventory(path), wheels=wheels,
+                       switches=dict.fromkeys(SWITCHES, False),
                        python=sys.version.split()[0], models=[_YUNET, _SFACE], schema=34)
     (path / "release.json").write_bytes(json.dumps(description, sort_keys=True).encode())
     return inventory(path)
@@ -99,6 +112,14 @@ def run(port, admin):
         require(expected == build(b, revision, wheels), "Nonreproducible release")
         deploy(b, expected, schema)
         reject(deploy, a, expected, schema - 1)
+        reject(deploy, a, expected, 35)
+        # Refuse even a well-formed disposable cohort before dependent imports.
+        probe = subprocess.run([sys.executable, "-I", "-B", "-S", "-c",
+                "import sys; sys.path.insert(0,sys.argv[1]); import backend", str(a)],
+                env=dict(os.environ, FACEACCESS_ISOLATED_EPOCHS='{"1":1}'),
+                capture_output=True, cwd=work, timeout=10)
+        require(probe.returncode != 0 and probe.stderr.rstrip().endswith(
+            b"RuntimeError: Ordinary release refuses isolated authority"), "Disposable startup admitted")
         missing = b / "backend/main.py"
         missing.write_bytes(b"changed")
         reject(deploy, b, expected, schema)
@@ -135,6 +156,15 @@ def exercise():
     from local_demo import verify_prerequisites
     from role_administration_smoke import permission_denied
     from user_management_api_smoke import api_fixture
+    from importlib.util import find_spec
+    from release_holds import check_holds
+    from backend.offline_configuration import SWITCHES
+    from backend.lifecycle_authority import revision
+    check_holds()
+    flags = json.loads((Path(bundle)/"release.json").read_bytes())["switches"]
+    require(set(flags) == set(SWITCHES) and all(v is False for v in flags.values()), "Release enabled")
+    require(revision(1) is None and all(find_spec("backend."+name) is None for name in ISOLATED),
+            "Isolated authority in ordinary release")
     verify_prerequisites()
     require(Path(administrator_auth.__file__).is_relative_to(bundle), "Source checkout leaked")
     started = time.monotonic()

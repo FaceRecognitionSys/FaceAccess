@@ -2752,3 +2752,7 @@ Submitted Steps 139 `11265b4`, 140 `eb33fa5`, 141 `b1524d9`, 142 `30bb447` and 1
 ### 2026-12-29 — Package E · 160 · Reconcile ordinary environment inventories
 
 Management accepted Package D as partial pending physical tests (139 `11265b4`, 140 `eb33fa5`, 141 `b1524d9`, 142 `30bb447`, 143 `2d351fd`, regression `ddc242f`). Only Package E is authorized. The ordinary descriptor now separates four trust domains and ten custody purposes and rejects disposable roles, cohorts and lifecycle writes. The descriptor is offline evidence only. Step 162 checks actual login mappings and overloaded signatures. Preserve the initial administrator delivery hold.
+
+### 2026-12-29 — Package E · 161 · Isolate the ordinary backend bundle
+
+Package only ordinary Python modules. Exclude lifecycle platform, barrier, transport and platform approval. Keep the shared revision helper inert. A regular package prevents fallback imports from the checkout and rejects the disposable cohort variable at import. Use the existing Step 161 disposable command. No frontend, firmware or model rebuild. Only packaging changes, no source environment cutover or activation approval.

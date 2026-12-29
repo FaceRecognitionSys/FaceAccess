@@ -10,7 +10,7 @@
 |---|---|
 | Latest approved recovery | **Step 12 — UI/UX design** (`6a0511d`), local reconciliation only. Highest completed number remains 179. Step 180 remains partial. |
 | Overall progress | **147/180 (81.67%), 33 remaining** |
-| Next task | Step 161 ordinary backend artifact isolation. |
+| Next task | Step 162 clean 0034 deployment then separate quarantined rollback checks. |
 | First recovery review including `f6acca1` | Step 12 approved. Partial evidence accepted for 121 `831c224` and `1a1677a`, 152 `9cc2bf1`, 156 `eac5b05` and 166 `7ba85b0`. |
 | Management review including combined verification `ce1b3ba` | Approved locally for 176 `d3c1e73`, 177 `48debc6`, 178 `8af24b7` and 179 `2c8f107`. Partial evidence accepted for 180 `f043765`. |
 | Management review including regression `5b0c0f2` | Partial isolated evidence only for 161 `a8b0681`, 162 `810119a`, 163 `f49ed67`, 164 `0c0590b` and 165 `e56fa59`. |
@@ -1367,3 +1367,7 @@ Submitted Steps 139 `11265b4`, 140 `eb33fa5`, 141 `b1524d9`, 142 `30bb447` and 1
 ### 2026-12-29 — Package E · 160 · Reconcile ordinary environment inventories
 
 Management accepted Package D as partial pending physical tests (139 `11265b4`, 140 `eb33fa5`, 141 `b1524d9`, 142 `30bb447`, 143 `2d351fd`, regression `ddc242f`). Only Package E is authorized. The ordinary descriptor now separates four trust domains and ten custody purposes and rejects disposable roles, cohorts and lifecycle writes. `python -B -m unittest discover -s tests/database -p test_offline_configuration.py` passed 5/5. Matched 25 direct pins to 30 locked wheels, 39 worker scopes to 92 distinct API names from the 34-entry ordinary manifest and rejected 168 individual field changes. All seven switches remain off. 09:47:15–09:51:08 Beirut (3 min 53 s wall time). Partial pending independent deployment assurance. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Step 161 ordinary backend artifact isolation.
+
+### 2026-12-29 — Package E · 161 · Isolate the ordinary backend bundle
+
+Package only ordinary Python modules. Exclude lifecycle platform, barrier, transport and platform approval. Keep the shared revision helper inert. A regular package prevents fallback imports from the checkout and rejects the disposable cohort variable at import. Profile 161 passed in 81 s through ordinary 0034. Two matching 64-file inventories from `345dd6f`, 30 verified offline wheels, manifest SHA-256 `48676a30564ecfb21a5c588672a900557d35766c0c46ecc8e59d310f9b25e216`. Both launches verified seven explicit disabled switches, worker isolation and tenant denial. Refused 0035, injected cohort and incomplete or tampered inputs. Worker loss returned 503. Cluster and credentials removed. 09:51:18–09:53:28 Beirut (2 min 10 s wall time). Partial pending independent deployment assurance. Approved progress stays at 147/180 (81.67%), 33 outstanding. Next — Step 162 clean 0034 deployment then separate quarantined rollback checks.

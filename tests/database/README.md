@@ -1795,3 +1795,7 @@ Step 139 passed on ESP32 and ESP32-C3. Each traversed four positions in both dir
 ### 2026-12-29 — Package E · 160 · Reconcile ordinary environment inventories
 
 `python -B -m unittest discover -s tests/database -p test_offline_configuration.py` passed 5/5. Matched 25 direct pins to 30 locked wheels, 39 worker scopes to 92 distinct API names from the 34-entry ordinary manifest and rejected 168 individual field changes. All seven switches remain off. The descriptor is offline evidence only. Step 162 checks actual login mappings and overloaded signatures. Preserve the initial administrator delivery hold.
+
+### 2026-12-29 — Package E · 161 · Isolate the ordinary backend bundle
+
+Profile 161 passed in 81 s through ordinary 0034. Two matching 64-file inventories from `345dd6f`, 30 verified offline wheels, manifest SHA-256 `48676a30564ecfb21a5c588672a900557d35766c0c46ecc8e59d310f9b25e216`. Both launches verified seven explicit disabled switches, worker isolation and tenant denial. Refused 0035, injected cohort and incomplete or tampered inputs. Worker loss returned 503. Cluster and credentials removed. Use the existing Step 161 disposable command. No frontend, firmware or model rebuild. Only packaging changes, no source environment cutover or activation approval.
